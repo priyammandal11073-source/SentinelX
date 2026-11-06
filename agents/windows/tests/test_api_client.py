@@ -3,6 +3,7 @@ Tests for SentinelX Ingestion Client, backoff calculation, batch transmission,
 rate-limiting, and error handling.
 """
 
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 import pytest
 import requests
@@ -116,4 +117,64 @@ def test_compute_backoff_jitter():
     for _ in range(10):
         delay = compute_backoff(attempt=10, base_delay=1.0, max_delay=30.0)
         assert delay <= 30.0
+
+
+def test_loopback_http_connections_allowed():
+    for loopback in ("http://127.0.0.1:3000", "http://localhost:3000", "http://127.0.0.1", "http://localhost"):
+        client = SentinelXClient(loopback)
+        assert client.gateway_url.startswith("http://")
+
+
+def test_private_network_http_rejected_by_default():
+    remote_private_hosts = [
+        "http://192.168.1.50:3000",
+        "http://10.0.0.10:3000",
+        "http://172.16.5.20:3000",
+        "http://corp-sentinelx.local:3000",
+    ]
+    for url in remote_private_hosts:
+        with pytest.raises(ValueError) as exc:
+            SentinelXClient(url)
+        assert "Plaintext HTTP is only permitted for local development" in str(exc.value)
+
+
+def test_explicit_insecure_http_opt_in():
+    remote_private_hosts = [
+        "http://192.168.1.50:3000",
+        "http://10.0.0.10:3000",
+        "http://172.16.5.20:3000",
+    ]
+    for url in remote_private_hosts:
+        client = SentinelXClient(url, allow_insecure_http=True)
+        assert client.gateway_url.startswith("http://")
+        assert client.allow_insecure_http is True
+
+
+def test_https_with_custom_ca_cert(tmp_path: Path):
+    dummy_ca = tmp_path / "custom_internal_ca.crt"
+    dummy_ca.write_text("-----BEGIN CERTIFICATE-----\nFAKE_CA\n-----END CERTIFICATE-----\n")
+
+    client = SentinelXClient("https://sentinelx.internal:3000", ca_cert_path=dummy_ca)
+    assert client.tls_verification == str(dummy_ca)
+
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.json.return_value = {"status": "OK"}
+
+    with patch.object(client.session, "get", return_value=mock_resp) as mock_get:
+        health = client.check_health()
+        assert health["status"] == "OK"
+        mock_get.assert_called_once_with(
+            "https://sentinelx.internal:3000/api/v1/health",
+            timeout=15.0,
+            verify=str(dummy_ca),
+        )
+
+
+def test_invalid_ca_path_raises_error():
+    non_existent = Path("C:/invalid_ca_dir/does_not_exist.crt")
+    with pytest.raises(ValueError) as exc:
+        SentinelXClient("https://sentinelx.internal:3000", ca_cert_path=non_existent)
+    assert "Configured CA certificate bundle does not exist" in str(exc.value)
+
 
