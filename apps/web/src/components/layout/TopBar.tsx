@@ -5,9 +5,11 @@ import {
   Sun,
   Moon,
   ChevronRight,
-  User,
+  User as UserIcon,
+  LogOut,
 } from 'lucide-react';
 import { NAV_ITEMS } from './Sidebar';
+import { useAuth } from '../../context/AuthContext';
 
 interface TopBarProps {
   activeModule: string;
@@ -20,6 +22,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   theme,
   onToggleTheme,
 }) => {
+  const { user, logout } = useAuth();
   const currentItem = NAV_ITEMS.find((item) => item.id === activeModule);
   const isMac = typeof window !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
 
@@ -86,18 +89,32 @@ export const TopBar: React.FC<TopBarProps> = ({
           <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-severity-high"></span>
         </button>
 
-        {/* User Profile Avatar */}
+        {/* Authenticated User Profile & Logout */}
         <div className="flex items-center gap-2 pl-2 border-l border-border">
           <div
             className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-elevated border border-border text-foreground font-mono text-xs"
-            title="SOC Lead Analyst (admin@sentinelx.local)"
+            title={`${user?.username || 'Analyst'} (${user?.role || 'Guest'})`}
           >
-            <User className="h-3.5 w-3.5 text-muted-foreground" />
+            <UserIcon className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
           <div className="hidden lg:flex flex-col text-left">
-            <span className="text-xs font-medium text-foreground leading-none">sec_admin</span>
-            <span className="text-[10px] text-muted-foreground font-mono leading-none mt-1">SOC Lead</span>
+            <span className="text-xs font-medium text-foreground leading-none">
+              {user?.username || 'sec_analyst'}
+            </span>
+            <span className="text-[10px] text-primary font-mono leading-none mt-1">
+              {user?.role || 'SOC Analyst'}
+            </span>
           </div>
+
+          {/* Logout Action Button */}
+          <button
+            onClick={() => logout()}
+            className="rounded p-1.5 text-muted-foreground hover:bg-surface-elevated hover:text-severity-critical transition-colors ml-1 focus:outline-none focus:ring-1 focus:ring-ring"
+            title="Sign out of SentinelX"
+            aria-label="Logout"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
     </header>

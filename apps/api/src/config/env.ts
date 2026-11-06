@@ -10,6 +10,27 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   MONGO_URI: z.string().default('mongodb://127.0.0.1:27017/sentinelx'),
   INTERNAL_SERVICE_KEY: z.string().default('dev_internal_secret_key_change_in_production'),
+
+  // JWT Configuration
+  JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters').default('sentinelx_access_secret_development_min_32_characters_long!'),
+  JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
+  JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters').default('sentinelx_refresh_secret_development_min_32_characters_long!'),
+  JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
+  JWT_ISSUER: z.string().default('sentinelx-api'),
+  JWT_AUDIENCE: z.string().default('sentinelx-client'),
+
+  // Cookie & Session Security
+  COOKIE_SECRET: z.string().min(16, 'COOKIE_SECRET must be at least 16 characters').default('sentinelx_cookie_secret_dev_key_16_chars!'),
+
+  // Argon2id Hashing Parameters
+  ARGON2_MEMORY_COST: z.string().default('65536').transform((val) => parseInt(val, 10)), // 64 MB
+  ARGON2_TIME_COST: z.string().default('3').transform((val) => parseInt(val, 10)), // 3 iterations
+  ARGON2_PARALLELISM: z.string().default('4').transform((val) => parseInt(val, 10)), // 4 threads
+
+  // Admin Seed Credentials
+  ADMIN_INITIAL_EMAIL: z.string().email().default('admin@sentinelx.local'),
+  ADMIN_INITIAL_USERNAME: z.string().default('admin'),
+  ADMIN_INITIAL_PASSWORD: z.string().min(12).optional(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

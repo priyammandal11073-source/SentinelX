@@ -14,6 +14,8 @@
     "typecheck:web": "npm run typecheck --workspace=@sentinelx/web",
     "typecheck:api": "npm run typecheck --workspace=@sentinelx/api",
     "build": "npm run build:web && npm run build:api",
-    "typecheck": "npm run typecheck:web && npm run typecheck:api"
+    "typecheck": "npm run typecheck:web && npm run typecheck:api",
+    "test:api": "npm run test --workspace=@sentinelx/api",
+    "db:seed": "npm run db:seed --workspace=@sentinelx/api"
   }
 }
