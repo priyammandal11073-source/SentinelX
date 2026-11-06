@@ -1,3 +1,4 @@
+import { createServer, Server as HttpServer } from 'http';
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -13,8 +14,10 @@ import { eventRouter } from './routes/events.js';
 import { endpointRouter } from './routes/endpoints.js';
 import { alertRouter } from './routes/alerts.js';
 import { ruleRouter } from './routes/rules.js';
+import { dashboardRouter } from './routes/dashboard.js';
 import { getActiveRulesInternalHandler } from './controllers/ruleController.js';
 import { requireInternalServiceKey } from './middleware/internalAuth.js';
+import { initSocketServer, getSocketServer } from './services/socketService.js';
 
 const app = express();
 
@@ -38,6 +41,7 @@ app.use('/api/v1/events', eventRouter);
 app.use('/api/v1/endpoints', endpointRouter);
 app.use('/api/v1/alerts', alertRouter);
 app.use('/api/v1/rules', ruleRouter);
+app.use('/api/v1/dashboard', dashboardRouter);
 
 // Inter-service endpoints (Section 3 of API_DESIGN.md)
 app.get('/internal/rules/active', requireInternalServiceKey, getActiveRulesInternalHandler);
@@ -59,21 +63,28 @@ app.use((req: Request, res: Response) => {
 app.use(errorHandler);
 
 // Server instance placeholder
-let server: ReturnType<typeof app.listen> | null = null;
+let server: HttpServer | null = null;
 
-export async function startServer(): Promise<void> {
+export async function startServer(): Promise<HttpServer> {
   try {
     await connectDatabase();
   } catch (err) {
     console.warn('[Server] Initial MongoDB connection failed. Continuing startup...');
   }
 
-  server = app.listen(env.PORT, () => {
+  const httpServer = createServer(app);
+  initSocketServer(httpServer);
+
+  server = httpServer.listen(env.PORT, () => {
     console.log(`[Server] SentinelX API server running on port ${env.PORT} in ${env.NODE_ENV} mode`);
     console.log(`[Server] Health endpoint: http://localhost:${env.PORT}/api/v1/health`);
     console.log(`[Server] Auth endpoint: http://localhost:${env.PORT}/api/v1/auth/login`);
     console.log(`[Server] Ingestion endpoint: http://localhost:${env.PORT}/api/v1/events/ingest`);
+    console.log(`[Server] Dashboard endpoint: http://localhost:${env.PORT}/api/v1/dashboard/metrics`);
+    console.log(`[Server] Socket.IO server mounted on port ${env.PORT}`);
   });
+
+  return server;
 }
 
 // Graceful shutdown handler
@@ -81,8 +92,12 @@ export async function gracefulShutdown(signal = 'SIGTERM'): Promise<void> {
   console.log(`\n[Server] Received ${signal}. Starting graceful shutdown...`);
 
   if (server) {
+    const io = getSocketServer();
+    if (io) {
+      io.close();
+    }
     server.close(() => {
-      console.log('[Server] HTTP server closed.');
+      console.log('[Server] HTTP and Socket.IO servers closed.');
     });
   }
 

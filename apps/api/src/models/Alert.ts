@@ -7,7 +7,21 @@ export type AlertStatus =
   | 'UNDER_INVESTIGATION'
   | 'CONFIRMED_TRUE_POSITIVE'
   | 'CLOSED_FALSE_POSITIVE'
+  | 'RESOLVED'
   | 'ESCALATED';
+
+/**
+ * Valid state transition matrix for alert triage workflows.
+ */
+export const VALID_ALERT_TRANSITIONS: Record<AlertStatus, AlertStatus[]> = {
+  NEW: ['ACKNOWLEDGED', 'UNDER_INVESTIGATION', 'CLOSED_FALSE_POSITIVE'],
+  ACKNOWLEDGED: ['UNDER_INVESTIGATION', 'RESOLVED', 'CONFIRMED_TRUE_POSITIVE', 'CLOSED_FALSE_POSITIVE'],
+  UNDER_INVESTIGATION: ['RESOLVED', 'CONFIRMED_TRUE_POSITIVE', 'CLOSED_FALSE_POSITIVE', 'ESCALATED', 'ACKNOWLEDGED'],
+  CONFIRMED_TRUE_POSITIVE: ['RESOLVED', 'ESCALATED', 'UNDER_INVESTIGATION'],
+  RESOLVED: ['UNDER_INVESTIGATION', 'NEW'],
+  CLOSED_FALSE_POSITIVE: ['UNDER_INVESTIGATION', 'NEW'],
+  ESCALATED: ['UNDER_INVESTIGATION', 'RESOLVED'],
+};
 
 export interface ITriggerSummary {
   user_name?: string;
@@ -144,6 +158,7 @@ const AlertSchema = new Schema<IAlert>(
         'UNDER_INVESTIGATION',
         'CONFIRMED_TRUE_POSITIVE',
         'CLOSED_FALSE_POSITIVE',
+        'RESOLVED',
         'ESCALATED',
       ],
       required: true,
@@ -207,6 +222,10 @@ const AlertSchema = new Schema<IAlert>(
 AlertSchema.index({ created_at: -1, status: 1 });
 AlertSchema.index({ severity: 1, status: 1 });
 AlertSchema.index({ suppression_fingerprint: 1, created_at: -1 });
+AlertSchema.index({ 'trigger_summary.hostname': 1, created_at: -1 });
+AlertSchema.index({ 'trigger_summary.user_name': 1, created_at: -1 });
+AlertSchema.index({ rule_id: 1, created_at: -1 });
+AlertSchema.index({ assigned_to: 1, status: 1 });
 
 export const Alert: Model<IAlert> =
   (mongoose.models.Alert as Model<IAlert>) ||
