@@ -1,16 +1,27 @@
 {
-  "venvPath": "services/detection",
-  "venv": ".venv",
   "extraPaths": [
     "services/detection",
-    "services/detection/.venv/Lib/site-packages"
+    "services/detection/.venv/Lib/site-packages",
+    "agents/windows",
+    "agents/windows/.venv/Lib/site-packages"
   ],
   "executionEnvironments": [
     {
       "root": "services/detection",
+      "venvPath": "services/detection",
+      "venv": ".venv",
       "extraPaths": [
         "services/detection",
         "services/detection/.venv/Lib/site-packages"
+      ]
+    },
+    {
+      "root": "agents/windows",
+      "venvPath": "agents/windows",
+      "venv": ".venv",
+      "extraPaths": [
+        "agents/windows",
+        "agents/windows/.venv/Lib/site-packages"
       ]
     }
   ]
