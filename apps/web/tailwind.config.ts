@@ -44,8 +44,26 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: [
+          'Inter',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"Segoe UI"',
+          'Roboto',
+          '"Helvetica Neue"',
+          'Arial',
+          'sans-serif',
+        ],
+        mono: [
+          '"JetBrains Mono"',
+          '"Cascadia Code"',
+          '"Segoe UI Mono"',
+          'Consolas',
+          'Menlo',
+          'Monaco',
+          '"Courier New"',
+          'monospace',
+        ],
       },
       borderRadius: {
         sm: '4px',

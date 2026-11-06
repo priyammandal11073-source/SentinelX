@@ -11,7 +11,8 @@ import random
 import time
 import uuid
 from dataclasses import dataclass
-from typing import Any, Optional
+from pathlib import Path
+from typing import Any, Optional, Union
 
 import requests
 
@@ -59,20 +60,43 @@ class SentinelXClient:
         agent_id: str = "",
         api_key: str = "",
         verify_tls: bool = True,
+        ca_cert_path: str | Path | None = None,
+        allow_insecure_http: bool = False,
         timeout_sec: float = 15.0,
     ) -> None:
         self.gateway_url = gateway_url.rstrip("/")
         self.agent_id = agent_id
         self.api_key = api_key
         self.verify_tls = verify_tls
+        self.ca_cert_path = Path(ca_cert_path) if ca_cert_path else None
+        self.allow_insecure_http = allow_insecure_http
         self.timeout_sec = timeout_sec
         self.session = requests.Session()
+
+        # Validate CA cert path if configured
+        if self.ca_cert_path and not self.ca_cert_path.is_file():
+            raise ValueError(f"Configured CA certificate bundle does not exist: {self.ca_cert_path}")
 
         # Enforce TLS policy
         if self.gateway_url.startswith("http://"):
             parsed_host = self.gateway_url.split("://")[1].split(":")[0].lower()
-            if parsed_host not in ("127.0.0.1", "localhost", "::1"):
-                raise ValueError("Plaintext HTTP is only permitted for local development.")
+            is_loopback = parsed_host in ("127.0.0.1", "localhost", "::1")
+            if not is_loopback and not self.allow_insecure_http:
+                raise ValueError(
+                    f"Plaintext HTTP is only permitted for local development. "
+                    f"Remote endpoint '{self.gateway_url}' requires HTTPS (TLS 1.2+), or explicit opt-in "
+                    f"via 'allow_insecure_http' on isolated private networks."
+                )
+
+    @property
+    def tls_verification(self) -> Union[bool, str]:
+        """
+        Resolves TLS verification argument for requests.
+        Uses the custom CA certificate bundle path if configured, else the boolean flag.
+        """
+        if self.ca_cert_path:
+            return str(self.ca_cert_path)
+        return self.verify_tls
 
     def set_credentials(self, agent_id: str, api_key: str) -> None:
         """Updates client credentials after enrollment or key rotation."""
@@ -93,7 +117,7 @@ class SentinelXClient:
     def check_health(self) -> dict[str, Any]:
         """Queries /api/v1/health to verify connectivity to gateway."""
         url = f"{self.gateway_url}/api/v1/health"
-        resp = self.session.get(url, timeout=self.timeout_sec, verify=self.verify_tls)
+        resp = self.session.get(url, timeout=self.timeout_sec, verify=self.tls_verification)
         resp.raise_for_status()
         return resp.json()
 
@@ -115,7 +139,7 @@ class SentinelXClient:
 
         try:
             resp = self.session.post(
-                url, json=payload, headers=headers, timeout=self.timeout_sec, verify=self.verify_tls
+                url, json=payload, headers=headers, timeout=self.timeout_sec, verify=self.tls_verification
             )
             if resp.status_code == 200:
                 return True
@@ -162,7 +186,7 @@ class SentinelXClient:
         }
 
         resp = self.session.post(
-            url, json=payload, headers=headers, timeout=self.timeout_sec, verify=self.verify_tls
+            url, json=payload, headers=headers, timeout=self.timeout_sec, verify=self.tls_verification
         )
 
         if resp.status_code == 202:
