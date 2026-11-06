@@ -1,21 +1,28 @@
 import React from 'react';
 import { AuthProvider } from './context/AuthContext';
+import { SocketProvider } from './context/SocketContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AppShell } from './components/layout/AppShell';
 import { DashboardPage } from './pages/DashboardPage';
+import { AlertsPage } from './pages/AlertsPage';
 import { ModulePlaceholder } from './pages/ModulePlaceholder';
 
 export const AppContent: React.FC = () => {
   return (
     <ProtectedRoute>
-      <AppShell>
-        {(activeModule) => {
-          if (activeModule === 'dashboard') {
-            return <DashboardPage />;
-          }
-          return <ModulePlaceholder moduleId={activeModule} />;
-        }}
-      </AppShell>
+      <SocketProvider>
+        <AppShell>
+          {(activeModule, onNavigate) => {
+            if (activeModule === 'dashboard') {
+              return <DashboardPage onNavigate={onNavigate} />;
+            }
+            if (activeModule === 'alerts') {
+              return <AlertsPage />;
+            }
+            return <ModulePlaceholder moduleId={activeModule} />;
+          }}
+        </AppShell>
+      </SocketProvider>
     </ProtectedRoute>
   );
 };

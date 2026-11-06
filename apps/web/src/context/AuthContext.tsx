@@ -25,6 +25,7 @@ interface AuthContextType {
   user: User | null;
   role: string | null;
   permissions: Permission[];
+  accessToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
@@ -192,6 +193,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         role: user?.role || null,
         permissions,
+        accessToken,
         isAuthenticated: !!user && !!accessToken,
         isLoading,
         error,

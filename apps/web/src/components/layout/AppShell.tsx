@@ -3,7 +3,7 @@ import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 
 interface AppShellProps {
-  children: (activeModule: string) => React.ReactNode;
+  children: (activeModule: string, onNavigate: (moduleId: string) => void) => React.ReactNode;
 }
 
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
@@ -43,7 +43,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
         {/* Dynamic Main Body Content */}
         <main className="flex-1 overflow-y-auto p-6">
-          {children(activeModule)}
+          {children(activeModule, setActiveModule)}
         </main>
       </div>
     </div>

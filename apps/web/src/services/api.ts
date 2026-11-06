@@ -1,0 +1,165 @@
+import { IAlert, AlertFilterParams, IAnalyst } from '../types/alert';
+import {
+  DashboardMetrics,
+  AlertTrendPoint,
+  AffectedEndpointStat,
+  SecurityActivityItem,
+} from '../types/dashboard';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
+
+export async function getAlerts(
+  authFetch: Fetcher,
+  params: AlertFilterParams = {}
+): Promise<{
+  alerts: IAlert[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}> {
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.status) query.set('status', params.status);
+  if (params.severity) query.set('severity', params.severity);
+  if (params.mitre_technique) query.set('mitre_technique', params.mitre_technique);
+  if (params.hostname) query.set('hostname', params.hostname);
+  if (params.user_name) query.set('user_name', params.user_name);
+  if (params.source_ip) query.set('source_ip', params.source_ip);
+  if (params.assigned_to) query.set('assigned_to', params.assigned_to);
+  if (params.from) query.set('from', params.from);
+  if (params.to) query.set('to', params.to);
+  if (params.sort_by) query.set('sort_by', params.sort_by);
+  if (params.sort_order) query.set('sort_order', params.sort_order);
+  if (params.page) query.set('page', params.page.toString());
+  if (params.limit) query.set('limit', params.limit.toString());
+
+  const res = await authFetch(`${API_BASE}/api/v1/alerts?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch alerts');
+  }
+  const body = await res.json();
+  return {
+    alerts: body.data || [],
+    total: body.pagination?.total || 0,
+    page: body.pagination?.page || 1,
+    limit: body.pagination?.limit || 50,
+    total_pages: body.pagination?.total_pages || 1,
+  };
+}
+
+export async function getAlertDetails(
+  authFetch: Fetcher,
+  alertId: string
+): Promise<{ alert: IAlert; related_alerts: Partial<IAlert>[] }> {
+  const res = await authFetch(`${API_BASE}/api/v1/alerts/${alertId}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch alert details');
+  }
+  const body = await res.json();
+  return {
+    alert: body.data,
+    related_alerts: body.related_alerts || [],
+  };
+}
+
+export async function updateAlertStatus(
+  authFetch: Fetcher,
+  alertId: string,
+  status: string,
+  note?: string
+): Promise<IAlert> {
+  const res = await authFetch(`${API_BASE}/api/v1/alerts/${alertId}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status, note }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update alert status');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function assignAlert(
+  authFetch: Fetcher,
+  alertId: string,
+  analystId?: string | null,
+  note?: string
+): Promise<IAlert> {
+  const res = await authFetch(`${API_BASE}/api/v1/alerts/${alertId}/assign`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ analyst_id: analystId, note }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to assign analyst');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getAnalysts(authFetch: Fetcher): Promise<IAnalyst[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/alerts/analysts`);
+  if (!res.ok) {
+    return [];
+  }
+  const body = await res.json();
+  return body.data || [];
+}
+
+export async function getDashboardMetrics(
+  authFetch: Fetcher,
+  timeWindow: string = '24h'
+): Promise<DashboardMetrics> {
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/metrics?time_window=${timeWindow}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch dashboard metrics');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getAlertTrends(
+  authFetch: Fetcher,
+  timeWindow: string = '24h'
+): Promise<AlertTrendPoint[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/trends?time_window=${timeWindow}`);
+  if (!res.ok) {
+    return [];
+  }
+  const body = await res.json();
+  return body.data || [];
+}
+
+export async function getTopEndpoints(
+  authFetch: Fetcher,
+  limit: number = 5
+): Promise<AffectedEndpointStat[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/top-endpoints?limit=${limit}`);
+  if (!res.ok) {
+    return [];
+  }
+  const body = await res.json();
+  return body.data || [];
+}
+
+export async function getRecentActivity(
+  authFetch: Fetcher,
+  limit: number = 10
+): Promise<SecurityActivityItem[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/recent-activity?limit=${limit}`);
+  if (!res.ok) {
+    return [];
+  }
+  const body = await res.json();
+  return body.data || [];
+}
+
