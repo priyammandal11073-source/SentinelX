@@ -67,6 +67,8 @@ class AgentRuntime:
         self.client = client or SentinelXClient(
             gateway_url=self.config.gateway_url,
             verify_tls=self.config.verify_tls,
+            ca_cert_path=self.config.ca_cert_path,
+            allow_insecure_http=self.config.allow_insecure_http,
         )
 
     def load_credentials_and_configure(self) -> bool:

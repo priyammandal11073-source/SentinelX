@@ -10,7 +10,7 @@ import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 
 def get_default_data_dir() -> Path:
@@ -42,6 +42,8 @@ class AgentConfig:
     max_spool_size_mb: int = 100
     log_level: str = "INFO"
     verify_tls: bool = True
+    ca_cert_path: Optional[Path] = None
+    allow_insecure_http: bool = False
     agent_version: str = "1.0.0"
     channels: list[str] = field(default_factory=lambda: ["Security", "System"])
     included_event_ids: list[int] = field(default_factory=lambda: [4624, 4625, 4688, 7045])
@@ -99,17 +101,32 @@ class AgentConfig:
             val = os.environ["SENTINELX_VERIFY_TLS"].strip().lower()
             cfg.verify_tls = val in ("1", "true", "yes")
 
+        if "SENTINELX_CA_CERT_PATH" in os.environ:
+            cfg.ca_cert_path = Path(os.environ["SENTINELX_CA_CERT_PATH"])
+        elif "SENTINELX_CA_CERT" in os.environ:
+            cfg.ca_cert_path = Path(os.environ["SENTINELX_CA_CERT"])
+
+        if "SENTINELX_ALLOW_INSECURE_HTTP" in os.environ:
+            val = os.environ["SENTINELX_ALLOW_INSECURE_HTTP"].strip().lower()
+            cfg.allow_insecure_http = val in ("1", "true", "yes")
+
         # 3. Ensure data directory exists
         cfg.data_dir.mkdir(parents=True, exist_ok=True)
 
-        # 4. Localhost development TLS policy:
-        # Permit plain HTTP only for loopback / localhost; HTTPS required for remote
+        # 4. Validate CA cert path if configured
+        if cfg.ca_cert_path and not cfg.ca_cert_path.is_file():
+            raise ValueError(f"Configured CA certificate bundle does not exist: {cfg.ca_cert_path}")
+
+        # 5. Localhost development & private network TLS policy:
+        # Permit plain HTTP for loopback / localhost; require HTTPS or explicit opt-in for remote
         if cfg.gateway_url.startswith("http://"):
             parsed_host = cfg.gateway_url.split("://")[1].split(":")[0].lower()
-            if parsed_host not in ("127.0.0.1", "localhost", "::1"):
+            is_loopback = parsed_host in ("127.0.0.1", "localhost", "::1")
+            if not is_loopback and not cfg.allow_insecure_http:
                 raise ValueError(
-                    f"Insecure plain HTTP is permitted only for localhost development. "
-                    f"Remote endpoint {cfg.gateway_url} requires HTTPS (TLS 1.3)."
+                    f"Plaintext HTTP is only permitted for local development. "
+                    f"Remote endpoint '{cfg.gateway_url}' requires HTTPS (TLS 1.3), or explicit opt-in "
+                    f"via 'allow_insecure_http' on isolated private networks."
                 )
 
         return cfg
@@ -133,6 +150,10 @@ class AgentConfig:
             self.log_level = str(data["log_level"]).upper()
         if "verify_tls" in data:
             self.verify_tls = bool(data["verify_tls"])
+        if "ca_cert_path" in data and data["ca_cert_path"]:
+            self.ca_cert_path = Path(data["ca_cert_path"])
+        if "allow_insecure_http" in data:
+            self.allow_insecure_http = bool(data["allow_insecure_http"])
         if "channels" in data and isinstance(data["channels"], list):
             self.channels = [str(c) for c in data["channels"]]
         if "included_event_ids" in data and isinstance(data["included_event_ids"], list):
@@ -151,6 +172,8 @@ class AgentConfig:
             "max_spool_size_mb": self.max_spool_size_mb,
             "log_level": self.log_level,
             "verify_tls": self.verify_tls,
+            "ca_cert_path": str(self.ca_cert_path) if self.ca_cert_path else None,
+            "allow_insecure_http": self.allow_insecure_http,
             "agent_version": self.agent_version,
             "channels": self.channels,
             "included_event_ids": self.included_event_ids,

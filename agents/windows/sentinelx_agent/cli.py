@@ -41,6 +41,10 @@ def cmd_enroll(args: argparse.Namespace) -> int:
 
     config = AgentConfig.load(args.config)
     gateway_url = args.gateway or config.gateway_url
+    ca_cert = getattr(args, "ca_cert", None)
+    ca_cert_path = Path(ca_cert) if isinstance(ca_cert, (str, Path)) and ca_cert else config.ca_cert_path
+    allow_insecure_val = getattr(args, "allow_insecure_http", None)
+    allow_insecure = bool(allow_insecure_val) if isinstance(allow_insecure_val, bool) else config.allow_insecure_http
 
     print(f"[*] Enrolling with SentinelX Ingestion Gateway at {gateway_url}...")
     try:
@@ -49,6 +53,8 @@ def cmd_enroll(args: argparse.Namespace) -> int:
             enrollment_token=token,
             credentials_path=config.credentials_path,
             verify_tls=config.verify_tls,
+            ca_cert_path=ca_cert_path,
+            allow_insecure_http=allow_insecure,
         )
         print(f"[+] Enrollment successful!")
         print(f"    Agent ID: {result['agent_id']}")
@@ -134,9 +140,18 @@ def cmd_test_connection(args: argparse.Namespace) -> int:
     """Handles 'sentinelx-agent test-connection'."""
     config = AgentConfig.load(args.config)
     gateway_url = args.gateway or config.gateway_url
+    ca_cert = getattr(args, "ca_cert", None)
+    ca_cert_path = Path(ca_cert) if isinstance(ca_cert, (str, Path)) and ca_cert else config.ca_cert_path
+    allow_insecure_val = getattr(args, "allow_insecure_http", None)
+    allow_insecure = bool(allow_insecure_val) if isinstance(allow_insecure_val, bool) else config.allow_insecure_http
 
     print(f"[*] Testing network reachability to {gateway_url}...")
-    client = SentinelXClient(gateway_url, verify_tls=config.verify_tls)
+    client = SentinelXClient(
+        gateway_url,
+        verify_tls=config.verify_tls,
+        ca_cert_path=ca_cert_path,
+        allow_insecure_http=allow_insecure,
+    )
 
     try:
         health = client.check_health()
@@ -156,6 +171,12 @@ def main() -> None:
         description="SentinelX Native Windows Endpoint Security Telemetry Agent",
     )
     parser.add_argument("--config", "-c", type=str, help="Path to agent configuration file")
+    parser.add_argument("--ca-cert", type=str, help="Path to custom CA certificate bundle for HTTPS")
+    parser.add_argument(
+        "--allow-insecure-http",
+        action="store_true",
+        help="Explicitly allow plaintext HTTP on isolated private networks (disabled by default)",
+    )
 
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -163,6 +184,12 @@ def main() -> None:
     enroll_parser = subparsers.add_parser("enroll", help="Enroll this endpoint using an administrator token")
     enroll_parser.add_argument("--token", "-t", required=True, help="Single-use enrollment token ('set_*')")
     enroll_parser.add_argument("--gateway", "-g", help="Override SentinelX Gateway URL")
+    enroll_parser.add_argument("--ca-cert", type=str, help="Path to custom CA certificate bundle for HTTPS")
+    enroll_parser.add_argument(
+        "--allow-insecure-http",
+        action="store_true",
+        help="Explicitly allow plaintext HTTP on isolated private networks (disabled by default)",
+    )
 
     # Subcommand: run
     subparsers.add_parser("run", help="Run the agent in foreground / interactive mode")
@@ -173,6 +200,12 @@ def main() -> None:
     # Subcommand: test-connection
     test_parser = subparsers.add_parser("test-connection", help="Test connectivity to SentinelX Ingestion Gateway")
     test_parser.add_argument("--gateway", "-g", help="Override SentinelX Gateway URL to test")
+    test_parser.add_argument("--ca-cert", type=str, help="Path to custom CA certificate bundle for HTTPS")
+    test_parser.add_argument(
+        "--allow-insecure-http",
+        action="store_true",
+        help="Explicitly allow plaintext HTTP on isolated private networks (disabled by default)",
+    )
 
     args = parser.parse_args()
 

@@ -12,7 +12,7 @@ import platform
 import socket
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional, Union
 
 import psutil
 import requests
@@ -93,6 +93,8 @@ def enroll_agent(
     enrollment_token: str,
     credentials_path: Path,
     verify_tls: bool = True,
+    ca_cert_path: str | Path | None = None,
+    allow_insecure_http: bool = False,
     timeout_sec: float = 15.0,
 ) -> dict[str, Any]:
     """
@@ -105,6 +107,23 @@ def enroll_agent(
         raise EnrollmentError("Invalid enrollment token format: must begin with 'set_'")
 
     gateway = gateway_url.rstrip("/")
+
+    # Validate CA certificate path if provided
+    resolved_ca = Path(ca_cert_path) if ca_cert_path else None
+    if resolved_ca and not resolved_ca.is_file():
+        raise EnrollmentError(f"Configured CA certificate bundle does not exist: {resolved_ca}")
+
+    # Enforce TLS policy
+    if gateway.startswith("http://"):
+        parsed_host = gateway.split("://")[1].split(":")[0].lower()
+        is_loopback = parsed_host in ("127.0.0.1", "localhost", "::1")
+        if not is_loopback and not allow_insecure_http:
+            raise EnrollmentError(
+                f"Plaintext HTTP is only permitted for local development. "
+                f"Remote endpoint '{gateway}' requires HTTPS (TLS 1.3), or explicit opt-in "
+                f"via 'allow_insecure_http' on isolated private networks."
+            )
+
     url = f"{gateway}/api/v1/agents/register"
 
     host_info = collect_host_inventory()
@@ -113,12 +132,14 @@ def enroll_agent(
         **host_info,
     }
 
+    tls_verify: Union[bool, str] = str(resolved_ca) if resolved_ca else verify_tls
+
     try:
         resp = requests.post(
             url,
             json=payload,
             timeout=timeout_sec,
-            verify=verify_tls,
+            verify=tls_verify,
             headers={"Content-Type": "application/json", "User-Agent": "SentinelX-Windows-Agent/1.0.0"},
         )
     except requests.RequestException as e:
