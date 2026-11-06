@@ -184,3 +184,4 @@ export function useAccessibleMotion() {
 1. **Frame Budget:** All table scrolling, drawer slide-ins, and alert arrival transitions must sustain **60 FPS** (16.6ms frame budget) on standard integrated GPUs.
 2. **Virtualization Isolation:** Animations must never execute on off-screen virtualized table rows.
 3. **No Layout Shifts (CLS = 0):** Drawers slide in as fixed overlays; modals mount in portals; badges use fixed height dimensions to guarantee zero Cumulative Layout Shift during telemetry updates.
+

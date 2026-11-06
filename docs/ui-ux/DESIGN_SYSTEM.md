@@ -170,3 +170,4 @@ To maintain a technical, utilitarian aesthetic, border radii are kept restrained
 | `lg` | 1024px | Standard Laptops | Full 240px sidebar; split-pane event inspection drawer. |
 | `xl` | 1280px | Enterprise Monitors | Multi-column dashboard; persistent event timeline + filter bar. |
 | `2xl` | 1536px | Ultra-wide SOC Displays | Maximum density; simultaneous Event Explorer + Incident Timeline. |
+
