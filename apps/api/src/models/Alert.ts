@@ -200,7 +200,9 @@ const AlertSchema = new Schema<IAlert>(
     },
     incident_id: {
       type: Schema.Types.ObjectId,
+      ref: 'Incident',
       default: undefined,
+      index: true,
     },
     triage_history: {
       type: [TriageEntrySchema],

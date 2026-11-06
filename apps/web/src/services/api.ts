@@ -1,4 +1,5 @@
 import { IAlert, AlertFilterParams, IAnalyst } from '../types/alert';
+import { IIncident, IncidentFilterParams } from '../types/incident';
 import {
   DashboardMetrics,
   AlertTrendPoint,
@@ -161,5 +162,195 @@ export async function getRecentActivity(
   }
   const body = await res.json();
   return body.data || [];
+}
+
+// ----------------------------------------------------
+// Incident Management & Investigation APIs (Stage 7)
+// ----------------------------------------------------
+
+export async function getIncidents(
+  authFetch: Fetcher,
+  params: IncidentFilterParams = {}
+): Promise<{
+  incidents: IIncident[];
+  pagination: { total: number; page: number; limit: number; total_pages: number };
+}> {
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.severity) query.set('severity', params.severity);
+  if (params.priority) query.set('priority', params.priority);
+  if (params.status) query.set('status', params.status);
+  if (params.classification) query.set('classification', params.classification);
+  if (params.assigned_to) query.set('assigned_to', params.assigned_to);
+  if (params.from) query.set('from', params.from);
+  if (params.to) query.set('to', params.to);
+  if (params.sort_by) query.set('sort_by', params.sort_by);
+  if (params.sort_order) query.set('sort_order', params.sort_order);
+  if (params.page) query.set('page', params.page.toString());
+  if (params.limit) query.set('limit', params.limit.toString());
+
+  const res = await authFetch(`${API_BASE}/api/v1/incidents?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch incidents');
+  }
+  const body = await res.json();
+  return {
+    incidents: body.data || [],
+    pagination: body.pagination || { total: 0, page: 1, limit: 25, total_pages: 1 },
+  };
+}
+
+export async function getIncidentDetails(
+  authFetch: Fetcher,
+  id: string
+): Promise<{ incident: IIncident; alerts: IAlert[] }> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch incident details');
+  }
+  const body = await res.json();
+  return {
+    incident: body.data,
+    alerts: body.alerts || [],
+  };
+}
+
+export async function createIncident(
+  authFetch: Fetcher,
+  data: {
+    title: string;
+    description: string;
+    severity?: string;
+    priority?: string;
+    classification?: string;
+    assigned_to?: string | null;
+    alert_ids?: string[];
+  }
+): Promise<IIncident> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to create incident');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updateIncidentStatus(
+  authFetch: Fetcher,
+  id: string,
+  status: string,
+  note?: string
+): Promise<IIncident> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status, note }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update incident status');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function assignIncident(
+  authFetch: Fetcher,
+  id: string,
+  analystId?: string | null,
+  note?: string
+): Promise<IIncident> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/assign`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ analyst_id: analystId, note }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to assign incident');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function addAlertsToIncident(
+  authFetch: Fetcher,
+  id: string,
+  alertIds: string[]
+): Promise<IIncident> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/alerts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ alert_ids: alertIds }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to associate alerts with incident');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function removeAlertFromIncident(
+  authFetch: Fetcher,
+  id: string,
+  alertId: string
+): Promise<IIncident> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/alerts/${alertId}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to remove alert from incident');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function addIncidentComment(
+  authFetch: Fetcher,
+  id: string,
+  content: string
+): Promise<IIncident> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/comments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to add comment');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updateIncidentDetails(
+  authFetch: Fetcher,
+  id: string,
+  updates: {
+    classification?: string;
+    priority?: string;
+    containment_notes?: string;
+  }
+): Promise<IIncident> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/details`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update incident details');
+  }
+  const body = await res.json();
+  return body.data;
 }
 

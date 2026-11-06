@@ -9,6 +9,10 @@ interface SocketContextType {
   onAlertStatus: (handler: (data: any) => void) => () => void;
   onMetricsUpdate: (handler: (data: any) => void) => () => void;
   onEndpointStatus: (handler: (data: any) => void) => () => void;
+  onIncidentNew: (handler: (data: any) => void) => () => void;
+  onIncidentStatus: (handler: (data: any) => void) => () => void;
+  onIncidentAssignment: (handler: (data: any) => void) => () => void;
+  onIncidentUpdated: (handler: (data: any) => void) => () => void;
 }
 
 const SocketContext = createContext<SocketContextType | undefined>(undefined);
@@ -96,6 +100,42 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, []);
 
+  const onIncidentNew = useCallback((handler: (data: any) => void) => {
+    const s = socketRef.current;
+    if (!s) return () => {};
+    s.on('incident:new', (payload) => handler(payload.data || payload));
+    return () => {
+      s.off('incident:new');
+    };
+  }, []);
+
+  const onIncidentStatus = useCallback((handler: (data: any) => void) => {
+    const s = socketRef.current;
+    if (!s) return () => {};
+    s.on('incident:status', (payload) => handler(payload.data || payload));
+    return () => {
+      s.off('incident:status');
+    };
+  }, []);
+
+  const onIncidentAssignment = useCallback((handler: (data: any) => void) => {
+    const s = socketRef.current;
+    if (!s) return () => {};
+    s.on('incident:assignment', (payload) => handler(payload.data || payload));
+    return () => {
+      s.off('incident:assignment');
+    };
+  }, []);
+
+  const onIncidentUpdated = useCallback((handler: (data: any) => void) => {
+    const s = socketRef.current;
+    if (!s) return () => {};
+    s.on('incident:updated', (payload) => handler(payload.data || payload));
+    return () => {
+      s.off('incident:updated');
+    };
+  }, []);
+
   return (
     <SocketContext.Provider
       value={{
@@ -105,6 +145,10 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         onAlertStatus,
         onMetricsUpdate,
         onEndpointStatus,
+        onIncidentNew,
+        onIncidentStatus,
+        onIncidentAssignment,
+        onIncidentUpdated,
       }}
     >
       {children}

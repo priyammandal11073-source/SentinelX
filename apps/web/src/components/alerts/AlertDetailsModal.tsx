@@ -16,10 +16,12 @@ import {
   XCircle,
   RotateCcw,
   UserCheck,
+  ShieldAlert,
 } from 'lucide-react';
 import { IAlert, IAnalyst } from '../../types/alert';
 import { SeverityBadge } from './SeverityBadge';
 import { StatusBadge } from './StatusBadge';
+import { CreateIncidentModal } from '../incidents/CreateIncidentModal';
 import { getAlertDetails, updateAlertStatus, assignAlert, getAnalysts } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { cn } from '../../lib/utils';
@@ -54,6 +56,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
   const [actionNote, setActionNote] = useState<string>('');
   const [isSubmittingAction, setIsSubmittingAction] = useState<boolean>(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [showCreateIncident, setShowCreateIncident] = useState<boolean>(false);
 
   // Load details
   useEffect(() => {
@@ -273,6 +276,15 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                       Reopen Alert
                     </button>
                   )}
+
+                  {/* Escalate to Incident */}
+                  <button
+                    onClick={() => setShowCreateIncident(true)}
+                    className="flex items-center gap-1.5 rounded-md border border-severity-critical/40 bg-severity-critical/10 px-3 py-1 text-xs font-medium text-severity-critical hover:bg-severity-critical/20 transition-colors"
+                  >
+                    <ShieldAlert className="h-3.5 w-3.5" />
+                    Escalate to Incident
+                  </button>
                 </div>
 
                 {/* Analyst Assignment Dropdown */}
@@ -614,6 +626,19 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
           </>
         )}
       </div>
+
+      {showCreateIncident && alert && (
+        <CreateIncidentModal
+          onClose={() => setShowCreateIncident(false)}
+          initialAlertIds={[alert.alert_id]}
+          initialTitle={alert.title}
+          initialSeverity={alert.severity as any}
+          onSuccess={(_created) => {
+            setShowCreateIncident(false);
+            window.alert('Incident successfully created and linked to this alert.');
+          }}
+        />
+      )}
     </div>
   );
 };
