@@ -7,6 +7,9 @@ import { requestLogger } from './middleware/requestLogger.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { healthRouter } from './routes/health.js';
 import { authRouter } from './routes/auth.js';
+import { agentRouter } from './routes/agents.js';
+import { eventRouter } from './routes/events.js';
+import { endpointRouter } from './routes/endpoints.js';
 
 const app = express();
 
@@ -18,12 +21,16 @@ app.use(
   })
 );
 app.use(cookieParser(env.COOKIE_SECRET));
-app.use(express.json());
+// 2MB payload ceiling for high-throughput batch ingestion
+app.use(express.json({ limit: '2mb' }));
 app.use(requestLogger);
 
 // API Routes
 app.use('/api/v1/health', healthRouter);
 app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/agents', agentRouter);
+app.use('/api/v1/events', eventRouter);
+app.use('/api/v1/endpoints', endpointRouter);
 
 // Catch-all for undefined routes
 app.use((req: Request, res: Response) => {
@@ -55,6 +62,7 @@ export async function startServer(): Promise<void> {
     console.log(`[Server] SentinelX API server running on port ${env.PORT} in ${env.NODE_ENV} mode`);
     console.log(`[Server] Health endpoint: http://localhost:${env.PORT}/api/v1/health`);
     console.log(`[Server] Auth endpoint: http://localhost:${env.PORT}/api/v1/auth/login`);
+    console.log(`[Server] Ingestion endpoint: http://localhost:${env.PORT}/api/v1/events/ingest`);
   });
 }
 

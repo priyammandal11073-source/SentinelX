@@ -1,8 +1,11 @@
 [tool.pyrefly]
-search-paths = [
+search-path = [
     ".",
-    ".venv/Lib/site-packages"
 ]
+site-packages-path = [
+    ".venv/Lib/site-packages",
+]
+python-interpreter-path = ".venv/Scripts/python.exe"
 
 [tool.pyright]
 include = ["."]
@@ -11,4 +14,3 @@ extraPaths = [
     ".venv/Lib/site-packages"
 ]
 venv = ".venv"
-

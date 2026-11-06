@@ -1,13 +1,10 @@
 {
-  "include": [
-    "services/detection"
-  ],
+  "venvPath": "services/detection",
+  "venv": ".venv",
   "extraPaths": [
     "services/detection",
     "services/detection/.venv/Lib/site-packages"
   ],
-  "venvPath": "services/detection",
-  "venv": ".venv",
   "executionEnvironments": [
     {
       "root": "services/detection",
@@ -18,4 +15,3 @@
     }
   ]
 }
-
