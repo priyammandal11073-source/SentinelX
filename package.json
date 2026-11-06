@@ -1,0 +1,19 @@
+{
+  "name": "sentinelx-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SentinelX — Security Operations & Threat Intelligence Platform",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@sentinelx/web",
+    "dev:api": "npm run dev --workspace=@sentinelx/api",
+    "build:web": "npm run build --workspace=@sentinelx/web",
+    "build:api": "npm run build --workspace=@sentinelx/api",
+    "typecheck:web": "npm run typecheck --workspace=@sentinelx/web",
+    "typecheck:api": "npm run typecheck --workspace=@sentinelx/api",
+    "build": "npm run build:web && npm run build:api",
+    "typecheck": "npm run typecheck:web && npm run typecheck:api"
+  }
+}

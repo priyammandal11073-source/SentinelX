@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* --- Light Theme Base --- */
+    --background: 210 40% 98%;          /* #f8fafc (Slate-50) */
+    --foreground: 222 47% 11%;          /* #0f172a (Slate-900) */
+    --surface: 0 0% 100%;               /* #ffffff */
+    --surface-elevated: 210 40% 96%;    /* #f1f5f9 (Slate-100) */
+    --muted: 210 40% 96%;               /* #f1f5f9 (Slate-100) */
+    --muted-foreground: 215 16% 47%;    /* #64748b (Slate-500) */
+    --border: 214 32% 91%;              /* #e2e8f0 (Slate-200) */
+    --input: 214 32% 91%;               /* #e2e8f0 (Slate-200) */
+    --ring: 221 83% 53%;                /* #2563eb (Blue-600) */
+
+    /* --- Brand & Primary Accent --- */
+    --primary: 221 83% 53%;             /* #2563eb */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    /* --- Semantic Severity Tokens --- */
+    --severity-critical: 0 84% 60%;     /* #ef4444 */
+    --severity-high: 25 95% 53%;        /* #f97316 */
+    --severity-medium: 38 92% 50%;      /* #f59e0b */
+    --severity-low: 217 91% 60%;        /* #3b82f6 */
+    --severity-info: 240 5% 65%;        /* #71717a */
+
+    /* --- Operational Status Tokens --- */
+    --status-online: 142 71% 45%;       /* #22c55e */
+    --status-offline: 0 84% 60%;        /* #ef4444 */
+    --status-degraded: 38 92% 50%;      /* #f59e0b */
+  }
+
+  .dark {
+    /* --- Dark Theme Base (Default SOC Center) --- */
+    --background: 240 10% 4%;           /* #09090b (Zinc-950) */
+    --foreground: 0 0% 98%;             /* #fafafa (Zinc-50) */
+    --surface: 240 10% 7%;              /* #121215 (Elevated Zinc) */
+    --surface-elevated: 240 10% 10%;    /* #18181b (Zinc-900) */
+    --muted: 240 4% 16%;                /* #27272a (Zinc-800) */
+    --muted-foreground: 240 5% 65%;     /* #a1a1aa (Zinc-400) */
+    --border: 240 4% 16%;               /* #27272a (Zinc-800) */
+    --input: 240 4% 16%;                /* #27272a (Zinc-800) */
+    --ring: 217 91% 60%;                /* #3b82f6 (Blue-500) */
+
+    /* --- Brand & Primary Accent --- */
+    --primary: 217 91% 60%;             /* #3b82f6 */
+    --primary-foreground: 240 10% 4%;
+    --secondary: 240 4% 16%;
+    --secondary-foreground: 0 0% 98%;
+
+    /* --- Semantic Severity Tokens (Dark Tuned) --- */
+    --severity-critical: 0 84% 60%;     /* #ef4444 */
+    --severity-high: 25 95% 53%;        /* #f97316 */
+    --severity-medium: 38 92% 50%;      /* #f59e0b */
+    --severity-low: 217 91% 60%;        /* #3b82f6 */
+    --severity-info: 240 5% 65%;        /* #a1a1aa */
+
+    /* --- Operational Status Tokens --- */
+    --status-online: 142 71% 45%;       /* #22c55e */
+    --status-offline: 0 84% 60%;        /* #ef4444 */
+    --status-degraded: 38 92% 50%;      /* #f59e0b */
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: "rlig" 1, "calt" 1, "tnum" 1;
+  }
+}
