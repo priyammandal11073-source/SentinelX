@@ -12,3 +12,4 @@ extraPaths = [
 ]
 venvPath = "services/detection"
 venv = ".venv"
+
