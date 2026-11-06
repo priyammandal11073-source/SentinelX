@@ -15,6 +15,8 @@ import { EnrollmentToken } from './EnrollmentToken.js';
 import { LogSource } from './LogSource.js';
 import { SecurityEvent } from './SecurityEvent.js';
 import { SystemSetting } from './SystemSetting.js';
+import { DetectionRule } from './DetectionRule.js';
+import { Alert } from './Alert.js';
 
 // Re-export all models and associated interfaces/types
 export * from './Role.js';
@@ -27,6 +29,8 @@ export * from './EnrollmentToken.js';
 export * from './LogSource.js';
 export * from './SecurityEvent.js';
 export * from './SystemSetting.js';
+export * from './DetectionRule.js';
+export * from './Alert.js';
 
 /**
  * Explicit registry hook to guarantee all models are initialized and registered.
@@ -44,7 +48,8 @@ export function registerAllModels(): void {
     LogSource,
     SecurityEvent,
     SystemSetting,
+    DetectionRule,
+    Alert,
   ];
   return;
 }
-

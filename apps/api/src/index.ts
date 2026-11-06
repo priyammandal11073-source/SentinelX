@@ -11,6 +11,10 @@ import { authRouter } from './routes/auth.js';
 import { agentRouter } from './routes/agents.js';
 import { eventRouter } from './routes/events.js';
 import { endpointRouter } from './routes/endpoints.js';
+import { alertRouter } from './routes/alerts.js';
+import { ruleRouter } from './routes/rules.js';
+import { getActiveRulesInternalHandler } from './controllers/ruleController.js';
+import { requireInternalServiceKey } from './middleware/internalAuth.js';
 
 const app = express();
 
@@ -32,6 +36,11 @@ app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/agents', agentRouter);
 app.use('/api/v1/events', eventRouter);
 app.use('/api/v1/endpoints', endpointRouter);
+app.use('/api/v1/alerts', alertRouter);
+app.use('/api/v1/rules', ruleRouter);
+
+// Inter-service endpoints (Section 3 of API_DESIGN.md)
+app.get('/internal/rules/active', requireInternalServiceKey, getActiveRulesInternalHandler);
 
 // Catch-all for undefined routes
 app.use((req: Request, res: Response) => {
