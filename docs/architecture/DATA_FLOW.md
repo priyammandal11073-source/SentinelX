@@ -64,7 +64,7 @@ flowchart TD
 
 ### Stage 4: Agent Sends the Event Batch to the Ingestion API
 - **Batching Strategy:** The agent flushes events when the buffer reaches **50 events** or when the buffer timer reaches **5 seconds** (whichever occurs first).
-- **Transport:** Outbound HTTPS POST request to `/api/v1/events/ingest`.
+- **Transport:** Outbound REST POST request to `/api/v1/events/ingest` (HTTP over local loopback `http://127.0.0.1:3000` during initial development; mandatory TLS 1.3 / HTTPS for remote network deployments).
 - **Authentication Headers:**
   - `X-SentinelX-Agent-ID: agt_9b1deb4d3b7d459`
   - `X-SentinelX-Agent-Key: agk_sec_e4b10...`

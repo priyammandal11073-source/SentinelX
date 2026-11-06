@@ -144,16 +144,16 @@ SentinelX is partitioned into eight architectural components, each with strictly
   - Subscribe to native Windows Security Event Log channels (Event IDs 4624, 4625, 4688, 4672, 7045).
   - Extract structured fields (Usernames, Command Lines, Source IPs, Logon Types, Parent PIDs).
   - Buffer events in a local SQLite FIFO queue to prevent telemetry loss during network disconnections.
-  - Transmit event batches over HTTPS to the Ingestion API with exponential backoff and jitter.
+  - Transmit event batches over REST (HTTP loopback locally, TLS 1.3 remotely) to the Ingestion API with exponential backoff and jitter.
   - Transmit periodic heartbeats containing host health metrics (CPU %, RAM %, spool depth).
-- **Service Boundary:** Autonomous client process executing on monitored endpoints. Never opens listening ports; initiates outbound HTTPS only.
+- **Service Boundary:** Autonomous client process executing on monitored endpoints. Never opens listening ports; initiates outbound HTTP/HTTPS requests only.
 
 ### 4.6 MongoDB Data Persistence Layer
-- **Runtime:** MongoDB 7.0+ Community Server.
+- **Runtime:** MongoDB 7.0+ Community Server (running locally via Docker Compose `docker-compose.db.yml`).
 - **Core Responsibilities:**
   - Provide high-throughput schema-flexible document storage for events, alerts, incidents, rules, and users.
   - Maintain optimized compound B-tree indexes for sub-second event exploration.
-  - Enforce automated data retention on raw security events via native Time-To-Live (TTL) indexes (14-day default).
+  - Enforce automated data retention on raw security events via native Time-To-Live (TTL) indexes (configurable proposed default of 14 days).
   - Ensure evidentiary integrity by preserving events linked to active incidents.
 - **Service Boundary:** Bound to `127.0.0.1:27017` with authentication enabled. Accessible only by Node.js and Python services.
 
@@ -227,8 +227,8 @@ sequenceDiagram
 |---|---|---|---|
 | **Architecture Paradigm** | **Modular Service-Oriented Monolith** | Microservices, Monolith | Microservices introduce excessive operational overhead (service meshes, distributed tracing) for a solo developer. A single monolith would force detection logic into Node.js where Python's cybersecurity libraries are unavailable. Decoupling into two focused services maximizes developer velocity while preserving clear boundaries. |
 | **Detection Engine Runtime** | **Python 3.11+ / FastAPI** | Pure Node.js, Go | Python is the industry standard for detection engineering, offering seamless integration with Sigma, STIX/TAXII, and regex libraries. Node.js handles I/O while Python handles computational pattern matching. |
-| **Telemetry Storage** | **MongoDB 7.0+** | Elasticsearch, PostgreSQL | Elasticsearch requires 4GB–8GB JVM heap, complex shard management, and high operational maintenance. Relational SQL struggles with polymorphic log schemas. MongoDB provides native JSON document storage, compound B-tree indexes, and automated TTL retention with < 300MB RAM usage. |
-| **Agent-to-Backend Protocol** | **HTTPS REST Batching** | gRPC / Protobuf, WebSockets | HTTPS REST batching is simple, debuggable, firewall-friendly, and stateless. Batching 100 events per request amortizes HTTP overhead without the complexity of persistent bidirectional sockets on endpoints. |
+| **Telemetry Storage** | **MongoDB 7.0+** | Elasticsearch, PostgreSQL | Elasticsearch requires 4GB–8GB JVM heap, complex shard management, and high operational maintenance. Relational SQL struggles with polymorphic log schemas. MongoDB provides native JSON document storage, compound B-tree indexes, and automated TTL retention with a low operational memory footprint (subject to empirical benchmarking under WiredTiger cache configurations). |
+| **Agent-to-Backend Protocol** | **REST API Batching** | gRPC / Protobuf, WebSockets | REST API batching (HTTP loopback locally, TLS 1.3 remotely) is simple, debuggable, firewall-friendly, and stateless. Batching 50-100 events per request amortizes HTTP overhead without the complexity of persistent bidirectional sockets on endpoints. |
 | **Real-Time Push** | **Socket.IO** | Server-Sent Events (SSE), Polling | SSE is strictly unidirectional and lacks native room/namespace clustering and reconnection state management. Socket.IO provides robust WebSocket fallback, room multicasting, and bidirectional heartbeat management. |
 | **Endpoint Agent** | **Custom Python Agent** | Winlogbeat, Wazuh Agent | Third-party agents obscure the ingestion protocol and telemetry pipeline. A custom Python agent using native Win32 APIs showcases systems engineering, local SQLite buffering, and custom cryptographic enrollment handshakes. |
 
