@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { env } from './env.js';
+import '../models/index.js';
 
 let isConnected = false;
 

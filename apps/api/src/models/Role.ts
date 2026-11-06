@@ -71,5 +71,7 @@ const RoleSchema = new Schema<IRole>(
   }
 );
 
-export const Role = mongoose.model<IRole>('Role', RoleSchema);
+export const Role =
+  (mongoose.models.Role as mongoose.Model<IRole>) ||
+  mongoose.model<IRole>('Role', RoleSchema);
 

@@ -123,5 +123,7 @@ const EndpointSchema = new Schema<IEndpoint>(
 // Compound index for asset directory filtering and sorting
 EndpointSchema.index({ last_seen_at: -1, criticality: 1 });
 
-export const Endpoint = mongoose.model<IEndpoint>('Endpoint', EndpointSchema, 'endpoints');
+export const Endpoint =
+  (mongoose.models.Endpoint as mongoose.Model<IEndpoint>) ||
+  mongoose.model<IEndpoint>('Endpoint', EndpointSchema, 'endpoints');
 

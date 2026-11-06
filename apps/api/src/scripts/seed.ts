@@ -112,7 +112,11 @@ export const INITIAL_SETTINGS = [
   },
 ];
 
-export async function runSeed(customAdminPassword?: string): Promise<{ rolesSeeded: number; adminCreated: boolean; settingsSeeded: number }> {
+export async function runSeed(
+  customAdminPassword?: string,
+  customAdminUsername?: string,
+  customAdminEmail?: string
+): Promise<{ rolesSeeded: number; adminCreated: boolean; settingsSeeded: number }> {
   console.log('[Seed] Starting SentinelX database seeding...');
 
   // 1. Seed Roles & Permissions (Idempotent upsert)
@@ -140,8 +144,15 @@ export async function runSeed(customAdminPassword?: string): Promise<{ rolesSeed
     throw new Error('Failed to find or create ADMIN role.');
   }
 
+  const targetUsername =
+    customAdminUsername ||
+    (customAdminPassword ? 'admin' : env.ADMIN_INITIAL_USERNAME);
+  const targetEmail =
+    customAdminEmail ||
+    (customAdminPassword ? 'admin@sentinelx.local' : env.ADMIN_INITIAL_EMAIL);
+
   const existingAdmin = await User.findOne({
-    $or: [{ username: env.ADMIN_INITIAL_USERNAME }, { email: env.ADMIN_INITIAL_EMAIL }, { role_id: adminRole._id }],
+    $or: [{ username: targetUsername }, { email: targetEmail }, { role_id: adminRole._id }],
   });
 
   let adminCreated = false;
@@ -163,8 +174,8 @@ export async function runSeed(customAdminPassword?: string): Promise<{ rolesSeed
     const passwordHash = await hashPassword(adminPassword);
 
     await User.create({
-      username: env.ADMIN_INITIAL_USERNAME,
-      email: env.ADMIN_INITIAL_EMAIL,
+      username: targetUsername,
+      email: targetEmail,
       password_hash: passwordHash,
       role_id: adminRole._id,
       status: 'ACTIVE',
@@ -181,7 +192,7 @@ export async function runSeed(customAdminPassword?: string): Promise<{ rolesSeed
     });
 
     adminCreated = true;
-    console.log(`[Seed] Initial administrator '${env.ADMIN_INITIAL_USERNAME}' (${env.ADMIN_INITIAL_EMAIL}) created successfully.`);
+    console.log(`[Seed] Initial administrator '${targetUsername}' (${targetEmail}) created successfully.`);
   }
 
   // 3. Seed Default System Settings

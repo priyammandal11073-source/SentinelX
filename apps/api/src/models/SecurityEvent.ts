@@ -1,4 +1,6 @@
 import mongoose, { Document, Schema, Types } from 'mongoose';
+import './Agent.js';
+import './Endpoint.js';
 
 export type EventCategory = 'authentication' | 'process' | 'network' | 'privilege' | 'system' | 'file';
 export type EventSeverity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFORMATIONAL';
@@ -181,9 +183,11 @@ SecurityEventSchema.index({ '@timestamp': -1, 'event.code': 1 });
 SecurityEventSchema.index({ '@timestamp': -1, 'host.hostname': 1 });
 SecurityEventSchema.index({ '@timestamp': -1, 'user.name': 1 });
 
-export const SecurityEvent = mongoose.model<ISecurityEvent>(
-  'SecurityEvent',
-  SecurityEventSchema,
-  'security_events'
-);
+export const SecurityEvent =
+  (mongoose.models.SecurityEvent as mongoose.Model<ISecurityEvent>) ||
+  mongoose.model<ISecurityEvent>(
+    'SecurityEvent',
+    SecurityEventSchema,
+    'security_events'
+  );
 

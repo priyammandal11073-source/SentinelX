@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
+import './User.js';
 
 export interface ISystemSetting extends Document {
   _id: Types.ObjectId;
@@ -46,5 +47,7 @@ const SystemSettingSchema = new Schema<ISystemSetting>(
   }
 );
 
-export const SystemSetting = mongoose.model<ISystemSetting>('SystemSetting', SystemSettingSchema);
+export const SystemSetting =
+  (mongoose.models.SystemSetting as mongoose.Model<ISystemSetting>) ||
+  mongoose.model<ISystemSetting>('SystemSetting', SystemSettingSchema);
 

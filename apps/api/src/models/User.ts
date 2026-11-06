@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 import { IRole } from './Role.js';
+import './Role.js'; // Ensure Role model is registered with Mongoose for populate('role_id')
 
 export type UserStatus = 'ACTIVE' | 'SUSPENDED' | 'LOCKED' | 'PENDING_SETUP';
 
@@ -142,5 +143,7 @@ const UserSchema = new Schema<IUser>(
 // Compound index for administrative filtering
 UserSchema.index({ status: 1, role_id: 1 });
 
-export const User = mongoose.model<IUser>('User', UserSchema);
+export const User =
+  (mongoose.models.User as mongoose.Model<IUser>) ||
+  mongoose.model<IUser>('User', UserSchema);
 

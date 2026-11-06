@@ -1,4 +1,6 @@
 import mongoose, { Document, Schema, Types } from 'mongoose';
+import './Endpoint.js';
+import './User.js';
 
 export type AgentStatus = 'ONLINE' | 'OFFLINE' | 'DEGRADED' | 'REVOKED';
 
@@ -139,5 +141,7 @@ const AgentSchema = new Schema<IAgent>(
 // Compound index for offline monitor and health evaluations
 AgentSchema.index({ status: 1, last_heartbeat_at: -1 });
 
-export const Agent = mongoose.model<IAgent>('Agent', AgentSchema, 'agents');
+export const Agent =
+  (mongoose.models.Agent as mongoose.Model<IAgent>) ||
+  mongoose.model<IAgent>('Agent', AgentSchema, 'agents');
 

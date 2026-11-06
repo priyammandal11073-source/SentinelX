@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
+import './User.js';
 
 export interface IAuditActor {
   user_id?: Types.ObjectId | null;
@@ -118,5 +119,7 @@ AuditLogSchema.index({ timestamp: -1, action: 1 });
 AuditLogSchema.index({ 'actor.username': 1, timestamp: -1 });
 AuditLogSchema.index({ 'target_resource.resource_id': 1 });
 
-export const AuditLog = mongoose.model<IAuditLog>('AuditLog', AuditLogSchema);
+export const AuditLog =
+  (mongoose.models.AuditLog as mongoose.Model<IAuditLog>) ||
+  mongoose.model<IAuditLog>('AuditLog', AuditLogSchema);
 
