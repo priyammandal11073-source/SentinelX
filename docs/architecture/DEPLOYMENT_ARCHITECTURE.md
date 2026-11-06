@@ -47,7 +47,7 @@ graph TD
 
         %% Connections
         OS_AUDIT -->|Win32 API Read| AGENT_PROC
-        AGENT_PROC -->|HTTPS / Loopback POST<br/>http://127.0.0.1:3000/api/v1/events/ingest| NODE_PROC
+        AGENT_PROC -->|HTTP / Loopback POST<br/>http://127.0.0.1:3000/api/v1/events/ingest| NODE_PROC
         NODE_PROC -->|TCP Wire Protocol| MONGO_SVC
         NODE_PROC -->|HTTP POST Webhook<br/>http://127.0.0.1:8000/internal/detect/batch| PY_DET_PROC
         PY_DET_PROC -->|HTTP POST Alert<br/>http://127.0.0.1:3000/api/v1/alerts/internal| NODE_PROC
@@ -63,7 +63,7 @@ graph TD
 | **Application & Ingestion API** | `npm run dev` (`tsx`/`nodemon`) | `3000` | `127.0.0.1` | Node.js v20+ LTS TypeScript runtime. |
 | **Detection Service** | `uvicorn app.main:app --reload` | `8000` | `127.0.0.1` | Python 3.11+ virtual environment (`venv`). |
 | **Windows Monitoring Agent**| `python agent.py` | None | Outbound only | Elevated Python process with `SeSecurityPrivilege`. |
-| **MongoDB Database** | Local Windows Service or Docker | `27017` | `127.0.0.1` | MongoDB 7.0+ with local data directory. |
+| **MongoDB Database** | `docker compose -f docker-compose.db.yml up -d` | `27017` | `127.0.0.1` | MongoDB 7.0+ Community in Docker with persistent named volume `sentinelx_mongo_data`. |
 
 ### 2.3 Local Environment Configuration
 All local processes receive their configuration from local `.env` files (excluded from Git):
