@@ -125,3 +125,4 @@ Built with Recharts or lightweight SVG paths:
 - **Implementation:** Powered by Sonner.
 - **Positioning:** Bottom-right viewport (`bottom-4 right-4`).
 - **Variants:** Success (Green icon), Error (Red icon with error code), Warning, and Live Alert toast with one-click "View Alert" button.
+

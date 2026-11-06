@@ -120,3 +120,4 @@ Before releasing any UI view, verify:
 - [x] Slide-out sheets trap focus and return focus on close.
 - [x] System respects `@media (prefers-reduced-motion: reduce)`.
 - [x] Data tables are fully scrollable and legible at 200% browser zoom without breaking layouts.
+

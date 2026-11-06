@@ -189,3 +189,4 @@ The navigation sidebar dynamically filters visible menu items based on the activ
 | **Reports** | `/reports` | Visible | Visible | Visible | Hidden |
 | **Administration** | `/admin/*` | Visible | Hidden | Hidden | Hidden |
 | **Settings** | `/settings` | Visible | Hidden | Hidden | Hidden |
+
