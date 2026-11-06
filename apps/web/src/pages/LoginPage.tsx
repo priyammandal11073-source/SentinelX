@@ -165,26 +165,28 @@ export const LoginPage: React.FC = () => {
             </button>
           </form>
 
-          {/* Demo Credentials Quick-Fill helper */}
-          <div className="mt-6 border-t border-border pt-4 text-left">
-            <span className="text-[11px] font-medium uppercase font-mono tracking-wider text-muted-foreground block mb-2">
-              Default Seed Administrator
-            </span>
-            <div className="flex items-center justify-between rounded-md bg-surface-elevated border border-border p-2.5 text-xs">
-              <div className="font-mono text-[11px] truncate">
-                <span className="text-muted-foreground">User:</span> <span className="text-foreground">admin</span>{' '}
-                <span className="text-muted-foreground ml-2">Pass:</span>{' '}
-                <span className="text-foreground">AdminP@ssw0rd2026!</span>
+          {/* Demo Credentials Quick-Fill helper — strictly gated to development mode only */}
+          {import.meta.env.DEV && (
+            <div className="mt-6 border-t border-border pt-4 text-left">
+              <span className="text-[11px] font-medium uppercase font-mono tracking-wider text-muted-foreground block mb-2">
+                Development Quick-Fill (Dev Mode Only)
+              </span>
+              <div className="flex items-center justify-between rounded-md bg-surface-elevated border border-border p-2.5 text-xs">
+                <div className="font-mono text-[11px] truncate">
+                  <span className="text-muted-foreground">User:</span> <span className="text-foreground">admin</span>{' '}
+                  <span className="text-muted-foreground ml-2">Pass:</span>{' '}
+                  <span className="text-foreground">AdminP@ssw0rd2026!</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleQuickFill('admin', 'AdminP@ssw0rd2026!')}
+                  className="ml-2 shrink-0 rounded px-2 py-1 text-[10px] font-medium bg-muted text-foreground hover:bg-border transition-colors"
+                >
+                  Auto-fill
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('admin', 'AdminP@ssw0rd2026!')}
-                className="ml-2 shrink-0 rounded px-2 py-1 text-[10px] font-medium bg-muted text-foreground hover:bg-border transition-colors"
-              >
-                Auto-fill
-              </button>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Security Footer Notice */}
