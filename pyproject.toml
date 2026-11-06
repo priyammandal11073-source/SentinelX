@@ -1,0 +1,14 @@
+[tool.pyrefly]
+search-paths = [
+    "services/detection",
+    "services/detection/.venv/Lib/site-packages"
+]
+
+[tool.pyright]
+include = ["services/detection"]
+extraPaths = [
+    "services/detection",
+    "services/detection/.venv/Lib/site-packages"
+]
+venvPath = "services/detection"
+venv = ".venv"
