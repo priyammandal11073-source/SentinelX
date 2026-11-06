@@ -1,5 +1,6 @@
 search-path = [
     ".",
+    "../..",
 ]
 
 site-packages-path = [
