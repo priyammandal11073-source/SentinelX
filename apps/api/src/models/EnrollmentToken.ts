@@ -1,4 +1,7 @@
 import mongoose, { Document, Schema, Types } from 'mongoose';
+import './User.js';
+import './Agent.js';
+import './Endpoint.js';
 
 export interface IEnrollmentToken extends Document {
   token_hash: string;
@@ -74,9 +77,11 @@ const EnrollmentTokenSchema = new Schema<IEnrollmentToken>(
 // Compound index for active token lookups
 EnrollmentTokenSchema.index({ is_used: 1, expires_at: 1 });
 
-export const EnrollmentToken = mongoose.model<IEnrollmentToken>(
-  'EnrollmentToken',
-  EnrollmentTokenSchema,
-  'enrollment_tokens'
-);
+export const EnrollmentToken =
+  (mongoose.models.EnrollmentToken as mongoose.Model<IEnrollmentToken>) ||
+  mongoose.model<IEnrollmentToken>(
+    'EnrollmentToken',
+    EnrollmentTokenSchema,
+    'enrollment_tokens'
+  );
 

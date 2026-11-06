@@ -1,8 +1,31 @@
+import path from 'path';
+import fs from 'fs';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
-// Load environment variables from .env
-dotenv.config();
+// Resolve .env path across workspaces, CLI runs, and root execution
+const envCandidates = [
+  path.resolve(process.cwd(), 'apps/api/.env'),
+  path.resolve(process.cwd(), '.env'),
+  path.resolve(__dirname, '../../.env'),
+];
+
+const resolvedEnvPath = envCandidates.find((candidate) => fs.existsSync(candidate));
+
+// Load environment variables from .env (preserve NODE_ENV in test runners)
+if (process.env.NODE_ENV === 'test') {
+  if (resolvedEnvPath) {
+    dotenv.config({ path: resolvedEnvPath });
+  } else {
+    dotenv.config();
+  }
+} else {
+  if (resolvedEnvPath) {
+    dotenv.config({ path: resolvedEnvPath, override: true });
+  } else {
+    dotenv.config({ override: true });
+  }
+}
 
 const envSchema = z.object({
   PORT: z.string().default('3000').transform((val) => parseInt(val, 10)),
@@ -30,7 +53,7 @@ const envSchema = z.object({
   // Admin Seed Credentials
   ADMIN_INITIAL_EMAIL: z.string().email().default('admin@sentinelx.local'),
   ADMIN_INITIAL_USERNAME: z.string().default('admin'),
-  ADMIN_INITIAL_PASSWORD: z.string().min(12).optional(),
+  ADMIN_INITIAL_PASSWORD: z.string().min(8).optional(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

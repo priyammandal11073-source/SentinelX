@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema, Types } from 'mongoose';
+import './Agent.js';
 
 export interface ILogSourceFilterRules {
   included_event_ids: number[];
@@ -100,5 +101,7 @@ const LogSourceSchema = new Schema<ILogSource>(
 // Compound unique index ensuring an agent has only one configuration per channel
 LogSourceSchema.index({ agent_id: 1, channel: 1 }, { unique: true });
 
-export const LogSource = mongoose.model<ILogSource>('LogSource', LogSourceSchema, 'log_sources');
+export const LogSource =
+  (mongoose.models.LogSource as mongoose.Model<ILogSource>) ||
+  mongoose.model<ILogSource>('LogSource', LogSourceSchema, 'log_sources');
 

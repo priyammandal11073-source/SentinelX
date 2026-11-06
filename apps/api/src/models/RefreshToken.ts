@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
+import './User.js';
 
 export interface IRefreshToken extends Document {
   _id: Types.ObjectId;
@@ -60,5 +61,7 @@ const RefreshTokenSchema = new Schema<IRefreshToken>(
 // Compound index for family lookup and bulk revocation
 RefreshTokenSchema.index({ family_id: 1, is_revoked: 1 });
 
-export const RefreshToken = mongoose.model<IRefreshToken>('RefreshToken', RefreshTokenSchema);
+export const RefreshToken =
+  (mongoose.models.RefreshToken as mongoose.Model<IRefreshToken>) ||
+  mongoose.model<IRefreshToken>('RefreshToken', RefreshTokenSchema);
 

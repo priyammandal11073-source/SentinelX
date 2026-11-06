@@ -1,0 +1,50 @@
+/**
+ * SentinelX Centralized Mongoose Models Registry
+ *
+ * Ensures all schemas and models are registered with Mongoose in deterministic order
+ * prior to any querying, cross-schema population, or authentication operations.
+ */
+
+import { Role } from './Role.js';
+import { User } from './User.js';
+import { RefreshToken } from './RefreshToken.js';
+import { AuditLog } from './AuditLog.js';
+import { Endpoint } from './Endpoint.js';
+import { Agent } from './Agent.js';
+import { EnrollmentToken } from './EnrollmentToken.js';
+import { LogSource } from './LogSource.js';
+import { SecurityEvent } from './SecurityEvent.js';
+import { SystemSetting } from './SystemSetting.js';
+
+// Re-export all models and associated interfaces/types
+export * from './Role.js';
+export * from './User.js';
+export * from './RefreshToken.js';
+export * from './AuditLog.js';
+export * from './Endpoint.js';
+export * from './Agent.js';
+export * from './EnrollmentToken.js';
+export * from './LogSource.js';
+export * from './SecurityEvent.js';
+export * from './SystemSetting.js';
+
+/**
+ * Explicit registry hook to guarantee all models are initialized and registered.
+ */
+export function registerAllModels(): void {
+  // Evaluates and ensures all model instances are registered in mongoose.models
+  const _models = [
+    Role,
+    User,
+    RefreshToken,
+    AuditLog,
+    Endpoint,
+    Agent,
+    EnrollmentToken,
+    LogSource,
+    SecurityEvent,
+    SystemSetting,
+  ];
+  return;
+}
+
