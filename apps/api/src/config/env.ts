@@ -33,6 +33,7 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   MONGO_URI: z.string().default('mongodb://127.0.0.1:27017/sentinelx'),
   INTERNAL_SERVICE_KEY: z.string().default('dev_internal_secret_key_change_in_production'),
+  DETECTION_SERVICE_URL: z.string().default('http://127.0.0.1:8000'),
 
   // JWT Configuration
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters').default('sentinelx_access_secret_development_min_32_characters_long!'),

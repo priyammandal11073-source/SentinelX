@@ -5,6 +5,7 @@ import { IAgent } from '../models/Agent.js';
 import { IEndpoint } from '../models/Endpoint.js';
 import { ApiError } from '../utils/errors.js';
 import { recordAudit } from './auditService.js';
+import { env } from '../config/env.js';
 
 // Raw agent ingestion event schema
 const RawEventItemSchema = z.object({
@@ -321,6 +322,29 @@ export async function ingestEventBatch(
   await agent.save();
 
   const processingTimeMs = Date.now() - startTime;
+
+  // Asynchronous non-blocking dispatch to Python Detection Engine (Section 3.1)
+  if (acceptedCount > 0 && env.DETECTION_SERVICE_URL) {
+    try {
+      const detectEndpoint = `${env.DETECTION_SERVICE_URL.replace(/\/$/, '')}/internal/detect/batch`;
+      fetch(detectEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Internal-Service-Key': env.INTERNAL_SERVICE_KEY,
+        },
+        body: JSON.stringify({
+          batch_id: payload.batch_id,
+          event_count: validDocs.length,
+          events: validDocs,
+        }),
+      }).catch(() => {
+        // Non-blocking: Detection engine may be offline or in batch mode
+      });
+    } catch {
+      // Ignore background dispatch failures
+    }
+  }
 
   // Record audit log
   await recordAudit({
