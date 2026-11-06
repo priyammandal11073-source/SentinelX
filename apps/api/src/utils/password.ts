@@ -3,7 +3,7 @@ import { env } from '../config/env.js';
 
 /**
  * Validates password complexity against SentinelX policy:
- * Minimum 12 characters, with at least one uppercase letter, one lowercase letter,
+ * Minimum 8 characters, with at least one uppercase letter, one lowercase letter,
  * one number, and one special character.
  */
 export function validatePasswordStrength(password: string): { isValid: boolean; message?: string } {
@@ -11,8 +11,8 @@ export function validatePasswordStrength(password: string): { isValid: boolean; 
     return { isValid: false, message: 'Password is required' };
   }
 
-  if (password.length < 12) {
-    return { isValid: false, message: 'Password must be at least 12 characters long' };
+  if (password.length < 8) {
+    return { isValid: false, message: 'Password must be at least 8 characters long' };
   }
 
   if (password.length > 128) {

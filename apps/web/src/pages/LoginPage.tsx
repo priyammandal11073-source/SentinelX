@@ -32,13 +32,6 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handleQuickFill = (u: string, p: string) => {
-    setUsername(u);
-    setPassword(p);
-    clearError();
-    setFormValidation(null);
-  };
-
   return (
     <div className="flex min-h-screen w-screen items-center justify-center bg-background px-4 py-12 selection:bg-primary/20 selection:text-primary">
       {/* Background glow subtlety */}
@@ -101,7 +94,7 @@ export const LoginPage: React.FC = () => {
                     setUsername(e.target.value);
                     if (formValidation) setFormValidation(null);
                   }}
-                  placeholder="admin or analyst@sentinelx.local"
+                  placeholder="Username or email address"
                   className="w-full rounded-md border border-border bg-surface-elevated pl-9 pr-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors disabled:opacity-50"
                 />
               </div>
@@ -165,25 +158,15 @@ export const LoginPage: React.FC = () => {
             </button>
           </form>
 
-          {/* Demo Credentials Quick-Fill helper — strictly gated to development mode only */}
+          {/* Development Environment Notice — strictly gated to development mode only */}
           {import.meta.env.DEV && (
             <div className="mt-6 border-t border-border pt-4 text-left">
               <span className="text-[11px] font-medium uppercase font-mono tracking-wider text-muted-foreground block mb-2">
-                Development Quick-Fill (Dev Mode Only)
+                Development Environment Notice
               </span>
-              <div className="flex items-center justify-between rounded-md bg-surface-elevated border border-border p-2.5 text-xs">
-                <div className="font-mono text-[11px] truncate">
-                  <span className="text-muted-foreground">User:</span> <span className="text-foreground">admin</span>{' '}
-                  <span className="text-muted-foreground ml-2">Pass:</span>{' '}
-                  <span className="text-foreground">AdminP@ssw0rd2026!</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleQuickFill('admin', 'AdminP@ssw0rd2026!')}
-                  className="ml-2 shrink-0 rounded px-2 py-1 text-[10px] font-medium bg-muted text-foreground hover:bg-border transition-colors"
-                >
-                  Auto-fill
-                </button>
+              <div className="rounded-md bg-surface-elevated border border-border p-2.5 text-xs text-muted-foreground leading-relaxed">
+                Sign in with the administrator credentials configured in{' '}
+                <code className="text-primary font-mono text-[11px]">apps/api/.env</code>.
               </div>
             </div>
           )}
