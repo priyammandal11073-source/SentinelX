@@ -1,0 +1,29 @@
+services:
+  sentinelx-mongo:
+    image: mongo:7.0-jammy
+    container_name: sentinelx-mongodb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-sentinelx_admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-sentinelx_dev_password_change_me}
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE:-sentinelx}
+    volumes:
+      - sentinelx_mongo_data:/data/db
+    command: [
+      "mongod",
+      "--auth",
+      "--bind_ip", "0.0.0.0",
+      "--wiredTigerCacheSizeGB", "0.5"
+    ]
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand({ ping: 1 }).ok", "--quiet"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  sentinelx_mongo_data:
+    name: sentinelx_mongo_data
