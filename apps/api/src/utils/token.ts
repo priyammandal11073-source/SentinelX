@@ -48,9 +48,36 @@ export function generateRefreshToken(): string {
 }
 
 /**
- * Generates a cryptographic SHA-256 hash of a refresh token for storage.
+ * Generates a cryptographic SHA-256 hash of any token or API key for persistent storage.
  */
 export function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
+/**
+ * Generates a single-use agent enrollment token with the `set_` prefix.
+ */
+export function generateEnrollmentToken(): string {
+  return `set_${crypto.randomBytes(24).toString('hex')}`;
+}
+
+/**
+ * Generates a high-entropy agent API key with the `agk_live_` prefix.
+ */
+export function generateAgentApiKey(): string {
+  return `agk_live_${crypto.randomBytes(16).toString('hex')}`;
+}
+
+/**
+ * Generates a deterministic unique agent public ID with the `agt_` prefix.
+ */
+export function generateAgentId(): string {
+  return `agt_${crypto.randomBytes(8).toString('hex')}`;
+}
+
+/**
+ * Generates an ingestion batch ID with the `bch_` prefix.
+ */
+export function generateBatchId(): string {
+  return `bch_${crypto.randomBytes(8).toString('hex')}`;
+}
