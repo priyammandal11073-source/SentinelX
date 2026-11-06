@@ -1,30 +1,40 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { healthRouter } from './routes/health.js';
+import { authRouter } from './routes/auth.js';
 
 const app = express();
 
 // Global middleware
-app.use(cors({
-  origin: env.CORS_ORIGIN,
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: env.CORS_ORIGIN,
+    credentials: true,
+  })
+);
+app.use(cookieParser(env.COOKIE_SECRET));
 app.use(express.json());
 app.use(requestLogger);
 
 // API Routes
 app.use('/api/v1/health', healthRouter);
+app.use('/api/v1/auth', authRouter);
 
 // Catch-all for undefined routes
 app.use((req: Request, res: Response) => {
   res.status(404).json({
-    status: 'error',
-    message: `Route ${req.method} ${req.originalUrl} not found`,
-    timestamp: new Date().toISOString(),
+    success: false,
+    error: {
+      code: 'ROUTE_NOT_FOUND',
+      message: `Route ${req.method} ${req.originalUrl} not found`,
+      request_id: (req.headers['x-request-id'] as string) || 'unknown',
+      timestamp: new Date().toISOString(),
+    },
   });
 });
 
@@ -34,8 +44,7 @@ app.use(errorHandler);
 // Server instance placeholder
 let server: ReturnType<typeof app.listen> | null = null;
 
-async function startServer(): Promise<void> {
-  // Connect to MongoDB (non-fatal for health endpoint checks in local scaffolding if offline)
+export async function startServer(): Promise<void> {
   try {
     await connectDatabase();
   } catch (err) {
@@ -44,12 +53,13 @@ async function startServer(): Promise<void> {
 
   server = app.listen(env.PORT, () => {
     console.log(`[Server] SentinelX API server running on port ${env.PORT} in ${env.NODE_ENV} mode`);
-    console.log(`[Server] Health endpoint available at http://localhost:${env.PORT}/api/v1/health`);
+    console.log(`[Server] Health endpoint: http://localhost:${env.PORT}/api/v1/health`);
+    console.log(`[Server] Auth endpoint: http://localhost:${env.PORT}/api/v1/auth/login`);
   });
 }
 
 // Graceful shutdown handler
-async function gracefulShutdown(signal: string): Promise<void> {
+export async function gracefulShutdown(signal = 'SIGTERM'): Promise<void> {
   console.log(`\n[Server] Received ${signal}. Starting graceful shutdown...`);
 
   if (server) {
@@ -64,16 +74,17 @@ async function gracefulShutdown(signal: string): Promise<void> {
   } catch (err) {
     console.error('[Server] Error disconnecting database:', err);
   }
-
-  process.exit(0);
 }
 
-process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
-process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+// Start listener only when run directly (not during unit testing)
+if (process.env.NODE_ENV !== 'test') {
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM').then(() => process.exit(0)));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT').then(() => process.exit(0)));
 
-startServer().catch((err) => {
-  console.error('[Server] Fatal startup error:', err);
-  process.exit(1);
-});
+  startServer().catch((err) => {
+    console.error('[Server] Fatal startup error:', err);
+    process.exit(1);
+  });
+}
 
 export { app };
