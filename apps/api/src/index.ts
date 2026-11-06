@@ -15,6 +15,7 @@ import { endpointRouter } from './routes/endpoints.js';
 import { alertRouter } from './routes/alerts.js';
 import { ruleRouter } from './routes/rules.js';
 import { dashboardRouter } from './routes/dashboard.js';
+import { incidentRouter } from './routes/incidents.js';
 import { getActiveRulesInternalHandler } from './controllers/ruleController.js';
 import { requireInternalServiceKey } from './middleware/internalAuth.js';
 import { initSocketServer, getSocketServer } from './services/socketService.js';
@@ -42,6 +43,7 @@ app.use('/api/v1/endpoints', endpointRouter);
 app.use('/api/v1/alerts', alertRouter);
 app.use('/api/v1/rules', ruleRouter);
 app.use('/api/v1/dashboard', dashboardRouter);
+app.use('/api/v1/incidents', incidentRouter);
 
 // Inter-service endpoints (Section 3 of API_DESIGN.md)
 app.get('/internal/rules/active', requireInternalServiceKey, getActiveRulesInternalHandler);

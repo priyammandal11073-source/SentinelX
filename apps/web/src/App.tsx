@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AppShell } from './components/layout/AppShell';
 import { DashboardPage } from './pages/DashboardPage';
 import { AlertsPage } from './pages/AlertsPage';
+import { IncidentsPage } from './pages/IncidentsPage';
 import { ModulePlaceholder } from './pages/ModulePlaceholder';
 
 export const AppContent: React.FC = () => {
@@ -18,6 +19,9 @@ export const AppContent: React.FC = () => {
             }
             if (activeModule === 'alerts') {
               return <AlertsPage />;
+            }
+            if (activeModule === 'incidents') {
+              return <IncidentsPage />;
             }
             return <ModulePlaceholder moduleId={activeModule} />;
           }}

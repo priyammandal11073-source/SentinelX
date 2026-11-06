@@ -57,10 +57,10 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
   });
 
   io.on('connection', (socket: Socket) => {
-    const user = socket.data.user;
     // Auto-join primary broadcast rooms
     socket.join('alerts');
     socket.join('dashboard');
+    socket.join('incidents');
 
     socket.on('disconnect', (_reason) => {
       // Clean disconnect
@@ -123,6 +123,54 @@ export function broadcastEndpointStatus(data: any): void {
     event: 'endpoint:status',
     timestamp: new Date().toISOString(),
     data,
+  });
+}
+
+/**
+ * Broadcasts a newly declared security incident.
+ */
+export function broadcastNewIncident(incident: any): void {
+  if (!io) return;
+  io.to('incidents').to('dashboard').emit('incident:new', {
+    event: 'incident:new',
+    timestamp: new Date().toISOString(),
+    data: incident,
+  });
+}
+
+/**
+ * Broadcasts incident status state changes (OPEN, INVESTIGATING, CONTAINED, RESOLVED, CLOSED).
+ */
+export function broadcastIncidentStatus(data: any): void {
+  if (!io) return;
+  io.to('incidents').to('dashboard').emit('incident:status', {
+    event: 'incident:status',
+    timestamp: new Date().toISOString(),
+    data,
+  });
+}
+
+/**
+ * Broadcasts incident assignment changes.
+ */
+export function broadcastIncidentAssignment(data: any): void {
+  if (!io) return;
+  io.to('incidents').to('dashboard').emit('incident:assignment', {
+    event: 'incident:assignment',
+    timestamp: new Date().toISOString(),
+    data,
+  });
+}
+
+/**
+ * Broadcasts general incident updates (e.g. alert association, comments, containment).
+ */
+export function broadcastIncidentUpdated(incident: any): void {
+  if (!io) return;
+  io.to('incidents').to('dashboard').emit('incident:updated', {
+    event: 'incident:updated',
+    timestamp: new Date().toISOString(),
+    data: incident,
   });
 }
 
