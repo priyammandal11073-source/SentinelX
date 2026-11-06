@@ -1,6 +1,10 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
+
+
+def get_utc_now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 AlertSeverity = Literal['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL']
@@ -35,7 +39,7 @@ class TriageEntry(BaseModel):
     author: str
     action: str
     notes: Optional[str] = None
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=get_utc_now)
 
 
 class AlertModel(BaseModel):
@@ -57,8 +61,8 @@ class AlertModel(BaseModel):
     incident_id: Optional[str] = None
     triage_history: List[TriageEntry] = Field(default_factory=list)
     suppression_fingerprint: str
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=get_utc_now)
+    updated_at: datetime = Field(default_factory=get_utc_now)
 
     model_config = {
         "populate_by_name": True,

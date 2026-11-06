@@ -1,6 +1,10 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
+
+
+def get_utc_now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 EventCategory = Literal['authentication', 'process', 'network', 'privilege', 'system', 'file']
@@ -56,7 +60,7 @@ class SecurityEventModel(BaseModel):
     agent_id: Optional[str] = None
     endpoint_id: Optional[str] = None
     source_record_id: int = 0
-    timestamp: datetime = Field(default_factory=datetime.utcnow, alias="@timestamp")
+    timestamp: datetime = Field(default_factory=get_utc_now, alias="@timestamp")
     ingested_at: Optional[datetime] = None
 
     event: EventClassification

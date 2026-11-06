@@ -1,6 +1,10 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal, Optional, Union
 from pydantic import BaseModel, Field, field_validator
+
+
+def get_utc_now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 RuleSeverity = Literal['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL']
@@ -52,8 +56,8 @@ class DetectionRuleModel(BaseModel):
     suppression_window_sec: int = Field(default=300, ge=0, le=86400)
     author: str = "SentinelX Detection Engineering"
     version: int = 1
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=get_utc_now)
+    updated_at: datetime = Field(default_factory=get_utc_now)
 
     model_config = {
         "populate_by_name": True,
