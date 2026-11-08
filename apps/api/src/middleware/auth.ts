@@ -1,0 +1,126 @@
+import { Request, Response, NextFunction } from 'express';
+import { verifyAccessToken } from '../utils/token.js';
+import { User } from '../models/User.js';
+import { IRole, RoleName, ActionType } from '../models/Role.js';
+import { ApiError } from '../utils/errors.js';
+import '../types/auth.js';
+
+/**
+ * Validates JWT Access Token from the Authorization Bearer header
+ * and attaches the authenticated user and permissions to the Request object.
+ */
+export async function authenticate(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return next(ApiError.unauthorized('Authentication token is required', 'AUTH_REQUIRED'));
+  }
+
+  const token = authHeader.substring(7).trim();
+
+  if (!token) {
+    return next(ApiError.unauthorized('Authentication token is required', 'AUTH_REQUIRED'));
+  }
+
+  try {
+    const decoded = verifyAccessToken(token);
+
+    // Fetch user with role details
+    const user = await User.findById(decoded.sub).populate<{ role_id: IRole }>('role_id');
+
+    if (!user) {
+      return next(ApiError.unauthorized('User account not found', 'AUTH_REQUIRED'));
+    }
+
+    if (user.status !== 'ACTIVE') {
+      return next(
+        ApiError.unauthorized(`User account is ${user.status.toLowerCase()}`, 'ACCOUNT_DISABLED')
+      );
+    }
+
+    const role = user.role_id;
+    if (!role) {
+      return next(ApiError.unauthorized('User role is unassigned or invalid', 'AUTH_REQUIRED'));
+    }
+
+    // Attach strongly-typed user context
+    req.user = {
+      id: user._id.toString(),
+      _id: user._id,
+      username: user.username,
+      email: user.email,
+      role: role.name,
+      status: user.status,
+      permissions: role.permissions || [],
+    };
+
+    next();
+  } catch (err: any) {
+    if (err.name === 'TokenExpiredError') {
+      return next(ApiError.unauthorized('Access token has expired', 'TOKEN_EXPIRED'));
+    }
+    if (err.name === 'JsonWebTokenError') {
+      return next(ApiError.unauthorized('Invalid authentication token', 'AUTH_REQUIRED'));
+    }
+    return next(err);
+  }
+}
+
+/**
+ * Reusable role-based authorization middleware.
+ * Explicitly denies access if the authenticated user's role is not in the allowed list.
+ */
+export function authorizeRoles(...allowedRoles: RoleName[]) {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      return next(ApiError.unauthorized('Authentication required', 'AUTH_REQUIRED'));
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      return next(
+        ApiError.forbidden(
+          `Access forbidden: requires one of the following roles: [${allowedRoles.join(', ')}]`,
+          'FORBIDDEN_INSUFFICIENT_ROLE'
+        )
+      );
+    }
+
+    next();
+  };
+}
+
+/**
+ * Reusable permission-based authorization middleware.
+ * Checks module and action access. Administrators are granted all permissions by design.
+ */
+export function authorizePermission(module: string, action: ActionType) {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      return next(ApiError.unauthorized('Authentication required', 'AUTH_REQUIRED'));
+    }
+
+    // Platform Administrator has universal bypass
+    if (req.user.role === 'ADMIN') {
+      return next();
+    }
+
+    const normalizedModule = module.toLowerCase().trim();
+    const hasPermission = req.user.permissions.some(
+      (perm) =>
+        perm.module.toLowerCase() === normalizedModule &&
+        perm.actions.includes(action)
+    );
+
+    if (!hasPermission) {
+      return next(
+        ApiError.forbidden(
+          `Access forbidden: missing permission ${action} on module '${normalizedModule}'`,
+          'FORBIDDEN_INSUFFICIENT_ROLE'
+        )
+      );
+    }
+
+    next();
+  };
+}
+

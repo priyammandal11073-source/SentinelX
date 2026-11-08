@@ -14,8 +14,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -218,3 +218,37 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node & Frontend
+node_modules/
+.pnp
+.pnp.js
+dist/
+coverage/
+.turbo/
+.vite/
+*.tsbuildinfo
+
+# Environments & Secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Python Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Backups & Local Data
+backups/
+*.archive
+agent_buffer.db
+agent_buffer.db-wal
+agent_buffer.db-shm
+*.enc
+.sentinelx/
+
+

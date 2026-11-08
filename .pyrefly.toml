@@ -1,0 +1,5 @@
+search_paths = [
+    "services/detection",
+    "services/detection/.venv/Lib/site-packages"
+]
+

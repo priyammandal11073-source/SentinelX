@@ -1,0 +1,13 @@
+search-path = [
+    ".",
+    ".venv/Lib/site-packages/win32",
+    ".venv/Lib/site-packages/win32/lib",
+    ".venv/Lib/site-packages/pythonwin",
+    "../..",
+]
+
+site-packages-path = [
+    ".venv/Lib/site-packages",
+]
+
+python-interpreter-path = ".venv/Scripts/python.exe"

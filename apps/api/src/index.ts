@@ -1,0 +1,130 @@
+import { createServer, Server as HttpServer } from 'http';
+import express, { Request, Response } from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { env } from './config/env.js';
+import { connectDatabase, disconnectDatabase } from './config/database.js';
+import './models/index.js';
+import { requestLogger } from './middleware/requestLogger.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { healthRouter } from './routes/health.js';
+import { authRouter } from './routes/auth.js';
+import { agentRouter } from './routes/agents.js';
+import { eventRouter } from './routes/events.js';
+import { endpointRouter } from './routes/endpoints.js';
+import { alertRouter } from './routes/alerts.js';
+import { ruleRouter } from './routes/rules.js';
+import { dashboardRouter } from './routes/dashboard.js';
+import { incidentRouter } from './routes/incidents.js';
+import { getActiveRulesInternalHandler } from './controllers/ruleController.js';
+import { requireInternalServiceKey } from './middleware/internalAuth.js';
+import { initSocketServer, getSocketServer } from './services/socketService.js';
+import { startStaleAgentSweeper, stopStaleAgentSweeper } from './services/agentService.js';
+
+const app = express();
+
+// Global middleware
+app.use(
+  cors({
+    origin: env.CORS_ORIGIN,
+    credentials: true,
+  })
+);
+app.use(cookieParser(env.COOKIE_SECRET));
+// 2MB payload ceiling for high-throughput batch ingestion
+app.use(express.json({ limit: '2mb' }));
+app.use(requestLogger);
+
+// API Routes
+app.use('/api/v1/health', healthRouter);
+app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/agents', agentRouter);
+app.use('/api/v1/events', eventRouter);
+app.use('/api/v1/endpoints', endpointRouter);
+app.use('/api/v1/alerts', alertRouter);
+app.use('/api/v1/rules', ruleRouter);
+app.use('/api/v1/dashboard', dashboardRouter);
+app.use('/api/v1/incidents', incidentRouter);
+
+// Inter-service endpoints (Section 3 of API_DESIGN.md)
+app.get('/internal/rules/active', requireInternalServiceKey, getActiveRulesInternalHandler);
+
+// Catch-all for undefined routes
+app.use((req: Request, res: Response) => {
+  res.status(404).json({
+    success: false,
+    error: {
+      code: 'ROUTE_NOT_FOUND',
+      message: `Route ${req.method} ${req.originalUrl} not found`,
+      request_id: (req.headers['x-request-id'] as string) || 'unknown',
+      timestamp: new Date().toISOString(),
+    },
+  });
+});
+
+// Centralized error handling
+app.use(errorHandler);
+
+// Server instance placeholder
+let server: HttpServer | null = null;
+
+export async function startServer(): Promise<HttpServer> {
+  try {
+    await connectDatabase();
+  } catch (err) {
+    console.warn('[Server] Initial MongoDB connection failed. Continuing startup...');
+  }
+
+  const httpServer = createServer(app);
+  initSocketServer(httpServer);
+
+  server = httpServer.listen(env.PORT, () => {
+    console.log(`[Server] SentinelX API server running on port ${env.PORT} in ${env.NODE_ENV} mode`);
+    console.log(`[Server] Health endpoint: http://localhost:${env.PORT}/api/v1/health`);
+    console.log(`[Server] Auth endpoint: http://localhost:${env.PORT}/api/v1/auth/login`);
+    console.log(`[Server] Ingestion endpoint: http://localhost:${env.PORT}/api/v1/events/ingest`);
+    console.log(`[Server] Dashboard endpoint: http://localhost:${env.PORT}/api/v1/dashboard/metrics`);
+    console.log(`[Server] Socket.IO server mounted on port ${env.PORT}`);
+
+    startStaleAgentSweeper();
+  });
+
+  return server;
+}
+
+// Graceful shutdown handler
+export async function gracefulShutdown(signal = 'SIGTERM'): Promise<void> {
+  console.log(`\n[Server] Received ${signal}. Starting graceful shutdown...`);
+
+  stopStaleAgentSweeper();
+
+  if (server) {
+    const io = getSocketServer();
+    if (io) {
+      io.close();
+    }
+    server.close(() => {
+      console.log('[Server] HTTP and Socket.IO servers closed.');
+    });
+  }
+
+  try {
+    await disconnectDatabase();
+    console.log('[Server] Database disconnected cleanly.');
+  } catch (err) {
+    console.error('[Server] Error disconnecting database:', err);
+  }
+}
+
+// Start listener only when run directly (not during unit testing)
+if (process.env.NODE_ENV !== 'test') {
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM').then(() => process.exit(0)));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT').then(() => process.exit(0)));
+
+  startServer().catch((err) => {
+    console.error('[Server] Fatal startup error:', err);
+    process.exit(1);
+  });
+}
+
+export { app };

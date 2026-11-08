@@ -1,0 +1,15 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/agents/windows/.venv/Scripts/python.exe",
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/services/detection",
+    "${workspaceFolder}/services/detection/.venv/Lib/site-packages",
+    "${workspaceFolder}/agents/windows",
+    "${workspaceFolder}/agents/windows/.venv/Lib/site-packages"
+  ],
+  "python.autoComplete.extraPaths": [
+    "${workspaceFolder}/services/detection",
+    "${workspaceFolder}/services/detection/.venv/Lib/site-packages",
+    "${workspaceFolder}/agents/windows",
+    "${workspaceFolder}/agents/windows/.venv/Lib/site-packages"
+  ]
+}

@@ -1,0 +1,17 @@
+# Pyrefly configuration for SentinelX workspace
+project-includes = [
+    "services/detection/**",
+    "agents/windows/**",
+]
+
+search-path = [
+    "services/detection",
+    "agents/windows",
+]
+
+site-packages-path = [
+    "services/detection/.venv/Lib/site-packages",
+    "agents/windows/.venv/Lib/site-packages",
+]
+
+python-interpreter-path = "agents/windows/.venv/Scripts/python.exe"

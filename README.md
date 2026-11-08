@@ -310,39 +310,70 @@ The animation and motion system adheres to guidelines established in [Emil Kowal
 - **Purposeful Restraint:** Motion is applied exclusively to communicate functional state changes (incoming alert arrival, triage drawer slide-ins, status badge transitions).
 - **Reduced Motion Support:** All transitions strictly observe `@media (prefers-reduced-motion: reduce)`.
 
-Complete design specifications are available in [`docs/UI_UX_GUIDELINES.md`](docs/UI_UX_GUIDELINES.md).
+Complete design specifications are available in [`docs/ui-ux/DESIGN_SYSTEM.md`](docs/ui-ux/DESIGN_SYSTEM.md) and [`docs/ui-ux/UI_UX_SPECIFICATION.md`](docs/ui-ux/UI_UX_SPECIFICATION.md).
 
 ---
 
-## 12. Project Status
+## 12. Local Development & Workspace Architecture
 
-- **Current Stage:** Architectural Planning & Requirements Specification (Complete).
-- **Next Stage:** Phase 1 Implementation (Workspace Scaffolding, Core Auth, Ingestion Gateway, Windows 11 Agent).
+SentinelX is organized as a unified monorepo managed via npm workspaces and Python virtual environments:
+
+| Path | Technology | Responsibility | Status |
+|---|---|---|:---:|
+| `apps/web/` | React 18, Vite, TypeScript, Tailwind CSS | SOC Analyst UI, Navigation Shell, Dashboard | **Scaffolded** |
+| `apps/api/` | Node.js, Express, TypeScript, Mongoose | Ingestion Gateway, Management API, Health Probes | **Scaffolded** |
+| `services/detection/` | Python 3.11+, FastAPI, Pydantic | Threat Detection & Correlation Engine | **Scaffolded** |
+| `docker-compose.db.yml` | MongoDB 7.0 Community | Containerized Event Store (WiredTiger 0.5 GB, Auth) | **Configured** |
+| `agents/windows/` | Python 3.11+, pywin32, SQLite | Endpoint Telemetry Collector | *Reserved* |
+
+For complete prerequisites, environment variable templates, and local execution guides, refer to:
+**[`docs/development/LOCAL_SETUP.md`](docs/development/LOCAL_SETUP.md)**
+
+### Quick Verification
+
+```bash
+# Install Node workspace dependencies
+npm install
+
+# Typecheck Web and API packages
+npm run typecheck
+
+# Build Web and API packages
+npm run build
+```
+
+---
+
+## 13. Project Status
+
+- **Current Stage:** Stage 1 — Application Scaffolding & Foundation (Completed).
+- **Next Stage:** Stage 2 — Authentication, Authorization & Event Ingestion Gateway.
 - **Status Dashboard:**
 
 | Module / Milestone | Specification | Implementation |
 |---|:---:|:---:|
 | Project Architecture & SRS | Completed | N/A |
 | Database & API Contracts | Completed | N/A |
-| UI/UX & Motion Guidelines | Completed | N/A |
+| UI/UX Design System | Completed | N/A |
+| Monorepo & Application Scaffolding | Completed | Completed |
 | Core Ingestion & Agent | Completed | Pending |
-| Python Detection Service | Completed | Pending |
-| React SOC Interface & Sockets | Completed | Pending |
+| Python Detection Service | Completed | Scaffolded |
+| React SOC Interface & Shell | Completed | Scaffolded |
 | Threat Intelligence & Incidents | Completed | Pending |
 
 ---
 
-## 13. Contribution and Development Workflow
+## 14. Contribution and Development Workflow
 
 This is currently an independently developed portfolio project. The development workflow strictly follows these rules:
 
 1. **Architecture-First:** All structural changes, API modifications, and schema adjustments must be documented in the [`docs/`](docs/) directory prior to implementation.
 2. **Modular Vertical Slices:** Features are developed one module at a time with end-to-end testing (unit, integration, and simulated attack verification).
-3. **Branching Strategy:** Feature branches branch off `main` and require code review and passing test suites before merging.
+3. **Branching Strategy:** Feature branches branch off `develop` and require passing builds and typechecks before merging.
 
 ---
 
-## 14. License
+## 15. License
 
 **License: Not Yet Selected**  
 All rights are currently reserved. An open-source or source-available license will be selected and applied in a future release prior to public distribution.
