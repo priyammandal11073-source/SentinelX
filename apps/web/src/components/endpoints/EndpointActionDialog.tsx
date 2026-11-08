@@ -85,14 +85,14 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg rounded-lg border border-border bg-card p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4 animate-in fade-in duration-150">
+      <div className="relative w-full max-w-lg glass-floating rounded-2xl border border-black/[0.1] dark:border-white/[0.15] p-6 shadow-glass-floating animate-in fade-in zoom-in-95 duration-200">
         <button
           onClick={() => {
             setRotatedKey(null);
             onClose();
           }}
-          className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
+          className="absolute top-4 right-4 rounded-full p-1.5 text-muted-foreground hover:bg-glass-interactive hover:text-foreground transition-all active:scale-[0.98]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -100,9 +100,11 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
         {/* 1. KEY ROTATION RESULT MODAL */}
         {actionType === 'ROTATE_KEY' && rotatedKey ? (
           <div>
-            <div className="flex items-center gap-3 text-emerald-400 mb-3">
-              <CheckCircle2 className="h-6 w-6" />
-              <h3 className="text-lg font-semibold text-foreground">API Key Rotated Successfully</h3>
+            <div className="flex items-center gap-3 text-emerald-600 dark:text-emerald-400 mb-3">
+              <div className="rounded-xl p-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 shadow-glass-glow-emerald">
+                <CheckCircle2 className="h-6 w-6" />
+              </div>
+              <h3 className="text-base font-semibold text-foreground tracking-tight">API Key Rotated Successfully</h3>
             </div>
 
             <p className="text-xs text-muted-foreground mb-4">
@@ -111,12 +113,12 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
               Update your Windows Agent configuration with this key.
             </p>
 
-            <div className="rounded border border-amber-500/30 bg-amber-500/10 p-3 mb-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-amber-400 mb-1">
+            <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 backdrop-blur-md p-3.5 mb-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-amber-900 dark:text-amber-300 mb-1">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>Security Notice: One-Time Display</span>
               </div>
-              <p className="text-[11px] text-amber-200/90 leading-relaxed">
+              <p className="text-[11px] text-amber-950/90 dark:text-amber-200/90 leading-relaxed">
                 For security compliance, plaintext keys are never stored in SentinelX database. This key
                 will not be visible again once you close this dialog.
               </p>
@@ -129,16 +131,16 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
                   type="text"
                   readOnly
                   value={rotatedKey}
-                  className="flex-1 rounded border border-border bg-surface px-3 py-2 font-mono text-xs text-foreground select-all"
+                  className="glass-input flex-1 rounded-xl px-3 py-2 font-mono text-xs text-foreground select-all"
                 />
                 <button
                   onClick={handleCopyKey}
-                  className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground hover:bg-muted/80 transition"
+                  className="glass-interactive inline-flex items-center gap-1.5 rounded-xl border border-glass-border px-3.5 py-2 text-xs font-medium text-foreground transition-all"
                 >
                   {copiedKey ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
-                      <span className="text-emerald-400">Copied</span>
+                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Copied</span>
                     </>
                   ) : (
                     <>
@@ -153,7 +155,7 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
             <div className="flex justify-end">
               <button
                 onClick={handleDoneKeyRotation}
-                className="rounded bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition"
+                className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90 transition-all shadow-md shadow-primary/30"
               >
                 I have securely saved this key
               </button>
@@ -162,31 +164,31 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
         ) : (
           /* 2. CONFIRMATION MODAL */
           <div>
-            <div className="flex items-center gap-3 mb-3">
+            <div className="flex items-center gap-3 mb-4">
               {actionType === 'TOGGLE_STATUS' && (
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
                     isDisabling
-                      ? 'bg-amber-500/15 text-amber-400'
-                      : 'bg-emerald-500/15 text-emerald-400'
+                      ? 'border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-300'
+                      : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-glass-glow-emerald'
                   }`}
                 >
                   <Power className="h-5 w-5" />
                 </div>
               )}
               {actionType === 'ROTATE_KEY' && (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/15 text-primary shadow-glass-glow-primary">
                   <KeyRound className="h-5 w-5" />
                 </div>
               )}
               {actionType === 'REVOKE' && (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-500/15 text-rose-400">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-600 dark:text-rose-400 shadow-glass-glow-critical">
                   <ShieldBan className="h-5 w-5" />
                 </div>
               )}
 
               <div>
-                <h3 className="text-base font-semibold text-foreground">
+                <h3 className="text-base font-semibold text-foreground tracking-tight">
                   {actionType === 'TOGGLE_STATUS' &&
                     (isDisabling ? 'Disable Endpoint Ingestion' : 'Enable Endpoint Ingestion')}
                   {actionType === 'ROTATE_KEY' && 'Rotate Agent API Key'}
@@ -227,11 +229,11 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
               )}
 
               {actionType === 'REVOKE' && (
-                <div className="rounded border border-rose-500/30 bg-rose-500/10 p-3">
-                  <p className="text-rose-200 font-medium">
+                <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 backdrop-blur-md p-3.5">
+                  <p className="text-rose-600 dark:text-rose-300 font-bold">
                     Warning: This action is permanent and cannot be undone.
                   </p>
-                  <p className="text-rose-300/80 text-[11px] mt-1">
+                  <p className="text-rose-700 dark:text-rose-300 text-[11px] mt-1">
                     The agent credentials will be permanently invalidated. The agent will be immediately
                     disconnected and barred from authenticating or ingesting events. To reconnect this
                     host, a new enrollment token will need to be issued.
@@ -241,17 +243,17 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
             </div>
 
             {errorMessage && (
-              <div className="mb-4 rounded border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+              <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 backdrop-blur-md p-3 text-xs text-rose-600 dark:text-rose-300">
                 {errorMessage}
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-glass-border">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted/80 transition"
+                className="glass-pill px-4 py-1.5 text-xs text-foreground transition-all active:scale-[0.98]"
               >
                 Cancel
               </button>
@@ -259,12 +261,12 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
                 type="button"
                 onClick={handleConfirm}
                 disabled={isSubmitting}
-                className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold text-white transition ${
+                className={`rounded-full inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold text-white transition-all shadow-md active:scale-[0.98] ${
                   actionType === 'REVOKE'
-                    ? 'bg-rose-600 hover:bg-rose-500'
+                    ? 'border border-rose-500/40 bg-rose-600 hover:bg-rose-700 shadow-rose-500/20'
                     : actionType === 'TOGGLE_STATUS' && isDisabling
-                    ? 'bg-amber-600 hover:bg-amber-500'
-                    : 'bg-primary hover:bg-primary/90'
+                    ? 'border border-amber-500/40 bg-amber-600 hover:bg-amber-700 shadow-amber-500/20'
+                    : 'bg-primary hover:bg-primary/90 shadow-primary/30 border border-primary/50'
                 }`}
               >
                 {isSubmitting ? (

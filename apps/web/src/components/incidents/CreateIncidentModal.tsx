@@ -86,36 +86,36 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4 overflow-y-auto animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl rounded-lg border border-border bg-surface p-6 shadow-2xl"
+        className="relative w-full max-w-2xl glass-floating rounded-2xl border border-black/[0.1] dark:border-white/[0.15] p-6 shadow-glass-floating animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="rounded p-1.5 bg-severity-critical/15 text-severity-critical border border-severity-critical/30">
+        <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl p-2 bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 shadow-[0_0_12px_rgba(244,63,94,0.3)]">
               <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-foreground">Declare Security Incident</h2>
-              <p className="text-xs text-muted-foreground">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Declare Security Incident</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-0.5">
                 Escalate correlated detections into an active SOC incident workspace.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded p-1 text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
+            className="rounded-full p-1.5 text-muted-foreground hover:bg-glass-interactive hover:text-foreground transition-all active:scale-[0.98]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {error && (
-          <div className="mt-4 rounded-md border border-severity-high/30 bg-severity-high/10 p-3 text-xs text-severity-high flex items-center gap-2">
+          <div className="mt-4 rounded-xl border border-severity-high/40 bg-severity-high/10 backdrop-blur-md p-3 text-xs text-severity-high flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -133,7 +133,7 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
               placeholder="e.g. Credential Dumping and Lateral Movement across DC01"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-md border border-border bg-surface-elevated px-3 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="glass-input w-full rounded-xl px-3 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
             />
           </div>
 
@@ -148,7 +148,7 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
               placeholder="Describe initial detection observations, impacted assets, and hypothesized threat vector..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-md border border-border bg-surface-elevated px-3 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="glass-input w-full rounded-xl px-3 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 leading-relaxed"
             />
           </div>
 
@@ -159,13 +159,13 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
               <select
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value as IncidentSeverity)}
-                className="w-full rounded-md border border-border bg-surface-elevated px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
+                className="glass-input w-full rounded-xl px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
               >
-                <option value="CRITICAL">CRITICAL</option>
-                <option value="HIGH">HIGH</option>
-                <option value="MEDIUM">MEDIUM</option>
-                <option value="LOW">LOW</option>
-                <option value="INFORMATIONAL">INFORMATIONAL</option>
+                <option value="CRITICAL" className="bg-surface text-foreground">CRITICAL</option>
+                <option value="HIGH" className="bg-surface text-foreground">HIGH</option>
+                <option value="MEDIUM" className="bg-surface text-foreground">MEDIUM</option>
+                <option value="LOW" className="bg-surface text-foreground">LOW</option>
+                <option value="INFORMATIONAL" className="bg-surface text-foreground">INFORMATIONAL</option>
               </select>
             </div>
 
@@ -174,12 +174,12 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as IncidentPriority)}
-                className="w-full rounded-md border border-border bg-surface-elevated px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
+                className="glass-input w-full rounded-xl px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
               >
-                <option value="P1">P1 - Critical (&lt; 15m)</option>
-                <option value="P2">P2 - High (&lt; 1h)</option>
-                <option value="P3">P3 - Moderate (&lt; 4h)</option>
-                <option value="P4">P4 - Low (&lt; 24h)</option>
+                <option value="P1" className="bg-surface text-foreground">P1 - Critical (&lt; 15m)</option>
+                <option value="P2" className="bg-surface text-foreground">P2 - High (&lt; 1h)</option>
+                <option value="P3" className="bg-surface text-foreground">P3 - Moderate (&lt; 4h)</option>
+                <option value="P4" className="bg-surface text-foreground">P4 - Low (&lt; 24h)</option>
               </select>
             </div>
 
@@ -188,12 +188,12 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
               <select
                 value={classification}
                 onChange={(e) => setClassification(e.target.value as IncidentClassification)}
-                className="w-full rounded-md border border-border bg-surface-elevated px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
+                className="glass-input w-full rounded-xl px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
               >
-                <option value="SECURITY_INCIDENT">Security Incident</option>
-                <option value="TRUE_POSITIVE">True Positive</option>
-                <option value="BENIGN_SUSPICIOUS">Benign Suspicious</option>
-                <option value="UNCLASSIFIED">Unclassified</option>
+                <option value="SECURITY_INCIDENT" className="bg-surface text-foreground">Security Incident</option>
+                <option value="TRUE_POSITIVE" className="bg-surface text-foreground">True Positive</option>
+                <option value="BENIGN_SUSPICIOUS" className="bg-surface text-foreground">Benign Suspicious</option>
+                <option value="UNCLASSIFIED" className="bg-surface text-foreground">Unclassified</option>
               </select>
             </div>
           </div>
@@ -204,11 +204,11 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
             <select
               value={assignedTo}
               onChange={(e) => setAssignedTo(e.target.value)}
-              className="w-full rounded-md border border-border bg-surface-elevated px-3 py-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="glass-input w-full rounded-xl px-3 py-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
             >
-              <option value="">Leave Unassigned (Queue)</option>
+              <option value="" className="bg-surface text-foreground">Leave Unassigned (Queue)</option>
               {analysts.map((a) => (
-                <option key={a._id} value={a._id}>
+                <option key={a._id} value={a._id} className="bg-surface text-foreground">
                   {a.username} ({a.profile?.first_name} {a.profile?.last_name || ''})
                 </option>
               ))}
@@ -225,7 +225,7 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
               placeholder="e.g. alt_01, alt_02"
               value={alertIdsInput}
               onChange={(e) => setAlertIdsInput(e.target.value)}
-              className="w-full rounded-md border border-border bg-surface-elevated px-3 py-2 text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="glass-input w-full rounded-xl px-3 py-2 text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
             />
             <p className="mt-1 text-[11px] text-muted-foreground">
               Affected endpoints, compromised accounts, and MITRE tactics will be automatically aggregated.
@@ -233,18 +233,18 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
           </div>
 
           {/* Footer actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-glass-border">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-border bg-surface-elevated px-3 py-1.5 text-xs text-foreground hover:bg-muted transition-colors"
+              className="glass-pill px-4 py-1.5 text-xs text-foreground transition-all active:scale-[0.98]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-1.5 rounded-md bg-severity-critical px-4 py-1.5 text-xs font-semibold text-white hover:bg-severity-critical/90 transition-colors disabled:opacity-50 shadow-sm"
+              className="rounded-full flex items-center gap-1.5 border border-severity-critical/50 bg-severity-critical/20 hover:bg-severity-critical/30 backdrop-blur-md px-4 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-300 transition-all disabled:opacity-50 shadow-glass-glow-critical active:scale-[0.98]"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>{isSubmitting ? 'Declaring...' : 'Declare Incident'}</span>

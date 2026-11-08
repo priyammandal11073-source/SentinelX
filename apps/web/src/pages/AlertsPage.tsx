@@ -10,7 +10,6 @@ import {
   ArrowUpDown,
   CheckCircle2,
   X,
-  Radio,
 } from 'lucide-react';
 import { IAlert, AlertSeverity, AlertStatus, IAnalyst, AlertFilterParams } from '../types/alert';
 import { getAlerts, getAnalysts, updateAlertStatus } from '../services/api';
@@ -216,25 +215,30 @@ export const AlertsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               Detection Alerts Management
             </h1>
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-mono font-medium border',
+                'inline-flex items-center gap-2 rounded-full px-2.5 py-0.5 text-[10px] font-mono font-bold border backdrop-blur-md shadow-sm transition-all',
                 isConnected
-                  ? 'border-status-online/30 bg-status-online/10 text-status-online'
-                  : 'border-status-offline/30 bg-status-offline/10 text-status-offline'
+                  ? 'border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/20 dark:text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.25)]'
+                  : 'border-rose-600/30 bg-rose-500/10 text-rose-700 dark:border-rose-400/40 dark:bg-rose-500/20 dark:text-rose-300'
               )}
             >
-              <Radio className={cn('h-2.5 w-2.5', isConnected && 'animate-pulse')} />
+              <span className="relative flex h-2 w-2 shrink-0">
+                {isConnected && (
+                  <span className="animate-radar absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
+                )}
+                <span className={cn('relative inline-flex rounded-full h-2 w-2', isConnected ? 'bg-emerald-500' : 'bg-rose-500')} />
+              </span>
               {isConnected ? 'Real-time Socket Connected' : 'Polling Sync'}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1">
             Triaged security detections generated from normalized Common Event Schema (CES) endpoint telemetry.
           </p>
         </div>
@@ -243,10 +247,10 @@ export const AlertsPage: React.FC = () => {
           <button
             onClick={() => fetchAlerts()}
             disabled={isLoading}
-            className="flex items-center gap-1.5 rounded-sm border border-border bg-surface-elevated px-3 py-1.5 text-xs text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+            className="glass-pill rounded-full flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-slate-800 dark:text-white font-bold transition-all duration-150 shadow-glass-subtle hover:border-glass-highlight active:scale-[0.98] disabled:opacity-50"
             title="Refresh alerts"
           >
-            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground', isLoading && 'animate-spin')} />
+            <RefreshCw className={cn('h-3.5 w-3.5 text-slate-600 dark:text-slate-300', isLoading && 'animate-spin')} />
             <span>Refresh</span>
           </button>
         </div>
@@ -254,11 +258,11 @@ export const AlertsPage: React.FC = () => {
 
       {/* Real-time Notification Banner for Incoming Alerts */}
       {newAlertNotificationCount > 0 && (
-        <div className="flex items-center justify-between rounded-md border border-primary/40 bg-primary/10 px-4 py-2.5 text-xs text-foreground">
+        <div className="flex items-center justify-between rounded-xl border border-blue-500/40 bg-blue-500/15 backdrop-blur-md px-4 py-2.5 text-xs text-slate-900 dark:text-white shadow-glass-glow-primary">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-primary animate-bounce" />
+            <AlertTriangle className="h-4 w-4 text-blue-600 dark:text-blue-400 animate-bounce" />
             <span>
-              <strong>{newAlertNotificationCount}</strong> new detection alert
+              <strong className="font-bold">{newAlertNotificationCount}</strong> new detection alert
               {newAlertNotificationCount > 1 ? 's' : ''} received.
             </span>
           </div>
@@ -268,7 +272,7 @@ export const AlertsPage: React.FC = () => {
               setPage(1);
               fetchAlerts();
             }}
-            className="rounded bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="rounded-lg bg-blue-600 hover:bg-blue-500 border border-blue-400/40 px-3 py-1 text-[11px] font-bold text-white shadow-sm transition-all duration-150"
           >
             View New Alerts
           </button>
@@ -276,23 +280,23 @@ export const AlertsPage: React.FC = () => {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="rounded-lg border border-border bg-surface p-4 shadow-sm space-y-3">
+      <div className="glass-regular glass-specular rounded-2xl p-4 shadow-glass-regular space-y-3">
         {/* Row 1: Search & Time Window */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           {/* Debounced Search Input */}
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
             <input
               type="text"
               placeholder="Search by title, rule ID, endpoint/hostname, username, or source IP..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full rounded-md border border-border bg-surface-elevated pl-9 pr-8 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="glass-input w-full rounded-xl pl-9 pr-8 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
             />
             {searchInput && (
               <button
                 onClick={() => setSearchInput('')}
-                className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground"
+                className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -300,7 +304,7 @@ export const AlertsPage: React.FC = () => {
           </div>
 
           {/* Time Range Selector */}
-          <div className="flex items-center gap-1 rounded-md border border-border bg-surface-elevated p-1 text-xs">
+          <div className="glass-container rounded-full flex items-center gap-1 p-1 text-xs">
             {(['24h', '7d', '30d', 'ALL'] as const).map((range) => (
               <button
                 key={range}
@@ -309,10 +313,10 @@ export const AlertsPage: React.FC = () => {
                   setPage(1);
                 }}
                 className={cn(
-                  'rounded px-2.5 py-1 text-[11px] font-mono font-medium transition-colors',
+                  'rounded-full px-3 py-1 text-[11px] font-mono font-bold transition-all duration-150 active:scale-[0.98]',
                   timeRange === range
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-blue-600 text-white font-bold shadow-md shadow-blue-500/30 border border-blue-500'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                 )}
               >
                 {range === '24h'
@@ -328,41 +332,43 @@ export const AlertsPage: React.FC = () => {
         </div>
 
         {/* Row 2: Severity Tabs, Status, Assigned Analyst, MITRE Filter */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-border/50">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
           {/* Severity quick filters */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mr-1">
+            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mr-1">
               Severity:
             </span>
-            {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => (
-              <button
-                key={sev}
-                onClick={() => {
-                  setSelectedSeverity(sev);
-                  setPage(1);
-                }}
-                className={cn(
-                  'rounded-sm border px-2 py-0.5 text-[11px] font-mono transition-colors',
-                  selectedSeverity === sev
-                    ? 'border-primary bg-primary/20 text-primary font-semibold'
-                    : 'border-border bg-surface-elevated text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {sev}
-              </button>
-            ))}
+            <div className="glass-container rounded-full flex items-center gap-1 p-1">
+              {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => (
+                <button
+                  key={sev}
+                  onClick={() => {
+                    setSelectedSeverity(sev);
+                    setPage(1);
+                  }}
+                  className={cn(
+                    'rounded-full px-2.5 py-0.5 text-[11px] font-mono font-bold transition-all duration-150 active:scale-[0.98]',
+                    selectedSeverity === sev
+                      ? 'bg-blue-600 text-white font-bold shadow-md shadow-blue-500/30 border border-blue-500'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
+                  )}
+                >
+                  {sev}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Status Dropdown */}
           <div className="flex items-center gap-2">
-            <label className="text-[11px] font-medium text-muted-foreground">Status:</label>
+            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">Status:</label>
             <select
               value={selectedStatus}
               onChange={(e) => {
                 setSelectedStatus(e.target.value as any);
                 setPage(1);
               }}
-              className="rounded-sm border border-border bg-surface-elevated px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="glass-input rounded-xl px-2.5 py-1 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500/40"
             >
               <option value="ALL">All Statuses</option>
               <option value="NEW">New</option>
@@ -377,14 +383,14 @@ export const AlertsPage: React.FC = () => {
 
           {/* Assigned Analyst Dropdown */}
           <div className="flex items-center gap-2">
-            <label className="text-[11px] font-medium text-muted-foreground">Analyst:</label>
+            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">Analyst:</label>
             <select
               value={assignedTo}
               onChange={(e) => {
                 setAssignedTo(e.target.value);
                 setPage(1);
               }}
-              className="rounded-sm border border-border bg-surface-elevated px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary max-w-[150px]"
+              className="glass-input rounded-xl px-2.5 py-1 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500/40 max-w-[150px]"
             >
               <option value="ALL">All Assignees</option>
               <option value="unassigned">Unassigned</option>
@@ -398,7 +404,7 @@ export const AlertsPage: React.FC = () => {
 
           {/* MITRE Technique Filter */}
           <div className="flex items-center gap-2">
-            <label className="text-[11px] font-medium text-muted-foreground">MITRE:</label>
+            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">MITRE:</label>
             <input
               type="text"
               placeholder="e.g. T1003.001"
@@ -407,7 +413,7 @@ export const AlertsPage: React.FC = () => {
                 setMitreFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-28 rounded-sm border border-border bg-surface-elevated px-2 py-1 text-xs text-foreground placeholder:text-muted-foreground font-mono focus:outline-none focus:ring-1 focus:ring-primary"
+              className="glass-input w-28 rounded-xl px-2.5 py-1 text-xs text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 font-mono font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500/40"
             />
           </div>
 
@@ -415,7 +421,7 @@ export const AlertsPage: React.FC = () => {
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground underline underline-offset-2"
+              className="flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-bold"
             >
               <X className="h-3 w-3" />
               Reset Filters
@@ -425,12 +431,12 @@ export const AlertsPage: React.FC = () => {
       </div>
 
       {/* Alerts Table */}
-      <div className="rounded-lg border border-border bg-surface shadow-sm overflow-hidden">
+      <div className="glass-regular glass-specular rounded-2xl shadow-glass-regular overflow-hidden">
         {/* Table Toolbar / Meta */}
-        <div className="flex items-center justify-between border-b border-border bg-surface-elevated/40 px-4 py-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between border-b border-glass-border bg-glass-subtle/50 px-4 py-2.5 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             <span className="font-medium text-foreground">Total Detections:</span>
-            <span className="font-mono">{totalAlerts}</span>
+            <span className="font-mono font-semibold">{totalAlerts}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -441,7 +447,7 @@ export const AlertsPage: React.FC = () => {
                 setLimit(Number(e.target.value));
                 setPage(1);
               }}
-              className="rounded border border-border bg-surface-elevated px-1.5 py-0.5 text-xs text-foreground"
+              className="glass-input rounded-lg px-2 py-0.5 text-xs text-foreground"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
@@ -469,7 +475,7 @@ export const AlertsPage: React.FC = () => {
             <p className="text-xs text-muted-foreground font-mono max-w-md mx-auto">{error}</p>
             <button
               onClick={() => fetchAlerts()}
-              className="rounded bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary/90 transition-colors shadow-sm"
             >
               Retry
             </button>
@@ -502,42 +508,42 @@ export const AlertsPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-border bg-surface-elevated text-muted-foreground font-mono">
+                <tr className="glass-table-header font-mono text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                   <th
                     onClick={() => handleSort('severity')}
-                    className="cursor-pointer px-4 py-2.5 hover:text-foreground select-none"
+                    className="cursor-pointer px-4 py-3 hover:text-slate-900 dark:hover:text-white select-none"
                   >
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <span>Severity</span>
                       <ArrowUpDown className="h-3 w-3" />
                     </div>
                   </th>
-                  <th className="px-4 py-2.5">Alert Details / Rule</th>
-                  <th className="px-4 py-2.5">Affected Asset</th>
-                  <th className="px-4 py-2.5">MITRE ATT&CK</th>
+                  <th className="px-4 py-3">Alert Details / Rule</th>
+                  <th className="px-4 py-3">Affected Asset</th>
+                  <th className="px-4 py-3">MITRE ATT&CK</th>
                   <th
                     onClick={() => handleSort('status')}
-                    className="cursor-pointer px-4 py-2.5 hover:text-foreground select-none"
+                    className="cursor-pointer px-4 py-3 hover:text-slate-900 dark:hover:text-white select-none"
                   >
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <span>Status</span>
                       <ArrowUpDown className="h-3 w-3" />
                     </div>
                   </th>
-                  <th className="px-4 py-2.5">Assignee</th>
+                  <th className="px-4 py-3">Assignee</th>
                   <th
                     onClick={() => handleSort('created_at')}
-                    className="cursor-pointer px-4 py-2.5 hover:text-foreground select-none"
+                    className="cursor-pointer px-4 py-3 hover:text-slate-900 dark:hover:text-white select-none"
                   >
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <span>Triggered At</span>
                       <ArrowUpDown className="h-3 w-3" />
                     </div>
                   </th>
-                  <th className="px-4 py-2.5 text-right">Actions</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y border-border">
+              <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
                 {alerts.map((al) => {
                   const hostname = al.trigger_summary?.hostname || al.endpoint_details?.hostname || 'Unknown Host';
                   const username = al.trigger_summary?.user_name || al.endpoint_details?.user_name || null;
@@ -548,7 +554,7 @@ export const AlertsPage: React.FC = () => {
                     <tr
                       key={al.alert_id}
                       onClick={() => setSelectedAlertId(al.alert_id)}
-                      className="cursor-pointer hover:bg-surface-elevated/60 transition-colors group"
+                      className="glass-table-row cursor-pointer group hover:bg-blue-500/[0.04] dark:hover:bg-blue-500/[0.08] transition-colors"
                     >
                       {/* Severity */}
                       <td className="px-4 py-3 whitespace-nowrap">
@@ -557,24 +563,24 @@ export const AlertsPage: React.FC = () => {
 
                       {/* Title & Rule ID */}
                       <td className="px-4 py-3 max-w-sm">
-                        <div className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                        <div className="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-1">
                           {al.title}
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground font-mono">
-                          <span className="text-primary">{al.rule_id}</span>
+                        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                          <span className="text-blue-600 dark:text-blue-400 font-bold">{al.rule_id}</span>
                           <span>&bull;</span>
-                          <span>Confidence: {al.confidence}%</span>
+                          <span className="font-semibold">Confidence: {al.confidence}%</span>
                         </div>
                       </td>
 
                       {/* Host & User */}
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5 font-mono text-foreground">
-                          <Server className="h-3 w-3 text-muted-foreground" />
+                        <div className="flex items-center gap-1.5 font-mono text-slate-900 dark:text-slate-100 font-bold">
+                          <Server className="h-3 w-3 text-slate-500 dark:text-slate-400" />
                           <span>{hostname}</span>
                         </div>
                         {username && (
-                          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-mono mt-0.5">
+                          <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 font-mono font-semibold mt-0.5">
                             <UserIcon className="h-3 w-3" />
                             <span>{username}</span>
                           </div>
@@ -588,17 +594,17 @@ export const AlertsPage: React.FC = () => {
                             mitreTags.slice(0, 2).map((m, idx) => (
                               <span
                                 key={idx}
-                                className="inline-flex items-center rounded bg-surface-elevated px-1.5 py-0.5 text-[10px] font-mono text-primary border border-border"
+                                className="inline-flex items-center rounded-lg bg-blue-500/10 border border-blue-500/25 dark:border-blue-400/30 px-2 py-0.5 text-[10px] font-mono text-blue-700 dark:text-blue-300 font-bold"
                                 title={m.technique_name || m.tactic}
                               >
                                 {m.technique_id}
                               </span>
                             ))
                           ) : (
-                            <span className="text-muted-foreground text-[11px] font-mono">&mdash;</span>
+                            <span className="text-slate-400 dark:text-slate-600 text-[11px] font-mono">&mdash;</span>
                           )}
                           {mitreTags.length > 2 && (
-                            <span className="text-[10px] text-muted-foreground font-mono">
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono font-bold">
                               +{mitreTags.length - 2}
                             </span>
                           )}
@@ -613,21 +619,21 @@ export const AlertsPage: React.FC = () => {
                       {/* Assignee */}
                       <td className="px-4 py-3 whitespace-nowrap">
                         {assigneeName ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-surface-elevated px-2 py-0.5 text-[11px] font-mono text-foreground border border-border">
-                            <UserIcon className="h-3 w-3 text-primary" />
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-black/[0.03] dark:bg-white/[0.04] px-2 py-0.5 text-[11px] font-mono text-slate-900 dark:text-slate-200 border border-black/[0.06] dark:border-white/[0.08] font-bold">
+                            <UserIcon className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                             {assigneeName}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-muted-foreground italic">Unassigned</span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400 italic font-medium">Unassigned</span>
                         )}
                       </td>
 
                       {/* Timestamp */}
-                      <td className="px-4 py-3 whitespace-nowrap text-muted-foreground font-mono text-[11px]">
-                        <span title={new Date(al.created_at).toLocaleString()}>
+                      <td className="px-4 py-3 whitespace-nowrap text-slate-600 dark:text-slate-400 font-mono text-[11px]">
+                        <span className="font-semibold text-slate-800 dark:text-slate-200" title={new Date(al.created_at).toLocaleString()}>
                           {new Date(al.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                         </span>
-                        <div className="text-[10px] text-muted-foreground/70">
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400">
                           {new Date(al.created_at).toLocaleDateString()}
                         </div>
                       </td>
@@ -639,7 +645,7 @@ export const AlertsPage: React.FC = () => {
                             <button
                               onClick={(e) => handleQuickAcknowledge(e, al)}
                               disabled={quickAcknowledgingId === al.alert_id}
-                              className="rounded border border-border bg-surface-elevated px-2 py-1 text-[11px] text-status-online hover:bg-muted font-medium transition-colors disabled:opacity-50"
+                              className="glass-pill border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-1 text-[11px] text-emerald-700 dark:text-emerald-300 font-bold transition-all shadow-sm active:scale-[0.98] disabled:opacity-50"
                               title="Acknowledge alert"
                             >
                               {quickAcknowledgingId === al.alert_id ? '...' : 'Acknowledge'}
@@ -647,7 +653,7 @@ export const AlertsPage: React.FC = () => {
                           )}
                           <button
                             onClick={() => setSelectedAlertId(al.alert_id)}
-                            className="rounded border border-border bg-surface-elevated px-2.5 py-1 text-[11px] text-foreground hover:bg-muted font-medium transition-colors"
+                            className="glass-pill px-3 py-1 text-[11px] text-slate-900 dark:text-white font-bold transition-all shadow-glass-subtle hover:border-blue-400/50 active:scale-[0.98]"
                           >
                             Investigate
                           </button>
@@ -663,31 +669,31 @@ export const AlertsPage: React.FC = () => {
 
         {/* Pagination Controls */}
         {!isLoading && !error && totalAlerts > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs text-muted-foreground">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-black/[0.08] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.02] px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
             <div>
-              Showing <span className="font-mono text-foreground">{(page - 1) * limit + 1}</span> to{' '}
-              <span className="font-mono text-foreground">{Math.min(page * limit, totalAlerts)}</span> of{' '}
-              <span className="font-mono text-foreground">{totalAlerts}</span> alerts
+              Showing <span className="font-mono text-slate-900 dark:text-white font-bold">{(page - 1) * limit + 1}</span> to{' '}
+              <span className="font-mono text-slate-900 dark:text-white font-bold">{Math.min(page * limit, totalAlerts)}</span> of{' '}
+              <span className="font-mono text-slate-900 dark:text-white font-bold">{totalAlerts}</span> alerts
             </div>
 
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="flex items-center gap-1 rounded border border-border bg-surface-elevated px-2.5 py-1 text-xs text-foreground hover:bg-muted disabled:opacity-40 transition-colors"
+                className="glass-pill rounded-full flex items-center gap-1 px-3 py-1 text-xs text-slate-800 dark:text-white font-bold disabled:opacity-40 transition-all shadow-glass-subtle hover:border-glass-highlight active:scale-[0.98]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Prev</span>
               </button>
 
-              <span className="px-2 font-mono text-xs text-foreground">
+              <span className="px-2 font-mono text-xs text-slate-900 dark:text-white font-bold">
                 Page {page} of {totalPages}
               </span>
 
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="flex items-center gap-1 rounded border border-border bg-surface-elevated px-2.5 py-1 text-xs text-foreground hover:bg-muted disabled:opacity-40 transition-colors"
+                className="glass-pill rounded-full flex items-center gap-1 px-3 py-1 text-xs text-slate-800 dark:text-white font-bold disabled:opacity-40 transition-all shadow-glass-subtle hover:border-glass-highlight active:scale-[0.98]"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />

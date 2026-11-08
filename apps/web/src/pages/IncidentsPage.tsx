@@ -12,7 +12,6 @@ import {
   ArrowUpDown,
   CheckCircle2,
   X,
-  Radio,
   Clock,
   AlertTriangle,
 } from 'lucide-react';
@@ -188,25 +187,30 @@ export const IncidentsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">
-              Incident Management & Investigation
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Incident Management &amp; Investigation
             </h1>
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-mono font-medium border',
+                'inline-flex items-center gap-2 rounded-full px-2.5 py-0.5 text-[10px] font-mono font-bold border backdrop-blur-md shadow-sm transition-all',
                 isConnected
-                  ? 'border-status-online/30 bg-status-online/10 text-status-online'
-                  : 'border-status-offline/30 bg-status-offline/10 text-status-offline'
+                  ? 'border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/20 dark:text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.25)]'
+                  : 'border-rose-600/30 bg-rose-500/10 text-rose-700 dark:border-rose-400/40 dark:bg-rose-500/20 dark:text-rose-300'
               )}
             >
-              <Radio className={cn('h-2.5 w-2.5', isConnected && 'animate-pulse')} />
+              <span className="relative flex h-2 w-2 shrink-0">
+                {isConnected && (
+                  <span className="animate-radar absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
+                )}
+                <span className={cn('relative inline-flex rounded-full h-2 w-2', isConnected ? 'bg-emerald-500' : 'bg-rose-500')} />
+              </span>
               {isConnected ? 'Real-time SOC Sync' : 'Polling Sync'}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1">
             Declare, group, investigate, contain, and remediate multi-stage security incidents.
           </p>
         </div>
@@ -215,16 +219,16 @@ export const IncidentsPage: React.FC = () => {
           <button
             onClick={() => fetchIncidents()}
             disabled={isLoading}
-            className="flex items-center gap-1.5 rounded-sm border border-border bg-surface-elevated px-3 py-1.5 text-xs text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+            className="glass-pill rounded-full flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-slate-800 dark:text-white font-bold transition-all disabled:opacity-50 shadow-glass-subtle hover:border-glass-highlight active:scale-[0.98]"
             title="Refresh incidents"
           >
-            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground', isLoading && 'animate-spin')} />
+            <RefreshCw className={cn('h-3.5 w-3.5 text-slate-600 dark:text-slate-300', isLoading && 'animate-spin')} />
             <span>Refresh</span>
           </button>
 
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-1.5 rounded-sm bg-severity-critical px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-severity-critical/90 transition-colors shadow-sm"
+            className="rounded-full flex items-center gap-1.5 border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 backdrop-blur-md px-4 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 transition-all shadow-[0_0_12px_rgba(244,63,94,0.3)] active:scale-[0.98]"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Declare Incident</span>
@@ -235,58 +239,58 @@ export const IncidentsPage: React.FC = () => {
       {/* Metrics Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Total Incidents */}
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-sm">
+        <div className="glass-regular glass-specular rounded-2xl p-4 shadow-glass-regular hover:shadow-glass-interactive transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Total Incidents
             </span>
-            <div className="rounded p-1 bg-surface-elevated text-primary">
+            <div className="rounded-xl p-2 bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.2)]">
               <ShieldAlert className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold font-mono tracking-tight text-foreground">
+            <span className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white">
               {totalIncidents}
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground font-mono">
+          <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400 font-mono font-semibold">
             All-time SOC incidents declared
           </p>
         </div>
 
         {/* Metric 2: Active P1 / Critical */}
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-sm">
+        <div className="glass-regular glass-specular rounded-2xl p-4 shadow-glass-regular hover:shadow-glass-interactive transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Critical & P1 Incidents
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              Critical &amp; P1 Incidents
             </span>
-            <div className="rounded p-1 bg-surface-elevated text-severity-critical">
+            <div className="rounded-xl p-2 bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400 shadow-[0_0_10px_rgba(244,63,94,0.25)]">
               <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold font-mono tracking-tight text-severity-critical">
+            <span className="text-2xl font-bold font-mono tracking-tight text-rose-600 dark:text-rose-400">
               {activeP1Count}
             </span>
-            <span className="text-xs text-muted-foreground">Active SLA</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Active SLA</span>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground font-mono">
+          <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400 font-mono font-semibold">
             Mandatory response &lt; 15m
           </p>
         </div>
 
         {/* Metric 3: Active Forensics */}
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-sm">
+        <div className="glass-subtle glass-specular rounded-2xl border border-glass-border p-4 shadow-glass-subtle hover:border-glass-border-highlight transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               Under Investigation
             </span>
-            <div className="rounded p-1 bg-surface-elevated text-amber-400">
+            <div className="rounded-xl p-2 bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.2)]">
               <Clock className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold font-mono tracking-tight text-foreground">
+            <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
               {investigatingCount}
             </span>
           </div>
@@ -296,17 +300,17 @@ export const IncidentsPage: React.FC = () => {
         </div>
 
         {/* Metric 4: Contained */}
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-sm">
+        <div className="glass-subtle glass-specular rounded-2xl border border-glass-border p-4 shadow-glass-subtle hover:border-glass-border-highlight transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               Threats Contained
             </span>
-            <div className="rounded p-1 bg-surface-elevated text-purple-400">
+            <div className="rounded-xl p-2 bg-purple-500/15 border border-purple-500/30 text-purple-600 dark:text-purple-400 shadow-[0_0_12px_rgba(168,85,247,0.2)]">
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold font-mono tracking-tight text-foreground">
+            <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
               {containedCount}
             </span>
           </div>
@@ -317,7 +321,7 @@ export const IncidentsPage: React.FC = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="rounded-lg border border-border bg-surface p-4 shadow-sm space-y-3">
+      <div className="glass-regular glass-specular rounded-2xl border border-glass-border p-4 shadow-glass-regular space-y-3">
         {/* Row 1: Search */}
         <div className="relative">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -326,7 +330,7 @@ export const IncidentsPage: React.FC = () => {
             placeholder="Search by incident ID, title, description, affected hostname, user, or linked alert ID..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full rounded-md border border-border bg-surface-elevated pl-9 pr-8 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            className="glass-input w-full rounded-xl pl-9 pr-8 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 font-mono"
           />
           {searchInput && (
             <button
@@ -339,29 +343,31 @@ export const IncidentsPage: React.FC = () => {
         </div>
 
         {/* Row 2: Severity, Priority, Status, Assignee Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-border/50 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-glass-border text-xs">
           {/* Severity quick filters */}
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mr-1">
               Severity:
             </span>
-            {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => (
-              <button
-                key={sev}
-                onClick={() => {
-                  setSelectedSeverity(sev);
-                  setPage(1);
-                }}
-                className={cn(
-                  'rounded-sm border px-2 py-0.5 text-[11px] font-mono transition-colors',
-                  selectedSeverity === sev
-                    ? 'border-primary bg-primary/20 text-primary font-semibold'
-                    : 'border-border bg-surface-elevated text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {sev}
-              </button>
-            ))}
+            <div className="glass-pill inline-flex items-center p-1 rounded-full">
+              {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => (
+                <button
+                  key={sev}
+                  onClick={() => {
+                    setSelectedSeverity(sev);
+                    setPage(1);
+                  }}
+                  className={cn(
+                    'rounded-full px-2.5 py-0.5 text-[11px] font-mono font-bold transition-all active:scale-[0.98]',
+                    selectedSeverity === sev
+                      ? 'bg-primary text-white font-bold shadow-md shadow-primary/30 border border-primary/60'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-glass-interactive'
+                  )}
+                >
+                  {sev}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Priority Filter */}
@@ -373,13 +379,13 @@ export const IncidentsPage: React.FC = () => {
                 setSelectedPriority(e.target.value as any);
                 setPage(1);
               }}
-              className="rounded-sm border border-border bg-surface-elevated px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
+              className="glass-input rounded-xl px-2.5 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
             >
-              <option value="ALL">All Priorities</option>
-              <option value="P1">P1 - Critical</option>
-              <option value="P2">P2 - High</option>
-              <option value="P3">P3 - Moderate</option>
-              <option value="P4">P4 - Low</option>
+              <option value="ALL" className="bg-surface text-foreground">All Priorities</option>
+              <option value="P1" className="bg-surface text-foreground">P1 - Critical</option>
+              <option value="P2" className="bg-surface text-foreground">P2 - High</option>
+              <option value="P3" className="bg-surface text-foreground">P3 - Moderate</option>
+              <option value="P4" className="bg-surface text-foreground">P4 - Low</option>
             </select>
           </div>
 
@@ -392,15 +398,15 @@ export const IncidentsPage: React.FC = () => {
                 setSelectedStatus(e.target.value as any);
                 setPage(1);
               }}
-              className="rounded-sm border border-border bg-surface-elevated px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="glass-input rounded-xl px-2.5 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
             >
-              <option value="ALL">All Statuses</option>
-              <option value="NEW">New</option>
-              <option value="OPEN">Open</option>
-              <option value="INVESTIGATING">Investigating</option>
-              <option value="CONTAINED">Contained</option>
-              <option value="RESOLVED">Resolved</option>
-              <option value="CLOSED">Closed</option>
+              <option value="ALL" className="bg-surface text-foreground">All Statuses</option>
+              <option value="NEW" className="bg-surface text-foreground">New</option>
+              <option value="OPEN" className="bg-surface text-foreground">Open</option>
+              <option value="INVESTIGATING" className="bg-surface text-foreground">Investigating</option>
+              <option value="CONTAINED" className="bg-surface text-foreground">Contained</option>
+              <option value="RESOLVED" className="bg-surface text-foreground">Resolved</option>
+              <option value="CLOSED" className="bg-surface text-foreground">Closed</option>
             </select>
           </div>
 
@@ -413,12 +419,12 @@ export const IncidentsPage: React.FC = () => {
                 setAssignedTo(e.target.value);
                 setPage(1);
               }}
-              className="rounded-sm border border-border bg-surface-elevated px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary max-w-[150px]"
+              className="glass-input rounded-xl px-2.5 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary max-w-[150px]"
             >
-              <option value="ALL">All Assignees</option>
-              <option value="unassigned">Unassigned (Queue)</option>
+              <option value="ALL" className="bg-surface text-foreground">All Assignees</option>
+              <option value="unassigned" className="bg-surface text-foreground">Unassigned (Queue)</option>
               {analysts.map((a) => (
-                <option key={a._id} value={a._id}>
+                <option key={a._id} value={a._id} className="bg-surface text-foreground">
                   {a.username}
                 </option>
               ))}
@@ -429,7 +435,7 @@ export const IncidentsPage: React.FC = () => {
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground underline underline-offset-2"
+              className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground underline underline-offset-2 font-medium"
             >
               <X className="h-3 w-3" />
               Reset Filters
@@ -439,12 +445,12 @@ export const IncidentsPage: React.FC = () => {
       </div>
 
       {/* Incidents Table */}
-      <div className="rounded-lg border border-border bg-surface shadow-sm overflow-hidden">
+      <div className="glass-regular glass-specular rounded-2xl border border-glass-border shadow-glass-regular overflow-hidden">
         {/* Table Toolbar / Meta */}
-        <div className="flex items-center justify-between border-b border-border bg-surface-elevated/40 px-4 py-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between border-b border-glass-border bg-glass-subtle/50 px-4 py-2.5 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             <span className="font-medium text-foreground">Total Incidents:</span>
-            <span className="font-mono">{totalIncidents}</span>
+            <span className="font-mono font-semibold">{totalIncidents}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -455,12 +461,12 @@ export const IncidentsPage: React.FC = () => {
                 setLimit(Number(e.target.value));
                 setPage(1);
               }}
-              className="rounded border border-border bg-surface-elevated px-1.5 py-0.5 text-xs text-foreground"
+              className="glass-input rounded-lg px-2 py-0.5 text-xs text-foreground"
             >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
+              <option value={10} className="bg-surface text-foreground">10</option>
+              <option value={25} className="bg-surface text-foreground">25</option>
+              <option value={50} className="bg-surface text-foreground">50</option>
+              <option value={100} className="bg-surface text-foreground">100</option>
             </select>
           </div>
         </div>
@@ -481,7 +487,7 @@ export const IncidentsPage: React.FC = () => {
             <p className="text-xs text-muted-foreground font-mono max-w-md mx-auto">{error}</p>
             <button
               onClick={() => fetchIncidents()}
-              className="rounded bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+              className="rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary/90 shadow-sm"
             >
               Retry
             </button>
@@ -501,14 +507,14 @@ export const IncidentsPage: React.FC = () => {
             {hasActiveFilters ? (
               <button
                 onClick={handleResetFilters}
-                className="rounded border border-border bg-surface-elevated px-3 py-1.5 text-xs text-foreground hover:bg-muted"
+                className="rounded-xl border border-glass-border bg-glass-subtle px-3 py-1.5 text-xs text-foreground hover:bg-glass-interactive transition-all"
               >
                 Clear all filters
               </button>
             ) : (
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="rounded bg-severity-critical px-3 py-1.5 text-xs font-semibold text-white hover:bg-severity-critical/90"
+                className="rounded-xl bg-severity-critical px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-severity-critical/90 shadow-sm"
               >
                 Declare an Incident
               </button>
@@ -521,7 +527,7 @@ export const IncidentsPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-border bg-surface-elevated text-muted-foreground font-mono">
+                <tr className="glass-table-header text-muted-foreground font-mono">
                   <th
                     onClick={() => handleSort('priority')}
                     className="cursor-pointer px-4 py-2.5 hover:text-foreground select-none"
@@ -565,7 +571,7 @@ export const IncidentsPage: React.FC = () => {
                   <th className="px-4 py-2.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-glass-border">
                 {incidents.map((inc) => {
                   const assigneeName =
                     typeof inc.assigned_to === 'object' && inc.assigned_to
@@ -579,7 +585,7 @@ export const IncidentsPage: React.FC = () => {
                     <tr
                       key={inc.incident_id}
                       onClick={() => setSelectedIncidentId(inc.incident_id)}
-                      className="cursor-pointer hover:bg-surface-elevated/60 transition-colors group"
+                      className="glass-table-row cursor-pointer transition-colors group"
                     >
                       {/* Priority */}
                       <td className="px-4 py-3 whitespace-nowrap">
@@ -605,7 +611,7 @@ export const IncidentsPage: React.FC = () => {
 
                       {/* Linked Alerts */}
                       <td className="px-4 py-3 whitespace-nowrap font-mono text-[11px]">
-                        <span className="inline-flex items-center gap-1 rounded bg-surface-elevated px-2 py-0.5 text-foreground border border-border">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-glass-subtle px-2 py-0.5 text-foreground border border-glass-border">
                           <Layers className="h-3 w-3 text-primary" />
                           <span>{inc.alert_ids.length} alerts</span>
                         </span>
@@ -639,7 +645,7 @@ export const IncidentsPage: React.FC = () => {
                       {/* Assignee */}
                       <td className="px-4 py-3 whitespace-nowrap font-mono text-[11px]">
                         {assigneeName ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-surface-elevated px-2 py-0.5 text-foreground border border-border">
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-glass-subtle px-2 py-0.5 text-foreground border border-glass-border">
                             <UserIcon className="h-3 w-3 text-primary" />
                             {assigneeName}
                           </span>
@@ -653,7 +659,7 @@ export const IncidentsPage: React.FC = () => {
                         <span title={new Date(inc.created_at).toLocaleString()}>
                           {new Date(inc.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
-                        <div className="text-[10px] text-muted-foreground/70">
+                        <div className="text-[10px] text-muted-foreground">
                           {new Date(inc.created_at).toLocaleDateString()}
                         </div>
                       </td>
@@ -665,7 +671,7 @@ export const IncidentsPage: React.FC = () => {
                             e.stopPropagation();
                             setSelectedIncidentId(inc.incident_id);
                           }}
-                          className="rounded border border-border bg-surface-elevated px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-muted transition-colors"
+                          className="glass-pill px-3 py-1 text-[11px] font-medium text-foreground hover:border-glass-highlight transition-all shadow-glass-subtle active:scale-[0.98]"
                         >
                           Investigate
                         </button>
@@ -680,18 +686,18 @@ export const IncidentsPage: React.FC = () => {
 
         {/* Pagination Controls */}
         {!isLoading && !error && totalIncidents > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs text-muted-foreground">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-glass-border bg-glass-subtle/40 px-4 py-3 text-xs text-muted-foreground">
             <div>
-              Showing <span className="font-mono text-foreground">{(page - 1) * limit + 1}</span> to{' '}
-              <span className="font-mono text-foreground">{Math.min(page * limit, totalIncidents)}</span> of{' '}
-              <span className="font-mono text-foreground">{totalIncidents}</span> incidents
+              Showing <span className="font-mono text-foreground font-medium">{(page - 1) * limit + 1}</span> to{' '}
+              <span className="font-mono text-foreground font-medium">{Math.min(page * limit, totalIncidents)}</span> of{' '}
+              <span className="font-mono text-foreground font-medium">{totalIncidents}</span> incidents
             </div>
 
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="flex items-center gap-1 rounded border border-border bg-surface-elevated px-2.5 py-1 text-xs text-foreground hover:bg-muted disabled:opacity-40 transition-colors"
+                className="glass-pill flex items-center gap-1 px-3 py-1 text-xs text-foreground disabled:opacity-40 transition-all shadow-glass-subtle active:scale-[0.98]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Prev</span>
@@ -704,7 +710,7 @@ export const IncidentsPage: React.FC = () => {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="flex items-center gap-1 rounded border border-border bg-surface-elevated px-2.5 py-1 text-xs text-foreground hover:bg-muted disabled:opacity-40 transition-colors"
+                className="glass-pill flex items-center gap-1 px-3 py-1 text-xs text-foreground disabled:opacity-40 transition-all shadow-glass-subtle active:scale-[0.98]"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
