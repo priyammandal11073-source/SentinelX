@@ -9,6 +9,7 @@ interface SocketContextType {
   onAlertStatus: (handler: (data: any) => void) => () => void;
   onMetricsUpdate: (handler: (data: any) => void) => () => void;
   onEndpointStatus: (handler: (data: any) => void) => () => void;
+  onEndpointTelemetry: (handler: (data: any) => void) => () => void;
   onIncidentNew: (handler: (data: any) => void) => () => void;
   onIncidentStatus: (handler: (data: any) => void) => () => void;
   onIncidentAssignment: (handler: (data: any) => void) => () => void;
@@ -100,6 +101,15 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, []);
 
+  const onEndpointTelemetry = useCallback((handler: (data: any) => void) => {
+    const s = socketRef.current;
+    if (!s) return () => {};
+    s.on('endpoint:telemetry', handler);
+    return () => {
+      s.off('endpoint:telemetry', handler);
+    };
+  }, []);
+
   const onIncidentNew = useCallback((handler: (data: any) => void) => {
     const s = socketRef.current;
     if (!s) return () => {};
@@ -145,6 +155,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         onAlertStatus,
         onMetricsUpdate,
         onEndpointStatus,
+        onEndpointTelemetry,
         onIncidentNew,
         onIncidentStatus,
         onIncidentAssignment,

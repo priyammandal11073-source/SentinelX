@@ -61,6 +61,7 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
     socket.join('alerts');
     socket.join('dashboard');
     socket.join('incidents');
+    socket.join('endpoints');
 
     socket.on('disconnect', (_reason) => {
       // Clean disconnect
@@ -115,12 +116,24 @@ export function broadcastDashboardMetrics(metrics: any): void {
 }
 
 /**
- * Broadcasts endpoint connectivity changes (online, offline, degraded).
+ * Broadcasts endpoint connectivity changes (online, offline, degraded, disabled, revoked).
  */
 export function broadcastEndpointStatus(data: any): void {
   if (!io) return;
-  io.to('dashboard').emit('endpoint:status', {
+  io.to('endpoints').to('dashboard').emit('endpoint:status', {
     event: 'endpoint:status',
+    timestamp: new Date().toISOString(),
+    data,
+  });
+}
+
+/**
+ * Broadcasts real-time endpoint telemetry metrics (CPU, RAM, spool queue depth).
+ */
+export function broadcastEndpointTelemetry(data: any): void {
+  if (!io) return;
+  io.to('endpoints').to('dashboard').emit('endpoint:telemetry', {
+    event: 'endpoint:telemetry',
     timestamp: new Date().toISOString(),
     data,
   });

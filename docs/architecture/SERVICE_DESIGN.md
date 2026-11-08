@@ -195,3 +195,28 @@ SentinelX decomposes operational capabilities into nine distinct services. Each 
   - Malformed indicator rows in bulk imports are skipped and reported in error summaries without aborting valid rows.
   - In-memory cache in detection engine rebuilds automatically from MongoDB on service startup.
 - **Security Boundaries:** Indicator values are sanitized to prevent regex or query injection; bulk uploads enforce 5MB file limits.
+
+---
+
+### 2.10 Service 10: Endpoint Management & Lifecycle Architecture (Stage 8)
+- **Role:** Centralized asset directory, agent lifecycle management, health monitoring, and administrative enforcement.
+- **Technology Stack:** Node.js Express backend, Mongoose ODM, Socket.IO real-time streaming, React 19 Frontend.
+- **Responsibilities:**
+  - Asset inventory discovery and tracking across OS families (Windows, Linux, macOS).
+  - Telemetry metric aggregation (CPU utilization, RAM consumption, spool queue depth, batch counts).
+  - Server-side heartbeat timeout evaluation (`HEARTBEAT_TIMEOUT_MS = 90,000ms` / 90 seconds) with background stale sweeper.
+  - Health state transitions (`ONLINE`, `OFFLINE`, `DEGRADED`, `DISABLED`, `REVOKED`).
+  - Administrative lifecycle operations:
+    - **Endpoint Enable/Disable:** Toggles ingestion permission without revoking or deleting agent credentials (`is_disabled = true`). Ingestion gateway returns 403 `ENDPOINT_DISABLED`.
+    - **API Key Rotation:** Generates high-entropy HMAC keys (`agk_live_*`), updates SHA-256 hash in database, and presents new key once to administrator.
+    - **Agent Revocation:** Permanently bars the agent from authentication or ingestion (returns 401 `AGENT_REVOKED`).
+  - Event correlation: Correlates CES events and security alerts directly to the host.
+  - Real-time Socket.IO dispatching: Broadcasts `endpoint:status` and `endpoint:telemetry` to `endpoints` and `dashboard` rooms.
+  - Audit logging: Records `ENDPOINT_ENABLED`, `ENDPOINT_DISABLED`, `AGENT_KEY_ROTATED`, and `AGENT_REVOKED` in `AuditLog`.
+- **Inputs:** Agent heartbeats with health metrics; user administrative actions from React console.
+- **Outputs:** Paginated asset directories; real-time Socket.IO broadcasts; updated endpoint/agent states.
+- **Security Boundaries:**
+  - Strict RBAC: Read operations require `endpoints:READ` (Analysts, Responders, Managers, Admins); Administrative updates require `endpoints:UPDATE` (SOC Managers and Admins only).
+  - Cryptographic key hashes only stored in database; plaintext keys are never stored and displayed only once during rotation.
+  - Zero external cloud dependencies; 100% offline-first LAN and loopback operation.
+

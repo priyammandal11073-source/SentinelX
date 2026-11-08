@@ -2,7 +2,7 @@ import mongoose, { Document, Schema, Types } from 'mongoose';
 import './Endpoint.js';
 import './User.js';
 
-export type AgentStatus = 'ONLINE' | 'OFFLINE' | 'DEGRADED' | 'REVOKED';
+export type AgentStatus = 'ONLINE' | 'OFFLINE' | 'DEGRADED' | 'DISABLED' | 'REVOKED';
 
 export interface IAgentAuth {
   api_key_hash: string;
@@ -107,7 +107,7 @@ const AgentSchema = new Schema<IAgent>(
     },
     status: {
       type: String,
-      enum: ['ONLINE', 'OFFLINE', 'DEGRADED', 'REVOKED'],
+      enum: ['ONLINE', 'OFFLINE', 'DEGRADED', 'DISABLED', 'REVOKED'],
       default: 'ONLINE',
       required: true,
     },
