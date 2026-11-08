@@ -6,6 +6,12 @@ import {
   AffectedEndpointStat,
   SecurityActivityItem,
 } from '../types/dashboard';
+import {
+  IEndpoint,
+  EndpointFilterParams,
+  EndpointMetrics,
+  IEndpointSecurityEvent,
+} from '../types/endpoint';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -353,4 +359,194 @@ export async function updateIncidentDetails(
   const body = await res.json();
   return body.data;
 }
+
+// ==========================================
+// Endpoint Management APIs (Stage 8)
+// ==========================================
+
+export async function getEndpoints(
+  authFetch: Fetcher,
+  params: EndpointFilterParams = {}
+): Promise<{
+  endpoints: IEndpoint[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+  metrics: EndpointMetrics;
+}> {
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.os_family) query.set('os_family', params.os_family);
+  if (params.status) query.set('status', params.status);
+  if (params.health) query.set('health', params.health);
+  if (params.sort_by) query.set('sort_by', params.sort_by);
+  if (params.sort_order) query.set('sort_order', params.sort_order);
+  if (params.page) query.set('page', params.page.toString());
+  if (params.limit) query.set('limit', params.limit.toString());
+
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch endpoints');
+  }
+  const body = await res.json();
+  return {
+    endpoints: body.data || [],
+    total: body.pagination?.total || 0,
+    page: body.pagination?.page || 1,
+    limit: body.pagination?.limit || 25,
+    total_pages: body.pagination?.total_pages || 1,
+    metrics: body.metrics || {
+      total: 0,
+      online: 0,
+      offline: 0,
+      degraded: 0,
+      disabled: 0,
+      revoked: 0,
+    },
+  };
+}
+
+export async function getEndpoint(
+  authFetch: Fetcher,
+  endpointId: string
+): Promise<IEndpoint> {
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch endpoint details');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getEndpointEvents(
+  authFetch: Fetcher,
+  endpointId: string,
+  params: {
+    page?: number;
+    limit?: number;
+    severity?: string;
+    search?: string;
+    start_date?: string;
+    end_date?: string;
+    event_code?: number;
+  } = {}
+): Promise<{
+  events: IEndpointSecurityEvent[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}> {
+  const query = new URLSearchParams();
+  if (params.page) query.set('page', params.page.toString());
+  if (params.limit) query.set('limit', params.limit.toString());
+  if (params.severity) query.set('severity', params.severity);
+  if (params.search) query.set('search', params.search);
+  if (params.start_date) query.set('start_date', params.start_date);
+  if (params.end_date) query.set('end_date', params.end_date);
+  if (params.event_code) query.set('event_code', params.event_code.toString());
+
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}/events?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch endpoint events');
+  }
+  const body = await res.json();
+  return {
+    events: body.data || [],
+    total: body.pagination?.total || 0,
+    page: body.pagination?.page || 1,
+    limit: body.pagination?.limit || 25,
+    total_pages: body.pagination?.total_pages || 1,
+  };
+}
+
+export async function getEndpointAlerts(
+  authFetch: Fetcher,
+  endpointId: string,
+  params: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    severity?: string;
+  } = {}
+): Promise<{
+  alerts: IAlert[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}> {
+  const query = new URLSearchParams();
+  if (params.page) query.set('page', params.page.toString());
+  if (params.limit) query.set('limit', params.limit.toString());
+  if (params.status) query.set('status', params.status);
+  if (params.severity) query.set('severity', params.severity);
+
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}/alerts?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch endpoint alerts');
+  }
+  const body = await res.json();
+  return {
+    alerts: body.data || [],
+    total: body.pagination?.total || 0,
+    page: body.pagination?.page || 1,
+    limit: body.pagination?.limit || 25,
+    total_pages: body.pagination?.total_pages || 1,
+  };
+}
+
+export async function toggleEndpointStatus(
+  authFetch: Fetcher,
+  endpointId: string,
+  isDisabled: boolean
+): Promise<IEndpoint> {
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ is_disabled: isDisabled }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update endpoint status');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function rotateEndpointKey(
+  authFetch: Fetcher,
+  endpointId: string
+): Promise<{ agent_id: string; agent_api_key: string; rotated_at: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}/rotate-key`, {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to rotate agent API key');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function revokeEndpointAgent(
+  authFetch: Fetcher,
+  endpointId: string
+): Promise<{ agent_id: string; status: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}/revoke`, {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to revoke agent credentials');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
 

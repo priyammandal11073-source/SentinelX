@@ -30,6 +30,7 @@ export interface IEndpoint extends Document {
   first_seen_at: Date;
   last_seen_at: Date;
   is_isolated: boolean;
+  is_disabled: boolean;
   created_at: Date;
   updated_at: Date;
 }
@@ -114,14 +115,21 @@ const EndpointSchema = new Schema<IEndpoint>(
       default: false,
       required: true,
     },
+    is_disabled: {
+      type: Boolean,
+      default: false,
+      required: true,
+    },
   },
   {
     timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },
   }
 );
 
-// Compound index for asset directory filtering and sorting
+// Compound indexes for asset inventory querying, filtering and sorting
 EndpointSchema.index({ last_seen_at: -1, criticality: 1 });
+EndpointSchema.index({ hostname: 1, endpoint_id: 1, os_family: 1 });
+EndpointSchema.index({ is_disabled: 1, last_seen_at: -1 });
 
 export const Endpoint =
   (mongoose.models.Endpoint as mongoose.Model<IEndpoint>) ||

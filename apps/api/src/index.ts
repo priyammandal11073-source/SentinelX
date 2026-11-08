@@ -19,6 +19,7 @@ import { incidentRouter } from './routes/incidents.js';
 import { getActiveRulesInternalHandler } from './controllers/ruleController.js';
 import { requireInternalServiceKey } from './middleware/internalAuth.js';
 import { initSocketServer, getSocketServer } from './services/socketService.js';
+import { startStaleAgentSweeper, stopStaleAgentSweeper } from './services/agentService.js';
 
 const app = express();
 
@@ -84,6 +85,8 @@ export async function startServer(): Promise<HttpServer> {
     console.log(`[Server] Ingestion endpoint: http://localhost:${env.PORT}/api/v1/events/ingest`);
     console.log(`[Server] Dashboard endpoint: http://localhost:${env.PORT}/api/v1/dashboard/metrics`);
     console.log(`[Server] Socket.IO server mounted on port ${env.PORT}`);
+
+    startStaleAgentSweeper();
   });
 
   return server;
@@ -92,6 +95,8 @@ export async function startServer(): Promise<HttpServer> {
 // Graceful shutdown handler
 export async function gracefulShutdown(signal = 'SIGTERM'): Promise<void> {
   console.log(`\n[Server] Received ${signal}. Starting graceful shutdown...`);
+
+  stopStaleAgentSweeper();
 
   if (server) {
     const io = getSocketServer();

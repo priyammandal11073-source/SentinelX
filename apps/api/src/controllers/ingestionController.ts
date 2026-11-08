@@ -8,6 +8,13 @@ export async function ingestEventsHandler(req: Request, res: Response, next: Nex
       throw ApiError.unauthorized('Agent authentication required', 'AGENT_UNAUTHENTICATED');
     }
 
+    if (req.endpoint.is_disabled || req.agent.status === 'DISABLED') {
+      throw ApiError.forbidden(
+        'Endpoint event ingestion is disabled by an administrator',
+        'ENDPOINT_DISABLED'
+      );
+    }
+
     // Check raw events array length before parsing to provide exact error code
     if (Array.isArray(req.body?.events) && req.body.events.length > 100) {
       throw ApiError.badRequest(
