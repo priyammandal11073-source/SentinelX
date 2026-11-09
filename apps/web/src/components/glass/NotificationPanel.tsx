@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Bell,
   AlertTriangle,
@@ -8,8 +9,7 @@ import {
   ExternalLink,
   X,
 } from 'lucide-react';
-import { GlassSurface } from './GlassSurface';
-import { GlassBadge } from './GlassBadge';
+import { dropdownVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 export interface NotificationItem {
@@ -74,123 +74,129 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({
     },
   ];
 
-  if (!isOpen) return null;
+  const isReduced = useReducedMotionPreference();
+  const accessibleDropdown = getAccessibleVariants(dropdownVariants, isReduced);
 
   return (
-    <div
-      className="fixed inset-0 z-40 bg-transparent"
-      onClick={onClose}
-    >
-      <div
-        className="absolute right-4 top-16 w-80 sm:w-96 animate-in fade-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <GlassSurface
-          variant="floating"
-          className="rounded-2xl border border-black/[0.1] dark:border-white/[0.15] shadow-glass-floating overflow-hidden"
+    <AnimatePresence>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-transparent"
+          onClick={onClose}
         >
-          {/* Header */}
-          <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] px-4 py-3 bg-black/[0.02] dark:bg-white/[0.02]">
-            <div className="flex items-center gap-2">
-              <Bell className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-                Security Notifications
-              </h3>
-              <GlassBadge variant="critical" className="text-[10px] py-0 px-1.5 font-mono font-bold">
-                2 new
-              </GlassBadge>
-            </div>
-            <button
-              onClick={onClose}
-              className="rounded-full p-1 text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all active:scale-[0.98]"
-              title="Close"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          {/* Notification List */}
-          <div className="max-h-96 overflow-y-auto divide-y divide-black/[0.06] dark:divide-white/[0.06]">
-            {notifications.map((n) => {
-              const isCritical = n.type === 'critical';
-              const isHigh = n.type === 'high';
-              const isWarning = n.type === 'warning';
-
-              return (
-                <div
-                  key={n.id}
-                  className={cn(
-                    'p-3.5 transition-colors text-xs space-y-1.5',
-                    !n.read
-                      ? 'bg-blue-500/[0.05] dark:bg-blue-500/[0.1] hover:bg-blue-500/[0.08] dark:hover:bg-blue-500/[0.15]'
-                      : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.02]'
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      {isCritical ? (
-                        <AlertTriangle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
-                      ) : isHigh ? (
-                        <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                      ) : isWarning ? (
-                        <Server className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300 shrink-0" />
-                      ) : (
-                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      )}
-                      <span className={cn('font-bold', !n.read ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300')}>
-                        {n.title}
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono font-semibold shrink-0 flex items-center gap-1">
-                      <Clock className="h-2.5 w-2.5" />
-                      {n.timestamp}
-                    </span>
-                  </div>
-
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium leading-relaxed pl-5">
-                    {n.description}
-                  </p>
-
-                  {n.source && (
-                    <div className="flex items-center justify-between pl-5 pt-1">
-                      <span className="font-mono text-[10px] text-slate-600 dark:text-slate-400 bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.1] px-1.5 py-0.5 rounded font-semibold">
-                        Host: {n.source}
-                      </span>
-                      <button
-                        onClick={() => {
-                          onClose();
-                          if (isCritical || isHigh) {
-                            onNavigateToAlerts?.();
-                          } else {
-                            onNavigateToEndpoints?.();
-                          }
-                        }}
-                        className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 font-bold"
-                      >
-                        Investigate <ExternalLink className="h-2.5 w-2.5" />
-                      </button>
-                    </div>
-                  )}
+          <motion.div
+            key="notification-panel-dropdown"
+            variants={accessibleDropdown}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            style={{ transformOrigin: 'top right' }}
+            className="absolute right-4 top-16 w-80 sm:w-96 select-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="rounded-xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden">
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-border px-4 py-2.5 bg-transparent">
+                <div className="flex items-center gap-2">
+                  <Bell className="h-4 w-4 text-primary" />
+                  <h3 className="text-xs font-semibold text-foreground">
+                    Security notifications
+                  </h3>
+                  <span className="text-[10px] py-0 px-1.5 font-mono text-severity-critical bg-severity-critical/15 border border-severity-critical/30 rounded-md">
+                    2 new
+                  </span>
                 </div>
-              );
-            })}
-          </div>
+                <button
+                  onClick={onClose}
+                  className="rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors"
+                  title="Close"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
 
-          {/* Footer */}
-          <div className="flex items-center justify-between border-t border-black/[0.08] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.02] px-4 py-2.5 text-[11px]">
-            <button
-              onClick={() => {
-                onClose();
-                onNavigateToAlerts?.();
-              }}
-              className="text-blue-600 dark:text-blue-400 hover:underline font-bold"
-            >
-              View All Security Alerts →
-            </button>
-            <span className="text-slate-500 dark:text-slate-400 text-[10px] font-semibold">Real-time Feed</span>
-          </div>
-        </GlassSurface>
-      </div>
-    </div>
+              {/* Notification List */}
+              <div className="max-h-96 overflow-y-auto divide-y divide-border">
+                {notifications.map((n) => {
+                  const isCritical = n.type === 'critical';
+                  const isHigh = n.type === 'high';
+                  const isWarning = n.type === 'warning';
+
+                  return (
+                    <div
+                      key={n.id}
+                      className={cn(
+                        'p-3 transition-colors text-xs space-y-1',
+                        !n.read ? 'bg-surface-elevated/70' : 'hover:bg-surface-elevated'
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          {isCritical ? (
+                            <AlertTriangle className="h-3.5 w-3.5 text-severity-critical shrink-0" />
+                          ) : isHigh ? (
+                            <AlertTriangle className="h-3.5 w-3.5 text-severity-high shrink-0" />
+                          ) : isWarning ? (
+                            <Server className="h-3.5 w-3.5 text-severity-medium shrink-0" />
+                          ) : (
+                            <ShieldCheck className="h-3.5 w-3.5 text-status-online shrink-0" />
+                          )}
+                          <span className={cn('font-medium', !n.read ? 'text-foreground' : 'text-muted-foreground')}>
+                            {n.title}
+                          </span>
+                        </div>
+                        <span className="text-[10px] text-muted-foreground font-mono shrink-0 flex items-center gap-1">
+                          <Clock className="h-2.5 w-2.5" />
+                          {n.timestamp}
+                        </span>
+                      </div>
+
+                      <p className="text-[11px] text-muted-foreground leading-relaxed pl-5">
+                        {n.description}
+                      </p>
+
+                      {n.source && (
+                        <div className="flex items-center justify-between pl-5 pt-0.5">
+                          <span className="font-mono text-[10px] text-muted-foreground bg-surface border border-border px-1.5 py-0.5 rounded">
+                            Host: {n.source}
+                          </span>
+                          <button
+                            onClick={() => {
+                              onClose();
+                              if (isCritical || isHigh) {
+                                onNavigateToAlerts?.();
+                              } else {
+                                onNavigateToEndpoints?.();
+                              }
+                            }}
+                            className="text-[11px] text-primary hover:underline inline-flex items-center gap-1 font-medium"
+                          >
+                            Investigate <ExternalLink className="h-2.5 w-2.5" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Footer */}
+              <div className="flex items-center justify-between border-t border-border bg-surface px-4 py-2 text-[11px]">
+                <button
+                  onClick={() => {
+                    onClose();
+                    onNavigateToAlerts?.();
+                  }}
+                  className="text-primary hover:underline font-medium"
+                >
+                  View all security alerts →
+                </button>
+                <span className="text-muted-foreground text-[10px]">Real-time feed</span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 };

@@ -22,10 +22,10 @@ const TINT_CLASSES: Record<GlassTint, string> = {
 
 const GLOW_CLASSES: Record<GlassTint, string> = {
   none: '',
-  primary: 'shadow-glass-glow-primary',
-  critical: 'shadow-glass-glow-critical',
-  warning: 'shadow-[0_0_20px_-5px_rgba(245,158,11,0.35)]',
-  online: 'shadow-glass-glow-online',
+  primary: '',
+  critical: '',
+  warning: '',
+  online: '',
 };
 
 const VARIANT_CLASSES: Record<GlassVariant, string> = {
@@ -33,7 +33,7 @@ const VARIANT_CLASSES: Record<GlassVariant, string> = {
   regular: 'glass-regular',
   prominent: 'glass-prominent',
   interactive: 'glass-interactive',
-  pill: 'glass-pill rounded-full',
+  pill: 'glass-pill rounded-lg',
   floating: 'glass-floating',
   solidBacking: 'glass-solid-backing',
 };
@@ -56,7 +56,7 @@ export const GlassSurface = React.forwardRef<HTMLDivElement, GlassSurfaceProps>(
       <Component
         ref={ref}
         className={cn(
-          'relative rounded-xl transition-all duration-200',
+          'relative rounded-xl transition-[transform,opacity,box-shadow,border-color,background-color] duration-fast ease-enter',
           VARIANT_CLASSES[variant],
           TINT_CLASSES[tint],
           glow && GLOW_CLASSES[tint],

@@ -15,11 +15,23 @@ export const IncidentPriorityBadge: React.FC<IncidentPriorityBadgeProps> = ({
 }) => {
   const norm = (priority || 'P3').toUpperCase() as IncidentPriority;
 
-  const styleMap: Record<IncidentPriority, string> = {
-    P1: 'bg-red-500/18 dark:bg-red-500/20 text-red-600 dark:text-red-400 border-red-500/40 font-bold shadow-[0_0_14px_rgba(239,68,68,0.35)]',
-    P2: 'bg-amber-500/18 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/40 font-bold shadow-[0_0_12px_rgba(245,158,11,0.25)]',
-    P3: 'bg-blue-500/18 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/40 font-bold shadow-[0_0_12px_rgba(59,130,246,0.25)]',
-    P4: 'bg-slate-500/18 dark:bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-500/40 font-bold',
+  const styleMap: Record<IncidentPriority, { bg: string; dot: string }> = {
+    P1: {
+      bg: 'bg-severity-critical/15 text-severity-critical border-severity-critical/30',
+      dot: 'bg-severity-critical',
+    },
+    P2: {
+      bg: 'bg-severity-high/15 text-severity-high border-severity-high/30',
+      dot: 'bg-severity-high',
+    },
+    P3: {
+      bg: 'bg-primary/15 text-primary border-primary/30',
+      dot: 'bg-primary',
+    },
+    P4: {
+      bg: 'bg-surface-elevated text-muted-foreground border-border',
+      dot: 'bg-muted-foreground',
+    },
   };
 
   const labelMap: Record<IncidentPriority, string> = {
@@ -29,18 +41,19 @@ export const IncidentPriorityBadge: React.FC<IncidentPriorityBadgeProps> = ({
     P4: 'P4 - Low',
   };
 
-  const currentStyle = styleMap[norm] || styleMap.P3;
+  const current = styleMap[norm] || styleMap.P3;
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full font-mono uppercase tracking-wider border backdrop-blur-md select-none',
-        size === 'sm' ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs',
-        currentStyle,
+        'inline-flex items-center gap-1.5 rounded-md font-mono font-medium border select-none',
+        size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-xs',
+        current.bg,
         className
       )}
       title={labelMap[norm] || norm}
     >
+      <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', current.dot)} />
       {norm}
     </span>
   );

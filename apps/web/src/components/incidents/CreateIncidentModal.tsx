@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import { X, ShieldAlert, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import {
   IncidentSeverity,
@@ -9,6 +10,14 @@ import {
 import { IAnalyst } from '../../types/alert';
 import { createIncident, getAnalysts } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../toast/ToastContext';
+import { AnimatedSelect } from '../common/AnimatedSelect';
+import {
+  modalBackdropVariants,
+  modalDialogVariants,
+  useReducedMotionPreference,
+  getAccessibleVariants,
+} from '../../lib/motion';
 
 interface CreateIncidentModalProps {
   onClose: () => void;
@@ -26,6 +35,7 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
   initialSeverity = 'HIGH',
 }) => {
   const { authFetch } = useAuth();
+  const { toast } = useToast();
 
   const [title, setTitle] = useState<string>(initialTitle);
   const [description, setDescription] = useState<string>('');
@@ -76,41 +86,56 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
         alert_ids: parsedAlertIds,
       });
 
+      toast.success(`Incident ${created.incident_id} created successfully`);
       onSuccess(created);
     } catch (err: any) {
-      setError(err.message || 'Failed to create incident');
+      const msg = err.message || 'Failed to create incident';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const isReduced = useReducedMotionPreference();
+  const accessibleBackdrop = getAccessibleVariants(modalBackdropVariants, isReduced);
+  const accessibleDialog = getAccessibleVariants(modalDialogVariants, isReduced);
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4 overflow-y-auto animate-in fade-in duration-150"
+    <motion.div
+      variants={accessibleBackdrop}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-4 overflow-y-auto"
       onClick={onClose}
     >
-      <div
-        className="relative w-full max-w-2xl glass-floating rounded-2xl border border-black/[0.1] dark:border-white/[0.15] p-6 shadow-glass-floating animate-in fade-in zoom-in-95 duration-200"
+      <motion.div
+        variants={accessibleDialog}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        className="relative w-full max-w-2xl rounded-2xl border border-glass-border-highlight glass-prominent p-6 shadow-2xl glass-specular"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+        <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl p-2 bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 shadow-[0_0_12px_rgba(244,63,94,0.3)]">
+            <div className="rounded-lg p-2 bg-surface-elevated text-severity-critical border border-border">
               <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Declare Security Incident</h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-0.5">
+              <h2 className="text-base font-semibold text-foreground tracking-tight">Declare Security Incident</h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
                 Escalate correlated detections into an active SOC incident workspace.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-1.5 text-muted-foreground hover:bg-glass-interactive hover:text-foreground transition-all active:scale-[0.98]"
+            className="h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -156,63 +181,70 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block font-medium text-muted-foreground mb-1">Severity</label>
-              <select
+              <AnimatedSelect
                 value={severity}
-                onChange={(e) => setSeverity(e.target.value as IncidentSeverity)}
-                className="glass-input w-full rounded-xl px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
-              >
-                <option value="CRITICAL" className="bg-surface text-foreground">CRITICAL</option>
-                <option value="HIGH" className="bg-surface text-foreground">HIGH</option>
-                <option value="MEDIUM" className="bg-surface text-foreground">MEDIUM</option>
-                <option value="LOW" className="bg-surface text-foreground">LOW</option>
-                <option value="INFORMATIONAL" className="bg-surface text-foreground">INFORMATIONAL</option>
-              </select>
+                onChange={(val) => setSeverity(val as IncidentSeverity)}
+                options={[
+                  { value: 'CRITICAL', label: 'CRITICAL' },
+                  { value: 'HIGH', label: 'HIGH' },
+                  { value: 'MEDIUM', label: 'MEDIUM' },
+                  { value: 'LOW', label: 'LOW' },
+                  { value: 'INFORMATIONAL', label: 'INFORMATIONAL' },
+                ]}
+                className="w-full"
+                aria-label="Incident severity"
+              />
             </div>
 
             <div>
               <label className="block font-medium text-muted-foreground mb-1">Priority / SLA</label>
-              <select
+              <AnimatedSelect
                 value={priority}
-                onChange={(e) => setPriority(e.target.value as IncidentPriority)}
-                className="glass-input w-full rounded-xl px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
-              >
-                <option value="P1" className="bg-surface text-foreground">P1 - Critical (&lt; 15m)</option>
-                <option value="P2" className="bg-surface text-foreground">P2 - High (&lt; 1h)</option>
-                <option value="P3" className="bg-surface text-foreground">P3 - Moderate (&lt; 4h)</option>
-                <option value="P4" className="bg-surface text-foreground">P4 - Low (&lt; 24h)</option>
-              </select>
+                onChange={(val) => setPriority(val as IncidentPriority)}
+                options={[
+                  { value: 'P1', label: 'P1 - Critical (< 15m)' },
+                  { value: 'P2', label: 'P2 - High (< 1h)' },
+                  { value: 'P3', label: 'P3 - Moderate (< 4h)' },
+                  { value: 'P4', label: 'P4 - Low (< 24h)' },
+                ]}
+                className="w-full"
+                aria-label="Incident priority SLA"
+              />
             </div>
 
             <div>
               <label className="block font-medium text-muted-foreground mb-1">Classification</label>
-              <select
+              <AnimatedSelect
                 value={classification}
-                onChange={(e) => setClassification(e.target.value as IncidentClassification)}
-                className="glass-input w-full rounded-xl px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
-              >
-                <option value="SECURITY_INCIDENT" className="bg-surface text-foreground">Security Incident</option>
-                <option value="TRUE_POSITIVE" className="bg-surface text-foreground">True Positive</option>
-                <option value="BENIGN_SUSPICIOUS" className="bg-surface text-foreground">Benign Suspicious</option>
-                <option value="UNCLASSIFIED" className="bg-surface text-foreground">Unclassified</option>
-              </select>
+                onChange={(val) => setClassification(val as IncidentClassification)}
+                options={[
+                  { value: 'SECURITY_INCIDENT', label: 'Security Incident' },
+                  { value: 'TRUE_POSITIVE', label: 'True Positive' },
+                  { value: 'BENIGN_SUSPICIOUS', label: 'Benign Suspicious' },
+                  { value: 'UNCLASSIFIED', label: 'Unclassified' },
+                ]}
+                className="w-full"
+                aria-label="Incident classification"
+              />
             </div>
           </div>
 
           {/* Assigned Analyst */}
           <div>
             <label className="block font-medium text-muted-foreground mb-1">Assign Incident Responder</label>
-            <select
+            <AnimatedSelect
               value={assignedTo}
-              onChange={(e) => setAssignedTo(e.target.value)}
-              className="glass-input w-full rounded-xl px-3 py-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-            >
-              <option value="" className="bg-surface text-foreground">Leave Unassigned (Queue)</option>
-              {analysts.map((a) => (
-                <option key={a._id} value={a._id} className="bg-surface text-foreground">
-                  {a.username} ({a.profile?.first_name} {a.profile?.last_name || ''})
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setAssignedTo(val)}
+              options={[
+                { value: '', label: 'Leave Unassigned (Queue)' },
+                ...analysts.map((a) => ({
+                  value: a._id,
+                  label: `${a.username} (${a.profile?.first_name || 'Analyst'} ${a.profile?.last_name || ''})`,
+                })),
+              ]}
+              className="w-full"
+              aria-label="Assign incident responder"
+            />
           </div>
 
           {/* Associated Alerts */}
@@ -233,25 +265,25 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
           </div>
 
           {/* Footer actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-glass-border">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-border">
             <button
               type="button"
               onClick={onClose}
-              className="glass-pill px-4 py-1.5 text-xs text-foreground transition-all active:scale-[0.98]"
+              className="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-full flex items-center gap-1.5 border border-severity-critical/50 bg-severity-critical/20 hover:bg-severity-critical/30 backdrop-blur-md px-4 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-300 transition-all disabled:opacity-50 shadow-glass-glow-critical active:scale-[0.98]"
+              className="h-8 px-3.5 rounded-lg border border-severity-critical/30 bg-severity-critical/15 hover:bg-severity-critical/25 text-severity-critical text-xs font-medium transition-colors flex items-center gap-1.5 disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>{isSubmitting ? 'Declaring...' : 'Declare Incident'}</span>
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

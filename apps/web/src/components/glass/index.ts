@@ -6,4 +6,5 @@ export * from './GlassBadge';
 export * from './GlassInput';
 export * from './CommandPalette';
 export * from './NotificationPanel';
+export * from '../../lib/motion';
 

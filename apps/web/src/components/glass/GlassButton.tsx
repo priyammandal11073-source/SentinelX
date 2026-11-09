@@ -15,24 +15,24 @@ export interface GlassButtonProps extends React.ButtonHTMLAttributes<HTMLButtonE
 
 const VARIANT_STYLES: Record<GlassButtonVariant, string> = {
   glass:
-    'glass-interactive text-foreground hover:text-foreground font-bold border-glass-border hover:border-glass-highlight focus-visible:ring-primary/50',
+    'glass-interactive text-foreground hover:text-foreground font-medium border border-border hover:border-border/80 focus-visible:ring-primary/50',
   glassProminent:
-    'bg-primary text-white font-bold shadow-md shadow-primary/30 border border-primary/50 hover:bg-primary/90 backdrop-blur-md focus-visible:ring-primary',
+    'bg-primary text-primary-foreground font-medium border border-primary/40 hover:bg-primary/90 focus-visible:ring-primary',
   pill:
-    'glass-pill text-foreground hover:text-foreground font-bold focus-visible:ring-primary/50',
+    'glass-pill text-foreground hover:text-foreground font-medium focus-visible:ring-primary/50',
   pillProminent:
-    'bg-primary text-white font-bold border border-primary/50 hover:bg-primary/90 shadow-md shadow-primary/30 focus-visible:ring-primary',
+    'bg-primary text-primary-foreground font-medium border border-primary/40 hover:bg-primary/90 focus-visible:ring-primary',
   subtle:
-    'bg-transparent hover:bg-glass-interactive text-muted-foreground hover:text-foreground border border-transparent hover:border-glass-border focus-visible:ring-ring font-bold',
+    'bg-transparent hover:bg-surface-elevated text-muted-foreground hover:text-foreground border border-transparent hover:border-border focus-visible:ring-ring font-medium',
   destructive:
-    'bg-severity-critical/20 hover:bg-severity-critical/30 text-rose-600 dark:text-rose-400 font-bold border border-severity-critical/40 hover:border-severity-critical/60 shadow-glass-glow-critical backdrop-blur-md focus-visible:ring-severity-critical',
+    'bg-severity-critical/15 hover:bg-severity-critical/25 text-severity-critical font-medium border border-severity-critical/30 focus-visible:ring-severity-critical',
 };
 
 const SIZE_STYLES: Record<GlassButtonSize, string> = {
-  xs: 'px-2 py-1 text-[11px] gap-1.5 rounded-md',
-  sm: 'px-2.5 py-1.5 text-xs gap-1.5 rounded-lg',
-  md: 'px-3.5 py-2 text-xs gap-2 rounded-lg',
-  lg: 'px-4.5 py-2.5 text-sm gap-2.5 rounded-xl',
+  xs: 'h-7 px-2.5 text-[11px] gap-1.5 rounded-md',
+  sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
+  md: 'h-9 px-3.5 text-xs gap-2 rounded-lg',
+  lg: 'h-10 px-4 text-sm gap-2 rounded-lg',
 };
 
 export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
@@ -58,22 +58,22 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
         ref={ref}
         disabled={disabled || loading}
         className={cn(
-          'inline-flex items-center justify-center select-none transition-all duration-150 active:scale-[0.98]',
+          'relative inline-flex items-center justify-center select-none transition-colors duration-fast active:scale-[0.98]',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
           'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',
           VARIANT_STYLES[variant],
           SIZE_STYLES[size],
-          isPill && 'rounded-full px-3.5',
+          isPill && 'rounded-lg px-3',
           className
         )}
         {...props}
       >
         {loading ? (
-          <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          <span className="inline-block h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />
         ) : (
           icon && iconPosition === 'left' && <span className="shrink-0">{icon}</span>
         )}
-        {children}
+        {children && <span>{children}</span>}
         {!loading && icon && iconPosition === 'right' && (
           <span className="shrink-0">{icon}</span>
         )}

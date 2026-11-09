@@ -85,9 +85,7 @@ export const GlassBadge: React.FC<GlassBadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-wide',
-        'backdrop-blur-md border shadow-sm select-none transition-all duration-150',
-        'inset-0 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)]',
+        'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-mono select-none border',
         style.bg,
         style.text,
         className
@@ -95,17 +93,7 @@ export const GlassBadge: React.FC<GlassBadgeProps> = ({
       {...props}
     >
       {dot && (
-        <span className="relative flex h-1.5 w-1.5">
-          {pulse && (
-            <span
-              className={cn(
-                'animate-ping absolute inline-flex h-full w-full rounded-full opacity-75',
-                style.dot
-              )}
-            />
-          )}
-          <span className={cn('relative inline-flex rounded-full h-1.5 w-1.5', style.dot)} />
-        </span>
+        <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', style.dot)} />
       )}
       {children}
     </span>

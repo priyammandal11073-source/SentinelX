@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import {
   LayoutDashboard,
   Activity,
@@ -83,7 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       className={cn(
-        'relative flex flex-col glass-sidebar shadow-glass-prominent transition-all duration-200 select-none z-20',
+        'relative flex flex-col glass-sidebar shadow-glass-prominent transition-[width] duration-standard ease-enter select-none z-20',
         collapsed ? 'w-16' : 'w-64'
       )}
       aria-label="Primary Navigation"
@@ -91,76 +92,70 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Brand Header */}
       <div
         className={cn(
-          'flex h-14 items-center border-b border-black/[0.06] dark:border-white/[0.06] bg-black/[0.01] dark:bg-white/[0.02]',
-          collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
+          'flex h-14 items-center border-b border-border bg-transparent px-3.5',
+          collapsed ? 'justify-center px-2' : 'justify-between'
         )}
       >
         {collapsed ? (
           <button
             onClick={onToggleCollapse}
             className={cn(
-              'group flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-150 select-none',
-              'text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400',
-              'bg-black/[0.03] hover:bg-blue-500/10 dark:bg-white/[0.04] dark:hover:bg-blue-500/20',
-              'border border-black/[0.06] hover:border-blue-500/30 dark:border-white/[0.08] dark:hover:border-blue-400/30',
-              'shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] dark:shadow-[0_0_12px_rgba(59,130,246,0.25)]',
-              'active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+              'group flex h-8 w-8 items-center justify-center rounded-lg transition-colors select-none',
+              'text-muted-foreground hover:text-foreground hover:bg-surface-elevated',
+              'border border-border active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
             )}
             title="Expand sidebar (Ctrl+B)"
             aria-label="Expand sidebar"
           >
-            <PanelLeft className="h-4.5 w-4.5 text-blue-600 dark:text-blue-400 transition-transform duration-150 group-hover:scale-110" />
+            <PanelLeft className="h-4 w-4 text-primary" />
           </button>
         ) : (
           <>
-            <div className="flex items-center gap-3 overflow-hidden">
-              {/* Luminous Apple Liquid Glass Shield Emblem */}
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/20 via-indigo-500/15 to-purple-600/10 dark:from-blue-500/25 dark:via-indigo-500/20 dark:to-purple-600/15 text-blue-600 dark:text-blue-400 border border-blue-400/30 dark:border-blue-400/50 shadow-[0_0_16px_-2px_rgba(59,130,246,0.35),inset_0_1px_1px_0_rgba(255,255,255,0.4)] transition-transform duration-200 hover:scale-105">
-                <Shield className="h-4.5 w-4.5 drop-shadow-[0_0_6px_rgba(59,130,246,0.6)]" />
+            <div className="flex items-center gap-2.5 overflow-hidden">
+              {/* Flat Forensic Shield Emblem */}
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20">
+                <Shield className="h-4 w-4" />
               </div>
               <div className="flex flex-col truncate">
-                <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                  Sentinel<span className="text-blue-600 dark:text-blue-400 font-extrabold">X</span>
-                </span>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="px-1.5 py-0.2 text-[9px] uppercase font-mono tracking-widest font-bold text-blue-700 dark:text-blue-300 bg-blue-500/15 border border-blue-500/30 dark:border-blue-400/25 rounded-full leading-tight">
-                    SOC Platform
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm font-semibold tracking-tight text-foreground">
+                    Sentinel<span className="text-primary font-bold">X</span>
+                  </span>
+                  <span className="px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground bg-surface-elevated border border-border rounded-md leading-tight">
+                    SOC
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Apple-style sidebar collapse button */}
+            {/* Sidebar collapse button */}
             <button
               onClick={onToggleCollapse}
               className={cn(
-                'group flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-150 select-none',
-                'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
-                'bg-black/[0.03] hover:bg-black/[0.07] dark:bg-white/[0.04] dark:hover:bg-white/[0.10]',
-                'border border-black/[0.06] hover:border-black/[0.12] dark:border-white/[0.08] dark:hover:border-white/[0.20]',
-                'shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]',
-                'active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+                'group flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors select-none',
+                'text-muted-foreground hover:text-foreground hover:bg-surface-elevated',
+                'border border-transparent hover:border-border active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
               )}
               title="Collapse sidebar (Ctrl+B)"
               aria-label="Collapse sidebar"
             >
-              <PanelLeft className="h-4.5 w-4.5 transition-transform duration-150 group-hover:scale-105" />
+              <PanelLeft className="h-4 w-4" />
             </button>
           </>
         )}
       </div>
 
       {/* Navigation List */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-1 glass-scrollbar">
+      <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-3">
         {NAV_SECTIONS.map((section, sIdx) => (
-          <div key={section.title} className={cn('space-y-0.5', sIdx > 0 && 'pt-1.5')}>
+          <div key={section.title} className="space-y-1">
             {!collapsed && (
-              <div className="px-3 pb-0.5 text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400/70 select-none">
+              <div className="px-2.5 pb-1 text-xs font-medium text-muted-foreground select-none">
                 {section.title}
               </div>
             )}
             {collapsed && sIdx > 0 && (
-              <div className="h-[1px] w-6 mx-auto bg-gradient-to-r from-transparent via-slate-300 dark:via-white/10 to-transparent my-1.5" />
+              <div className="h-[1px] w-6 mx-auto bg-border my-2" />
             )}
             {section.items.map((item) => {
               const Icon = item.icon;
@@ -172,31 +167,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={() => onSelectModule(item.id)}
                   title={collapsed ? item.label : undefined}
                   className={cn(
-                    'group relative flex w-full items-center gap-3 px-3 py-2 text-xs transition-all duration-150 text-left select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-[0.98]',
-                    collapsed ? 'justify-center rounded-xl px-2' : 'rounded-full',
+                    'group relative flex w-full h-9 items-center gap-2.5 px-2.5 text-xs transition-colors text-left select-none rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-[0.98]',
+                    collapsed ? 'justify-center' : '',
                     isActive
-                      ? 'glass-sidebar-active font-bold'
-                      : 'text-slate-700 dark:text-slate-300 font-semibold hover:text-slate-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:border hover:border-black/[0.06] dark:hover:border-white/[0.08] hover:shadow-sm hover:translate-x-0.5'
+                      ? 'font-medium text-foreground'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-surface-elevated'
                   )}
                 >
+                  {/* Clean active surface step with Emil Kowalski spring transition */}
+                  {isActive && (
+                    <motion.div
+                      layoutId="sidebar-active-indicator"
+                      className="absolute inset-0 -z-10 glass-sidebar-active rounded-lg"
+                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    />
+                  )}
+
                   <Icon
                     className={cn(
-                      'h-4 w-4 shrink-0 transition-all duration-200',
+                      'h-4 w-4 shrink-0 transition-colors',
                       isActive
-                        ? 'text-blue-600 dark:text-blue-300 drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]'
-                        : 'text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:scale-105'
+                        ? 'text-primary'
+                        : 'text-muted-foreground group-hover:text-foreground'
                     )}
                   />
 
                   {!collapsed && (
-                    <span
-                      className={cn(
-                        'flex-1 truncate',
-                        isActive
-                          ? 'text-blue-900 dark:text-white font-bold'
-                          : 'text-slate-700 dark:text-slate-300 font-semibold group-hover:text-slate-950 dark:group-hover:text-white'
-                      )}
-                    >
+                    <span className="flex-1 truncate">
                       {item.label}
                     </span>
                   )}
@@ -204,10 +201,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {!collapsed && item.badge && (
                     <span
                       className={cn(
-                        'ml-auto inline-flex items-center justify-center min-w-[20px] h-4.5 px-1.5 text-[10px] font-mono font-bold rounded-full select-none shadow-sm backdrop-blur-md',
+                        'ml-auto inline-flex items-center justify-center min-w-[18px] h-4.5 px-1.5 text-[11px] font-mono rounded-md border select-none',
                         item.id === 'alerts'
-                          ? 'bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:bg-amber-500/25 dark:border-amber-400/50 dark:text-amber-200 dark:shadow-[0_0_10px_rgba(245,158,11,0.45)]'
-                          : 'bg-rose-500/20 border border-rose-500/40 text-rose-800 dark:bg-rose-500/25 dark:border-rose-400/50 dark:text-rose-200 dark:shadow-[0_0_10px_rgba(244,63,94,0.5)] animate-pulse'
+                          ? 'bg-severity-medium/15 border-severity-medium/30 text-severity-medium'
+                          : 'bg-severity-critical/15 border-severity-critical/30 text-severity-critical'
                       )}
                     >
                       {item.badge}

@@ -7,6 +7,7 @@ export interface GlassCardProps extends Omit<React.HTMLAttributes<HTMLDivElement
   tint?: GlassTint;
   glow?: boolean;
   specular?: boolean;
+  interactive?: boolean;
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
   headerAction?: React.ReactNode;
@@ -16,7 +17,7 @@ export interface GlassCardProps extends Omit<React.HTMLAttributes<HTMLDivElement
 
 const PADDING_CLASSES = {
   none: '',
-  sm: 'p-3',
+  sm: 'p-4',
   md: 'p-5',
   lg: 'p-6',
 };
@@ -28,6 +29,7 @@ export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
       tint = 'none',
       glow = false,
       specular = true,
+      interactive = false,
       title,
       subtitle,
       headerAction,
@@ -39,6 +41,8 @@ export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
     },
     ref
   ) => {
+    const isInteractive = interactive || Boolean(props.onClick);
+
     return (
       <GlassSurface
         ref={ref}
@@ -46,7 +50,12 @@ export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
         tint={tint}
         glow={glow}
         specular={specular}
-        className={cn('flex flex-col', className)}
+        className={cn(
+          'flex flex-col',
+          isInteractive &&
+            'cursor-pointer hover:-translate-y-0.5 hover:shadow-glass-prominent active:scale-[0.99] transition-[transform,box-shadow,border-color] duration-fast ease-enter',
+          className
+        )}
         {...props}
       >
         {(title || subtitle || headerAction) && (

@@ -15,62 +15,50 @@ export const EndpointStatusBadge: React.FC<EndpointStatusBadgeProps> = ({
 }) => {
   const norm = (status || 'OFFLINE').toUpperCase() as EndpointStatus;
 
-  const styleMap: Record<EndpointStatus, { label: string; style: string; dot: string; pulse?: boolean }> = {
+  const styleMap: Record<EndpointStatus, { label: string; style: string; dot: string }> = {
     ONLINE: {
       label: 'Online',
-      style: 'bg-emerald-500/18 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 font-bold shadow-[0_0_12px_rgba(16,185,129,0.25)]',
-      dot: 'bg-emerald-500 dark:bg-emerald-400',
-      pulse: true,
+      style: 'bg-status-online/15 text-status-online border-status-online/30',
+      dot: 'bg-status-online',
     },
     DEGRADED: {
       label: 'Degraded',
-      style: 'bg-amber-500/18 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/40 font-bold shadow-[0_0_12px_rgba(245,158,11,0.25)]',
-      dot: 'bg-amber-500 dark:bg-amber-400',
-      pulse: true,
+      style: 'bg-severity-medium/15 text-severity-medium border-severity-medium/30',
+      dot: 'bg-severity-medium',
     },
     OFFLINE: {
       label: 'Offline',
-      style: 'bg-zinc-500/18 dark:bg-zinc-500/20 text-slate-700 dark:text-zinc-300 border-zinc-500/40 font-bold',
-      dot: 'bg-zinc-500 dark:bg-zinc-400',
+      style: 'bg-surface-elevated text-muted-foreground border-border',
+      dot: 'bg-muted-foreground',
     },
     DISABLED: {
       label: 'Disabled',
-      style: 'bg-orange-500/18 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 border-orange-500/40 font-bold shadow-[0_0_12px_rgba(249,115,22,0.25)]',
-      dot: 'bg-orange-500 dark:bg-orange-400',
+      style: 'bg-severity-low/15 text-severity-low border-severity-low/30',
+      dot: 'bg-severity-low',
     },
     REVOKED: {
       label: 'Revoked',
-      style: 'bg-rose-500/18 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border-rose-500/40 font-bold shadow-[0_0_12px_rgba(244,63,94,0.3)]',
-      dot: 'bg-rose-500 dark:bg-rose-400',
+      style: 'bg-severity-critical/15 text-severity-critical border-severity-critical/30',
+      dot: 'bg-severity-critical',
     },
   };
 
   const current = styleMap[norm] || {
     label: norm,
-    style: 'bg-muted/60 text-muted-foreground border-glass-border',
+    style: 'bg-surface-elevated text-muted-foreground border-border',
     dot: 'bg-muted-foreground',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full font-mono font-bold border backdrop-blur-md select-none',
-        size === 'sm' ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs',
+        'inline-flex items-center gap-1.5 rounded-md font-mono font-medium border select-none',
+        size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-xs',
         current.style,
         className
       )}
     >
-      <span className="relative flex h-1.5 w-1.5">
-        {current.pulse && (
-          <span
-            className={cn(
-              'animate-ping absolute inline-flex h-full w-full rounded-full opacity-75',
-              current.dot
-            )}
-          />
-        )}
-        <span className={cn('relative inline-flex rounded-full h-1.5 w-1.5', current.dot)} />
-      </span>
+      <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', current.dot)} />
       {current.label}
     </span>
   );

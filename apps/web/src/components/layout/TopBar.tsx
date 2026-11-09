@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Search,
   Bell,
@@ -6,9 +7,11 @@ import {
   Moon,
   User as UserIcon,
   LogOut,
+  ChevronDown,
 } from 'lucide-react';
 import { NAV_ITEMS, NAV_SECTIONS } from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
+import { dropdownVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 interface TopBarProps {
@@ -33,187 +36,254 @@ export const TopBar: React.FC<TopBarProps> = ({
   const currentItem =
     currentSection?.items.find((i) => i.id === activeModule) ||
     NAV_ITEMS.find((item) => item.id === activeModule);
-  const ModuleIcon = currentItem?.icon;
   const isMac = typeof window !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
   const initial = user?.profile?.first_name?.[0] || user?.username?.[0] || 'A';
+
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+  const isReduced = useReducedMotionPreference();
+  const accessibleDropdown = getAccessibleVariants(dropdownVariants, isReduced);
+
+  useEffect(() => {
+    if (!isUserMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsUserMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isUserMenuOpen]);
 
   return (
     <header className="flex h-14 items-center justify-between px-4 sm:px-6 border-b glass-topbar z-20 select-none gap-4">
       {/* 1. View Context & Breadcrumb */}
       <div className="flex items-center gap-2 shrink-0">
-        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400/80">
+        <span className="text-xs text-muted-foreground font-medium">
           {currentSection?.title || 'SentinelX'}
         </span>
-        <span className="text-slate-400 dark:text-slate-600 font-semibold text-xs">/</span>
-
-        {/* Active Module Capsule */}
-        <div
-          className={cn(
-            'flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold transition-all duration-150',
-            // Light mode
-            'bg-blue-500/10 text-blue-900 border border-blue-500/30',
-            // Dark mode
-            'dark:bg-blue-500/15 dark:text-white dark:border-blue-400/40',
-            // Specular rim & subtle glow
-            'shadow-[0_2px_12px_-2px_rgba(59,130,246,0.25),inset_0_1px_1px_rgba(255,255,255,0.4)] dark:shadow-[0_2px_14px_-2px_rgba(59,130,246,0.35),inset_0_1px_1px_rgba(255,255,255,0.15)]',
-            'backdrop-blur-md'
-          )}
-        >
-          {ModuleIcon && (
-            <ModuleIcon className="h-3.5 w-3.5 text-blue-600 dark:text-blue-300 drop-shadow-[0_0_6px_rgba(59,130,246,0.5)] shrink-0" />
-          )}
-          <span className="tracking-tight">{currentItem?.label || 'Overview'}</span>
-        </div>
+        <span className="text-muted-foreground/60 text-xs">/</span>
+        <span className="text-xs font-semibold text-foreground">
+          {currentItem?.label || 'Overview'}
+        </span>
       </div>
 
-      {/* 2. Apple Spotlight Search Trigger */}
-      <div className="flex-1 flex justify-center max-w-lg mx-2">
+      {/* 2. Focused Search Trigger */}
+      <div className="flex-1 flex justify-center max-w-md mx-2">
         <button
           onClick={onOpenSearch}
           className={cn(
-            'group relative flex w-full items-center justify-between gap-3 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-150 select-none cursor-pointer',
-            // Light theme
-            'bg-black/[0.03] hover:bg-black/[0.06] text-slate-600 hover:text-slate-900 border border-black/[0.06] hover:border-black/[0.12]',
-            // Dark theme
-            'dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:text-slate-400 dark:hover:text-slate-200 dark:border-white/[0.08] dark:hover:border-white/[0.18]',
-            // Glass material physics
-            'shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05),inset_0_1px_1px_rgba(255,255,255,0.4)] dark:shadow-[0_4px_16px_-4px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.06)]',
-            'backdrop-blur-md active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+            'group relative flex w-full h-9 items-center justify-between gap-3 px-3 rounded-lg text-xs font-normal transition-colors select-none cursor-pointer',
+            'bg-surface-elevated text-muted-foreground hover:text-foreground border border-border hover:border-border/80',
+            'active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
           )}
           title="Open Command Palette (Ctrl+K)"
           aria-label="Open Command Palette"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Search className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400 transition-transform duration-150 group-hover:scale-110" />
-            <span className="truncate text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200 font-semibold">
-              Search events, rules, endpoints...
+          <div className="flex items-center gap-2 min-w-0">
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
+            <span className="truncate">
+              Search or jump to...
             </span>
           </div>
 
-          <kbd
-            className={cn(
-              'hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono font-bold rounded-md select-none shrink-0 transition-colors',
-              'bg-black/[0.05] dark:bg-white/[0.08] text-slate-600 dark:text-slate-400 border border-black/[0.08] dark:border-white/10 group-hover:border-blue-400/30'
-            )}
-          >
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 shrink-0">
             {isMac ? '⌘K' : 'Ctrl+K'}
           </kbd>
         </button>
       </div>
 
-      {/* 3. Right Status, Controls & Profile Capsule */}
-      <div className="flex items-center gap-2.5 shrink-0">
-        {/* Live Ingestion Status Indicator */}
+      {/* 3. Right Status, Controls & Profile */}
+      <div className="flex items-center gap-2 shrink-0">
+        {/* Live Ingestion Status Indicator (Static 6px jewel) */}
         <div
-          className={cn(
-            'hidden xl:flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono select-none transition-all duration-150',
-            // Light theme
-            'bg-emerald-500/[0.08] text-emerald-900 border border-emerald-500/25 shadow-sm',
-            // Dark theme
-            'dark:bg-emerald-500/[0.12] dark:text-emerald-300 dark:border-emerald-400/35 dark:shadow-[0_0_16px_-4px_rgba(16,185,129,0.35)]',
-            // Specular rim
-            'shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]',
-            'backdrop-blur-md'
-          )}
+          className="hidden xl:flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-mono select-none border border-border bg-surface"
           title="Event Ingestion Pipeline Health: 14.5 EPS Active"
         >
-          <span className="relative flex h-2 w-2 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></span>
-          </span>
-          <span className="font-sans text-xs font-semibold text-slate-600 dark:text-slate-300">Pipeline:</span>
-          <span className="font-bold text-emerald-700 dark:text-emerald-300 tracking-tight">14.5 EPS</span>
+          <span className="h-2 w-2 rounded-full bg-status-online shrink-0" />
+          <span className="text-xs text-muted-foreground">Pipeline:</span>
+          <span className="font-semibold text-foreground tracking-tight">14.5 EPS</span>
         </div>
 
         {/* Theme Toggle Button */}
         <button
           onClick={onToggleTheme}
           className={cn(
-            'group flex h-8.5 w-8.5 items-center justify-center rounded-xl transition-all duration-150 select-none',
-            'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white',
-            'bg-black/[0.03] hover:bg-black/[0.07] dark:bg-white/[0.04] dark:hover:bg-white/[0.10]',
-            'border border-black/[0.06] hover:border-black/[0.12] dark:border-white/[0.08] dark:hover:border-white/[0.20]',
-            'shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]',
-            'active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+            'group flex h-8 w-8 items-center justify-center rounded-lg transition-colors select-none',
+            'text-muted-foreground hover:text-foreground bg-surface hover:bg-surface-elevated border border-border',
+            'active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
           )}
           title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
           aria-label="Toggle theme"
         >
-          {theme === 'dark' ? (
-            <Sun className="h-4 w-4 text-amber-400 transition-transform duration-200 group-hover:rotate-45 group-hover:scale-110 drop-shadow-[0_0_6px_rgba(251,191,36,0.6)]" />
-          ) : (
-            <Moon className="h-4 w-4 text-indigo-600 transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110 drop-shadow-[0_0_6px_rgba(99,102,241,0.4)]" />
-          )}
+          <AnimatePresence mode="wait" initial={false}>
+            {theme === 'dark' ? (
+              <motion.div
+                key="dark-sun"
+                initial={{ rotate: -90, opacity: 0 }}
+                animate={{ rotate: 0, opacity: 1 }}
+                exit={{ rotate: 90, opacity: 0 }}
+                transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center justify-center"
+              >
+                <Sun className="h-4 w-4 text-amber-400 transition-colors" />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="light-moon"
+                initial={{ rotate: 90, opacity: 0 }}
+                animate={{ rotate: 0, opacity: 1 }}
+                exit={{ rotate: -90, opacity: 0 }}
+                transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center justify-center"
+              >
+                <Moon className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </button>
 
         {/* Notifications Icon Button */}
         <button
           onClick={onToggleNotifications}
           className={cn(
-            'group relative flex h-8.5 w-8.5 items-center justify-center rounded-xl transition-all duration-150 select-none',
+            'group relative flex h-8 w-8 items-center justify-center rounded-lg transition-colors select-none',
             isNotificationsOpen
-              ? 'bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-300 shadow-[0_0_14px_rgba(59,130,246,0.35)]'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-black/[0.03] hover:bg-black/[0.07] dark:bg-white/[0.04] dark:hover:bg-white/[0.10] border border-black/[0.06] hover:border-black/[0.12] dark:border-white/[0.08] dark:hover:border-white/[0.20]',
-            'shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]',
-            'active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+              ? 'bg-surface-elevated border-border text-foreground'
+              : 'text-muted-foreground hover:text-foreground bg-surface hover:bg-surface-elevated border border-border',
+            'active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
           )}
           title="Security Notifications"
           aria-label="Security Notifications"
         >
-          <Bell className="h-4 w-4 transition-transform duration-150 group-hover:scale-105" />
-          <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500 border border-white dark:border-slate-900 shadow-[0_0_8px_rgba(245,158,11,0.9)]"></span>
-          </span>
+          <Bell className="h-4 w-4" />
+          <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-severity-medium" />
         </button>
 
-        {/* Authenticated Analyst Profile Card - Unified Liquid Glass Capsule */}
-        <div
-          className={cn(
-            'flex items-center gap-2.5 pl-1.5 pr-2 py-1 rounded-full select-none transition-all duration-150',
-            // Light theme
-            'bg-black/[0.03] hover:bg-black/[0.05] border border-black/[0.06]',
-            // Dark theme
-            'dark:bg-white/[0.04] dark:hover:bg-white/[0.07] dark:border-white/[0.08]',
-            // Specular rim
-            'shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]',
-            'backdrop-blur-md'
-          )}
-        >
-          {/* Analyst Avatar with Gradient Aura */}
-          <div
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 text-white font-bold text-xs shadow-[0_0_10px_rgba(59,130,246,0.4)]"
-            title={`${user?.username || 'Analyst'} (${user?.role || 'Guest'})`}
+        {/* Authenticated Analyst Profile with Animated Dropdown Menu */}
+        <div ref={userMenuRef} className="relative inline-block text-left">
+          <button
+            type="button"
+            onClick={() => setIsUserMenuOpen((prev) => !prev)}
+            className={cn(
+              'flex items-center gap-2 pl-2 pr-2 py-1 rounded-lg select-none border transition-colors cursor-pointer',
+              'border-border bg-surface hover:bg-surface-elevated hover:border-border/80',
+              'active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+            )}
+            title="Analyst profile and account controls"
+            aria-expanded={isUserMenuOpen}
+            aria-haspopup="menu"
           >
-            {user?.username ? initial.toUpperCase() : <UserIcon className="h-3.5 w-3.5" />}
-          </div>
+            {/* Analyst Avatar */}
+            <div
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-surface-elevated border border-border text-foreground font-semibold text-xs"
+            >
+              {user?.username ? initial.toUpperCase() : <UserIcon className="h-3 w-3 text-muted-foreground" />}
+            </div>
 
-          {/* User Details */}
-          <div className="hidden sm:flex flex-col text-left pr-1">
-            <span className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
-              {user?.username || 'sec_analyst'}
-            </span>
-            <div className="flex items-center gap-1 mt-0.5">
-              <span className="px-1.5 py-0.2 text-[8px] font-mono font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 bg-blue-500/15 dark:bg-blue-500/25 border border-blue-500/30 dark:border-blue-400/30 rounded-full leading-tight">
-                {user?.role || 'ADMIN'}
+            {/* User Details */}
+            <div className="hidden sm:flex flex-col text-left">
+              <span className="text-xs font-semibold text-foreground leading-tight">
+                {user?.username || 'sec_analyst'}
               </span>
             </div>
-          </div>
 
-          {/* Seamless Logout Button inside Capsule */}
-          <button
-            onClick={() => logout()}
-            className={cn(
-              'flex h-6.5 w-6.5 items-center justify-center rounded-full transition-all duration-150 select-none',
-              'text-slate-400 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400',
-              'hover:bg-rose-500/10 dark:hover:bg-rose-500/20',
-              'active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40'
-            )}
-            title="Sign out of SentinelX"
-            aria-label="Logout"
-          >
-            <LogOut className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground bg-surface-elevated border border-border rounded">
+              {user?.role || 'ADMIN'}
+            </span>
+
+            <motion.span
+              animate={{ rotate: isUserMenuOpen ? 180 : 0 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="text-muted-foreground ml-0.5"
+            >
+              <ChevronDown className="h-3.5 w-3.5" />
+            </motion.span>
           </button>
+
+          {/* Animated Dropdown Menu */}
+          <AnimatePresence>
+            {isUserMenuOpen && (
+              <motion.div
+                variants={accessibleDropdown}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                style={{ transformOrigin: 'top right' }}
+                className="absolute right-0 mt-1.5 w-64 rounded-xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular p-1.5 z-50 text-xs"
+                role="menu"
+              >
+                {/* User Summary Header */}
+                <div className="px-3 py-2 border-b border-border/80">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-foreground truncate">
+                      {user?.profile?.first_name ? `${user.profile.first_name} ${user.profile.last_name || ''}` : user?.username || 'Security Analyst'}
+                    </span>
+                    <span className="px-1.5 py-0.5 text-[10px] font-mono text-primary bg-primary/10 border border-primary/20 rounded">
+                      {user?.role || 'ADMIN'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground truncate font-mono mt-0.5">
+                    {user?.email || 'admin@sentinelx.local'}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground mt-1">
+                    {user?.profile?.department || 'Security Operations Center'}
+                  </p>
+                </div>
+
+                {/* Quick actions */}
+                <div className="py-1 space-y-0.5">
+                  <button
+                    onClick={() => {
+                      onToggleTheme();
+                      setIsUserMenuOpen(false);
+                    }}
+                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-foreground hover:bg-surface-elevated transition-colors text-left active:scale-[0.98]"
+                  >
+                    <div className="flex items-center gap-2">
+                      {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-primary" />}
+                      <span>Switch to {theme === 'dark' ? 'Light' : 'Dark'} mode</span>
+                    </div>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      if (onOpenSearch) onOpenSearch();
+                      setIsUserMenuOpen(false);
+                    }}
+                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-foreground hover:bg-surface-elevated transition-colors text-left active:scale-[0.98]"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Search className="h-3.5 w-3.5 text-muted-foreground" />
+                      <span>Command palette</span>
+                    </div>
+                    <kbd className="text-[10px]">{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
+                  </button>
+                </div>
+
+                {/* Sign out */}
+                <div className="pt-1 border-t border-border/80">
+                  <button
+                    onClick={() => {
+                      setIsUserMenuOpen(false);
+                      logout();
+                    }}
+                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-severity-critical hover:bg-severity-critical/15 transition-colors text-left font-medium active:scale-[0.98]"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>Sign out session</span>
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </header>

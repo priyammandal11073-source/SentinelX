@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { CommandPalette } from '../glass/CommandPalette';
 import { NotificationPanel } from '../glass/NotificationPanel';
+import { pageVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 
 interface AppShellProps {
   children: (activeModule: string, onNavigate: (moduleId: string) => void) => React.ReactNode;
@@ -11,6 +13,8 @@ interface AppShellProps {
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const [activeModule, setActiveModule] = useState<string>('dashboard');
   const [collapsed, setCollapsed] = useState<boolean>(false);
+  const isReducedMotion = useReducedMotionPreference();
+  const accessiblePageVariants = getAccessibleVariants(pageVariants, isReducedMotion);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('sentinelx_theme') as 'dark' | 'light' | null;
@@ -59,20 +63,21 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  return (
-    <div className="relative flex h-screen w-screen overflow-hidden bg-transparent text-foreground">
-      {/* Ambient background depth mesh: pure deep dark nocturnal shades in dark mode, airy pastel in light mode */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        {/* Upper-left: soft airy sky-blue in light, deep midnight sapphire in dark */}
-        <div className="absolute -top-[15%] left-[8%] h-[560px] w-[560px] rounded-full bg-sky-200/25 dark:bg-blue-950/45 blur-[140px]" />
-        {/* Upper-right: gentle periwinkle in light, deep midnight indigo in dark */}
-        <div className="absolute top-[20%] -right-[8%] h-[520px] w-[520px] rounded-full bg-indigo-200/25 dark:bg-indigo-950/40 blur-[150px]" />
-        {/* Mid-screen: pale violet in light, deep royal violet in dark */}
-        <div className="absolute top-[58%] left-[22%] h-[480px] w-[480px] rounded-full bg-purple-200/20 dark:bg-purple-950/35 blur-[130px]" />
-        {/* Lower-right: soft periwinkle in light, deep nocturnal cobalt in dark (no white) */}
-        <div className="absolute -bottom-[10%] right-[12%] h-[540px] w-[540px] rounded-full bg-sky-100/20 dark:bg-blue-950/45 blur-[140px]" />
-      </div>
+  // Performance & Battery: Pause animations when tab is inactive/hidden
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.hidden) {
+        document.documentElement.classList.add('tab-inactive');
+      } else {
+        document.documentElement.classList.remove('tab-inactive');
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
 
+  return (
+    <div className="relative flex h-screen w-screen overflow-hidden bg-background text-foreground">
       {/* Primary Collapsible Sidebar */}
       <Sidebar
         activeModule={activeModule}
@@ -93,9 +98,20 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           isNotificationsOpen={isNotificationsOpen}
         />
 
-        {/* Dynamic Main Body Content */}
-        <main className="flex-1 overflow-y-auto p-5 sm:p-6">
-          {children(activeModule, setActiveModule)}
+        {/* Dynamic Main Body Content with Subdued Page Transitions */}
+        <main className="flex-1 overflow-y-auto p-6">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeModule}
+              variants={accessiblePageVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="min-h-full max-w-[1536px] mx-auto w-full"
+            >
+              {children(activeModule, setActiveModule)}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 

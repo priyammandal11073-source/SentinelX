@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Search,
   LayoutDashboard,
@@ -18,8 +19,12 @@ import {
   RefreshCw,
   X,
 } from 'lucide-react';
-import { GlassSurface } from './GlassSurface';
-import { GlassBadge } from './GlassBadge';
+import {
+  modalBackdropVariants,
+  commandPaletteVariants,
+  useReducedMotionPreference,
+  getAccessibleVariants,
+} from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 export interface CommandItem {
@@ -225,118 +230,135 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, filtered, selectedIndex, onClose]);
 
-  if (!isOpen) return null;
+  const isReduced = useReducedMotionPreference();
+  const accessibleBackdrop = getAccessibleVariants(modalBackdropVariants, isReduced);
+  const accessibleDialog = getAccessibleVariants(commandPaletteVariants, isReduced);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/60 backdrop-blur-xl animate-in fade-in duration-150"
-      onClick={onClose}
-    >
-      <GlassSurface
-        variant="floating"
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-black/[0.1] dark:border-white/[0.15] shadow-glass-floating"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Search Input Bar */}
-        <div className="relative flex items-center border-b border-black/[0.08] dark:border-white/[0.08] px-4 py-3.5 bg-black/[0.02] dark:bg-white/[0.02]">
-          <Search className="h-4 w-4 text-blue-600 dark:text-blue-400 mr-3 shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setSelectedIndex(0);
-            }}
-            placeholder="Type a command, page, or search query..."
-            className="w-full bg-transparent text-sm text-slate-900 dark:text-white font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none"
-          />
-          {query && (
-            <button
-              onClick={() => setQuery('')}
-              className="p-1 text-slate-400 hover:text-slate-800 dark:hover:text-white rounded"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-          <kbd className="hidden sm:inline-block ml-2 rounded border border-black/[0.1] dark:border-white/[0.1] bg-black/[0.04] dark:bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300">
-            ESC
-          </kbd>
-        </div>
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="command-palette-backdrop"
+          variants={accessibleBackdrop}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 backdrop-blur-md bg-slate-900/40 dark:bg-black/75 select-none"
+          onClick={onClose}
+        >
+          <motion.div
+            key="command-palette-dialog"
+            variants={accessibleDialog}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="w-full max-w-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-full overflow-hidden rounded-xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular">
+              {/* Search Input Bar */}
+              <div className="relative flex items-center border-b border-border px-4 py-3 bg-transparent">
+                <Search className="h-4 w-4 text-muted-foreground mr-3 shrink-0" />
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSelectedIndex(0);
+                  }}
+                  placeholder="Search commands, alerts, or jump to page..."
+                  className="w-full bg-transparent text-sm text-foreground font-normal placeholder:text-muted-foreground focus:outline-none"
+                />
+                {query && (
+                  <button
+                    onClick={() => setQuery('')}
+                    className="p-1 text-muted-foreground hover:text-foreground rounded"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <kbd className="hidden sm:inline-flex ml-2">
+                  ESC
+                </kbd>
+              </div>
 
-        {/* Results List */}
-        <div className="max-h-80 overflow-y-auto p-2 space-y-1">
-          {filtered.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
-              No matching commands or pages found.
-            </div>
-          ) : (
-            filtered.map((item, idx) => {
-              const Icon = item.icon;
-              const isSelected = idx === selectedIndex;
-
-              return (
-                <div
-                  key={item.id}
-                  onClick={item.onSelect}
-                  onMouseEnter={() => setSelectedIndex(idx)}
-                  className={cn(
-                    'flex items-center justify-between px-3 py-2.5 rounded-xl text-xs cursor-pointer select-none transition-all duration-100',
-                    isSelected
-                      ? 'bg-blue-500/15 text-slate-900 dark:text-white font-bold shadow-sm border border-blue-500/30'
-                      : 'text-slate-700 dark:text-slate-300 font-semibold hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-slate-950 dark:hover:text-white'
-                  )}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={cn(
-                        'flex h-7 w-7 items-center justify-center rounded-lg border transition-colors',
-                        isSelected ? 'bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/40' : 'bg-black/[0.04] dark:bg-white/[0.06] border-black/[0.06] dark:border-white/[0.08] text-slate-500 dark:text-slate-400'
-                      )}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                    </div>
-                    <span>{item.title}</span>
+              {/* Results List */}
+              <div className="max-h-80 overflow-y-auto p-1.5 space-y-0.5">
+                {filtered.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-muted-foreground font-normal">
+                    No matching commands or pages found.
                   </div>
+                ) : (
+                  filtered.map((item, idx) => {
+                    const Icon = item.icon;
+                    const isSelected = idx === selectedIndex;
 
-                  <div className="flex items-center gap-2">
-                    <GlassBadge variant="default" className="text-[10px] py-0 px-2 font-bold">
-                      {item.category}
-                    </GlassBadge>
-                    {item.shortcut && (
-                      <kbd className="font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.1] rounded px-1.5 py-0.5">
-                        {item.shortcut}
-                      </kbd>
-                    )}
-                    <ArrowRight
-                      className={cn(
-                        'h-3.5 w-3.5 transition-opacity',
-                        isSelected ? 'opacity-100 text-blue-600 dark:text-blue-400' : 'opacity-0'
-                      )}
-                    />
-                  </div>
+                    return (
+                      <div
+                        key={item.id}
+                        onClick={item.onSelect}
+                        onMouseEnter={() => setSelectedIndex(idx)}
+                        className={cn(
+                          'flex items-center justify-between px-3 py-2 rounded-lg text-xs cursor-pointer select-none transition-colors active:scale-[0.99]',
+                          isSelected
+                            ? 'bg-surface-elevated text-foreground font-medium border border-border'
+                            : 'text-muted-foreground hover:bg-surface-elevated hover:text-foreground border border-transparent'
+                        )}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className={cn(
+                              'flex h-6 w-6 items-center justify-center rounded-md border transition-colors',
+                              isSelected ? 'bg-surface border-border text-foreground' : 'bg-surface-elevated border-border text-muted-foreground'
+                            )}
+                          >
+                            <Icon className="h-3.5 w-3.5" />
+                          </div>
+                          <span>{item.title}</span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] text-muted-foreground">
+                            {item.category}
+                          </span>
+                          {item.shortcut && (
+                            <kbd>
+                              {item.shortcut}
+                            </kbd>
+                          )}
+                          <ArrowRight
+                            className={cn(
+                              'h-3.5 w-3.5 transition-opacity',
+                              isSelected ? 'opacity-100 text-primary' : 'opacity-0'
+                            )}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Footer Hint Bar */}
+              <div className="flex items-center justify-between border-t border-border bg-surface px-4 py-2 text-[11px] text-muted-foreground">
+                <div className="flex items-center gap-3">
+                  <span>
+                    <kbd>↑</kbd>{' '}
+                    <kbd>↓</kbd>{' '}
+                    to navigate
+                  </span>
+                  <span>
+                    <kbd>↵</kbd>{' '}
+                    to select
+                  </span>
                 </div>
-              );
-            })
-          )}
-        </div>
-
-        {/* Footer Hint Bar */}
-        <div className="flex items-center justify-between border-t border-black/[0.08] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.02] px-4 py-2 text-[11px] text-slate-600 dark:text-slate-400 font-medium">
-          <div className="flex items-center gap-3">
-            <span>
-              <kbd className="font-mono text-[10px] font-bold bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.1] dark:border-white/[0.1] px-1 py-0.5 rounded">↑</kbd>{' '}
-              <kbd className="font-mono text-[10px] font-bold bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.1] dark:border-white/[0.1] px-1 py-0.5 rounded">↓</kbd>{' '}
-              to navigate
-            </span>
-            <span>
-              <kbd className="font-mono text-[10px] font-bold bg-black/[0.05] dark:bg-white/[0.08] border border-black/[0.1] dark:border-white/[0.1] px-1 py-0.5 rounded">↵</kbd>{' '}
-              to select
-            </span>
-          </div>
-          <span className="font-bold">SentinelX Quick Launch</span>
-        </div>
-      </GlassSurface>
-    </div>
+                <span>SentinelX Quick Launch</span>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

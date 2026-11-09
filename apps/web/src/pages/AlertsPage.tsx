@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
   Search,
@@ -18,11 +19,14 @@ import { useSocket } from '../context/SocketContext';
 import { SeverityBadge } from '../components/alerts/SeverityBadge';
 import { StatusBadge } from '../components/alerts/StatusBadge';
 import { AlertDetailsModal } from '../components/alerts/AlertDetailsModal';
+import { useToast } from '../components/toast/ToastContext';
+import { AnimatedSelect } from '../components/common/AnimatedSelect';
 import { cn } from '../lib/utils';
 
 export const AlertsPage: React.FC = () => {
   const { authFetch } = useAuth();
   const { onAlertNew, onAlertStatus, isConnected } = useSocket();
+  const { toast } = useToast();
 
   // Alert listing state
   const [alerts, setAlerts] = useState<IAlert[]>([]);
@@ -51,6 +55,7 @@ export const AlertsPage: React.FC = () => {
   const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
   const [newAlertNotificationCount, setNewAlertNotificationCount] = useState<number>(0);
   const [quickAcknowledgingId, setQuickAcknowledgingId] = useState<string | null>(null);
+  const [recentNewAlertId, setRecentNewAlertId] = useState<string | null>(null);
 
   // Debounce search input
   useEffect(() => {
@@ -148,8 +153,16 @@ export const AlertsPage: React.FC = () => {
       if (page === 1 && !debouncedSearch && selectedSeverity === 'ALL' && selectedStatus === 'ALL') {
         setAlerts((prev) => [newAlert, ...prev.slice(0, limit - 1)]);
         setTotalAlerts((prev) => prev + 1);
+        setRecentNewAlertId(newAlert.alert_id);
+        setTimeout(() => {
+          setRecentNewAlertId((curr) => (curr === newAlert.alert_id ? null : curr));
+        }, 1400);
       } else {
         setNewAlertNotificationCount((prev) => prev + 1);
+      }
+
+      if (newAlert.severity === 'CRITICAL') {
+        toast.error(`Critical Alert Detected: ${newAlert.title}`);
       }
     });
 
@@ -174,8 +187,9 @@ export const AlertsPage: React.FC = () => {
       setAlerts((prev) =>
         prev.map((a) => (a.alert_id === alertItem.alert_id ? updatedAlert : a))
       );
+      toast.success(`Alert ${alertItem.alert_id} acknowledged`);
     } catch (err: any) {
-      alert(`Failed to acknowledge alert: ${err.message}`);
+      toast.error(`Failed to acknowledge alert: ${err.message}`);
     } finally {
       setQuickAcknowledgingId(null);
     }
@@ -215,42 +229,40 @@ export const AlertsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
               Detection Alerts Management
             </h1>
             <span
               className={cn(
-                'inline-flex items-center gap-2 rounded-full px-2.5 py-0.5 text-[10px] font-mono font-bold border backdrop-blur-md shadow-sm transition-all',
+                'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-mono font-medium border select-none',
                 isConnected
-                  ? 'border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/20 dark:text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.25)]'
-                  : 'border-rose-600/30 bg-rose-500/10 text-rose-700 dark:border-rose-400/40 dark:bg-rose-500/20 dark:text-rose-300'
+                  ? 'border-status-online/30 bg-status-online/15 text-status-online'
+                  : 'border-severity-critical/30 bg-severity-critical/15 text-severity-critical'
               )}
             >
-              <span className="relative flex h-2 w-2 shrink-0">
-                {isConnected && (
-                  <span className="animate-radar absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
-                )}
-                <span className={cn('relative inline-flex rounded-full h-2 w-2', isConnected ? 'bg-emerald-500' : 'bg-rose-500')} />
-              </span>
-              {isConnected ? 'Real-time Socket Connected' : 'Polling Sync'}
+              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-status-online' : 'bg-severity-critical')} />
+              {isConnected ? 'Real-time sync' : 'Polling sync'}
             </span>
           </div>
-          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Triaged security detections generated from normalized Common Event Schema (CES) endpoint telemetry.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => fetchAlerts()}
+            onClick={async () => {
+              await fetchAlerts();
+              toast.info('Alerts queue refreshed');
+            }}
             disabled={isLoading}
-            className="glass-pill rounded-full flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-slate-800 dark:text-white font-bold transition-all duration-150 shadow-glass-subtle hover:border-glass-highlight active:scale-[0.98] disabled:opacity-50"
+            className="h-8 flex items-center gap-1.5 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-colors duration-fast disabled:opacity-50 active:scale-[0.98]"
             title="Refresh alerts"
           >
-            <RefreshCw className={cn('h-3.5 w-3.5 text-slate-600 dark:text-slate-300', isLoading && 'animate-spin')} />
+            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform duration-500', isLoading && 'animate-spin')} />
             <span>Refresh</span>
           </button>
         </div>
@@ -258,11 +270,11 @@ export const AlertsPage: React.FC = () => {
 
       {/* Real-time Notification Banner for Incoming Alerts */}
       {newAlertNotificationCount > 0 && (
-        <div className="flex items-center justify-between rounded-xl border border-blue-500/40 bg-blue-500/15 backdrop-blur-md px-4 py-2.5 text-xs text-slate-900 dark:text-white shadow-glass-glow-primary">
+        <div className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 text-xs text-foreground shadow-sm">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-blue-600 dark:text-blue-400 animate-bounce" />
+            <AlertTriangle className="h-4 w-4 text-primary shrink-0" />
             <span>
-              <strong className="font-bold">{newAlertNotificationCount}</strong> new detection alert
+              <strong className="font-semibold">{newAlertNotificationCount}</strong> new detection alert
               {newAlertNotificationCount > 1 ? 's' : ''} received.
             </span>
           </div>
@@ -272,31 +284,31 @@ export const AlertsPage: React.FC = () => {
               setPage(1);
               fetchAlerts();
             }}
-            className="rounded-lg bg-blue-600 hover:bg-blue-500 border border-blue-400/40 px-3 py-1 text-[11px] font-bold text-white shadow-sm transition-all duration-150"
+            className="h-7 px-2.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium transition-colors duration-fast"
           >
-            View New Alerts
+            View new alerts
           </button>
         </div>
       )}
 
       {/* Filter and Search Bar */}
-      <div className="glass-regular glass-specular rounded-2xl p-4 shadow-glass-regular space-y-3">
+      <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle space-y-3">
         {/* Row 1: Search & Time Window */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           {/* Debounced Search Input */}
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
             <input
               type="text"
-              placeholder="Search by title, rule ID, endpoint/hostname, username, or source IP..."
+              placeholder="Search by title, rule ID, hostname, username, or IP..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="glass-input w-full rounded-xl pl-9 pr-8 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+              className="h-9 w-full rounded-lg border border-border bg-surface-elevated pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
             />
             {searchInput && (
               <button
                 onClick={() => setSearchInput('')}
-                className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -304,156 +316,180 @@ export const AlertsPage: React.FC = () => {
           </div>
 
           {/* Time Range Selector */}
-          <div className="glass-container rounded-full flex items-center gap-1 p-1 text-xs">
-            {(['24h', '7d', '30d', 'ALL'] as const).map((range) => (
-              <button
-                key={range}
-                onClick={() => {
-                  setTimeRange(range);
-                  setPage(1);
-                }}
-                className={cn(
-                  'rounded-full px-3 py-1 text-[11px] font-mono font-bold transition-all duration-150 active:scale-[0.98]',
-                  timeRange === range
-                    ? 'bg-blue-600 text-white font-bold shadow-md shadow-blue-500/30 border border-blue-500'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
-                )}
-              >
-                {range === '24h'
-                  ? 'Last 24h'
-                  : range === '7d'
-                  ? '7 Days'
-                  : range === '30d'
-                  ? '30 Days'
-                  : 'All Time'}
-              </button>
-            ))}
+          <div className="relative flex items-center p-1 rounded-lg border border-border bg-surface-elevated text-xs select-none">
+            {(['24h', '7d', '30d', 'ALL'] as const).map((range) => {
+              const isSelected = timeRange === range;
+              return (
+                <button
+                  key={range}
+                  onClick={() => {
+                    setTimeRange(range);
+                    setPage(1);
+                  }}
+                  className={cn(
+                    'relative z-10 rounded-md px-2.5 py-1 text-xs font-mono font-medium transition-colors duration-fast select-none',
+                    isSelected
+                      ? 'text-primary-foreground font-semibold'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {isSelected && (
+                    <motion.div
+                      layoutId="alerts-time-pill"
+                      className="absolute inset-0 z-[-1] rounded-md bg-primary shadow-sm"
+                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    />
+                  )}
+                  {range === '24h'
+                    ? 'Last 24h'
+                    : range === '7d'
+                    ? '7 Days'
+                    : range === '30d'
+                    ? '30 Days'
+                    : 'All time'}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Row 2: Severity Tabs, Status, Assigned Analyst, MITRE Filter */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
           {/* Severity quick filters */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mr-1">
+            <span className="text-xs font-medium text-muted-foreground mr-1">
               Severity:
             </span>
-            <div className="glass-container rounded-full flex items-center gap-1 p-1">
-              {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => (
-                <button
-                  key={sev}
-                  onClick={() => {
-                    setSelectedSeverity(sev);
-                    setPage(1);
-                  }}
-                  className={cn(
-                    'rounded-full px-2.5 py-0.5 text-[11px] font-mono font-bold transition-all duration-150 active:scale-[0.98]',
-                    selectedSeverity === sev
-                      ? 'bg-blue-600 text-white font-bold shadow-md shadow-blue-500/30 border border-blue-500'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
-                  )}
-                >
-                  {sev}
-                </button>
-              ))}
+            <div className="relative flex items-center p-0.5 rounded-lg border border-border bg-surface-elevated select-none">
+              {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => {
+                const isSelected = selectedSeverity === sev;
+                return (
+                  <button
+                    key={sev}
+                    onClick={() => {
+                      setSelectedSeverity(sev);
+                      setPage(1);
+                    }}
+                    className={cn(
+                      'relative z-10 rounded-md px-2 py-0.5 text-[11px] font-mono font-medium transition-colors duration-fast select-none',
+                      isSelected
+                        ? 'text-primary-foreground font-semibold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {isSelected && (
+                      <motion.div
+                        layoutId="alerts-sev-pill"
+                        className="absolute inset-0 z-[-1] rounded-md bg-primary shadow-sm"
+                        transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                      />
+                    )}
+                    {sev === 'ALL' ? 'All' : sev}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Status Dropdown */}
-          <div className="flex items-center gap-2">
-            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">Status:</label>
-            <select
-              value={selectedStatus}
-              onChange={(e) => {
-                setSelectedStatus(e.target.value as any);
-                setPage(1);
-              }}
-              className="glass-input rounded-xl px-2.5 py-1 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500/40"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="NEW">New</option>
-              <option value="ACKNOWLEDGED">Acknowledged</option>
-              <option value="UNDER_INVESTIGATION">Under Investigation</option>
-              <option value="CONFIRMED_TRUE_POSITIVE">Confirmed True Positive</option>
-              <option value="CLOSED_FALSE_POSITIVE">Closed (False Positive)</option>
-              <option value="RESOLVED">Resolved</option>
-              <option value="ESCALATED">Escalated</option>
-            </select>
-          </div>
+          {/* Dropdown Filters Group */}
+          <div className="flex items-center gap-3 flex-wrap">
+            {/* Status Dropdown */}
+            <div className="flex items-center gap-1.5">
+              <label className="text-xs text-muted-foreground font-medium">Status:</label>
+              <AnimatedSelect
+                value={selectedStatus}
+                onChange={(val) => {
+                  setSelectedStatus(val as any);
+                  setPage(1);
+                }}
+                options={[
+                  { value: 'ALL', label: 'All statuses' },
+                  { value: 'NEW', label: 'New' },
+                  { value: 'ACKNOWLEDGED', label: 'Acknowledged' },
+                  { value: 'UNDER_INVESTIGATION', label: 'Under investigation' },
+                  { value: 'CONFIRMED_TRUE_POSITIVE', label: 'Confirmed true positive' },
+                  { value: 'CLOSED_FALSE_POSITIVE', label: 'Closed (false positive)' },
+                  { value: 'RESOLVED', label: 'Resolved' },
+                  { value: 'ESCALATED', label: 'Escalated' },
+                ]}
+                aria-label="Filter alerts by status"
+              />
+            </div>
 
-          {/* Assigned Analyst Dropdown */}
-          <div className="flex items-center gap-2">
-            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">Analyst:</label>
-            <select
-              value={assignedTo}
-              onChange={(e) => {
-                setAssignedTo(e.target.value);
-                setPage(1);
-              }}
-              className="glass-input rounded-xl px-2.5 py-1 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500/40 max-w-[150px]"
-            >
-              <option value="ALL">All Assignees</option>
-              <option value="unassigned">Unassigned</option>
-              {analysts.map((an) => (
-                <option key={an._id} value={an.username}>
-                  {an.username}
-                </option>
-              ))}
-            </select>
-          </div>
+            {/* Assigned Analyst Dropdown */}
+            <div className="flex items-center gap-1.5">
+              <label className="text-xs text-muted-foreground font-medium">Analyst:</label>
+              <AnimatedSelect
+                value={assignedTo}
+                onChange={(val) => {
+                  setAssignedTo(val);
+                  setPage(1);
+                }}
+                options={[
+                  { value: 'ALL', label: 'All assignees' },
+                  { value: 'unassigned', label: 'Unassigned' },
+                  ...analysts.map((an) => ({ value: an.username, label: an.username })),
+                ]}
+                aria-label="Filter alerts by analyst"
+              />
+            </div>
 
-          {/* MITRE Technique Filter */}
-          <div className="flex items-center gap-2">
-            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400">MITRE:</label>
-            <input
-              type="text"
-              placeholder="e.g. T1003.001"
-              value={mitreFilter}
-              onChange={(e) => {
-                setMitreFilter(e.target.value);
-                setPage(1);
-              }}
-              className="glass-input w-28 rounded-xl px-2.5 py-1 text-xs text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 font-mono font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500/40"
-            />
-          </div>
+            {/* MITRE Technique Filter */}
+            <div className="flex items-center gap-1.5">
+              <label className="text-xs text-muted-foreground font-medium">MITRE:</label>
+              <input
+                type="text"
+                placeholder="e.g. T1003.001"
+                value={mitreFilter}
+                onChange={(e) => {
+                  setMitreFilter(e.target.value);
+                  setPage(1);
+                }}
+                className="h-8 w-28 rounded-lg border border-border bg-surface-elevated px-2.5 text-xs text-foreground placeholder:text-muted-foreground font-mono focus:outline-none focus:border-primary"
+              >
+              </input>
+            </div>
 
-          {/* Reset Filters button */}
-          {hasActiveFilters && (
-            <button
-              onClick={handleResetFilters}
-              className="flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-bold"
-            >
-              <X className="h-3 w-3" />
-              Reset Filters
-            </button>
-          )}
+            {/* Reset Filters button */}
+            {hasActiveFilters && (
+              <button
+                onClick={handleResetFilters}
+                className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
+              >
+                <X className="h-3 w-3" />
+                Reset
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Alerts Table */}
-      <div className="glass-regular glass-specular rounded-2xl shadow-glass-regular overflow-hidden">
+      <div className="rounded-xl border border-glass-border glass-regular glass-specular shadow-glass-subtle overflow-hidden">
         {/* Table Toolbar / Meta */}
-        <div className="flex items-center justify-between border-b border-glass-border bg-glass-subtle/50 px-4 py-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between border-b border-border bg-surface-elevated/40 px-4 py-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-foreground">Total Detections:</span>
-            <span className="font-mono font-semibold">{totalAlerts}</span>
+            <span className="font-medium text-foreground">Total detections:</span>
+            <span className="font-mono font-medium">{totalAlerts}</span>
           </div>
 
           <div className="flex items-center gap-2">
             <span>Rows per page:</span>
-            <select
-              value={limit}
-              onChange={(e) => {
-                setLimit(Number(e.target.value));
+            <AnimatedSelect
+              value={String(limit)}
+              onChange={(val) => {
+                setLimit(Number(val));
                 setPage(1);
               }}
-              className="glass-input rounded-lg px-2 py-0.5 text-xs text-foreground"
-            >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
+              options={[
+                { value: '10', label: '10' },
+                { value: '25', label: '25' },
+                { value: '50', label: '50' },
+                { value: '100', label: '100' },
+              ]}
+              menuClassName="min-w-[80px]"
+              aria-label="Rows per page"
+            />
           </div>
         </div>
 
@@ -475,7 +511,7 @@ export const AlertsPage: React.FC = () => {
             <p className="text-xs text-muted-foreground font-mono max-w-md mx-auto">{error}</p>
             <button
               onClick={() => fetchAlerts()}
-              className="rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary/90 transition-colors shadow-sm"
+              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
             >
               Retry
             </button>
@@ -485,17 +521,17 @@ export const AlertsPage: React.FC = () => {
         {/* Empty state */}
         {!isLoading && !error && alerts.length === 0 && (
           <div className="p-12 text-center space-y-3">
-            <CheckCircle2 className="h-10 w-10 text-status-online mx-auto" />
+            <CheckCircle2 className="h-8 w-8 text-status-online mx-auto" />
             <h3 className="text-sm font-semibold text-foreground">No alerts match criteria</h3>
             <p className="text-xs text-muted-foreground max-w-md mx-auto">
               {hasActiveFilters
                 ? 'No detection alerts match your active search terms or filters. Try adjusting or clearing your filters.'
-                : 'All clear! No security detection alerts have been triggered by the detection engine.'}
+                : 'All clear. No security detection alerts have been triggered by the detection engine.'}
             </p>
             {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
-                className="rounded border border-border bg-surface-elevated px-3 py-1.5 text-xs text-foreground hover:bg-muted transition-colors"
+                className="rounded-lg border border-border bg-surface-elevated px-3 py-1.5 text-xs text-foreground hover:bg-surface transition-colors"
               >
                 Clear all filters
               </button>
@@ -508,42 +544,42 @@ export const AlertsPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="glass-table-header font-mono text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                <tr className="border-b border-border bg-surface-elevated/20 text-xs font-semibold text-muted-foreground">
                   <th
                     onClick={() => handleSort('severity')}
-                    className="cursor-pointer px-4 py-3 hover:text-slate-900 dark:hover:text-white select-none"
+                    className="cursor-pointer px-4 py-2.5 hover:text-foreground select-none"
                   >
                     <div className="flex items-center gap-1.5">
                       <span>Severity</span>
                       <ArrowUpDown className="h-3 w-3" />
                     </div>
                   </th>
-                  <th className="px-4 py-3">Alert Details / Rule</th>
-                  <th className="px-4 py-3">Affected Asset</th>
-                  <th className="px-4 py-3">MITRE ATT&CK</th>
+                  <th className="px-4 py-2.5">Alert Details / Rule</th>
+                  <th className="px-4 py-2.5">Affected Asset</th>
+                  <th className="px-4 py-2.5">MITRE ATT&CK</th>
                   <th
                     onClick={() => handleSort('status')}
-                    className="cursor-pointer px-4 py-3 hover:text-slate-900 dark:hover:text-white select-none"
+                    className="cursor-pointer px-4 py-2.5 hover:text-foreground select-none"
                   >
                     <div className="flex items-center gap-1.5">
                       <span>Status</span>
                       <ArrowUpDown className="h-3 w-3" />
                     </div>
                   </th>
-                  <th className="px-4 py-3">Assignee</th>
+                  <th className="px-4 py-2.5">Assignee</th>
                   <th
                     onClick={() => handleSort('created_at')}
-                    className="cursor-pointer px-4 py-3 hover:text-slate-900 dark:hover:text-white select-none"
+                    className="cursor-pointer px-4 py-2.5 hover:text-foreground select-none"
                   >
                     <div className="flex items-center gap-1.5">
-                      <span>Triggered At</span>
+                      <span>Triggered at</span>
                       <ArrowUpDown className="h-3 w-3" />
                     </div>
                   </th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-4 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-border">
                 {alerts.map((al) => {
                   const hostname = al.trigger_summary?.hostname || al.endpoint_details?.hostname || 'Unknown Host';
                   const username = al.trigger_summary?.user_name || al.endpoint_details?.user_name || null;
@@ -554,7 +590,10 @@ export const AlertsPage: React.FC = () => {
                     <tr
                       key={al.alert_id}
                       onClick={() => setSelectedAlertId(al.alert_id)}
-                      className="glass-table-row cursor-pointer group hover:bg-blue-500/[0.04] dark:hover:bg-blue-500/[0.08] transition-colors"
+                      className={cn(
+                        'cursor-pointer group hover:bg-surface-elevated transition-colors duration-fast',
+                        al.alert_id === recentNewAlertId && 'animate-alert-highlight'
+                      )}
                     >
                       {/* Severity */}
                       <td className="px-4 py-3 whitespace-nowrap">
@@ -563,24 +602,24 @@ export const AlertsPage: React.FC = () => {
 
                       {/* Title & Rule ID */}
                       <td className="px-4 py-3 max-w-sm">
-                        <div className="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-1">
+                        <div className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-1">
                           {al.title}
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                          <span className="text-blue-600 dark:text-blue-400 font-bold">{al.rule_id}</span>
+                        <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground font-mono">
+                          <span className="text-primary font-medium">{al.rule_id}</span>
                           <span>&bull;</span>
-                          <span className="font-semibold">Confidence: {al.confidence}%</span>
+                          <span>Confidence: {al.confidence}%</span>
                         </div>
                       </td>
 
                       {/* Host & User */}
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5 font-mono text-slate-900 dark:text-slate-100 font-bold">
-                          <Server className="h-3 w-3 text-slate-500 dark:text-slate-400" />
+                        <div className="flex items-center gap-1.5 font-mono text-foreground font-medium">
+                          <Server className="h-3 w-3 text-muted-foreground" />
                           <span>{hostname}</span>
                         </div>
                         {username && (
-                          <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 font-mono font-semibold mt-0.5">
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono mt-0.5">
                             <UserIcon className="h-3 w-3" />
                             <span>{username}</span>
                           </div>
@@ -594,17 +633,17 @@ export const AlertsPage: React.FC = () => {
                             mitreTags.slice(0, 2).map((m, idx) => (
                               <span
                                 key={idx}
-                                className="inline-flex items-center rounded-lg bg-blue-500/10 border border-blue-500/25 dark:border-blue-400/30 px-2 py-0.5 text-[10px] font-mono text-blue-700 dark:text-blue-300 font-bold"
+                                className="inline-flex items-center rounded-md bg-surface-elevated border border-border px-1.5 py-0.5 text-[11px] font-mono text-primary font-medium"
                                 title={m.technique_name || m.tactic}
                               >
                                 {m.technique_id}
                               </span>
                             ))
                           ) : (
-                            <span className="text-slate-400 dark:text-slate-600 text-[11px] font-mono">&mdash;</span>
+                            <span className="text-muted-foreground text-xs font-mono">&mdash;</span>
                           )}
                           {mitreTags.length > 2 && (
-                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono font-bold">
+                            <span className="text-xs text-muted-foreground font-mono">
                               +{mitreTags.length - 2}
                             </span>
                           )}
@@ -619,21 +658,21 @@ export const AlertsPage: React.FC = () => {
                       {/* Assignee */}
                       <td className="px-4 py-3 whitespace-nowrap">
                         {assigneeName ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-black/[0.03] dark:bg-white/[0.04] px-2 py-0.5 text-[11px] font-mono text-slate-900 dark:text-slate-200 border border-black/[0.06] dark:border-white/[0.08] font-bold">
-                            <UserIcon className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+                          <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-elevated px-2 py-0.5 text-xs font-mono text-foreground border border-border font-medium">
+                            <UserIcon className="h-3 w-3 text-primary" />
                             {assigneeName}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400 italic font-medium">Unassigned</span>
+                          <span className="text-xs text-muted-foreground italic font-normal">Unassigned</span>
                         )}
                       </td>
 
                       {/* Timestamp */}
-                      <td className="px-4 py-3 whitespace-nowrap text-slate-600 dark:text-slate-400 font-mono text-[11px]">
-                        <span className="font-semibold text-slate-800 dark:text-slate-200" title={new Date(al.created_at).toLocaleString()}>
+                      <td className="px-4 py-3 whitespace-nowrap text-muted-foreground font-mono text-xs">
+                        <span className="font-medium text-foreground" title={new Date(al.created_at).toLocaleString()}>
                           {new Date(al.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                         </span>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        <div className="text-[10px] text-muted-foreground">
                           {new Date(al.created_at).toLocaleDateString()}
                         </div>
                       </td>
@@ -645,15 +684,18 @@ export const AlertsPage: React.FC = () => {
                             <button
                               onClick={(e) => handleQuickAcknowledge(e, al)}
                               disabled={quickAcknowledgingId === al.alert_id}
-                              className="glass-pill border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-1 text-[11px] text-emerald-700 dark:text-emerald-300 font-bold transition-all shadow-sm active:scale-[0.98] disabled:opacity-50"
+                              className="h-7 px-2.5 rounded-lg border border-status-online/30 bg-status-online/15 hover:bg-status-online/25 text-status-online text-xs font-medium transition-colors duration-fast disabled:opacity-50 inline-flex items-center gap-1.5"
                               title="Acknowledge alert"
                             >
-                              {quickAcknowledgingId === al.alert_id ? '...' : 'Acknowledge'}
+                              {quickAcknowledgingId === al.alert_id ? (
+                                <span className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent" />
+                              ) : null}
+                              <span>{quickAcknowledgingId === al.alert_id ? 'Acknowledging...' : 'Acknowledge'}</span>
                             </button>
                           )}
                           <button
                             onClick={() => setSelectedAlertId(al.alert_id)}
-                            className="glass-pill px-3 py-1 text-[11px] text-slate-900 dark:text-white font-bold transition-all shadow-glass-subtle hover:border-blue-400/50 active:scale-[0.98]"
+                            className="h-7 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-colors duration-fast"
                           >
                             Investigate
                           </button>
@@ -669,31 +711,31 @@ export const AlertsPage: React.FC = () => {
 
         {/* Pagination Controls */}
         {!isLoading && !error && totalAlerts > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-black/[0.08] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.02] px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border bg-surface-elevated/30 px-4 py-3 text-xs text-muted-foreground">
             <div>
-              Showing <span className="font-mono text-slate-900 dark:text-white font-bold">{(page - 1) * limit + 1}</span> to{' '}
-              <span className="font-mono text-slate-900 dark:text-white font-bold">{Math.min(page * limit, totalAlerts)}</span> of{' '}
-              <span className="font-mono text-slate-900 dark:text-white font-bold">{totalAlerts}</span> alerts
+              Showing <span className="font-mono text-foreground font-medium">{(page - 1) * limit + 1}</span> to{' '}
+              <span className="font-mono text-foreground font-medium">{Math.min(page * limit, totalAlerts)}</span> of{' '}
+              <span className="font-mono text-foreground font-medium">{totalAlerts}</span> alerts
             </div>
 
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="glass-pill rounded-full flex items-center gap-1 px-3 py-1 text-xs text-slate-800 dark:text-white font-bold disabled:opacity-40 transition-all shadow-glass-subtle hover:border-glass-highlight active:scale-[0.98]"
+                className="h-8 flex items-center gap-1 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground disabled:opacity-40 transition-colors"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Prev</span>
               </button>
 
-              <span className="px-2 font-mono text-xs text-slate-900 dark:text-white font-bold">
+              <span className="px-2 font-mono text-xs text-foreground font-medium">
                 Page {page} of {totalPages}
               </span>
 
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="glass-pill rounded-full flex items-center gap-1 px-3 py-1 text-xs text-slate-800 dark:text-white font-bold disabled:opacity-40 transition-all shadow-glass-subtle hover:border-glass-highlight active:scale-[0.98]"
+                className="h-8 flex items-center gap-1 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground disabled:opacity-40 transition-colors"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -704,18 +746,20 @@ export const AlertsPage: React.FC = () => {
       </div>
 
       {/* Investigation Workspace Modal */}
-      {selectedAlertId && (
-        <AlertDetailsModal
-          alertId={selectedAlertId}
-          onClose={() => setSelectedAlertId(null)}
-          onAlertUpdated={(updated) => {
-            setAlerts((prev) =>
-              prev.map((a) => (a.alert_id === updated.alert_id ? updated : a))
-            );
-          }}
-          onSelectAlert={(nextId) => setSelectedAlertId(nextId)}
-        />
-      )}
+      <AnimatePresence>
+        {selectedAlertId && (
+          <AlertDetailsModal
+            alertId={selectedAlertId}
+            onClose={() => setSelectedAlertId(null)}
+            onAlertUpdated={(updated) => {
+              setAlerts((prev) =>
+                prev.map((a) => (a.alert_id === updated.alert_id ? updated : a))
+              );
+            }}
+            onSelectAlert={(nextId) => setSelectedAlertId(nextId)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Activity,
   AlertTriangle,
@@ -30,6 +31,13 @@ import { useSocket } from '../context/SocketContext';
 import { SeverityBadge } from '../components/alerts/SeverityBadge';
 import { StatusBadge } from '../components/alerts/StatusBadge';
 import { AlertDetailsModal } from '../components/alerts/AlertDetailsModal';
+import { useToast } from '../components/toast/ToastContext';
+import {
+  staggerContainerVariants,
+  staggerItemVariants,
+  useReducedMotionPreference,
+  getAccessibleVariants,
+} from '../lib/motion';
 import { cn } from '../lib/utils';
 
 interface DashboardPageProps {
@@ -39,6 +47,7 @@ interface DashboardPageProps {
 export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const { authFetch } = useAuth();
   const { onMetricsUpdate, onAlertNew, onAlertStatus, onEndpointStatus, isConnected } = useSocket();
+  const { toast } = useToast();
 
   // Time range selector
   const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d'>('24h');
@@ -49,12 +58,23 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const [topEndpoints, setTopEndpoints] = useState<AffectedEndpointStat[]>([]);
   const [recentActivity, setRecentActivity] = useState<SecurityActivityItem[]>([]);
   const [priorityAlerts, setPriorityAlerts] = useState<IAlert[]>([]);
+  const [highlightedAlertId, setHighlightedAlertId] = useState<string | null>(null);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   // Investigation Modal
   const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
+
+  // Prevent re-playing entrance animations on subsequent minor refreshes
+  const hasMountedRef = useRef(false);
+  const isReduced = useReducedMotionPreference();
+  const accessibleStaggerContainer = getAccessibleVariants(staggerContainerVariants, isReduced);
+  const accessibleStaggerItem = getAccessibleVariants(staggerItemVariants, isReduced);
+
+  useEffect(() => {
+    hasMountedRef.current = true;
+  }, []);
 
   // Fetch all dashboard data
   const loadDashboardData = useCallback(async () => {
@@ -94,6 +114,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
     const unsubAlertNew = onAlertNew((newAlert: IAlert) => {
       setPriorityAlerts((prev) => [newAlert, ...prev.slice(0, 4)]);
+      setHighlightedAlertId(newAlert.alert_id);
+      setTimeout(() => {
+        setHighlightedAlertId((curr) => (curr === newAlert.alert_id ? null : curr));
+      }, 1400);
+
+      if (newAlert.severity === 'CRITICAL') {
+        toast.error(`Critical Alert Detected: ${newAlert.title}`);
+      }
+
       // Increment active alerts in metric card
       setMetrics((prev: DashboardMetrics | null) => {
         if (!prev) return prev;
@@ -164,60 +193,68 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   return (
     <div className="space-y-6">
       {/* Top Banner / Headline */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
               Security Operations Overview
             </h1>
             <span
               className={cn(
-                'inline-flex items-center gap-2 rounded-full px-2.5 py-0.5 text-[10px] font-mono font-bold border backdrop-blur-md shadow-sm transition-all',
+                'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-mono font-medium border select-none',
                 isConnected
-                  ? 'border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/20 dark:text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.25)]'
-                  : 'border-rose-600/30 bg-rose-500/10 text-rose-700 dark:border-rose-400/40 dark:bg-rose-500/20 dark:text-rose-300'
+                  ? 'border-status-online/30 bg-status-online/15 text-status-online'
+                  : 'border-severity-critical/30 bg-severity-critical/15 text-severity-critical'
               )}
             >
-              <span className="relative flex h-2 w-2 shrink-0">
-                {isConnected && (
-                  <span className="animate-radar absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
-                )}
-                <span className={cn('relative inline-flex rounded-full h-2 w-2', isConnected ? 'bg-emerald-500' : 'bg-rose-500')} />
-              </span>
-              {isConnected ? 'Live Telemetry' : 'Polling Sync'}
+              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-status-online' : 'bg-severity-critical')} />
+              {isConnected ? 'Live telemetry' : 'Polling sync'}
             </span>
           </div>
-          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Real-time telemetry, threat detection pipeline, and active incident queue.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {/* Time Window Buttons in a Signature Glass Pill Container */}
-          <div className="glass-container rounded-full flex items-center gap-1 p-1 text-xs">
-            {(['24h', '7d', '30d'] as const).map((r) => (
-              <button
-                key={r}
-                onClick={() => setTimeRange(r)}
-                className={cn(
-                  'rounded-full px-3 py-1 text-[11px] font-mono font-bold transition-all duration-200 active:scale-[0.98]',
-                  timeRange === r
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30 border border-blue-500'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
-                )}
-              >
-                {r === '24h' ? '24 Hours' : r === '7d' ? '7 Days' : '30 Days'}
-              </button>
-            ))}
+        <div className="flex items-center gap-2">
+          {/* Time Window Buttons in an Emil Kowalski-crafted Segmented Control */}
+          <div className="relative flex items-center p-1 rounded-lg border border-border/80 bg-surface text-xs select-none">
+            {(['24h', '7d', '30d'] as const).map((r) => {
+              const isSelected = timeRange === r;
+              return (
+                <button
+                  key={r}
+                  onClick={() => setTimeRange(r)}
+                  className={cn(
+                    'relative z-10 rounded-md px-3 py-1 text-xs font-mono font-medium transition-colors duration-fast select-none',
+                    isSelected
+                      ? 'text-primary-foreground font-semibold'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {isSelected && (
+                    <motion.div
+                      layoutId="dashboard-time-pill"
+                      className="absolute inset-0 z-[-1] rounded-md bg-primary shadow-sm"
+                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    />
+                  )}
+                  {r === '24h' ? '24 Hours' : r === '7d' ? '7 Days' : '30 Days'}
+                </button>
+              );
+            })}
           </div>
 
           <button
-            onClick={() => loadDashboardData()}
+            onClick={async () => {
+              await loadDashboardData();
+              toast.info('Dashboard telemetry refreshed');
+            }}
             disabled={isLoading}
-            className="glass-pill rounded-full flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-slate-800 dark:text-white font-semibold transition-all duration-150 shadow-glass-subtle hover:border-glass-highlight active:scale-[0.98] disabled:opacity-50"
+            className="h-8 flex items-center gap-1.5 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-colors duration-fast disabled:opacity-50 active:scale-[0.98]"
             title="Refresh dashboard metrics"
           >
-            <RefreshCw className={cn('h-3.5 w-3.5 text-slate-600 dark:text-slate-300 transition-transform duration-500', isLoading && 'animate-spin')} />
+            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform duration-500', isLoading && 'animate-spin')} />
             <span>Refresh</span>
           </button>
         </div>
@@ -225,159 +262,169 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
       {/* Error notification banner */}
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 backdrop-blur-md p-3.5 text-xs text-slate-900 dark:text-white flex items-center justify-between shadow-sm animate-card-reveal">
+        <div className="rounded-xl border border-severity-critical/40 bg-severity-critical/10 p-3.5 text-xs text-foreground flex items-center justify-between shadow-sm animate-card-reveal">
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
-            <span className="font-semibold">{error}</span>
+            <AlertTriangle className="h-4 w-4 text-severity-critical shrink-0" />
+            <span className="font-medium">{error}</span>
           </div>
           <button
             onClick={() => loadDashboardData()}
-            className="underline underline-offset-2 hover:text-blue-600 dark:hover:text-blue-400 font-bold"
+            className="underline underline-offset-2 hover:text-primary font-medium"
           >
             Retry
           </button>
         </div>
       )}
 
-      {/* Metric Cards Grid with Staggered Entrance Animations and Hover Lifts */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Metric Cards Grid with Staggered Entrance Animations */}
+      <motion.div
+        variants={accessibleStaggerContainer}
+        initial={hasMountedRef.current ? false : 'initial'}
+        animate="animate"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+      >
         {/* Metric 1: Ingested Events */}
-        <div className="glass-regular glass-specular rounded-2xl p-4 shadow-glass-regular hover:shadow-glass-interactive hover:-translate-y-1 transition-all duration-200 group animate-card-reveal stagger-1">
+        <motion.div
+          variants={accessibleStaggerItem}
+          className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast group"
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Total Ingested Events
+            <span className="text-xs font-medium text-muted-foreground">
+              Total ingested events
             </span>
-            <div className="rounded-xl p-2 bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 border border-blue-500/20 dark:border-blue-400/30 shadow-[0_0_12px_rgba(59,130,246,0.2)] group-hover:scale-105 transition-transform duration-200">
+            <div className="rounded-lg p-2 bg-surface-elevated text-muted-foreground border border-border">
               <Activity className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white">
+            <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
               {isLoading && !metrics ? '...' : totalEvents.toLocaleString()}
             </span>
-            <span className="flex items-center text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="flex items-center text-xs font-mono font-medium text-status-online">
               <ArrowUpRight className="h-3 w-3" />
               Live
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400 font-mono font-semibold">
-            Avg velocity: <span className="text-slate-900 dark:text-slate-200 font-bold">{avgEps} EPS</span>
+          <p className="mt-1 text-xs text-muted-foreground font-mono">
+            Avg velocity: <span className="text-foreground font-medium">{avgEps} EPS</span>
           </p>
-        </div>
+        </motion.div>
 
         {/* Metric 2: Active Alerts */}
-        <div
+        <motion.div
+          variants={accessibleStaggerItem}
           onClick={() => onNavigate && onNavigate('alerts')}
-          className="glass-regular glass-specular rounded-2xl p-4 shadow-glass-regular hover:border-blue-400/40 hover:shadow-glass-interactive hover:-translate-y-1 transition-all duration-200 cursor-pointer group animate-card-reveal stagger-2"
+          className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-primary/40 hover:-translate-y-0.5 transition-[transform,border-color] duration-fast cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-              Active Alerts
+            <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors duration-fast">
+              Active alerts
             </span>
-            <div className="rounded-xl p-2 bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400 border border-amber-500/20 dark:border-amber-400/30 shadow-[0_0_12px_rgba(245,158,11,0.2)] group-hover:scale-105 transition-transform duration-200">
+            <div className="rounded-lg p-2 bg-surface-elevated text-severity-medium border border-border">
               <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white">
+            <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
               {isLoading && !metrics ? '...' : activeAlerts}
             </span>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-muted-foreground font-mono">
               {metrics?.alerts_by_status?.NEW ?? 0} new
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300 font-mono font-semibold">
+          <p className="mt-1 text-xs text-muted-foreground font-mono">
             {criticalAlerts} Critical, {highAlerts} High, {mediumAlerts} Med, {lowAlerts} Low
           </p>
-        </div>
+        </motion.div>
 
         {/* Metric 3: Critical Incidents */}
-        <div
-          className={cn(
-            'glass-regular glass-specular rounded-2xl p-4 shadow-glass-regular hover:shadow-glass-interactive hover:-translate-y-1 transition-all duration-200 group animate-card-reveal stagger-3',
-            criticalAlerts > 0 && 'animate-threat-pulse'
-          )}
+        <motion.div
+          variants={accessibleStaggerItem}
+          className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Critical Detections
+            <span className="text-xs font-medium text-muted-foreground">
+              Critical detections
             </span>
-            <div className="rounded-xl p-2 bg-rose-500/10 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400 border border-rose-500/20 dark:border-rose-400/30 shadow-[0_0_12px_rgba(244,63,94,0.25)] group-hover:scale-105 transition-transform duration-200">
+            <div className="rounded-lg p-2 bg-surface-elevated text-severity-critical border border-border">
               <ShieldAlert className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono tracking-tight text-rose-600 dark:text-rose-400">
+            <span className="text-2xl font-bold font-mono tracking-tight text-severity-critical">
               {isLoading && !metrics ? '...' : criticalAlerts}
             </span>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-muted-foreground font-mono">
               Immediate triage
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400 font-mono font-semibold">
+          <p className="mt-1 text-xs text-muted-foreground font-mono">
             SLA target: &lt; 15m response
           </p>
-        </div>
+        </motion.div>
 
         {/* Metric 4: Monitored Endpoints */}
-        <div className="glass-regular glass-specular rounded-2xl p-4 shadow-glass-regular hover:shadow-glass-interactive hover:-translate-y-1 transition-all duration-200 group animate-card-reveal stagger-4">
+        <motion.div
+          variants={accessibleStaggerItem}
+          className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast group"
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Monitored Endpoints
+            <span className="text-xs font-medium text-muted-foreground">
+              Monitored endpoints
             </span>
-            <div className="rounded-xl p-2 bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 border border-emerald-500/20 dark:border-emerald-400/30 shadow-[0_0_12px_rgba(16,185,129,0.25)] group-hover:scale-105 transition-transform duration-200">
+            <div className="rounded-lg p-2 bg-surface-elevated text-status-online border border-border">
               <Server className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white">
+            <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
               {isLoading && !metrics ? '...' : `${onlineEndpoints} / ${totalEndpoints}`}
             </span>
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-mono font-medium text-status-online">
               {endpointOnlinePct}% Online
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400 font-mono font-semibold">
-            {offlineEndpoints} offline / disconnected
+          <p className="mt-1 text-xs text-muted-foreground font-mono">
+            {offlineEndpoints} offline or pending
           </p>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* Main Content Sections: Alert Queue & Telemetry Stream */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Priority Alert Queue - 2 cols */}
-        <div className="lg:col-span-2 glass-regular glass-specular rounded-2xl p-5 shadow-glass-regular space-y-4">
-          <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] pb-3">
+        <div className="lg:col-span-2 rounded-xl border border-glass-border glass-regular glass-specular p-5 shadow-glass-subtle space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h2 className="text-sm font-semibold text-foreground">
                 Priority Alert Queue
               </h2>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 Active alerts generated by detection rule engine requiring analyst triage.
               </p>
             </div>
             {onNavigate && (
               <button
                 onClick={() => onNavigate('alerts')}
-                className="glass-pill flex items-center gap-1.5 px-3 py-1 text-[11px] font-mono font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-all duration-150 shadow-sm"
+                className="h-7 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated flex items-center gap-1.5 text-xs font-medium text-primary transition-colors duration-fast"
               >
-                <span>View All Alerts</span>
+                <span>View all alerts</span>
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
           {/* Alert Queue Listing */}
-          <div className="divide-y divide-black/[0.06] dark:divide-white/[0.06] overflow-hidden">
+          <div className="divide-y divide-border overflow-hidden">
             {isLoading && priorityAlerts.length === 0 && (
-              <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400 font-mono">
+              <div className="py-8 text-center text-xs text-muted-foreground font-mono">
                 Loading priority alerts...
               </div>
             )}
 
             {!isLoading && priorityAlerts.length === 0 && (
-              <div className="py-8 text-center text-xs text-slate-600 dark:text-slate-300 font-semibold">
-                <CheckCircle2 className="h-6 w-6 text-emerald-500 dark:text-emerald-400 mx-auto mb-1.5" />
+              <div className="py-8 text-center text-xs text-muted-foreground">
+                <CheckCircle2 className="h-6 w-6 text-status-online mx-auto mb-1.5" />
                 No active priority alerts requiring triage.
               </div>
             )}
@@ -390,36 +437,40 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
               return (
                 <div
                   key={al.alert_id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between py-3 gap-2 hover:bg-blue-500/[0.06] dark:hover:bg-blue-500/[0.12] px-3 rounded-xl transition-all duration-150"
+                  className={cn(
+                    'flex flex-col sm:flex-row sm:items-center justify-between py-2.5 gap-2 px-3 rounded-lg transition-colors duration-fast',
+                    'hover:bg-surface-elevated',
+                    al.alert_id === highlightedAlertId && 'animate-alert-highlight'
+                  )}
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <SeverityBadge severity={al.severity} />
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
+                      <div className="text-xs font-medium text-foreground line-clamp-1">
                         {al.title}
                       </div>
-                      <div className="text-[11px] text-slate-600 dark:text-slate-400 font-mono mt-0.5 flex flex-wrap items-center gap-1.5">
-                        <span>Endpoint:</span>
-                        <span className="text-slate-900 dark:text-slate-200 font-bold">{hostname}</span>
+                      <div className="text-xs text-muted-foreground font-mono mt-0.5 flex flex-wrap items-center gap-1.5">
+                        <span>Host:</span>
+                        <span className="text-foreground font-medium">{hostname}</span>
                         {mitreTech && (
                           <>
-                            <span className="text-slate-400 dark:text-slate-600">|</span>
+                            <span className="text-border">|</span>
                             <span>MITRE:</span>
-                            <span className="text-blue-600 dark:text-blue-400 font-bold">{mitreTech}</span>
+                            <span className="text-primary font-medium">{mitreTech}</span>
                           </>
                         )}
-                        <span className="text-slate-400 dark:text-slate-600">|</span>
+                        <span className="text-border">|</span>
                         <StatusBadge status={al.status} />
                       </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 text-right shrink-0">
-                    <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400" title={new Date(al.created_at).toISOString()}>
+                    <span className="text-xs font-mono text-muted-foreground" title={new Date(al.created_at).toISOString()}>
                       {dateStr}
                     </span>
                     <button
                       onClick={() => setSelectedAlertId(al.alert_id)}
-                      className="glass-pill px-3 py-1 text-[11px] text-slate-900 dark:text-white font-bold transition-all duration-150 shadow-glass-subtle hover:border-blue-400/50 active:scale-[0.98]"
+                      className="h-7 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-colors duration-fast"
                     >
                       Investigate
                     </button>
@@ -430,37 +481,59 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           </div>
 
           {/* Trend Chart: Alert Volumes Over Time */}
-          <div className="border-t border-black/[0.08] dark:border-white/[0.08] pt-4">
+          <div className="border-t border-border pt-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <BarChart3 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                Detection Velocity Trend ({timeRange})
+              <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                <BarChart3 className="h-3.5 w-3.5 text-primary" />
+                Detection velocity trend ({timeRange})
               </span>
-              <span className="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-400">
-                Peak: <span className="text-blue-600 dark:text-blue-400">{maxTrendValue}</span> detections/bucket
+              <span className="text-xs font-mono text-muted-foreground">
+                Peak: <span className="text-primary font-medium">{maxTrendValue}</span> detections/bucket
               </span>
             </div>
 
             {trends.length > 0 ? (
-              <div className="h-22 w-full flex items-end gap-1.5 pt-2 bg-black/[0.02] dark:bg-white/[0.02] rounded-xl p-3 border border-black/[0.06] dark:border-white/[0.08]">
+              <div className="h-28 w-full flex items-end gap-1.5 pt-4 bg-surface-elevated/40 rounded-lg p-3 border border-border/80">
                 {trends.map((t, idx) => {
-                  const pct = Math.max(10, Math.round((t.total / maxTrendValue) * 100));
+                  const pct = Math.max(8, Math.round((t.total / maxTrendValue) * 100));
+                  const isPeak = t.total === maxTrendValue;
                   return (
                     <div
                       key={idx}
                       className="flex-1 flex flex-col items-center group relative h-full justify-end"
                     >
-                      <div
-                        style={{ height: `${pct}%` }}
-                        className="w-full rounded-t-md bg-gradient-to-t from-blue-600/50 via-blue-500/80 to-blue-400 dark:from-blue-600/60 dark:via-blue-500 dark:to-cyan-400 border-t border-cyan-300 dark:border-cyan-200 hover:brightness-125 transition-[height,filter] duration-300 ease-out cursor-pointer shadow-[0_0_8px_rgba(59,130,246,0.25)]"
-                        title={`${t.timestamp}: ${t.total} alerts (Critical: ${t.CRITICAL}, High: ${t.HIGH})`}
+                      {/* Emil Kowalski Hover Micro-Card Tooltip */}
+                      <div className="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center z-30 pointer-events-none">
+                        <div className="rounded-lg border border-glass-border-highlight glass-prominent p-2 shadow-xl text-[10px] font-mono whitespace-nowrap space-y-0.5">
+                          <div className="font-semibold text-foreground text-[11px]">{t.timestamp}</div>
+                          <div className="text-primary font-medium">{t.total} total detections</div>
+                          <div className="flex items-center gap-1.5 text-muted-foreground pt-0.5 border-t border-border/60">
+                            <span className="text-severity-critical">Crit: {t.CRITICAL}</span>
+                            <span>&bull;</span>
+                            <span className="text-severity-high">High: {t.HIGH}</span>
+                          </div>
+                        </div>
+                        <div className="h-1 w-1 rotate-45 bg-surface-elevated border-r border-b border-border -mt-0.5" />
+                      </div>
+
+                      <motion.div
+                        initial={{ scaleY: 0 }}
+                        animate={{ scaleY: 1 }}
+                        transition={{ type: 'spring', stiffness: 350, damping: 28, delay: idx * 0.02 }}
+                        style={{ height: `${pct}%`, transformOrigin: 'bottom' }}
+                        className={cn(
+                          'w-full rounded-t-sm transition-colors duration-fast cursor-pointer',
+                          isPeak
+                            ? 'bg-primary border-t border-primary-foreground/30 shadow-[0_0_8px_rgba(59,130,246,0.35)]'
+                            : 'bg-primary/45 group-hover:bg-primary/75'
+                        )}
                       />
                     </div>
                   );
                 })}
               </div>
             ) : (
-              <div className="h-16 flex items-center justify-center text-xs text-slate-500 dark:text-slate-400 font-mono bg-black/[0.02] dark:bg-white/[0.02] rounded-xl border border-black/[0.06] dark:border-white/[0.08]">
+              <div className="h-20 flex items-center justify-center text-xs text-muted-foreground font-mono bg-surface-elevated/40 rounded-lg border border-border/80">
                 Telemetry baseline accumulating...
               </div>
             )}
@@ -470,14 +543,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         {/* Right Rail: Affected Endpoints & Pipeline Health */}
         <div className="space-y-4">
           {/* Top Affected Endpoints */}
-          <div className="glass-regular glass-specular rounded-2xl p-4 shadow-glass-regular">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white border-b border-black/[0.08] dark:border-white/[0.08] pb-2 flex items-center justify-between">
+          <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle">
+            <h2 className="text-sm font-semibold text-foreground border-b border-border pb-2 flex items-center justify-between">
               <span>Top Affected Endpoints</span>
-              <Server className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+              <Server className="h-3.5 w-3.5 text-muted-foreground" />
             </h2>
-            <div className="mt-3 space-y-2">
+            <div className="mt-3 space-y-1.5">
               {topEndpoints.length === 0 ? (
-                <p className="text-xs text-slate-500 dark:text-slate-400 py-2 text-center font-medium">
+                <p className="text-xs text-muted-foreground py-2 text-center">
                   No compromised endpoints detected.
                 </p>
               ) : (
@@ -494,13 +567,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                   return (
                     <div
                       key={idx}
-                      className="flex items-center justify-between py-1.5 px-2.5 rounded-xl hover:bg-blue-500/[0.06] dark:hover:bg-blue-500/[0.12] text-xs transition-colors"
+                      className="flex items-center justify-between py-1.5 px-2.5 rounded-lg hover:bg-surface-elevated text-xs transition-colors duration-fast"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-slate-900 dark:text-slate-100 font-bold">{ep.hostname}</span>
+                        <span className="font-mono text-foreground font-medium">{ep.hostname}</span>
                         <SeverityBadge severity={highestSev} />
                       </div>
-                      <span className="font-mono text-slate-600 dark:text-slate-400 text-[11px] font-bold">
+                      <span className="font-mono text-muted-foreground text-xs">
                         {ep.total_alerts} alert{ep.total_alerts > 1 ? 's' : ''}
                       </span>
                     </div>
@@ -510,88 +583,78 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          {/* Pipeline Health */}
-          <div className="glass-regular glass-specular rounded-2xl p-4 shadow-glass-regular">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white border-b border-black/[0.08] dark:border-white/[0.08] pb-2">
+          {/* Pipeline Telemetry & Health */}
+          <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+            <h2 className="text-sm font-semibold text-foreground border-b border-border pb-2">
               Pipeline Health
             </h2>
-            <div className="mt-3 space-y-3">
-              <div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-600 dark:text-slate-400 font-medium">Backend API (Express)</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">Ready :3000</span>
-                </div>
-                <div className="mt-1 h-1.5 w-full rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
-                  <div className="h-full bg-emerald-500 rounded-full w-full shadow-[0_0_8px_rgba(16,185,129,0.4)]"></div>
-                </div>
+            <div className="mt-3 space-y-2.5">
+              <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-surface-elevated text-xs">
+                <span className="text-muted-foreground font-medium">Backend API (Express)</span>
+                <span className="font-mono text-xs text-status-online flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-status-online" />
+                  Port 3000
+                </span>
               </div>
 
-              <div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-600 dark:text-slate-400 font-medium">Detection Engine (FastAPI)</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">Ready :8000</span>
-                </div>
-                <div className="mt-1 h-1.5 w-full rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
-                  <div className="h-full bg-emerald-500 rounded-full w-full shadow-[0_0_8px_rgba(16,185,129,0.4)]"></div>
-                </div>
+              <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-surface-elevated text-xs">
+                <span className="text-muted-foreground font-medium">Detection Engine (FastAPI)</span>
+                <span className="font-mono text-xs text-status-online flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-status-online" />
+                  Port 8000
+                </span>
               </div>
 
-              <div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-600 dark:text-slate-400 font-medium">Storage (MongoDB)</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">:27017</span>
-                </div>
-                <div className="mt-1 h-1.5 w-full rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
-                  <div className="h-full bg-emerald-500 rounded-full w-full shadow-[0_0_8px_rgba(16,185,129,0.4)]"></div>
-                </div>
+              <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-surface-elevated text-xs">
+                <span className="text-muted-foreground font-medium">Storage Engine (MongoDB)</span>
+                <span className="font-mono text-xs text-status-online flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-status-online" />
+                  Port 27017
+                </span>
               </div>
 
-              <div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-600 dark:text-slate-400 font-medium">Socket.IO Broadcast Stream</span>
+              <div className="flex items-center justify-between py-1 px-2 rounded-lg bg-surface-elevated text-xs">
+                <span className="text-muted-foreground font-medium">Socket.IO Stream</span>
+                <span
+                  className={cn(
+                    'font-mono text-xs flex items-center gap-1.5',
+                    isConnected ? 'text-status-online' : 'text-severity-critical'
+                  )}
+                >
                   <span
                     className={cn(
-                      'font-mono font-bold',
-                      isConnected ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                      'h-1.5 w-1.5 rounded-full',
+                      isConnected ? 'bg-status-online' : 'bg-severity-critical'
                     )}
-                  >
-                    {isConnected ? 'Active Room Sync' : 'Reconnecting...'}
-                  </span>
-                </div>
-                <div className="mt-1 h-1.5 w-full rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
-                  <div
-                    className={cn(
-                      'h-full rounded-full transition-all duration-300',
-                      isConnected ? 'bg-emerald-500 w-full shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 'bg-rose-500 w-1/3'
-                    )}
-                  ></div>
-                </div>
+                  />
+                  {isConnected ? 'Connected' : 'Reconnecting'}
+                </span>
               </div>
             </div>
           </div>
 
           {/* Recent Security Activity Stream */}
-          <div className="glass-regular glass-specular rounded-2xl p-4 shadow-glass-regular">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white border-b border-black/[0.08] dark:border-white/[0.08] pb-2">
+          <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+            <h2 className="text-sm font-semibold text-foreground border-b border-border pb-2">
               Recent Triage Activity
             </h2>
             <div className="mt-3 space-y-2.5 text-xs">
               {recentActivity.length === 0 ? (
-                <p className="text-xs text-slate-500 dark:text-slate-400 py-2 text-center font-medium">
+                <p className="text-xs text-muted-foreground py-2 text-center">
                   No recent analyst activity logged.
                 </p>
               ) : (
                 recentActivity.slice(0, 5).map((act, idx) => (
                   <div key={idx} className="flex items-start gap-2.5 py-1">
-                    <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 border border-blue-500/20 dark:border-blue-400/30 mt-0.5 shrink-0">
+                    <div className="p-1.5 rounded-lg bg-surface-elevated text-muted-foreground border border-border mt-0.5 shrink-0">
                       <UserCheck className="h-3 w-3" />
                     </div>
                     <div>
-                      <div className="text-slate-900 dark:text-white">
-                        <span className="font-bold">{act.actor}</span> {act.status.toLowerCase()}:{' '}
-                        <span className="text-slate-600 dark:text-slate-300 font-medium">{act.title}</span>
+                      <div className="text-foreground">
+                        <span className="font-medium">{act.actor}</span> {act.status.toLowerCase()}:{' '}
+                        <span className="text-muted-foreground">{act.title}</span>
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono font-semibold mt-0.5">
+                      <div className="text-xs text-muted-foreground font-mono mt-0.5">
                         {new Date(act.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         {act.details?.note && ` — "${act.details.note}"`}
                       </div>
@@ -605,18 +668,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Investigation Workspace Modal */}
-      {selectedAlertId && (
-        <AlertDetailsModal
-          alertId={selectedAlertId}
-          onClose={() => setSelectedAlertId(null)}
-          onAlertUpdated={(updated) => {
-            setPriorityAlerts((prev) =>
-              prev.map((a) => (a.alert_id === updated.alert_id ? updated : a))
-            );
-          }}
-          onSelectAlert={(nextId) => setSelectedAlertId(nextId)}
-        />
-      )}
+      <AnimatePresence>
+        {selectedAlertId && (
+          <AlertDetailsModal
+            alertId={selectedAlertId}
+            onClose={() => setSelectedAlertId(null)}
+            onAlertUpdated={(updated) => {
+              setPriorityAlerts((prev) =>
+                prev.map((a) => (a.alert_id === updated.alert_id ? updated : a))
+              );
+            }}
+            onSelectAlert={(nextId) => setSelectedAlertId(nextId)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };

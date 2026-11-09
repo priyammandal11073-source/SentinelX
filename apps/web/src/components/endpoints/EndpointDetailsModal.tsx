@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   X,
   Server,
@@ -35,6 +36,13 @@ import { EndpointStatusBadge } from './EndpointStatusBadge';
 import { StatusBadge } from '../alerts/StatusBadge';
 import { SeverityBadge } from '../alerts/SeverityBadge';
 import { EndpointActionDialog, ActionDialogType } from './EndpointActionDialog';
+import { AnimatedSelect } from '../common/AnimatedSelect';
+import {
+  modalBackdropVariants,
+  modalDialogVariants,
+  useReducedMotionPreference,
+  getAccessibleVariants,
+} from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 interface EndpointDetailsModalProps {
@@ -151,25 +159,45 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
     }
   }, [isOpen, endpointId, activeTab, fetchAlerts]);
 
-  if (!isOpen) return null;
+  const isReduced = useReducedMotionPreference();
+  const accessibleBackdrop = getAccessibleVariants(modalBackdropVariants, isReduced);
+  const accessibleDialog = getAccessibleVariants(modalDialogVariants, isReduced);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xl animate-in fade-in duration-150">
-      <div className="relative flex h-[90vh] w-full max-w-6xl flex-col rounded-2xl border border-black/[0.1] dark:border-white/[0.15] glass-prominent glass-specular shadow-glass-prominent overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="endpoint-details-backdrop"
+          variants={accessibleBackdrop}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 p-4 backdrop-blur-md"
+          onClick={onClose}
+        >
+          <motion.div
+            key="endpoint-details-dialog"
+            variants={accessibleDialog}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="relative flex h-[90vh] w-full max-w-6xl flex-col rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* MODAL HEADER */}
-        <div className="flex items-center justify-between border-b border-black/[0.08] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.02] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-border bg-surface-elevated/40 px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shadow-[0_0_12px_rgba(59,130,246,0.25)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-elevated text-primary border border-border">
               <Server className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                <h2 className="text-base font-semibold text-foreground tracking-tight">
                   {endpoint?.hostname || endpointId}
                 </h2>
                 {endpoint && <EndpointStatusBadge status={endpoint.computed_status} />}
                 {endpoint?.is_disabled && (
-                  <span className="rounded-full bg-orange-500/15 border border-orange-500/30 px-2 py-0.5 text-[10px] font-mono font-medium text-orange-400">
+                  <span className="rounded-md bg-severity-low/15 border border-severity-low/30 px-1.5 py-0.5 text-[11px] font-mono text-severity-low font-medium">
                     INGESTION PAUSED
                   </span>
                 )}
@@ -185,10 +213,10 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
               <div className="flex items-center gap-1.5 mr-2">
                 <button
                   onClick={() => setActionType('TOGGLE_STATUS')}
-                  className={`rounded-full inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-bold transition-all active:scale-[0.98] border shadow-sm ${
+                  className={`h-7 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-medium transition-colors border ${
                     endpoint.is_disabled
-                      ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-500/30'
-                      : 'border-amber-500/40 bg-amber-500/20 text-amber-600 dark:text-amber-300 hover:bg-amber-500/30'
+                      ? 'border-status-online/30 bg-status-online/15 text-status-online hover:bg-status-online/25'
+                      : 'border-severity-medium/30 bg-severity-medium/15 text-severity-medium hover:bg-severity-medium/25'
                   }`}
                   title={endpoint.is_disabled ? 'Enable endpoint ingestion' : 'Disable endpoint ingestion'}
                 >
@@ -200,16 +228,16 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                   <>
                     <button
                       onClick={() => setActionType('ROTATE_KEY')}
-                      className="glass-pill inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-bold text-foreground transition-all shadow-glass-subtle hover:border-glass-highlight active:scale-[0.98]"
+                      className="h-7 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-medium text-foreground border border-border bg-surface hover:bg-surface-elevated transition-colors"
                       title="Rotate agent API key"
                     >
                       <KeyRound className="h-3.5 w-3.5" />
-                      <span>Rotate Key</span>
+                      <span>Rotate key</span>
                     </button>
 
                     <button
                       onClick={() => setActionType('REVOKE')}
-                      className="rounded-full inline-flex items-center gap-1.5 border border-rose-500/40 bg-rose-500/20 px-3.5 py-1 text-xs font-bold text-rose-600 dark:text-rose-300 hover:bg-rose-500/30 transition-all shadow-sm active:scale-[0.98]"
+                      className="h-7 inline-flex items-center gap-1.5 border border-severity-critical/30 bg-severity-critical/15 text-severity-critical hover:bg-severity-critical/25 px-3 rounded-lg text-xs font-medium transition-colors"
                       title="Permanently revoke agent credentials"
                     >
                       <ShieldBan className="h-3.5 w-3.5" />
@@ -222,22 +250,22 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
 
             <button
               onClick={onClose}
-              className="rounded-full p-1.5 text-muted-foreground hover:bg-glass-interactive hover:text-foreground transition-all active:scale-[0.98]"
+              className="h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         {/* TAB NAVIGATION */}
-        <div className="flex border-b border-black/[0.08] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.02] px-6 gap-1 pt-2">
+        <div className="flex border-b border-border bg-surface-elevated/20 px-6 gap-1 pt-2">
           <button
             onClick={() => setActiveTab('overview')}
             className={cn(
-              'flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition-all rounded-t-lg',
+              'flex items-center gap-2 border-b-2 px-3 py-2 text-xs font-medium transition-colors rounded-t-md',
               activeTab === 'overview'
-                ? 'border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 bg-blue-500/10'
-                : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'border-primary text-primary bg-primary/10'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             )}
           >
             <Server className="h-4 w-4" />
@@ -246,40 +274,40 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
           <button
             onClick={() => setActiveTab('events')}
             className={cn(
-              'flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition-all rounded-t-lg',
+              'flex items-center gap-2 border-b-2 px-3 py-2 text-xs font-medium transition-colors rounded-t-md',
               activeTab === 'events'
-                ? 'border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 bg-blue-500/10'
-                : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'border-primary text-primary bg-primary/10'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             )}
           >
             <Activity className="h-4 w-4" />
             <span>Event History</span>
-            <span className="rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/[0.1] px-2 py-0.5 text-[10px] font-mono text-slate-700 dark:text-slate-300 font-bold">
+            <span className="rounded-md bg-surface-elevated border border-border px-1.5 py-0.5 text-[11px] font-mono text-foreground">
               {endpoint?.event_count ?? 0}
             </span>
           </button>
           <button
             onClick={() => setActiveTab('alerts')}
             className={cn(
-              'flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition-all rounded-t-lg',
+              'flex items-center gap-2 border-b-2 px-3 py-2 text-xs font-medium transition-colors rounded-t-md',
               activeTab === 'alerts'
-                ? 'border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 bg-blue-500/10'
-                : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'border-primary text-primary bg-primary/10'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             )}
           >
             <AlertTriangle className="h-4 w-4" />
             <span>Associated Alerts</span>
-            <span className="rounded-full bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 text-[10px] font-mono text-rose-700 dark:text-rose-300 font-bold">
+            <span className="rounded-md bg-severity-critical/15 border border-severity-critical/30 px-1.5 py-0.5 text-[11px] font-mono text-severity-critical">
               {endpoint?.alert_count ?? 0}
             </span>
           </button>
           <button
             onClick={() => setActiveTab('agent')}
             className={cn(
-              'flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold transition-all rounded-t-lg',
+              'flex items-center gap-2 border-b-2 px-3 py-2 text-xs font-medium transition-colors rounded-t-md',
               activeTab === 'agent'
-                ? 'border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 bg-blue-500/10'
-                : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'border-primary text-primary bg-primary/10'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             )}
           >
             <Shield className="h-4 w-4" />
@@ -533,21 +561,22 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                         />
                       </div>
 
-                      <select
+                      <AnimatedSelect
                         value={eventsSeverity}
-                        onChange={(e) => {
-                          setEventsSeverity(e.target.value);
+                        onChange={(val) => {
+                          setEventsSeverity(val);
                           setEventsPage(1);
                         }}
-                        className="glass-input rounded-xl px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
-                      >
-                        <option value="ALL" className="bg-surface text-foreground">All Severities</option>
-                        <option value="CRITICAL" className="bg-surface text-foreground">Critical</option>
-                        <option value="HIGH" className="bg-surface text-foreground">High</option>
-                        <option value="MEDIUM" className="bg-surface text-foreground">Medium</option>
-                        <option value="LOW" className="bg-surface text-foreground">Low</option>
-                        <option value="INFORMATIONAL" className="bg-surface text-foreground">Informational</option>
-                      </select>
+                        options={[
+                          { value: 'ALL', label: 'All Severities' },
+                          { value: 'CRITICAL', label: 'Critical' },
+                          { value: 'HIGH', label: 'High' },
+                          { value: 'MEDIUM', label: 'Medium' },
+                          { value: 'LOW', label: 'Low' },
+                          { value: 'INFORMATIONAL', label: 'Informational' },
+                        ]}
+                        aria-label="Filter events by severity"
+                      />
                     </div>
 
                     <button
@@ -655,20 +684,21 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
               {activeTab === 'alerts' && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <select
+                    <AnimatedSelect
                       value={alertsSeverity}
-                      onChange={(e) => {
-                        setAlertsSeverity(e.target.value);
+                      onChange={(val) => {
+                        setAlertsSeverity(val);
                         setAlertsPage(1);
                       }}
-                      className="glass-input rounded-xl px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
-                    >
-                      <option value="ALL" className="bg-surface text-foreground">All Severities</option>
-                      <option value="CRITICAL" className="bg-surface text-foreground">Critical</option>
-                      <option value="HIGH" className="bg-surface text-foreground">High</option>
-                      <option value="MEDIUM" className="bg-surface text-foreground">Medium</option>
-                      <option value="LOW" className="bg-surface text-foreground">Low</option>
-                    </select>
+                      options={[
+                        { value: 'ALL', label: 'All Severities' },
+                        { value: 'CRITICAL', label: 'Critical' },
+                        { value: 'HIGH', label: 'High' },
+                        { value: 'MEDIUM', label: 'Medium' },
+                        { value: 'LOW', label: 'Low' },
+                      ]}
+                      aria-label="Filter alerts by severity"
+                    />
 
                     <button
                       onClick={fetchAlerts}
@@ -905,7 +935,9 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
             onEndpointUpdated?.();
           }}
         />
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
+  )}
+</AnimatePresence>
   );
 };

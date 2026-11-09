@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
   Shield,
@@ -6,7 +7,6 @@ import {
   Server,
   User as UserIcon,
   ExternalLink,
-  ChevronDown,
   ChevronRight,
   Copy,
   Check,
@@ -21,9 +21,13 @@ import {
 import { IAlert, IAnalyst } from '../../types/alert';
 import { SeverityBadge } from './SeverityBadge';
 import { StatusBadge } from './StatusBadge';
+import { CopyButton } from '../common/CopyButton';
+import { AnimatedSelect } from '../common/AnimatedSelect';
 import { CreateIncidentModal } from '../incidents/CreateIncidentModal';
+import { useToast } from '../toast/ToastContext';
 import { getAlertDetails, updateAlertStatus, assignAlert, getAnalysts } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { modalBackdropVariants, modalDialogVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 interface AlertDetailsModalProps {
@@ -40,6 +44,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
   onSelectAlert,
 }) => {
   const { authFetch } = useAuth();
+  const { toast } = useToast();
   const [alert, setAlert] = useState<IAlert | null>(null);
   const [relatedAlerts, setRelatedAlerts] = useState<Partial<IAlert>[]>([]);
   const [analysts, setAnalysts] = useState<IAnalyst[]>([]);
@@ -117,8 +122,11 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
       setPromptAction(null);
       setActionNote('');
       if (onAlertUpdated) onAlertUpdated(updated);
+      toast.success(`Alert transitioned to ${newStatus}`);
     } catch (err: any) {
-      setActionError(err.message || 'Status transition failed');
+      const msg = err.message || 'Status transition failed';
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmittingAction(false);
     }
@@ -131,8 +139,11 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
       const updated = await assignAlert(authFetch, alert.alert_id, targetId);
       setAlert(updated);
       if (onAlertUpdated) onAlertUpdated(updated);
+      toast.success(targetId ? 'Analyst assigned successfully' : 'Alert unassigned');
     } catch (err: any) {
-      setActionError(err.message || 'Failed to update assignment');
+      const msg = err.message || 'Failed to update assignment';
+      setActionError(msg);
+      toast.error(msg);
     }
   };
 
@@ -140,13 +151,25 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
     setExpandedEvidence((prev) => ({ ...prev, [uuid]: !prev[uuid] }));
   };
 
+  const isReduced = useReducedMotionPreference();
+  const accessibleBackdrop = getAccessibleVariants(modalBackdropVariants, isReduced);
+  const accessibleDialog = getAccessibleVariants(modalDialogVariants, isReduced);
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4 sm:p-6 overflow-y-auto animate-in fade-in duration-150"
+    <motion.div
+      variants={accessibleBackdrop}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
       onClick={onClose}
     >
-      <div
-        className="relative flex flex-col w-full max-w-4xl max-h-[90vh] glass-prominent glass-specular rounded-2xl border border-black/[0.1] dark:border-white/[0.15] shadow-glass-prominent overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+      <motion.div
+        variants={accessibleDialog}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        className="relative flex flex-col w-full max-w-4xl max-h-[90vh] rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Loading state */}
@@ -181,44 +204,38 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <SeverityBadge severity={alert.severity} size="md" />
                     <StatusBadge status={alert.status} size="md" />
-                    <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-semibold">
-                      ID: <span className="text-slate-900 dark:text-slate-100 font-bold">{alert.alert_id}</span>
+                    <span className="text-xs font-mono text-muted-foreground font-medium">
+                      ID: <span className="text-foreground font-semibold">{alert.alert_id}</span>
                     </span>
-                    <button
-                      onClick={() => copyToClipboard(alert.alert_id, 'alert_id')}
-                      title="Copy Alert ID"
-                      className="text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
-                    >
-                      {copiedText === 'alert_id' ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3" />}
-                    </button>
+                    <CopyButton value={alert.alert_id} label="Alert ID" />
                   </div>
-                  <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                  <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
                     {alert.title}
                   </h1>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
+                  <p className="text-xs text-muted-foreground font-medium">
                     Rule:{' '}
-                    <span className="font-mono text-blue-600 dark:text-blue-400 font-bold">{alert.rule_id}</span>{' '}
+                    <span className="font-mono text-primary font-semibold">{alert.rule_id}</span>{' '}
                     &bull; Confidence:{' '}
-                    <span className="font-mono font-bold text-slate-900 dark:text-slate-100">{alert.confidence}%</span>
+                    <span className="font-mono font-semibold text-foreground">{alert.confidence}%</span>
                   </p>
                 </div>
 
                 <button
                   onClick={onClose}
-                  className="rounded-full p-1.5 text-slate-500 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all active:scale-[0.98]"
+                  className="h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Action Bar */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-glass-border pt-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
                 <div className="flex flex-wrap items-center gap-2">
                   {/* Acknowledge */}
                   {alert.status === 'NEW' && (
                     <button
                       onClick={() => handleStatusChange('ACKNOWLEDGED')}
-                      className="rounded-full flex items-center gap-1.5 border border-amber-500/40 bg-amber-500/15 backdrop-blur-md px-3.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-300 hover:bg-amber-500/25 transition-all shadow-sm active:scale-[0.98]"
+                      className="h-7 flex items-center gap-1.5 rounded-lg border border-severity-medium/30 bg-severity-medium/15 hover:bg-severity-medium/25 px-3 text-xs font-medium text-severity-medium transition-colors"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Acknowledge
@@ -229,7 +246,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   {(alert.status === 'NEW' || alert.status === 'ACKNOWLEDGED') && (
                     <button
                       onClick={() => handleStatusChange('UNDER_INVESTIGATION')}
-                      className="rounded-full flex items-center gap-1.5 border border-purple-500/40 bg-purple-500/15 backdrop-blur-md px-3.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-300 hover:bg-purple-500/25 transition-all shadow-sm active:scale-[0.98]"
+                      className="h-7 flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/15 hover:bg-primary/25 px-3 text-xs font-medium text-primary transition-colors"
                     >
                       <PlayCircle className="h-3.5 w-3.5" />
                       Investigate
@@ -244,7 +261,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                         setActionNote('');
                         setActionError(null);
                       }}
-                      className="rounded-full flex items-center gap-1.5 border border-emerald-500/40 bg-emerald-500/15 backdrop-blur-md px-3.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-300 hover:bg-emerald-500/25 transition-all shadow-sm active:scale-[0.98]"
+                      className="h-7 flex items-center gap-1.5 rounded-lg border border-status-online/30 bg-status-online/15 hover:bg-status-online/25 px-3 text-xs font-medium text-status-online transition-colors"
                     >
                       <Check className="h-3.5 w-3.5" />
                       Resolve Alert
@@ -259,7 +276,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                         setActionNote('');
                         setActionError(null);
                       }}
-                      className="glass-pill flex items-center gap-1.5 px-3.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-all shadow-sm active:scale-[0.98]"
+                      className="h-7 flex items-center gap-1.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated px-3 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
                     >
                       <XCircle className="h-3.5 w-3.5" />
                       False Positive
@@ -270,7 +287,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   {(alert.status === 'RESOLVED' || alert.status === 'CLOSED_FALSE_POSITIVE') && (
                     <button
                       onClick={() => handleStatusChange('UNDER_INVESTIGATION')}
-                      className="glass-pill flex items-center gap-1.5 px-3.5 py-1 text-xs font-medium text-foreground hover:border-glass-highlight transition-all shadow-sm active:scale-[0.98]"
+                      className="h-7 flex items-center gap-1.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated px-3 text-xs font-medium text-foreground transition-colors"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Re-open
@@ -283,28 +300,28 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   <div className="flex items-center gap-1.5">
                     <UserCheck className="h-3.5 w-3.5 text-muted-foreground" />
                     <span className="text-xs text-muted-foreground">Assigned:</span>
-                    <select
+                    <AnimatedSelect
                       value={
                         alert.assigned_to && typeof alert.assigned_to === 'object'
                           ? alert.assigned_to._id
                           : (alert.assigned_to as string) || 'unassigned'
                       }
-                      onChange={(e) => handleAssignAnalyst(e.target.value)}
-                      className="glass-input rounded-lg border border-glass-border bg-glass-subtle px-2.5 py-1 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                    >
-                      <option value="unassigned" className="bg-surface text-foreground">Unassigned</option>
-                      {analysts.map((analyst) => (
-                        <option key={analyst._id} value={analyst._id} className="bg-surface text-foreground">
-                          {analyst.username} ({analyst.profile?.first_name || 'Analyst'})
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => handleAssignAnalyst(val)}
+                      options={[
+                        { value: 'unassigned', label: 'Unassigned' },
+                        ...analysts.map((analyst) => ({
+                          value: analyst._id,
+                          label: `${analyst.username} (${analyst.profile?.first_name || 'Analyst'})`,
+                        })),
+                      ]}
+                      aria-label="Assign alert to analyst"
+                    />
                   </div>
 
                   {/* Create Incident Button */}
                   <button
                     onClick={() => setShowCreateIncident(true)}
-                    className="flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/20 backdrop-blur-md px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/30 shadow-glass-glow-primary transition-all"
+                    className="h-8 flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/15 hover:bg-primary/25 px-3 text-xs font-medium text-primary transition-colors active:scale-[0.98]"
                   >
                     <ShieldAlert className="h-3.5 w-3.5" />
                     <span>Escalate to Incident</span>
@@ -314,51 +331,59 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
             </div>
 
             {/* Prompt Dialog for Closure / False Positive Rationale */}
-            {promptAction && (
-              <div className="border-b border-glass-border bg-amber-500/10 backdrop-blur-md p-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-amber-900 dark:text-amber-300">
+            <AnimatePresence>
+              {promptAction && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0, y: -6 }}
+                  animate={{ opacity: 1, height: 'auto', y: 0 }}
+                  exit={{ opacity: 0, height: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden border-b border-glass-border bg-amber-500/10 backdrop-blur-md p-4 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-amber-900 dark:text-amber-300">
+                      {promptAction === 'CLOSED_FALSE_POSITIVE'
+                        ? 'False Positive Rationale Required'
+                        : 'Resolution Rationale Required'}
+                    </span>
+                    <button
+                      onClick={() => setPromptAction(null)}
+                      className="text-muted-foreground hover:text-foreground text-xs"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
                     {promptAction === 'CLOSED_FALSE_POSITIVE'
-                      ? 'False Positive Rationale Required'
-                      : 'Resolution Rationale Required'}
-                  </span>
-                  <button
-                    onClick={() => setPromptAction(null)}
-                    className="text-muted-foreground hover:text-foreground text-xs"
-                  >
-                    Cancel
-                  </button>
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  {promptAction === 'CLOSED_FALSE_POSITIVE'
-                    ? 'Explain why this alert was deemed benign or expected system behavior.'
-                    : 'Document remediation actions taken and verification steps.'}
-                </p>
-                <textarea
-                  rows={2}
-                  value={actionNote}
-                  onChange={(e) => setActionNote(e.target.value)}
-                  placeholder="Enter detailed rationale..."
-                  className="w-full glass-input rounded-lg border border-glass-border bg-glass-subtle p-2 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-                {actionError && <p className="text-[11px] text-severity-critical">{actionError}</p>}
-                <div className="flex justify-end gap-2">
-                  <button
-                    onClick={() => setPromptAction(null)}
-                    className="rounded-lg px-2.5 py-1 text-xs border border-glass-border bg-glass-subtle hover:bg-glass-interactive text-muted-foreground hover:text-foreground"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => handleStatusChange(promptAction, actionNote)}
-                    disabled={isSubmittingAction || !actionNote.trim()}
-                    className="rounded-lg px-3 py-1 text-xs font-bold bg-primary text-white hover:bg-primary/90 disabled:opacity-50 shadow-sm"
-                  >
-                    {isSubmittingAction ? 'Submitting...' : 'Confirm Decision'}
-                  </button>
-                </div>
-              </div>
-            )}
+                      ? 'Explain why this alert was deemed benign or expected system behavior.'
+                      : 'Document remediation actions taken and verification steps.'}
+                  </p>
+                  <textarea
+                    rows={2}
+                    value={actionNote}
+                    onChange={(e) => setActionNote(e.target.value)}
+                    placeholder="Enter detailed rationale..."
+                    className="w-full glass-input rounded-lg border border-glass-border bg-glass-subtle p-2 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                  {actionError && <p className="text-[11px] text-severity-critical">{actionError}</p>}
+                  <div className="flex justify-end gap-2">
+                    <button
+                      onClick={() => setPromptAction(null)}
+                      className="rounded-lg px-2.5 py-1 text-xs border border-glass-border bg-glass-subtle hover:bg-glass-interactive text-muted-foreground hover:text-foreground active:scale-[0.98]"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={() => handleStatusChange(promptAction, actionNote)}
+                      disabled={isSubmittingAction || !actionNote.trim()}
+                      className="rounded-lg px-3 py-1 text-xs font-bold bg-primary text-white hover:bg-primary/90 disabled:opacity-50 shadow-sm active:scale-[0.98]"
+                    >
+                      {isSubmittingAction ? 'Submitting...' : 'Confirm Decision'}
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Metadata Overview Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 sm:p-5 border-b border-glass-border bg-glass-subtle/30 text-xs font-mono">
@@ -423,41 +448,36 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
               </div>
             </div>
 
-            {/* Tab Navigation */}
-            <div className="flex items-center border-b border-glass-border bg-glass-subtle/40 px-4">
-              <button
-                onClick={() => setActiveTab('evidence')}
-                className={cn(
-                  'px-3 py-2.5 text-xs font-medium border-b-2 transition-all',
-                  activeTab === 'evidence'
-                    ? 'border-primary text-primary font-semibold'
-                    : 'border-transparent text-muted-foreground hover:text-foreground'
-                )}
-              >
-                Supporting Evidence ({alert.evidence?.length || 0})
-              </button>
-              <button
-                onClick={() => setActiveTab('timeline')}
-                className={cn(
-                  'px-3 py-2.5 text-xs font-medium border-b-2 transition-all',
-                  activeTab === 'timeline'
-                    ? 'border-primary text-primary font-semibold'
-                    : 'border-transparent text-muted-foreground hover:text-foreground'
-                )}
-              >
-                Investigation Timeline ({alert.triage_history?.length || 0})
-              </button>
-              <button
-                onClick={() => setActiveTab('related')}
-                className={cn(
-                  'px-3 py-2.5 text-xs font-medium border-b-2 transition-all',
-                  activeTab === 'related'
-                    ? 'border-primary text-primary font-semibold'
-                    : 'border-transparent text-muted-foreground hover:text-foreground'
-                )}
-              >
-                Related Alerts ({relatedAlerts.length})
-              </button>
+            {/* Tab Navigation with sliding indicator */}
+            <div className="flex items-center border-b border-border bg-surface px-4 gap-1">
+              {(
+                [
+                  { id: 'evidence', label: `Supporting Evidence (${alert.evidence?.length || 0})` },
+                  { id: 'timeline', label: `Investigation Timeline (${alert.triage_history?.length || 0})` },
+                  { id: 'related', label: `Related Alerts (${relatedAlerts.length})` },
+                ] as const
+              ).map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={cn(
+                      'relative px-3.5 py-2.5 text-xs font-medium transition-colors select-none',
+                      isActive ? 'text-foreground font-semibold' : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    <span>{tab.label}</span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="alert-tab-indicator"
+                        className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
+                        transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Tab Body */}
@@ -486,7 +506,13 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                             className="flex items-center justify-between p-3 cursor-pointer hover:bg-glass-interactive transition-colors select-none"
                           >
                             <div className="flex items-center gap-2">
-                              {isExpanded ? <ChevronDown className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+                              <motion.span
+                                animate={{ rotate: isExpanded ? 90 : 0 }}
+                                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                                className="text-muted-foreground shrink-0"
+                              >
+                                <ChevronRight className="h-4 w-4" />
+                              </motion.span>
                               <span className="rounded bg-background/60 border border-glass-border/40 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
                                 Event {item.event_code}
                               </span>
@@ -500,25 +526,33 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                             </span>
                           </div>
 
-                          {isExpanded && (
-                            <div className="border-t border-glass-border bg-background/40 p-3 space-y-2">
-                              <div className="flex items-center justify-between">
-                                <span className="text-[10px] uppercase font-mono text-muted-foreground">
-                                  Raw Event Payload (CES 1.0.0)
-                                </span>
-                                <button
-                                  onClick={() => copyToClipboard(JSON.stringify(item.data || item, null, 2), item.event_uuid)}
-                                  className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
-                                >
-                                  {copiedText === item.event_uuid ? <Check className="h-3 w-3 text-status-online" /> : <Copy className="h-3 w-3" />}
-                                  <span>{copiedText === item.event_uuid ? 'Copied' : 'Copy JSON'}</span>
-                                </button>
-                              </div>
-                              <pre className="max-h-60 overflow-x-auto rounded-xl glass-solid-backing p-3 font-mono text-[11px] text-foreground leading-relaxed">
-                                {JSON.stringify(item.data && Object.keys(item.data).length > 0 ? item.data : item, null, 2)}
-                              </pre>
-                            </div>
-                          )}
+                          <AnimatePresence>
+                            {isExpanded && (
+                              <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                className="overflow-hidden border-t border-glass-border bg-background/40 p-3 space-y-2"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[10px] uppercase font-mono text-muted-foreground">
+                                    Raw Event Payload (CES 1.0.0)
+                                  </span>
+                                  <button
+                                    onClick={() => copyToClipboard(JSON.stringify(item.data || item, null, 2), item.event_uuid)}
+                                    className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground active:scale-95"
+                                  >
+                                    {copiedText === item.event_uuid ? <Check className="h-3 w-3 text-status-online" /> : <Copy className="h-3 w-3" />}
+                                    <span>{copiedText === item.event_uuid ? 'Copied' : 'Copy JSON'}</span>
+                                  </button>
+                                </div>
+                                <pre className="max-h-60 overflow-x-auto rounded-xl glass-solid-backing p-3 font-mono text-[11px] text-foreground leading-relaxed">
+                                  {JSON.stringify(item.data && Object.keys(item.data).length > 0 ? item.data : item, null, 2)}
+                                </pre>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                         </div>
                       );
                     })
@@ -627,7 +661,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
             </div>
           </>
         )}
-      </div>
+      </motion.div>
 
       {showCreateIncident && alert && (
         <CreateIncidentModal
@@ -641,6 +675,6 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
           }}
         />
       )}
-    </div>
+    </motion.div>
   );
 };
