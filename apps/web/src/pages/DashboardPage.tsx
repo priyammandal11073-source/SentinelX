@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   ShieldAlert,
   Server,
-  ArrowUpRight,
   RefreshCw,
   ChevronRight,
   UserCheck,
@@ -32,6 +31,8 @@ import { SeverityBadge } from '../components/alerts/SeverityBadge';
 import { StatusBadge } from '../components/alerts/StatusBadge';
 import { AlertDetailsModal } from '../components/alerts/AlertDetailsModal';
 import { useToast } from '../components/toast/ToastContext';
+import { AnimatedCounter, LivePulse } from '../components/common';
+import { HostTopologyWidget } from '../components/topology';
 import {
   staggerContainerVariants,
   staggerItemVariants,
@@ -297,16 +298,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
-              {isLoading && !metrics ? '...' : totalEvents.toLocaleString()}
+            <span className="text-2xl font-bold font-mono tracking-tight tabular-nums text-foreground">
+              {isLoading && !metrics ? (
+                '...'
+              ) : (
+                <AnimatedCounter value={totalEvents} flashOnChange />
+              )}
             </span>
-            <span className="flex items-center text-xs font-mono font-medium text-status-online">
-              <ArrowUpRight className="h-3 w-3" />
+            <span className="flex items-center gap-1.5 text-xs font-mono font-medium text-status-online tabular-nums">
+              <LivePulse color="emerald" size="xs" />
               Live
             </span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground font-mono">
-            Avg velocity: <span className="text-foreground font-medium">{avgEps} EPS</span>
+            Avg velocity: <span className="text-foreground font-medium tabular-nums">{avgEps} EPS</span>
           </p>
         </motion.div>
 
@@ -325,14 +330,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
-              {isLoading && !metrics ? '...' : activeAlerts}
+            <span className="text-2xl font-bold font-mono tracking-tight tabular-nums text-foreground">
+              {isLoading && !metrics ? (
+                '...'
+              ) : (
+                <AnimatedCounter value={activeAlerts} flashOnChange />
+              )}
             </span>
-            <span className="text-xs text-muted-foreground font-mono">
+            <span className="text-xs text-muted-foreground font-mono tabular-nums">
               {metrics?.alerts_by_status?.NEW ?? 0} new
             </span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground font-mono">
+          <p className="mt-1 text-xs text-muted-foreground font-mono tabular-nums">
             {criticalAlerts} Critical, {highAlerts} High, {mediumAlerts} Med, {lowAlerts} Low
           </p>
         </motion.div>
@@ -351,14 +360,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono tracking-tight text-severity-critical">
-              {isLoading && !metrics ? '...' : criticalAlerts}
+            <span className="text-2xl font-bold font-mono tracking-tight tabular-nums text-severity-critical">
+              {isLoading && !metrics ? (
+                '...'
+              ) : (
+                <AnimatedCounter value={criticalAlerts} flashOnChange />
+              )}
             </span>
             <span className="text-xs text-muted-foreground font-mono">
               Immediate triage
             </span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground font-mono">
+          <p className="mt-1 text-xs text-muted-foreground font-mono tabular-nums">
             SLA target: &lt; 15m response
           </p>
         </motion.div>
@@ -377,17 +390,38 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
-              {isLoading && !metrics ? '...' : `${onlineEndpoints} / ${totalEndpoints}`}
+            <span className="text-2xl font-bold font-mono tracking-tight tabular-nums text-foreground">
+              {isLoading && !metrics ? (
+                '...'
+              ) : (
+                <>
+                  <AnimatedCounter value={onlineEndpoints} /> / {totalEndpoints}
+                </>
+              )}
             </span>
-            <span className="text-xs font-mono font-medium text-status-online">
+            <span className="flex items-center gap-1.5 text-xs font-mono font-medium text-status-online tabular-nums">
+              <LivePulse color="emerald" size="xs" />
               {endpointOnlinePct}% Online
             </span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground font-mono">
+          <p className="mt-1 text-xs text-muted-foreground font-mono tabular-nums">
             {offlineEndpoints} offline or pending
           </p>
         </motion.div>
+      </motion.div>
+
+      {/* Live Host Topology & Event Bus - Signature SOC Interactive Instrument */}
+      <motion.div
+        variants={accessibleStaggerItem}
+        initial={hasMountedRef.current ? false : 'initial'}
+        animate="animate"
+        className="w-full"
+      >
+        <HostTopologyWidget
+          onSelectHost={(_hostId) => {
+            if (onNavigate) onNavigate('endpoints');
+          }}
+        />
       </motion.div>
 
       {/* Main Content Sections: Alert Queue & Telemetry Stream */}

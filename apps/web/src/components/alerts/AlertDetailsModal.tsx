@@ -334,10 +334,10 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
             <AnimatePresence>
               {promptAction && (
                 <motion.div
-                  initial={{ opacity: 0, height: 0, y: -6 }}
-                  animate={{ opacity: 1, height: 'auto', y: 0 }}
-                  exit={{ opacity: 0, height: 0, y: -6 }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
                   className="overflow-hidden border-b border-glass-border bg-amber-500/10 backdrop-blur-md p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between">

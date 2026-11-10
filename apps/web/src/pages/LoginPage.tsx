@@ -1,14 +1,22 @@
-import React, { useState } from 'react';
-import { Shield, Lock, User, Eye, EyeOff, AlertTriangle, ArrowRight, Loader2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Shield, Lock, User, Eye, EyeOff, AlertTriangle, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useRouter } from '../context/RouterContext';
 
 export const LoginPage: React.FC = () => {
-  const { login, error, clearError } = useAuth();
+  const { login, error, clearError, isAuthenticated } = useAuth();
+  const { navigate } = useRouter();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formValidation, setFormValidation] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/dashboard');
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,7 +34,10 @@ export const LoginPage: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      await login(username.trim(), password);
+      const success = await login(username.trim(), password);
+      if (success) {
+        navigate('/dashboard');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -42,6 +53,17 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="flex min-h-screen w-screen items-center justify-center bg-background px-4 py-12 relative">
       <div className="relative w-full max-w-md space-y-6">
+        {/* Navigation Back Link */}
+        <div className="flex justify-start">
+          <button
+            onClick={() => navigate('/')}
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-mono transition-colors focus:outline-none"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to SentinelX Overview</span>
+          </button>
+        </div>
+
         {/* Brand & Logo Header */}
         <div className="flex flex-col items-center text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-glass-border glass-regular text-primary mb-3 shadow-glass-subtle glass-specular">

@@ -40,7 +40,7 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
       onClick={handleCopy}
       title={`Copy ${label}`}
       className={cn(
-        'relative inline-flex items-center justify-center rounded p-1 text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors active:scale-[0.92] select-none',
+        'relative inline-flex items-center justify-center rounded p-1 text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] select-none',
         className
       )}
       aria-label={`Copy ${label}`}

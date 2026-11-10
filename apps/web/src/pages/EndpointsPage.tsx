@@ -29,6 +29,7 @@ import {
 } from '../components/endpoints/EndpointActionDialog';
 import { useToast } from '../components/toast/ToastContext';
 import { AnimatedSelect, SelectOption } from '../components/common/AnimatedSelect';
+import { AnimatedCounter } from '../components/common';
 import { dropdownVariants, useReducedMotionPreference, getAccessibleVariants } from '../lib/motion';
 import { cn } from '../lib/utils';
 
@@ -270,23 +271,33 @@ export const EndpointsPage: React.FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
           <span className="text-xs font-medium text-muted-foreground">Total endpoints</span>
-          <div className="text-2xl font-bold font-mono text-foreground mt-1">{metrics.total}</div>
+          <div className="text-2xl font-bold font-mono text-foreground mt-1">
+            <AnimatedCounter value={metrics.total} flashOnChange />
+          </div>
         </div>
         <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
           <span className="text-xs font-medium text-muted-foreground">Online</span>
-          <div className="text-2xl font-bold font-mono text-status-online mt-1">{metrics.online}</div>
+          <div className="text-2xl font-bold font-mono text-status-online mt-1">
+            <AnimatedCounter value={metrics.online} flashOnChange />
+          </div>
         </div>
         <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
           <span className="text-xs font-medium text-muted-foreground">Degraded</span>
-          <div className="text-2xl font-bold font-mono text-severity-medium mt-1">{metrics.degraded}</div>
+          <div className="text-2xl font-bold font-mono text-severity-medium mt-1">
+            <AnimatedCounter value={metrics.degraded} flashOnChange />
+          </div>
         </div>
         <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
           <span className="text-xs font-medium text-muted-foreground">Offline</span>
-          <div className="text-2xl font-bold font-mono text-muted-foreground mt-1">{metrics.offline}</div>
+          <div className="text-2xl font-bold font-mono text-muted-foreground mt-1">
+            <AnimatedCounter value={metrics.offline} flashOnChange />
+          </div>
         </div>
         <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
           <span className="text-xs font-medium text-muted-foreground">Disabled</span>
-          <div className="text-2xl font-bold font-mono text-severity-low mt-1">{metrics.disabled}</div>
+          <div className="text-2xl font-bold font-mono text-severity-low mt-1">
+            <AnimatedCounter value={metrics.disabled} flashOnChange />
+          </div>
         </div>
       </div>
 
@@ -416,8 +427,12 @@ export const EndpointsPage: React.FC = () => {
                     : 'Unavailable';
 
                 return (
-                  <tr
+                  <motion.tr
                     key={ep._id || ep.endpoint_id}
+                    layout="position"
+                    initial={{ opacity: 0, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                     className="cursor-pointer hover:bg-surface-elevated transition-colors duration-fast"
                     onClick={() => setSelectedEndpointId(ep.endpoint_id)}
                   >
@@ -566,7 +581,7 @@ export const EndpointsPage: React.FC = () => {
                         </AnimatePresence>
                       </div>
                     </td>
-                  </tr>
+                  </motion.tr>
                 );
               })
             )}

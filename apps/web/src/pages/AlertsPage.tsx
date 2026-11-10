@@ -470,7 +470,7 @@ export const AlertsPage: React.FC = () => {
         <div className="flex items-center justify-between border-b border-border bg-surface-elevated/40 px-4 py-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             <span className="font-medium text-foreground">Total detections:</span>
-            <span className="font-mono font-medium">{totalAlerts}</span>
+            <span className="font-mono font-medium tabular-nums">{totalAlerts}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -587,12 +587,16 @@ export const AlertsPage: React.FC = () => {
                   const assigneeName = typeof al.assigned_to === 'object' && al.assigned_to ? al.assigned_to.username : al.assigned_to;
 
                   return (
-                    <tr
+                    <motion.tr
                       key={al.alert_id}
+                      layout="position"
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => setSelectedAlertId(al.alert_id)}
                       className={cn(
                         'cursor-pointer group hover:bg-surface-elevated transition-colors duration-fast',
-                        al.alert_id === recentNewAlertId && 'animate-alert-highlight'
+                        al.alert_id === recentNewAlertId && 'animate-alert-highlight ring-1 ring-primary/40'
                       )}
                     >
                       {/* Severity */}
@@ -669,10 +673,10 @@ export const AlertsPage: React.FC = () => {
 
                       {/* Timestamp */}
                       <td className="px-4 py-3 whitespace-nowrap text-muted-foreground font-mono text-xs">
-                        <span className="font-medium text-foreground" title={new Date(al.created_at).toLocaleString()}>
+                        <span className="font-medium text-foreground tabular-nums" title={new Date(al.created_at).toLocaleString()}>
                           {new Date(al.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                         </span>
-                        <div className="text-[10px] text-muted-foreground">
+                        <div className="text-[10px] text-muted-foreground tabular-nums">
                           {new Date(al.created_at).toLocaleDateString()}
                         </div>
                       </td>
@@ -701,7 +705,7 @@ export const AlertsPage: React.FC = () => {
                           </button>
                         </div>
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })}
               </tbody>
@@ -713,9 +717,9 @@ export const AlertsPage: React.FC = () => {
         {!isLoading && !error && totalAlerts > 0 && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border bg-surface-elevated/30 px-4 py-3 text-xs text-muted-foreground">
             <div>
-              Showing <span className="font-mono text-foreground font-medium">{(page - 1) * limit + 1}</span> to{' '}
-              <span className="font-mono text-foreground font-medium">{Math.min(page * limit, totalAlerts)}</span> of{' '}
-              <span className="font-mono text-foreground font-medium">{totalAlerts}</span> alerts
+              Showing <span className="font-mono text-foreground font-medium tabular-nums">{(page - 1) * limit + 1}</span> to{' '}
+              <span className="font-mono text-foreground font-medium tabular-nums">{Math.min(page * limit, totalAlerts)}</span> of{' '}
+              <span className="font-mono text-foreground font-medium tabular-nums">{totalAlerts}</span> alerts
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -728,7 +732,7 @@ export const AlertsPage: React.FC = () => {
                 <span>Prev</span>
               </button>
 
-              <span className="px-2 font-mono text-xs text-foreground font-medium">
+              <span className="px-2 font-mono text-xs text-foreground font-medium tabular-nums">
                 Page {page} of {totalPages}
               </span>
 

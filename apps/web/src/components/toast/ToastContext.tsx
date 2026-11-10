@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, AlertTriangle, Info, AlertOctagon, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -23,14 +23,75 @@ interface ToastContextType {
   dismissToast: (id: string) => void;
 }
 
+interface TimerEntry {
+  remaining: number;
+  startedAt: number;
+  timerId: ReturnType<typeof setTimeout> | null;
+}
+
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const timersRef = useRef<Map<string, TimerEntry>>(new Map());
+  const isHoveredRef = useRef<boolean>(false);
 
   const dismissToast = useCallback((id: string) => {
+    const entry = timersRef.current.get(id);
+    if (entry?.timerId) {
+      clearTimeout(entry.timerId);
+    }
+    timersRef.current.delete(id);
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  const pauseAll = useCallback(() => {
+    const now = Date.now();
+    timersRef.current.forEach((entry) => {
+      if (entry.timerId) {
+        clearTimeout(entry.timerId);
+        entry.timerId = null;
+      }
+      const elapsed = now - entry.startedAt;
+      entry.remaining = Math.max(0, entry.remaining - elapsed);
+    });
+  }, []);
+
+  const resumeAll = useCallback(() => {
+    if (isHoveredRef.current || (typeof document !== 'undefined' && document.hidden)) {
+      return;
+    }
+    const now = Date.now();
+    timersRef.current.forEach((entry, id) => {
+      if (entry.remaining > 0 && !entry.timerId) {
+        entry.startedAt = now;
+        entry.timerId = setTimeout(() => {
+          dismissToast(id);
+        }, entry.remaining);
+      }
+    });
+  }, [dismissToast]);
+
+  // Tab visibility synchronization (Page Visibility API)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        pauseAll();
+      } else {
+        resumeAll();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      // Clean up any remaining timers on unmount
+      timersRef.current.forEach((entry) => {
+        if (entry.timerId) clearTimeout(entry.timerId);
+      });
+      timersRef.current.clear();
+    };
+  }, [pauseAll, resumeAll]);
 
   const addToast = useCallback(
     (type: ToastType, message: string, title?: string, duration: number = 4000) => {
@@ -40,9 +101,19 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setToasts((prev) => [...prev.slice(-4), newToast]); // Limit to max 5 visible
 
       if (duration > 0) {
-        setTimeout(() => {
-          dismissToast(id);
-        }, duration);
+        const startedAt = Date.now();
+        const shouldRunImmediately = !isHoveredRef.current && (typeof document === 'undefined' || !document.hidden);
+        const timerId = shouldRunImmediately
+          ? setTimeout(() => {
+              dismissToast(id);
+            }, duration)
+          : null;
+
+        timersRef.current.set(id, {
+          remaining: duration,
+          startedAt,
+          timerId,
+        });
       }
     },
     [dismissToast]
@@ -55,12 +126,24 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     info: (message: string, title?: string) => addToast('info', message, title),
   };
 
+  const handleMouseEnter = () => {
+    isHoveredRef.current = true;
+    pauseAll();
+  };
+
+  const handleMouseLeave = () => {
+    isHoveredRef.current = false;
+    resumeAll();
+  };
+
   return (
     <ToastContext.Provider value={{ toast, dismissToast }}>
       {children}
-      {/* Sonner-inspired Floating Toaster Viewport */}
+      {/* Sonner-inspired Floating Toaster Viewport with Hover Pause and Visibility Sync */}
       <div
         aria-live="polite"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
         className="fixed bottom-5 right-5 z-50 flex flex-col-reverse gap-2.5 max-w-sm w-full pointer-events-none select-none"
       >
         <AnimatePresence mode="popLayout">
@@ -83,12 +166,20 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               <motion.div
                 key={t.id}
                 layout
+                drag="x"
+                dragConstraints={{ left: 0, right: 260 }}
+                dragElastic={{ left: 0.05, right: 0.6 }}
+                onDragEnd={(_e, info) => {
+                  if (info.offset.x > 60 || info.velocity.x > 250) {
+                    dismissToast(t.id);
+                  }
+                }}
                 initial={{ opacity: 0, y: 16, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 8, scale: 0.94, transition: { duration: 0.15 } }}
+                exit={{ opacity: 0, x: 80, scale: 0.96, transition: { duration: 0.15, ease: [0.23, 1, 0.32, 1] } }}
                 transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                 className={cn(
-                  'pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border glass-prominent glass-specular shadow-2xl',
+                  'pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border glass-prominent glass-specular shadow-2xl cursor-grab active:cursor-grabbing',
                   borderColors[t.type]
                 )}
               >
@@ -105,7 +196,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 </div>
                 <button
                   onClick={() => dismissToast(t.id)}
-                  className="text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded"
+                  className="text-muted-foreground hover:text-foreground transition-[transform,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.90] p-0.5 rounded"
                   aria-label="Dismiss toast"
                 >
                   <X className="h-3.5 w-3.5" />

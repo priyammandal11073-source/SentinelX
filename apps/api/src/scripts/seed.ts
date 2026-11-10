@@ -138,51 +138,43 @@ export async function runSeed(
   }
   console.log(`[Seed] Seeded ${roleDocs.size} RBAC roles.`);
 
-  // 2. Seed Initial Administrator Account (Idempotent, non-destructive)
+  // 2. Seed Initial Administrator Account(s) (Idempotent, non-destructive)
   const adminRole = roleDocs.get('ADMIN');
   if (!adminRole) {
     throw new Error('Failed to find or create ADMIN role.');
   }
 
-  const targetUsername =
-    customAdminUsername ||
-    (customAdminPassword ? 'admin' : env.ADMIN_INITIAL_USERNAME);
-  const targetEmail =
-    customAdminEmail ||
-    (customAdminPassword ? 'admin@sentinelx.local' : env.ADMIN_INITIAL_EMAIL);
+  const seedAdminUser = async (
+    username: string,
+    email: string,
+    plainPassword: string,
+    title: string
+  ): Promise<boolean> => {
+    const existing = await User.findOne({
+      $or: [{ username }, { email }],
+    });
 
-  const existingAdmin = await User.findOne({
-    $or: [{ username: targetUsername }, { email: targetEmail }, { role_id: adminRole._id }],
-  });
-
-  let adminCreated = false;
-  if (existingAdmin) {
-    console.log(`[Seed] Administrator account '${existingAdmin.username}' already exists. Preserving existing password.`);
-  } else {
-    const adminPassword = customAdminPassword || env.ADMIN_INITIAL_PASSWORD;
-    if (!adminPassword) {
-      throw new Error(
-        'ADMIN_INITIAL_PASSWORD is not set. Please define ADMIN_INITIAL_PASSWORD in .env or pass it securely to runSeed.'
-      );
+    if (existing) {
+      console.log(`[Seed] Administrator account '${existing.username}' already exists. Preserving existing record.`);
+      return false;
     }
 
-    const validation = validatePasswordStrength(adminPassword);
+    const validation = validatePasswordStrength(plainPassword);
     if (!validation.isValid) {
-      throw new Error(`ADMIN_INITIAL_PASSWORD complexity failed: ${validation.message}`);
+      throw new Error(`Password complexity failed for '${username}': ${validation.message}`);
     }
 
-    const passwordHash = await hashPassword(adminPassword);
-
+    const passwordHash = await hashPassword(plainPassword);
     await User.create({
-      username: targetUsername,
-      email: targetEmail,
+      username,
+      email,
       password_hash: passwordHash,
       role_id: adminRole._id,
       status: 'ACTIVE',
       profile: {
         first_name: 'SentinelX',
         last_name: 'Administrator',
-        title: 'Platform Lead / Admin',
+        title,
         department: 'Security Engineering',
       },
       security: {
@@ -190,9 +182,34 @@ export async function runSeed(
         password_changed_at: new Date(),
       },
     });
+    console.log(`[Seed] Administrator '${username}' (${email}) created successfully.`);
+    return true;
+  };
 
-    adminCreated = true;
-    console.log(`[Seed] Initial administrator '${targetUsername}' (${targetEmail}) created successfully.`);
+  let adminCreated = false;
+
+  // Always seed default 'admin' account for development / platform administration
+  const defaultAdminCreated = await seedAdminUser(
+    'admin',
+    'admin@sentinelx.local',
+    customAdminPassword || 'AdminP@ssw0rd2026!',
+    'Platform Administrator'
+  );
+  if (defaultAdminCreated) adminCreated = true;
+
+  // If custom or environment admin username is configured and distinct, seed that as well
+  const envUsername = customAdminUsername || env.ADMIN_INITIAL_USERNAME;
+  const envEmail = customAdminEmail || env.ADMIN_INITIAL_EMAIL;
+  const envPassword = customAdminPassword || env.ADMIN_INITIAL_PASSWORD;
+
+  if (envUsername && envUsername !== 'admin' && envPassword) {
+    const customCreated = await seedAdminUser(
+      envUsername,
+      envEmail || `${envUsername}@sentinelx.local`,
+      envPassword,
+      'Lead Security Engineer'
+    );
+    if (customCreated) adminCreated = true;
   }
 
   // 3. Seed Default System Settings

@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertSeverity } from '../../types/alert';
+import { LivePulse } from '../common/LivePulse';
 import { cn } from '../../lib/utils';
 
 interface SeverityBadgeProps {
@@ -49,7 +50,11 @@ export const SeverityBadge: React.FC<SeverityBadgeProps> = ({
         className
       )}
     >
-      <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', current.dot)} />
+      {norm === 'CRITICAL' ? (
+        <LivePulse color="red" size="xs" />
+      ) : (
+        <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', current.dot)} />
+      )}
       {norm}
     </span>
   );
