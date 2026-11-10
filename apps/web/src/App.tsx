@@ -1,6 +1,7 @@
 import React from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
+import { ToastProvider } from './components/toast/ToastContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AppShell } from './components/layout/AppShell';
 import { DashboardPage } from './pages/DashboardPage';
@@ -13,23 +14,25 @@ export const AppContent: React.FC = () => {
   return (
     <ProtectedRoute>
       <SocketProvider>
-        <AppShell>
-          {(activeModule, onNavigate) => {
-            if (activeModule === 'dashboard') {
-              return <DashboardPage onNavigate={onNavigate} />;
-            }
-            if (activeModule === 'alerts') {
-              return <AlertsPage />;
-            }
-            if (activeModule === 'incidents') {
-              return <IncidentsPage />;
-            }
-            if (activeModule === 'endpoints') {
-              return <EndpointsPage />;
-            }
-            return <ModulePlaceholder moduleId={activeModule} />;
-          }}
-        </AppShell>
+        <ToastProvider>
+          <AppShell>
+            {(activeModule, onNavigate) => {
+              if (activeModule === 'dashboard') {
+                return <DashboardPage onNavigate={onNavigate} />;
+              }
+              if (activeModule === 'alerts') {
+                return <AlertsPage />;
+              }
+              if (activeModule === 'incidents') {
+                return <IncidentsPage />;
+              }
+              if (activeModule === 'endpoints') {
+                return <EndpointsPage />;
+              }
+              return <ModulePlaceholder moduleId={activeModule} />;
+            }}
+          </AppShell>
+        </ToastProvider>
       </SocketProvider>
     </ProtectedRoute>
   );

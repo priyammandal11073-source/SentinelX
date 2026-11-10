@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ShieldAlert,
   Search,
@@ -12,7 +13,6 @@ import {
   ArrowUpDown,
   CheckCircle2,
   X,
-  Radio,
   Clock,
   AlertTriangle,
 } from 'lucide-react';
@@ -32,12 +32,15 @@ import { IncidentStatusBadge } from '../components/incidents/IncidentStatusBadge
 import { IncidentPriorityBadge } from '../components/incidents/IncidentPriorityBadge';
 import { IncidentDetailsModal } from '../components/incidents/IncidentDetailsModal';
 import { CreateIncidentModal } from '../components/incidents/CreateIncidentModal';
+import { useToast } from '../components/toast/ToastContext';
+import { AnimatedSelect } from '../components/common/AnimatedSelect';
 import { cn } from '../lib/utils';
 
 export const IncidentsPage: React.FC = () => {
   const { authFetch } = useAuth();
   const { onIncidentNew, onIncidentStatus, onIncidentAssignment, onIncidentUpdated, isConnected } =
     useSocket();
+  const { toast } = useToast();
 
   // Listing state
   const [incidents, setIncidents] = useState<IIncident[]>([]);
@@ -119,6 +122,7 @@ export const IncidentsPage: React.FC = () => {
     const unsubNew = onIncidentNew((newInc: IIncident) => {
       setIncidents((prev) => [newInc, ...prev.slice(0, limit - 1)]);
       setTotalIncidents((prev) => prev + 1);
+      toast.error(`New Incident Declared: ${newInc.incident_id} - ${newInc.title}`);
     });
 
     const unsubStatus = onIncidentStatus((data: { incident_id: string; status: IncidentStatus }) => {
@@ -192,42 +196,45 @@ export const IncidentsPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl font-semibold tracking-tight text-foreground">
-              Incident Management & Investigation
+              Incident Management &amp; Investigation
             </h1>
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-mono font-medium border',
+                'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-mono font-medium border select-none',
                 isConnected
-                  ? 'border-status-online/30 bg-status-online/10 text-status-online'
-                  : 'border-status-offline/30 bg-status-offline/10 text-status-offline'
+                  ? 'border-status-online/30 bg-status-online/15 text-status-online'
+                  : 'border-severity-critical/30 bg-severity-critical/15 text-severity-critical'
               )}
             >
-              <Radio className={cn('h-2.5 w-2.5', isConnected && 'animate-pulse')} />
-              {isConnected ? 'Real-time SOC Sync' : 'Polling Sync'}
+              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-status-online' : 'bg-severity-critical')} />
+              {isConnected ? 'Real-time SOC sync' : 'Polling sync'}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-xs text-muted-foreground mt-1">
             Declare, group, investigate, contain, and remediate multi-stage security incidents.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => fetchIncidents()}
+            onClick={async () => {
+              await fetchIncidents();
+              toast.info('Incidents queue refreshed');
+            }}
             disabled={isLoading}
-            className="flex items-center gap-1.5 rounded-sm border border-border bg-surface-elevated px-3 py-1.5 text-xs text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+            className="h-8 flex items-center gap-1.5 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-colors duration-fast disabled:opacity-50 active:scale-[0.98]"
             title="Refresh incidents"
           >
-            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground', isLoading && 'animate-spin')} />
+            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform duration-500', isLoading && 'animate-spin')} />
             <span>Refresh</span>
           </button>
 
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-1.5 rounded-sm bg-severity-critical px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-severity-critical/90 transition-colors shadow-sm"
+            className="h-8 flex items-center gap-1.5 px-3.5 rounded-lg border border-severity-critical/30 bg-severity-critical/15 hover:bg-severity-critical/25 text-severity-critical text-xs font-medium transition-colors duration-fast"
           >
             <PlusCircle className="h-4 w-4" />
-            <span>Declare Incident</span>
+            <span>Declare incident</span>
           </button>
         </div>
       </div>
@@ -235,98 +242,98 @@ export const IncidentsPage: React.FC = () => {
       {/* Metrics Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Total Incidents */}
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-sm">
+        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Total Incidents
+            <span className="text-xs font-medium text-muted-foreground">
+              Total incidents
             </span>
-            <div className="rounded p-1 bg-surface-elevated text-primary">
+            <div className="rounded-lg p-2 bg-surface-elevated text-muted-foreground border border-border">
               <ShieldAlert className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold font-mono tracking-tight text-foreground">
+            <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
               {totalIncidents}
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground font-mono">
+          <p className="mt-1 text-xs text-muted-foreground font-mono">
             All-time SOC incidents declared
           </p>
         </div>
 
         {/* Metric 2: Active P1 / Critical */}
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-sm">
+        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Critical & P1 Incidents
+            <span className="text-xs font-medium text-muted-foreground">
+              Critical &amp; P1 incidents
             </span>
-            <div className="rounded p-1 bg-surface-elevated text-severity-critical">
+            <div className="rounded-lg p-2 bg-surface-elevated text-severity-critical border border-border">
               <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold font-mono tracking-tight text-severity-critical">
+            <span className="text-2xl font-bold font-mono tracking-tight text-severity-critical">
               {activeP1Count}
             </span>
-            <span className="text-xs text-muted-foreground">Active SLA</span>
+            <span className="text-xs text-muted-foreground font-mono">Active SLA</span>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground font-mono">
+          <p className="mt-1 text-xs text-muted-foreground font-mono">
             Mandatory response &lt; 15m
           </p>
         </div>
 
         {/* Metric 3: Active Forensics */}
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-sm">
+        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Under Investigation
+            <span className="text-xs font-medium text-muted-foreground">
+              Under investigation
             </span>
-            <div className="rounded p-1 bg-surface-elevated text-amber-400">
+            <div className="rounded-lg p-2 bg-surface-elevated text-severity-medium border border-border">
               <Clock className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold font-mono tracking-tight text-foreground">
+            <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
               {investigatingCount}
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground font-mono">
+          <p className="mt-1 text-xs text-muted-foreground font-mono">
             Active forensic analysis underway
           </p>
         </div>
 
         {/* Metric 4: Contained */}
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-sm">
+        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Threats Contained
+            <span className="text-xs font-medium text-muted-foreground">
+              Threats contained
             </span>
-            <div className="rounded p-1 bg-surface-elevated text-purple-400">
+            <div className="rounded-lg p-2 bg-surface-elevated text-status-online border border-border">
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold font-mono tracking-tight text-foreground">
+            <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
               {containedCount}
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground font-mono">
+          <p className="mt-1 text-xs text-muted-foreground font-mono">
             Isolated endpoints awaiting remediation
           </p>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="rounded-lg border border-border bg-surface p-4 shadow-sm space-y-3">
+      <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle space-y-3">
         {/* Row 1: Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
           <input
             type="text"
-            placeholder="Search by incident ID, title, description, affected hostname, user, or linked alert ID..."
+            placeholder="Search by incident ID, title, description, hostname, or user..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full rounded-md border border-border bg-surface-elevated pl-9 pr-8 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            className="h-9 w-full rounded-lg border border-border bg-surface-elevated pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary font-mono transition-colors"
           />
           {searchInput && (
             <button
@@ -339,129 +346,144 @@ export const IncidentsPage: React.FC = () => {
         </div>
 
         {/* Row 2: Severity, Priority, Status, Assignee Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-border/50 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border text-xs">
           {/* Severity quick filters */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mr-1">
+            <span className="text-xs font-medium text-muted-foreground mr-1">
               Severity:
             </span>
-            {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => (
-              <button
-                key={sev}
-                onClick={() => {
-                  setSelectedSeverity(sev);
+            <div className="relative flex items-center p-0.5 rounded-lg border border-border bg-surface-elevated select-none">
+              {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => {
+                const isSelected = selectedSeverity === sev;
+                return (
+                  <button
+                    key={sev}
+                    onClick={() => {
+                      setSelectedSeverity(sev);
+                      setPage(1);
+                    }}
+                    className={cn(
+                      'relative z-10 rounded-md px-2 py-0.5 text-[11px] font-mono font-medium transition-colors duration-fast select-none',
+                      isSelected
+                        ? 'text-primary-foreground font-semibold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {isSelected && (
+                      <motion.div
+                        layoutId="incidents-sev-pill"
+                        className="absolute inset-0 z-[-1] rounded-md bg-primary shadow-sm"
+                        transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                      />
+                    )}
+                    {sev === 'ALL' ? 'All' : sev}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap">
+            {/* Priority Filter */}
+            <div className="flex items-center gap-1.5">
+              <label className="text-xs text-muted-foreground font-medium">Priority:</label>
+              <AnimatedSelect
+                value={selectedPriority}
+                onChange={(val) => {
+                  setSelectedPriority(val as any);
                   setPage(1);
                 }}
-                className={cn(
-                  'rounded-sm border px-2 py-0.5 text-[11px] font-mono transition-colors',
-                  selectedSeverity === sev
-                    ? 'border-primary bg-primary/20 text-primary font-semibold'
-                    : 'border-border bg-surface-elevated text-muted-foreground hover:text-foreground'
-                )}
+                options={[
+                  { value: 'ALL', label: 'All priorities' },
+                  { value: 'P1', label: 'P1 - Critical' },
+                  { value: 'P2', label: 'P2 - High' },
+                  { value: 'P3', label: 'P3 - Moderate' },
+                  { value: 'P4', label: 'P4 - Low' },
+                ]}
+                aria-label="Filter incidents by priority"
+              />
+            </div>
+
+            {/* Status Dropdown */}
+            <div className="flex items-center gap-1.5">
+              <label className="text-xs text-muted-foreground font-medium">Status:</label>
+              <AnimatedSelect
+                value={selectedStatus}
+                onChange={(val) => {
+                  setSelectedStatus(val as any);
+                  setPage(1);
+                }}
+                options={[
+                  { value: 'ALL', label: 'All statuses' },
+                  { value: 'NEW', label: 'New' },
+                  { value: 'OPEN', label: 'Open' },
+                  { value: 'INVESTIGATING', label: 'Investigating' },
+                  { value: 'CONTAINED', label: 'Contained' },
+                  { value: 'RESOLVED', label: 'Resolved' },
+                  { value: 'CLOSED', label: 'Closed' },
+                ]}
+                aria-label="Filter incidents by status"
+              />
+            </div>
+
+            {/* Assignee Filter */}
+            <div className="flex items-center gap-1.5">
+              <label className="text-xs text-muted-foreground font-medium">Assignee:</label>
+              <AnimatedSelect
+                value={assignedTo}
+                onChange={(val) => {
+                  setAssignedTo(val);
+                  setPage(1);
+                }}
+                options={[
+                  { value: 'ALL', label: 'All assignees' },
+                  { value: 'unassigned', label: 'Unassigned' },
+                  ...analysts.map((a) => ({ value: a._id, label: a.username })),
+                ]}
+                aria-label="Filter incidents by assignee"
+              />
+            </div>
+
+            {/* Reset Filters */}
+            {hasActiveFilters && (
+              <button
+                onClick={handleResetFilters}
+                className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
               >
-                {sev}
+                <X className="h-3 w-3" />
+                Reset
               </button>
-            ))}
+            )}
           </div>
-
-          {/* Priority Filter */}
-          <div className="flex items-center gap-2">
-            <label className="text-[11px] font-medium text-muted-foreground">Priority:</label>
-            <select
-              value={selectedPriority}
-              onChange={(e) => {
-                setSelectedPriority(e.target.value as any);
-                setPage(1);
-              }}
-              className="rounded-sm border border-border bg-surface-elevated px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
-            >
-              <option value="ALL">All Priorities</option>
-              <option value="P1">P1 - Critical</option>
-              <option value="P2">P2 - High</option>
-              <option value="P3">P3 - Moderate</option>
-              <option value="P4">P4 - Low</option>
-            </select>
-          </div>
-
-          {/* Status Dropdown */}
-          <div className="flex items-center gap-2">
-            <label className="text-[11px] font-medium text-muted-foreground">Status:</label>
-            <select
-              value={selectedStatus}
-              onChange={(e) => {
-                setSelectedStatus(e.target.value as any);
-                setPage(1);
-              }}
-              className="rounded-sm border border-border bg-surface-elevated px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="NEW">New</option>
-              <option value="OPEN">Open</option>
-              <option value="INVESTIGATING">Investigating</option>
-              <option value="CONTAINED">Contained</option>
-              <option value="RESOLVED">Resolved</option>
-              <option value="CLOSED">Closed</option>
-            </select>
-          </div>
-
-          {/* Assignee Filter */}
-          <div className="flex items-center gap-2">
-            <label className="text-[11px] font-medium text-muted-foreground">Assignee:</label>
-            <select
-              value={assignedTo}
-              onChange={(e) => {
-                setAssignedTo(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-sm border border-border bg-surface-elevated px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary max-w-[150px]"
-            >
-              <option value="ALL">All Assignees</option>
-              <option value="unassigned">Unassigned (Queue)</option>
-              {analysts.map((a) => (
-                <option key={a._id} value={a._id}>
-                  {a.username}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Reset Filters */}
-          {hasActiveFilters && (
-            <button
-              onClick={handleResetFilters}
-              className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground underline underline-offset-2"
-            >
-              <X className="h-3 w-3" />
-              Reset Filters
-            </button>
-          )}
         </div>
       </div>
 
       {/* Incidents Table */}
-      <div className="rounded-lg border border-border bg-surface shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-glass-border glass-regular glass-specular shadow-glass-subtle overflow-hidden">
         {/* Table Toolbar / Meta */}
-        <div className="flex items-center justify-between border-b border-border bg-surface-elevated/40 px-4 py-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between border-b border-border bg-surface-elevated/40 px-4 py-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-foreground">Total Incidents:</span>
-            <span className="font-mono">{totalIncidents}</span>
+            <span className="font-medium text-foreground">Total incidents:</span>
+            <span className="font-mono font-medium">{totalIncidents}</span>
           </div>
 
           <div className="flex items-center gap-2">
             <span>Rows per page:</span>
-            <select
-              value={limit}
-              onChange={(e) => {
-                setLimit(Number(e.target.value));
+            <AnimatedSelect
+              value={String(limit)}
+              onChange={(val) => {
+                setLimit(Number(val));
                 setPage(1);
               }}
-              className="rounded border border-border bg-surface-elevated px-1.5 py-0.5 text-xs text-foreground"
-            >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
+              options={[
+                { value: '10', label: '10' },
+                { value: '25', label: '25' },
+                { value: '50', label: '50' },
+                { value: '100', label: '100' },
+              ]}
+              menuClassName="min-w-[80px]"
+              aria-label="Incidents per page"
+            />
           </div>
         </div>
 
@@ -481,7 +503,7 @@ export const IncidentsPage: React.FC = () => {
             <p className="text-xs text-muted-foreground font-mono max-w-md mx-auto">{error}</p>
             <button
               onClick={() => fetchIncidents()}
-              className="rounded bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 shadow-sm"
             >
               Retry
             </button>
@@ -491,26 +513,26 @@ export const IncidentsPage: React.FC = () => {
         {/* Empty */}
         {!isLoading && !error && incidents.length === 0 && (
           <div className="p-12 text-center space-y-3">
-            <CheckCircle2 className="h-10 w-10 text-status-online mx-auto" />
+            <CheckCircle2 className="h-8 w-8 text-status-online mx-auto" />
             <h3 className="text-sm font-semibold text-foreground">No incidents match criteria</h3>
             <p className="text-xs text-muted-foreground max-w-md mx-auto">
               {hasActiveFilters
                 ? 'No declared security incidents match your active filters. Try adjusting your parameters.'
-                : 'All clear! No active security incidents are currently open in the SOC queue.'}
+                : 'All clear. No active security incidents are currently open in the SOC queue.'}
             </p>
             {hasActiveFilters ? (
               <button
                 onClick={handleResetFilters}
-                className="rounded border border-border bg-surface-elevated px-3 py-1.5 text-xs text-foreground hover:bg-muted"
+                className="rounded-lg border border-border bg-surface-elevated px-3 py-1.5 text-xs text-foreground hover:bg-surface transition-colors"
               >
                 Clear all filters
               </button>
             ) : (
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="rounded bg-severity-critical px-3 py-1.5 text-xs font-semibold text-white hover:bg-severity-critical/90"
+                className="rounded-lg bg-severity-critical px-3.5 py-1.5 text-xs font-medium text-white hover:bg-severity-critical/90 shadow-sm"
               >
-                Declare an Incident
+                Declare an incident
               </button>
             )}
           </div>
@@ -521,7 +543,7 @@ export const IncidentsPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-border bg-surface-elevated text-muted-foreground font-mono">
+                <tr className="border-b border-border bg-surface-elevated/20 text-xs font-semibold text-muted-foreground">
                   <th
                     onClick={() => handleSort('priority')}
                     className="cursor-pointer px-4 py-2.5 hover:text-foreground select-none"
@@ -579,7 +601,7 @@ export const IncidentsPage: React.FC = () => {
                     <tr
                       key={inc.incident_id}
                       onClick={() => setSelectedIncidentId(inc.incident_id)}
-                      className="cursor-pointer hover:bg-surface-elevated/60 transition-colors group"
+                      className="cursor-pointer transition-colors hover:bg-surface-elevated group"
                     >
                       {/* Priority */}
                       <td className="px-4 py-3 whitespace-nowrap">
@@ -593,10 +615,10 @@ export const IncidentsPage: React.FC = () => {
 
                       {/* ID & Title */}
                       <td className="px-4 py-3 max-w-sm">
-                        <div className="font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                        <div className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-1">
                           {inc.title}
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground font-mono">
+                        <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground font-mono">
                           <span className="text-primary font-medium">{inc.incident_id}</span>
                           <span>&bull;</span>
                           <span>{inc.classification}</span>
@@ -604,16 +626,16 @@ export const IncidentsPage: React.FC = () => {
                       </td>
 
                       {/* Linked Alerts */}
-                      <td className="px-4 py-3 whitespace-nowrap font-mono text-[11px]">
-                        <span className="inline-flex items-center gap-1 rounded bg-surface-elevated px-2 py-0.5 text-foreground border border-border">
+                      <td className="px-4 py-3 whitespace-nowrap font-mono text-xs">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-surface-elevated px-2 py-0.5 text-foreground border border-border">
                           <Layers className="h-3 w-3 text-primary" />
                           <span>{inc.alert_ids.length} alerts</span>
                         </span>
                       </td>
 
                       {/* Affected Assets */}
-                      <td className="px-4 py-3 whitespace-nowrap text-[11px]">
-                        <div className="flex items-center gap-1.5 font-mono text-foreground">
+                      <td className="px-4 py-3 whitespace-nowrap text-xs">
+                        <div className="flex items-center gap-1.5 font-mono text-foreground font-medium">
                           <Server className="h-3 w-3 text-muted-foreground" />
                           <span>
                             {endpoints.length > 0 ? endpoints[0].hostname : 'None'}
@@ -637,23 +659,23 @@ export const IncidentsPage: React.FC = () => {
                       </td>
 
                       {/* Assignee */}
-                      <td className="px-4 py-3 whitespace-nowrap font-mono text-[11px]">
+                      <td className="px-4 py-3 whitespace-nowrap font-mono text-xs">
                         {assigneeName ? (
-                          <span className="inline-flex items-center gap-1 rounded bg-surface-elevated px-2 py-0.5 text-foreground border border-border">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-surface-elevated px-2 py-0.5 text-foreground border border-border font-medium">
                             <UserIcon className="h-3 w-3 text-primary" />
                             {assigneeName}
                           </span>
                         ) : (
-                          <span className="text-muted-foreground italic">Unassigned</span>
+                          <span className="text-muted-foreground italic font-normal">Unassigned</span>
                         )}
                       </td>
 
                       {/* Declared timestamp */}
-                      <td className="px-4 py-3 whitespace-nowrap text-muted-foreground font-mono text-[11px]">
-                        <span title={new Date(inc.created_at).toLocaleString()}>
+                      <td className="px-4 py-3 whitespace-nowrap text-muted-foreground font-mono text-xs">
+                        <span className="font-medium text-foreground" title={new Date(inc.created_at).toLocaleString()}>
                           {new Date(inc.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
-                        <div className="text-[10px] text-muted-foreground/70">
+                        <div className="text-[10px] text-muted-foreground">
                           {new Date(inc.created_at).toLocaleDateString()}
                         </div>
                       </td>
@@ -665,7 +687,7 @@ export const IncidentsPage: React.FC = () => {
                             e.stopPropagation();
                             setSelectedIncidentId(inc.incident_id);
                           }}
-                          className="rounded border border-border bg-surface-elevated px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-muted transition-colors"
+                          className="h-7 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-colors duration-fast"
                         >
                           Investigate
                         </button>
@@ -680,31 +702,31 @@ export const IncidentsPage: React.FC = () => {
 
         {/* Pagination Controls */}
         {!isLoading && !error && totalIncidents > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs text-muted-foreground">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border bg-surface-elevated/30 px-4 py-3 text-xs text-muted-foreground">
             <div>
-              Showing <span className="font-mono text-foreground">{(page - 1) * limit + 1}</span> to{' '}
-              <span className="font-mono text-foreground">{Math.min(page * limit, totalIncidents)}</span> of{' '}
-              <span className="font-mono text-foreground">{totalIncidents}</span> incidents
+              Showing <span className="font-mono text-foreground font-medium">{(page - 1) * limit + 1}</span> to{' '}
+              <span className="font-mono text-foreground font-medium">{Math.min(page * limit, totalIncidents)}</span> of{' '}
+              <span className="font-mono text-foreground font-medium">{totalIncidents}</span> incidents
             </div>
 
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="flex items-center gap-1 rounded border border-border bg-surface-elevated px-2.5 py-1 text-xs text-foreground hover:bg-muted disabled:opacity-40 transition-colors"
+                className="h-8 flex items-center gap-1 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground disabled:opacity-40 transition-colors"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Prev</span>
               </button>
 
-              <span className="px-2 font-mono text-xs text-foreground">
+              <span className="px-2 font-mono text-xs text-foreground font-medium">
                 Page {page} of {totalPages}
               </span>
 
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="flex items-center gap-1 rounded border border-border bg-surface-elevated px-2.5 py-1 text-xs text-foreground hover:bg-muted disabled:opacity-40 transition-colors"
+                className="h-8 flex items-center gap-1 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground disabled:opacity-40 transition-colors"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -715,29 +737,33 @@ export const IncidentsPage: React.FC = () => {
       </div>
 
       {/* Investigation Workspace Modal */}
-      {selectedIncidentId && (
-        <IncidentDetailsModal
-          incidentId={selectedIncidentId}
-          onClose={() => setSelectedIncidentId(null)}
-          onIncidentUpdated={(updated) => {
-            setIncidents((prev) =>
-              prev.map((i) => (i.incident_id === updated.incident_id ? updated : i))
-            );
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {selectedIncidentId && (
+          <IncidentDetailsModal
+            incidentId={selectedIncidentId}
+            onClose={() => setSelectedIncidentId(null)}
+            onIncidentUpdated={(updated) => {
+              setIncidents((prev) =>
+                prev.map((i) => (i.incident_id === updated.incident_id ? updated : i))
+              );
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Declare Incident Modal */}
-      {showCreateModal && (
-        <CreateIncidentModal
-          onClose={() => setShowCreateModal(false)}
-          onSuccess={(newInc) => {
-            setShowCreateModal(false);
-            setIncidents((prev) => [newInc, ...prev]);
-            setSelectedIncidentId(newInc.incident_id);
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {showCreateModal && (
+          <CreateIncidentModal
+            onClose={() => setShowCreateModal(false)}
+            onSuccess={(newInc) => {
+              setShowCreateModal(false);
+              setIncidents((prev) => [newInc, ...prev]);
+              setSelectedIncidentId(newInc.incident_id);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
   ShieldAlert,
@@ -25,6 +26,13 @@ import { IncidentPriorityBadge } from './IncidentPriorityBadge';
 import { SeverityBadge } from '../alerts/SeverityBadge';
 import { StatusBadge } from '../alerts/StatusBadge';
 import { AssociateAlertsModal } from './AssociateAlertsModal';
+import { AnimatedSelect } from '../common/AnimatedSelect';
+import {
+  modalBackdropVariants,
+  modalDialogVariants,
+  useReducedMotionPreference,
+  getAccessibleVariants,
+} from '../../lib/motion';
 import {
   getIncidentDetails,
   updateIncidentStatus,
@@ -35,6 +43,7 @@ import {
   getAnalysts,
 } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../toast/ToastContext';
 import { cn } from '../../lib/utils';
 
 interface IncidentDetailsModalProps {
@@ -49,6 +58,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
   onIncidentUpdated,
 }) => {
   const { authFetch } = useAuth();
+  const { toast } = useToast();
 
   const [incident, setIncident] = useState<IIncident | null>(null);
   const [alerts, setAlerts] = useState<IAlert[]>([]);
@@ -115,8 +125,11 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
       setStatusPrompt(null);
       setStatusNote('');
       if (onIncidentUpdated) onIncidentUpdated(updated);
+      toast.success(`Incident transitioned to ${targetStatus}`);
     } catch (err: any) {
-      setActionError(err.message || 'Failed to update incident status');
+      const msg = err.message || 'Failed to update incident status';
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmittingStatus(false);
     }
@@ -130,8 +143,11 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
       const updated = await assignIncident(authFetch, incident.incident_id, targetId);
       setIncident(updated);
       if (onIncidentUpdated) onIncidentUpdated(updated);
+      toast.success(targetId ? 'Analyst assigned to incident' : 'Incident unassigned');
     } catch (err: any) {
-      setActionError(err.message || 'Failed to update assignment');
+      const msg = err.message || 'Failed to update assignment';
+      setActionError(msg);
+      toast.error(msg);
     }
   };
 
@@ -144,8 +160,11 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
       setIncident(updated);
       setAlerts((prev) => prev.filter((a) => a.alert_id !== alertId));
       if (onIncidentUpdated) onIncidentUpdated(updated);
+      toast.info(`Alert ${alertId} removed from incident`);
     } catch (err: any) {
-      setActionError(err.message || 'Failed to remove alert');
+      const msg = err.message || 'Failed to remove alert';
+      setActionError(msg);
+      toast.error(msg);
     }
   };
 
@@ -159,8 +178,11 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
       setIncident(updated);
       setNewComment('');
       if (onIncidentUpdated) onIncidentUpdated(updated);
+      toast.success('Investigation comment recorded');
     } catch (err: any) {
-      setActionError(err.message || 'Failed to post comment');
+      const msg = err.message || 'Failed to post comment';
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmittingComment(false);
     }
@@ -176,8 +198,11 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
       });
       setIncident(updated);
       if (onIncidentUpdated) onIncidentUpdated(updated);
+      toast.success('Containment procedures updated');
     } catch (err: any) {
-      setActionError(err.message || 'Failed to save containment notes');
+      const msg = err.message || 'Failed to save containment notes';
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setIsSavingContainment(false);
     }
@@ -190,20 +215,32 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
       ? incident.assigned_to
       : 'unassigned';
 
+  const isReduced = useReducedMotionPreference();
+  const accessibleBackdrop = getAccessibleVariants(modalBackdropVariants, isReduced);
+  const accessibleDialog = getAccessibleVariants(modalDialogVariants, isReduced);
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 sm:p-6 overflow-y-auto"
+    <motion.div
+      variants={accessibleBackdrop}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
       onClick={onClose}
     >
-      <div
-        className="relative w-full max-w-5xl rounded-lg border border-border bg-surface shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
+      <motion.div
+        variants={accessibleDialog}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        className="relative w-full max-w-5xl rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden my-auto max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border bg-surface-elevated/40 px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="rounded p-2 bg-severity-critical/15 text-severity-critical border border-severity-critical/30 shrink-0">
-              <ShieldAlert className="h-6 w-6" />
+            <div className="rounded-lg p-2 bg-surface-elevated text-severity-critical border border-border shrink-0">
+              <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -218,7 +255,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   </>
                 )}
               </div>
-              <h1 className="text-base font-semibold text-foreground mt-0.5 line-clamp-1">
+              <h1 className="text-base font-semibold text-foreground mt-0.5 line-clamp-1 tracking-tight">
                 {incident?.title || 'Loading Incident...'}
               </h1>
             </div>
@@ -227,16 +264,16 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="rounded p-1.5 text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
+              className="h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         {/* Global Error Notice */}
         {(actionError || error) && (
-          <div className="mx-6 mt-3 rounded-md border border-severity-high/30 bg-severity-high/10 p-2.5 text-xs text-severity-high flex items-center justify-between">
+          <div className="mx-6 mt-3 rounded-xl border border-severity-high/40 bg-severity-high/10 backdrop-blur-md p-2.5 text-xs text-severity-high flex items-center justify-between">
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{actionError || error}</span>
@@ -264,7 +301,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
         {!isLoading && incident && (
           <>
             {/* Quick Action Toolbar & State Machine Transitions */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-6 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-glass-border bg-glass-subtle/30 px-6 py-2.5 text-xs">
               {/* Status Action Buttons */}
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mr-1">
@@ -275,13 +312,13 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <>
                     <button
                       onClick={() => handleTransitionStatus('OPEN')}
-                      className="rounded bg-sky-600/20 text-sky-400 border border-sky-500/30 px-2.5 py-1 font-medium hover:bg-sky-600/30 transition-colors"
+                      className="rounded-lg bg-sky-600/15 dark:bg-sky-600/20 text-sky-600 dark:text-sky-300 border border-sky-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-sky-600/30 transition-all shadow-sm"
                     >
                       Acknowledge / Open
                     </button>
                     <button
                       onClick={() => handleTransitionStatus('INVESTIGATING')}
-                      className="rounded bg-amber-600/20 text-amber-400 border border-amber-500/30 px-2.5 py-1 font-medium hover:bg-amber-600/30 transition-colors"
+                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm"
                     >
                       Start Investigation
                     </button>
@@ -292,19 +329,19 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <>
                     <button
                       onClick={() => handleTransitionStatus('INVESTIGATING')}
-                      className="rounded bg-amber-600/20 text-amber-400 border border-amber-500/30 px-2.5 py-1 font-medium hover:bg-amber-600/30 transition-colors"
+                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm"
                     >
                       Begin Forensics
                     </button>
                     <button
                       onClick={() => handleTransitionStatus('CONTAINED')}
-                      className="rounded bg-purple-600/20 text-purple-400 border border-purple-500/30 px-2.5 py-1 font-medium hover:bg-purple-600/30 transition-colors"
+                      className="rounded-lg bg-purple-600/15 dark:bg-purple-600/20 text-purple-600 dark:text-purple-300 border border-purple-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-purple-600/30 transition-all shadow-sm"
                     >
                       Contain Threat
                     </button>
                     <button
                       onClick={() => setStatusPrompt('RESOLVED')}
-                      className="rounded bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 font-medium hover:bg-emerald-600/30 transition-colors"
+                      className="rounded-lg bg-emerald-600/15 dark:bg-emerald-600/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-emerald-600/30 transition-all shadow-sm"
                     >
                       Resolve Incident
                     </button>
@@ -315,19 +352,19 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <>
                     <button
                       onClick={() => handleTransitionStatus('CONTAINED')}
-                      className="rounded bg-purple-600/20 text-purple-400 border border-purple-500/30 px-2.5 py-1 font-medium hover:bg-purple-600/30 transition-colors"
+                      className="rounded-lg bg-purple-600/15 dark:bg-purple-600/20 text-purple-600 dark:text-purple-300 border border-purple-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-purple-600/30 transition-all shadow-sm"
                     >
                       Isolate / Contain
                     </button>
                     <button
                       onClick={() => setStatusPrompt('RESOLVED')}
-                      className="rounded bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 font-medium hover:bg-emerald-600/30 transition-colors"
+                      className="rounded-lg bg-emerald-600/15 dark:bg-emerald-600/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-emerald-600/30 transition-all shadow-sm"
                     >
                       Resolve
                     </button>
                     <button
                       onClick={() => setStatusPrompt('CLOSED')}
-                      className="rounded border border-border bg-surface-elevated px-2.5 py-1 font-medium text-muted-foreground hover:text-foreground transition-colors"
+                      className="glass-interactive rounded-lg border border-glass-border px-2.5 py-1 font-bold text-muted-foreground hover:text-foreground transition-all shadow-sm"
                     >
                       Close (False Alarm)
                     </button>
@@ -338,13 +375,13 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <>
                     <button
                       onClick={() => handleTransitionStatus('INVESTIGATING')}
-                      className="rounded bg-amber-600/20 text-amber-400 border border-amber-500/30 px-2.5 py-1 font-medium hover:bg-amber-600/30 transition-colors"
+                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm"
                     >
                       Resume Analysis
                     </button>
                     <button
                       onClick={() => setStatusPrompt('RESOLVED')}
-                      className="rounded bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 font-medium hover:bg-emerald-600/30 transition-colors"
+                      className="rounded-lg bg-emerald-600/15 dark:bg-emerald-600/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-emerald-600/30 transition-all shadow-sm"
                     >
                       Resolve Incident
                     </button>
@@ -355,13 +392,13 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <>
                     <button
                       onClick={() => setStatusPrompt('CLOSED')}
-                      className="rounded bg-surface-elevated border border-border px-2.5 py-1 font-medium text-foreground hover:bg-muted transition-colors"
+                      className="glass-interactive rounded-lg border border-glass-border px-2.5 py-1 font-bold text-foreground transition-all shadow-sm"
                     >
                       Finalize Closure
                     </button>
                     <button
                       onClick={() => setStatusPrompt('REOPEN')}
-                      className="rounded bg-amber-600/20 text-amber-400 border border-amber-500/30 px-2.5 py-1 font-medium hover:bg-amber-600/30 transition-colors flex items-center gap-1"
+                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm flex items-center gap-1"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Reopen
@@ -372,7 +409,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                 {incident.status === 'CLOSED' && (
                   <button
                     onClick={() => setStatusPrompt('REOPEN')}
-                    className="rounded bg-amber-600/20 text-amber-400 border border-amber-500/30 px-2.5 py-1 font-medium hover:bg-amber-600/30 transition-colors flex items-center gap-1"
+                    className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm flex items-center gap-1"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Reopen Incident
@@ -384,76 +421,84 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
               <div className="flex items-center gap-2">
                 <UserCheck className="h-4 w-4 text-primary" />
                 <span className="text-muted-foreground">Assignee:</span>
-                <select
+                <AnimatedSelect
                   value={assignedAnalystId}
-                  onChange={(e) => handleAssign(e.target.value)}
-                  className="rounded border border-border bg-surface-elevated px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary max-w-[170px]"
-                >
-                  <option value="unassigned">Unassigned (Queue)</option>
-                  {analysts.map((a) => (
-                    <option key={a._id} value={a._id}>
-                      {a.username}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => handleAssign(val)}
+                  options={[
+                    { value: 'unassigned', label: 'Unassigned (Queue)' },
+                    ...analysts.map((a) => ({
+                      value: a._id,
+                      label: a.username,
+                    })),
+                  ]}
+                  aria-label="Assign incident to analyst"
+                />
               </div>
             </div>
 
             {/* Mandatory Closure / Reopen Note Prompt Form */}
-            {statusPrompt && (
-              <div className="border-b border-border bg-surface-elevated/80 p-4 space-y-2 text-xs">
-                <div className="flex items-center justify-between font-semibold text-foreground">
-                  <span>
-                    {statusPrompt === 'REOPEN'
-                      ? 'Reopen Incident Justification'
-                      : statusPrompt === 'RESOLVED'
-                      ? 'Mandatory Resolution Rationale'
-                      : 'Mandatory Incident Closure Rationale'}
-                  </span>
-                  <button onClick={() => setStatusPrompt(null)} className="text-muted-foreground hover:text-foreground">
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-                <p className="text-muted-foreground text-[11px]">
-                  Provide a mandatory root-cause, containment, or reopening justification note to append to the immutable audit trail.
-                </p>
-                <textarea
-                  rows={2}
-                  required
-                  placeholder="Enter detailed justification note..."
-                  value={statusNote}
-                  onChange={(e) => setStatusNote(e.target.value)}
-                  className="w-full rounded border border-border bg-surface px-3 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-                <div className="flex justify-end gap-2">
-                  <button
-                    onClick={() => setStatusPrompt(null)}
-                    className="rounded border border-border bg-surface px-2.5 py-1 text-xs text-foreground"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (!statusNote.trim()) {
-                        setActionError('A justification note is required to proceed.');
-                        return;
-                      }
-                      if (statusPrompt === 'REOPEN') {
-                        handleTransitionStatus('INVESTIGATING', statusNote.trim());
-                      } else {
-                        handleTransitionStatus(statusPrompt, statusNote.trim());
-                      }
-                    }}
-                    disabled={isSubmittingStatus || !statusNote.trim()}
-                    className="rounded bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-                  >
-                    {isSubmittingStatus ? 'Submitting...' : 'Confirm'}
-                  </button>
-                </div>
-              </div>
-            )}
+            <AnimatePresence>
+              {statusPrompt && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0, y: -6 }}
+                  animate={{ opacity: 1, height: 'auto', y: 0 }}
+                  exit={{ opacity: 0, height: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden border-b border-glass-border bg-glass-subtle/70 backdrop-blur-md p-4 space-y-2 text-xs"
+                >
+                  <div className="flex items-center justify-between font-semibold text-foreground">
+                    <span>
+                      {statusPrompt === 'REOPEN'
+                        ? 'Reopen Incident Justification'
+                        : statusPrompt === 'RESOLVED'
+                        ? 'Mandatory Resolution Rationale'
+                        : 'Mandatory Incident Closure Rationale'}
+                    </span>
+                    <button onClick={() => setStatusPrompt(null)} className="text-muted-foreground hover:text-foreground">
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <p className="text-muted-foreground text-[11px]">
+                    Provide a mandatory root-cause, containment, or reopening justification note to append to the immutable audit trail.
+                  </p>
+                  <textarea
+                    rows={2}
+                    required
+                    placeholder="Enter detailed justification note..."
+                    value={statusNote}
+                    onChange={(e) => setStatusNote(e.target.value)}
+                    className="glass-input w-full rounded-xl px-3 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <button
+                      onClick={() => setStatusPrompt(null)}
+                      className="glass-interactive rounded-lg border border-glass-border px-2.5 py-1 text-xs text-foreground active:scale-[0.98]"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (!statusNote.trim()) {
+                          setActionError('A justification note is required to proceed.');
+                          return;
+                        }
+                        if (statusPrompt === 'REOPEN') {
+                          handleTransitionStatus('INVESTIGATING', statusNote.trim());
+                        } else {
+                          handleTransitionStatus(statusPrompt, statusNote.trim());
+                        }
+                      }}
+                      disabled={isSubmittingStatus || !statusNote.trim()}
+                      className="rounded-lg bg-primary px-3 py-1 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-50 shadow-sm active:scale-[0.98]"
+                    >
+                      {isSubmittingStatus ? 'Submitting...' : 'Confirm'}
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-            {/* Tab Navigation */}
+            {/* Tab Navigation with sliding indicator */}
             <div className="flex items-center gap-1 border-b border-border bg-surface px-6 pt-2 text-xs font-medium">
               {[
                 { id: 'overview', label: 'Overview & Scope', icon: FileText },
@@ -480,14 +525,21 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
                     className={cn(
-                      'flex items-center gap-2 border-b-2 px-4 py-2.5 transition-colors',
+                      'relative flex items-center gap-2 px-4 py-2.5 transition-colors select-none',
                       isActive
-                        ? 'border-primary text-foreground'
-                        : 'border-transparent text-muted-foreground hover:text-foreground'
+                        ? 'text-foreground font-semibold'
+                        : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className={cn('h-4 w-4', isActive ? 'text-primary' : 'text-muted-foreground')} />
                     <span>{tab.label}</span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="incident-tab-indicator"
+                        className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
+                        transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                      />
+                    )}
                   </button>
                 );
               })}
@@ -499,9 +551,9 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
               {activeTab === 'overview' && (
                 <div className="space-y-6">
                   {/* Description Box */}
-                  <div className="rounded-lg border border-border bg-surface p-4">
+                  <div className="glass-subtle rounded-2xl border border-glass-border p-4 shadow-glass-subtle">
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                      Incident Summary & Hypothesis
+                      Incident Summary &amp; Hypothesis
                     </h3>
                     <p className="text-xs text-foreground leading-relaxed whitespace-pre-wrap">
                       {incident.description}
@@ -511,8 +563,8 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   {/* Impact Grid: Endpoints, Users, MITRE */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* Affected Endpoints */}
-                    <div className="rounded-lg border border-border bg-surface p-4 space-y-2">
-                      <div className="flex items-center justify-between border-b border-border pb-2">
+                    <div className="glass-subtle rounded-2xl border border-glass-border p-4 space-y-2 shadow-glass-subtle">
+                      <div className="flex items-center justify-between border-b border-glass-border pb-2">
                         <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                           <Server className="h-4 w-4 text-primary" />
                           Affected Endpoints ({incident.affected_endpoints.length})
@@ -523,7 +575,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                           <p className="text-xs text-muted-foreground italic">None recorded</p>
                         ) : (
                           incident.affected_endpoints.map((ep, idx) => (
-                            <div key={idx} className="rounded bg-surface-elevated p-2 text-xs font-mono">
+                            <div key={idx} className="glass-interactive rounded-xl border border-glass-border/40 p-2 text-xs font-mono">
                               <div className="text-foreground font-semibold">{ep.hostname}</div>
                               <div className="text-[11px] text-muted-foreground">
                                 {ep.ip && `IP: ${ep.ip} `}
@@ -536,8 +588,8 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                     </div>
 
                     {/* Affected Users */}
-                    <div className="rounded-lg border border-border bg-surface p-4 space-y-2">
-                      <div className="flex items-center justify-between border-b border-border pb-2">
+                    <div className="glass-subtle rounded-2xl border border-glass-border p-4 space-y-2 shadow-glass-subtle">
+                      <div className="flex items-center justify-between border-b border-glass-border pb-2">
                         <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                           <UserIcon className="h-4 w-4 text-severity-high" />
                           Compromised Accounts ({incident.affected_users.length})
@@ -548,8 +600,8 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                           <p className="text-xs text-muted-foreground italic">None recorded</p>
                         ) : (
                           incident.affected_users.map((u, idx) => (
-                            <div key={idx} className="flex items-center gap-2 rounded bg-surface-elevated px-2.5 py-1.5 text-xs font-mono text-foreground">
-                              <span className="h-1.5 w-1.5 rounded-full bg-severity-high" />
+                            <div key={idx} className="glass-interactive flex items-center gap-2 rounded-xl border border-glass-border/40 px-2.5 py-1.5 text-xs font-mono text-foreground">
+                              <span className="h-1.5 w-1.5 rounded-full bg-severity-high shadow-glass-glow-critical" />
                               <span>{u}</span>
                             </div>
                           ))
@@ -558,11 +610,11 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                     </div>
 
                     {/* MITRE ATT&CK Matrix */}
-                    <div className="rounded-lg border border-border bg-surface p-4 space-y-2">
-                      <div className="flex items-center justify-between border-b border-border pb-2">
+                    <div className="glass-subtle rounded-2xl border border-glass-border p-4 space-y-2 shadow-glass-subtle">
+                      <div className="flex items-center justify-between border-b border-glass-border pb-2">
                         <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                           <Layers className="h-4 w-4 text-primary" />
-                          MITRE ATT&CK ({incident.mitre_techniques.length})
+                          MITRE ATT&amp;CK ({incident.mitre_techniques.length})
                         </span>
                       </div>
                       <div className="space-y-1.5 max-h-48 overflow-y-auto">
@@ -570,7 +622,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                           <p className="text-xs text-muted-foreground italic">No tactics mapped</p>
                         ) : (
                           incident.mitre_techniques.map((m, idx) => (
-                            <div key={idx} className="rounded bg-surface-elevated p-2 text-xs">
+                            <div key={idx} className="glass-interactive rounded-xl border border-glass-border/40 p-2 text-xs">
                               <div className="font-mono text-primary font-semibold">{m.technique_id}</div>
                               <div className="text-[11px] text-foreground">{m.technique_name || m.tactic}</div>
                               <div className="text-[10px] text-muted-foreground">{m.tactic}</div>
@@ -582,16 +634,16 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   </div>
 
                   {/* Containment Strategy Box */}
-                  <div className="rounded-lg border border-border bg-surface p-4 space-y-2">
-                    <div className="flex items-center justify-between border-b border-border pb-2">
+                  <div className="glass-subtle rounded-2xl border border-glass-border p-4 space-y-2 shadow-glass-subtle">
+                    <div className="flex items-center justify-between border-b border-glass-border pb-2">
                       <h3 className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                        <ShieldCheck className="h-4 w-4 text-purple-400" />
-                        Threat Containment & Isolation Protocol
+                        <ShieldCheck className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                        Threat Containment &amp; Isolation Protocol
                       </h3>
                       <button
                         onClick={handleSaveContainment}
                         disabled={isSavingContainment}
-                        className="rounded border border-border bg-surface-elevated px-2.5 py-1 text-xs text-foreground hover:bg-muted font-medium transition-colors disabled:opacity-50"
+                        className="glass-interactive rounded-xl border border-glass-border px-3 py-1 text-xs text-foreground font-medium hover:text-primary transition-all disabled:opacity-50"
                       >
                         {isSavingContainment ? 'Saving...' : 'Save Notes'}
                       </button>
@@ -601,7 +653,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                       placeholder="Specify host isolation status, active firewall blocks, revoked session tokens, and remediation steps taken..."
                       value={containmentNotes}
                       onChange={(e) => setContainmentNotes(e.target.value)}
-                      className="w-full rounded border border-border bg-surface-elevated px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
+                      className="glass-input w-full rounded-xl px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 font-mono"
                     />
                   </div>
                 </div>
@@ -612,7 +664,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-semibold text-foreground">
+                      <h3 className="text-sm font-semibold text-foreground tracking-tight">
                         Correlated Security Detections
                       </h3>
                       <p className="text-xs text-muted-foreground">
@@ -621,17 +673,17 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                     </div>
                     <button
                       onClick={() => setShowAssociateModal(true)}
-                      className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+                      className="flex items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/20 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/30 transition-all shadow-glass-glow-primary"
                     >
                       <PlusCircle className="h-4 w-4" />
                       <span>Associate More Alerts</span>
                     </button>
                   </div>
 
-                  <div className="rounded-lg border border-border bg-surface overflow-hidden">
+                  <div className="glass-subtle rounded-2xl border border-glass-border overflow-hidden shadow-glass-subtle">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-border bg-surface-elevated text-muted-foreground font-mono">
+                        <tr className="glass-table-header text-muted-foreground font-mono">
                           <th className="px-4 py-2.5">Severity</th>
                           <th className="px-4 py-2.5">Alert Title / ID</th>
                           <th className="px-4 py-2.5">Host / User</th>
@@ -640,7 +692,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                           <th className="px-4 py-2.5 text-right">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border">
+                      <tbody className="divide-y divide-glass-border/40">
                         {alerts.length === 0 ? (
                           <tr>
                             <td colSpan={6} className="py-8 text-center text-muted-foreground italic">
@@ -649,7 +701,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                           </tr>
                         ) : (
                           alerts.map((al) => (
-                            <tr key={al.alert_id} className="hover:bg-surface-elevated/50 transition-colors">
+                            <tr key={al.alert_id} className="glass-table-row transition-colors">
                               <td className="px-4 py-3 whitespace-nowrap">
                                 <SeverityBadge severity={al.severity} />
                               </td>
@@ -688,14 +740,14 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
               {/* TAB 3: TIMELINE */}
               {activeTab === 'timeline' && (
                 <div className="space-y-4">
-                  <h3 className="text-sm font-semibold text-foreground">
-                    Chronological Audit Trail & Investigation Timeline
+                  <h3 className="text-sm font-semibold text-foreground tracking-tight">
+                    Chronological Audit Trail &amp; Investigation Timeline
                   </h3>
-                  <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-border">
+                  <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-glass-border">
                     {incident.timeline.map((entry, idx) => (
                       <div key={idx} className="relative">
-                        <div className="absolute -left-6 top-1 h-3 w-3 rounded-full border-2 border-primary bg-background" />
-                        <div className="rounded-lg border border-border bg-surface p-3 space-y-1">
+                        <div className="absolute -left-6 top-1 h-3 w-3 rounded-full border-2 border-primary bg-background shadow-glass-glow-primary" />
+                        <div className="glass-subtle rounded-xl border border-glass-border p-3.5 space-y-1 shadow-glass-subtle">
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-semibold text-foreground">{entry.title}</span>
                             <span className="font-mono text-[11px] text-muted-foreground">
@@ -719,20 +771,20 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
               {activeTab === 'notes' && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-foreground">
-                      Analyst Investigation Notes & Hypotheses
+                    <h3 className="text-sm font-semibold text-foreground tracking-tight">
+                      Analyst Investigation Notes &amp; Hypotheses
                     </h3>
                   </div>
 
                   {/* Comment stream */}
                   <div className="space-y-3">
                     {incident.comments.length === 0 ? (
-                      <div className="rounded-lg border border-border bg-surface p-8 text-center text-xs text-muted-foreground italic">
+                      <div className="glass-subtle rounded-2xl border border-glass-border p-8 text-center text-xs text-muted-foreground italic">
                         No investigation notes added yet. Document evidence, artifact hashes, and containment notes below.
                       </div>
                     ) : (
                       incident.comments.map((c, idx) => (
-                        <div key={idx} className="rounded-lg border border-border bg-surface p-3.5 space-y-1.5">
+                        <div key={idx} className="glass-subtle rounded-xl border border-glass-border p-3.5 space-y-1.5 shadow-glass-subtle">
                           <div className="flex items-center justify-between text-xs">
                             <div className="flex items-center gap-2">
                               <UserIcon className="h-3.5 w-3.5 text-primary" />
@@ -751,7 +803,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   </div>
 
                   {/* Add note form */}
-                  <form onSubmit={handleAddComment} className="rounded-lg border border-border bg-surface p-4 space-y-2">
+                  <form onSubmit={handleAddComment} className="glass-subtle rounded-2xl border border-glass-border p-4 space-y-3 shadow-glass-subtle">
                     <label className="block text-xs font-medium text-foreground">
                       Add Investigation Finding / Forensic Note:
                     </label>
@@ -761,13 +813,13 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                       placeholder="Document IP addresses, suspicious parent-child process chains, payload hashes, or next containment actions..."
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
-                      className="w-full rounded-md border border-border bg-surface-elevated px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                      className="glass-input w-full rounded-xl px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 leading-relaxed"
                     />
                     <div className="flex justify-end">
                       <button
                         type="submit"
                         disabled={isSubmittingComment || !newComment.trim()}
-                        className="flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/20 backdrop-blur-md px-4 py-1.5 text-xs font-semibold text-primary hover:bg-primary/30 transition-all disabled:opacity-50 shadow-glass-glow-primary"
                       >
                         <Send className="h-3.5 w-3.5" />
                         <span>{isSubmittingComment ? 'Posting...' : 'Post Finding'}</span>
@@ -792,7 +844,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
             }}
           />
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
