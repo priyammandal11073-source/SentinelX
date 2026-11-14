@@ -17,6 +17,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   requiredAction = 'READ',
 }) => {
   const { isAuthenticated, isLoading, user, role, permissions } = useAuth();
+  if (typeof window !== 'undefined') {
+    (window as any).__AUTH_DEBUG__ = { isAuthenticated, isLoading, user, role };
+  }
 
   // 1. Initial silent session resolution: do not flash login or protected content
   if (isLoading) {

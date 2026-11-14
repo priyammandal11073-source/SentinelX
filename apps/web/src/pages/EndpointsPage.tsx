@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Server,
   Search,
@@ -8,7 +9,6 @@ import {
   Power,
   KeyRound,
   ShieldBan,
-  Radio,
   ArrowUpDown,
   MoreVertical,
 } from 'lucide-react';
@@ -27,11 +27,16 @@ import {
   EndpointActionDialog,
   ActionDialogType,
 } from '../components/endpoints/EndpointActionDialog';
+import { useToast } from '../components/toast/ToastContext';
+import { AnimatedSelect, SelectOption } from '../components/common/AnimatedSelect';
+import { AnimatedCounter } from '../components/common';
+import { dropdownVariants, useReducedMotionPreference, getAccessibleVariants } from '../lib/motion';
 import { cn } from '../lib/utils';
 
 export const EndpointsPage: React.FC = () => {
   const { authFetch, user } = useAuth();
   const { onEndpointStatus, onEndpointTelemetry, isConnected } = useSocket();
+  const { toast } = useToast();
 
   // Inventory state
   const [endpoints, setEndpoints] = useState<IEndpoint[]>([]);
@@ -69,6 +74,32 @@ export const EndpointsPage: React.FC = () => {
   const [actionMenuOpenId, setActionMenuOpenId] = useState<string | null>(null);
 
   const canManageEndpoints = user?.role === 'ADMIN' || user?.role === 'SOC_MANAGER';
+  const isReduced = useReducedMotionPreference();
+  const accessibleDropdown = getAccessibleVariants(dropdownVariants, isReduced);
+
+  const OS_OPTIONS: SelectOption[] = [
+    { value: 'ALL', label: 'All OS families' },
+    { value: 'windows', label: 'Windows' },
+    { value: 'linux', label: 'Linux' },
+    { value: 'darwin', label: 'macOS (Darwin)' },
+  ];
+
+  const STATUS_OPTIONS: SelectOption[] = [
+    { value: 'ALL', label: 'All statuses' },
+    { value: 'ONLINE', label: 'Online' },
+    { value: 'DEGRADED', label: 'Degraded' },
+    { value: 'OFFLINE', label: 'Offline' },
+    { value: 'DISABLED', label: 'Disabled' },
+    { value: 'REVOKED', label: 'Revoked' },
+  ];
+
+  // Dismiss row action menu on click outside
+  useEffect(() => {
+    if (!actionMenuOpenId) return;
+    const handleDocClick = () => setActionMenuOpenId(null);
+    document.addEventListener('click', handleDocClick);
+    return () => document.removeEventListener('click', handleDocClick);
+  }, [actionMenuOpenId]);
 
   // Search debounce
   useEffect(() => {
@@ -132,6 +163,12 @@ export const EndpointsPage: React.FC = () => {
           return ep;
         })
       );
+
+      if (data.status === 'OFFLINE') {
+        toast.warning(`Endpoint ${data.endpoint_id} went offline`);
+      } else if (data.status === 'ONLINE') {
+        toast.success(`Endpoint ${data.endpoint_id} reconnected`);
+      }
     });
 
     const unsubscribeTelemetry = onEndpointTelemetry((payload) => {
@@ -165,6 +202,12 @@ export const EndpointsPage: React.FC = () => {
           return ep;
         })
       );
+
+      if (data.status === 'OFFLINE') {
+        toast.warning(`Endpoint ${data.endpoint_id} went offline`);
+      } else if (data.status === 'ONLINE') {
+        toast.success(`Endpoint ${data.endpoint_id} reconnected`);
+      }
     });
 
     return () => {
@@ -184,36 +227,41 @@ export const EndpointsPage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 space-y-6 p-6">
+    <div className="flex-1 space-y-6">
       {/* PAGE HEADER */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Server className="h-6 w-6 text-primary" />
-            Endpoint Management & Asset Inventory
+          <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2.5">
+            <Server className="h-5 w-5 text-primary" />
+            Endpoint Management &amp; Asset Inventory
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
             Monitor native endpoint telemetry, track agent connectivity, and enforce administrative controls.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <div
-            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-mono border ${
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-mono font-medium border select-none',
               isConnected
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
-                : 'border-zinc-500/30 bg-zinc-500/10 text-zinc-400'
-            }`}
+                ? 'border-status-online/30 bg-status-online/15 text-status-online'
+                : 'border-severity-critical/30 bg-severity-critical/15 text-severity-critical'
+            )}
           >
-            <Radio className={cn('h-3 w-3', isConnected && 'animate-pulse')} />
-            <span>{isConnected ? 'Telemetry Stream Active' : 'Offline'}</span>
+            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-status-online' : 'bg-severity-critical')} />
+            <span>{isConnected ? 'Telemetry active' : 'Offline'}</span>
           </div>
 
           <button
-            onClick={() => fetchInventory()}
-            className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition"
+            onClick={async () => {
+              await fetchInventory();
+              toast.info('Endpoint inventory refreshed');
+            }}
+            disabled={isLoading}
+            className="h-8 flex items-center gap-1.5 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-colors duration-fast disabled:opacity-50 active:scale-[0.98]"
           >
-            <RefreshCw className={cn('h-3.5 w-3.5', isLoading && 'animate-spin')} />
+            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform duration-500', isLoading && 'animate-spin')} />
             <span>Refresh</span>
           </button>
         </div>
@@ -221,72 +269,72 @@ export const EndpointsPage: React.FC = () => {
 
       {/* METRIC SUMMARY CARDS */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <span className="text-xs font-medium text-muted-foreground">Total Endpoints</span>
-          <div className="text-2xl font-bold font-mono text-foreground mt-1">{metrics.total}</div>
+        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
+          <span className="text-xs font-medium text-muted-foreground">Total endpoints</span>
+          <div className="text-2xl font-bold font-mono text-foreground mt-1">
+            <AnimatedCounter value={metrics.total} flashOnChange />
+          </div>
         </div>
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
-          <span className="text-xs font-medium text-emerald-400">Online</span>
-          <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">{metrics.online}</div>
+        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
+          <span className="text-xs font-medium text-muted-foreground">Online</span>
+          <div className="text-2xl font-bold font-mono text-status-online mt-1">
+            <AnimatedCounter value={metrics.online} flashOnChange />
+          </div>
         </div>
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <span className="text-xs font-medium text-amber-400">Degraded</span>
-          <div className="text-2xl font-bold font-mono text-amber-400 mt-1">{metrics.degraded}</div>
+        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
+          <span className="text-xs font-medium text-muted-foreground">Degraded</span>
+          <div className="text-2xl font-bold font-mono text-severity-medium mt-1">
+            <AnimatedCounter value={metrics.degraded} flashOnChange />
+          </div>
         </div>
-        <div className="rounded-lg border border-zinc-500/30 bg-zinc-500/5 p-4">
-          <span className="text-xs font-medium text-zinc-400">Offline</span>
-          <div className="text-2xl font-bold font-mono text-zinc-400 mt-1">{metrics.offline}</div>
+        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
+          <span className="text-xs font-medium text-muted-foreground">Offline</span>
+          <div className="text-2xl font-bold font-mono text-muted-foreground mt-1">
+            <AnimatedCounter value={metrics.offline} flashOnChange />
+          </div>
         </div>
-        <div className="rounded-lg border border-orange-500/30 bg-orange-500/5 p-4">
-          <span className="text-xs font-medium text-orange-400">Disabled</span>
-          <div className="text-2xl font-bold font-mono text-orange-400 mt-1">{metrics.disabled}</div>
+        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
+          <span className="text-xs font-medium text-muted-foreground">Disabled</span>
+          <div className="text-2xl font-bold font-mono text-severity-low mt-1">
+            <AnimatedCounter value={metrics.disabled} flashOnChange />
+          </div>
         </div>
       </div>
 
       {/* FILTER & SEARCH BAR */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-glass-border glass-regular glass-specular p-3 shadow-glass-subtle">
         <div className="flex flex-wrap items-center gap-3 flex-1">
           <div className="relative flex-1 min-w-[200px] max-w-md">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
             <input
               type="text"
               placeholder="Search by hostname, endpoint ID..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full rounded border border-border bg-card pl-8 pr-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              className="h-8 w-full rounded-lg border border-border bg-surface-elevated pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary font-mono transition-colors"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <select
+            <AnimatedSelect
               value={selectedOS}
-              onChange={(e) => {
-                setSelectedOS(e.target.value as any);
+              onChange={(val) => {
+                setSelectedOS(val as any);
                 setPage(1);
               }}
-              className="rounded border border-border bg-card px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
-            >
-              <option value="ALL">All OS Families</option>
-              <option value="windows">Windows</option>
-              <option value="linux">Linux</option>
-              <option value="darwin">macOS (Darwin)</option>
-            </select>
+              options={OS_OPTIONS}
+              aria-label="Filter by OS family"
+            />
 
-            <select
+            <AnimatedSelect
               value={selectedStatus}
-              onChange={(e) => {
-                setSelectedStatus(e.target.value as any);
+              onChange={(val) => {
+                setSelectedStatus(val as any);
                 setPage(1);
               }}
-              className="rounded border border-border bg-card px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="ONLINE">Online</option>
-              <option value="DEGRADED">Degraded</option>
-              <option value="OFFLINE">Offline</option>
-              <option value="DISABLED">Disabled</option>
-              <option value="REVOKED">Revoked</option>
-            </select>
+              options={STATUS_OPTIONS}
+              aria-label="Filter by status"
+            />
           </div>
         </div>
 
@@ -298,26 +346,26 @@ export const EndpointsPage: React.FC = () => {
               setSelectedStatus('ALL');
               setPage(1);
             }}
-            className="text-xs text-primary hover:underline"
+            className="text-xs text-primary hover:underline font-medium"
           >
-            Reset Filters
+            Reset filters
           </button>
         )}
       </div>
 
       {/* ERROR MESSAGE */}
       {error && (
-        <div className="rounded border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+        <div className="rounded-xl border border-severity-critical/30 bg-severity-critical/10 p-3 text-xs text-severity-critical font-medium">
           {error}
         </div>
       )}
 
       {/* ENDPOINT INVENTORY TABLE */}
-      <div className="rounded-lg border border-border bg-surface overflow-hidden shadow-sm">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-border bg-muted/40 font-mono text-muted-foreground">
-            <tr>
-              <th className="px-4 py-3 font-medium">
+      <div className="rounded-xl border border-glass-border glass-regular glass-specular shadow-glass-subtle overflow-hidden">
+        <table className="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr className="border-b border-border bg-surface-elevated/20 text-xs font-semibold text-muted-foreground">
+              <th className="px-4 py-2.5">
                 <button
                   onClick={() => handleSort('hostname')}
                   className="inline-flex items-center gap-1 hover:text-foreground"
@@ -326,10 +374,10 @@ export const EndpointsPage: React.FC = () => {
                   <ArrowUpDown className="h-3 w-3" />
                 </button>
               </th>
-              <th className="px-4 py-3 font-medium">OS & Platform</th>
-              <th className="px-4 py-3 font-medium">Network Interface</th>
-              <th className="px-4 py-3 font-medium">Agent Version</th>
-              <th className="px-4 py-3 font-medium">
+              <th className="px-4 py-2.5">OS &amp; Platform</th>
+              <th className="px-4 py-2.5">Network Interface</th>
+              <th className="px-4 py-2.5">Agent Version</th>
+              <th className="px-4 py-2.5">
                 <button
                   onClick={() => handleSort('status')}
                   className="inline-flex items-center gap-1 hover:text-foreground"
@@ -338,32 +386,32 @@ export const EndpointsPage: React.FC = () => {
                   <ArrowUpDown className="h-3 w-3" />
                 </button>
               </th>
-              <th className="px-4 py-3 font-medium">CPU / RAM</th>
-              <th className="px-4 py-3 font-medium text-center">Alerts</th>
-              <th className="px-4 py-3 font-medium">
+              <th className="px-4 py-2.5">CPU / RAM</th>
+              <th className="px-4 py-2.5 text-center">Alerts</th>
+              <th className="px-4 py-2.5">
                 <button
                   onClick={() => handleSort('last_seen_at')}
                   className="inline-flex items-center gap-1 hover:text-foreground"
                 >
-                  <span>Last Seen</span>
+                  <span>Last seen</span>
                   <ArrowUpDown className="h-3 w-3" />
                 </button>
               </th>
-              <th className="px-4 py-3 text-right font-medium">Actions</th>
+              <th className="px-4 py-2.5 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {isLoading ? (
               <tr>
-                <td colSpan={9} className="text-center py-12 text-muted-foreground">
-                  <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-muted-foreground" />
+                <td colSpan={9} className="text-center py-12 text-muted-foreground font-mono">
+                  <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
                   Loading endpoint assets...
                 </td>
               </tr>
             ) : endpoints.length === 0 ? (
               <tr>
                 <td colSpan={9} className="text-center py-12 text-muted-foreground">
-                  <Server className="h-8 w-8 mx-auto mb-2 text-muted-foreground opacity-40" />
+                  <Server className="h-8 w-8 mx-auto mb-2 text-muted-foreground opacity-50" />
                   No endpoints found matching the active filters.
                 </td>
               </tr>
@@ -379,14 +427,18 @@ export const EndpointsPage: React.FC = () => {
                     : 'Unavailable';
 
                 return (
-                  <tr
+                  <motion.tr
                     key={ep._id || ep.endpoint_id}
-                    className="hover:bg-muted/20 transition cursor-pointer"
+                    layout="position"
+                    initial={{ opacity: 0, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="cursor-pointer hover:bg-surface-elevated transition-colors duration-fast"
                     onClick={() => setSelectedEndpointId(ep.endpoint_id)}
                   >
                     <td className="px-4 py-3">
-                      <span className="font-semibold text-foreground block">{ep.hostname}</span>
-                      <span className="font-mono text-[11px] text-muted-foreground">
+                      <span className="font-medium text-foreground block">{ep.hostname}</span>
+                      <span className="font-mono text-xs text-muted-foreground">
                         {ep.endpoint_id}
                       </span>
                     </td>
@@ -394,29 +446,29 @@ export const EndpointsPage: React.FC = () => {
                       <span className="capitalize font-medium text-foreground block">
                         {ep.os_family}
                       </span>
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {ep.os_details?.platform || 'Unknown'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-[11px]">
-                      <span className="text-foreground block">{ipStr}</span>
+                    <td className="px-4 py-3 font-mono text-xs">
+                      <span className="text-foreground font-medium block">{ipStr}</span>
                       <span className="text-muted-foreground">
                         {primaryIface?.mac_address || 'No MAC'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-muted-foreground">
+                    <td className="px-4 py-3 font-mono text-xs text-foreground font-medium">
                       {ep.active_agent ? `v${ep.active_agent.version}` : 'No Agent'}
                     </td>
                     <td className="px-4 py-3">
                       <EndpointStatusBadge status={ep.computed_status} />
                     </td>
-                    <td className="px-4 py-3 font-mono text-[11px]">
+                    <td className="px-4 py-3 font-mono text-xs">
                       {ep.active_agent?.health ? (
                         <>
                           <span
                             className={
                               (ep.active_agent.health.cpu_usage_pct ?? 0) > 80
-                                ? 'text-rose-400 font-semibold'
+                                ? 'text-severity-critical font-medium'
                                 : 'text-foreground'
                             }
                           >
@@ -432,16 +484,17 @@ export const EndpointsPage: React.FC = () => {
                     </td>
                     <td className="px-4 py-3 text-center">
                       <span
-                        className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-mono font-medium ${
+                        className={cn(
+                          'inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-mono font-medium border select-none',
                           (ep.alert_count ?? 0) > 0
-                            ? 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
-                            : 'bg-muted text-muted-foreground'
-                        }`}
+                            ? 'border-severity-critical/30 bg-severity-critical/15 text-severity-critical'
+                            : 'border-border bg-surface-elevated text-muted-foreground'
+                        )}
                       >
                         {ep.alert_count ?? 0}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-muted-foreground whitespace-nowrap">
+                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground whitespace-nowrap">
                       {ep.last_seen_at ? new Date(ep.last_seen_at).toLocaleString() : 'Unknown'}
                     </td>
                     <td
@@ -453,73 +506,82 @@ export const EndpointsPage: React.FC = () => {
                           onClick={() =>
                             setActionMenuOpenId(actionMenuOpenId === ep.endpoint_id ? null : ep.endpoint_id)
                           }
-                          className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition"
+                          className="rounded-lg p-1.5 text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
                           title="Endpoint actions"
                         >
                           <MoreVertical className="h-4 w-4" />
                         </button>
 
-                        {actionMenuOpenId === ep.endpoint_id && (
-                          <div className="absolute right-0 mt-1 w-44 rounded-md border border-border bg-card p-1 shadow-xl z-20 animate-in fade-in zoom-in-95">
-                            <button
-                              onClick={() => {
-                                setSelectedEndpointId(ep.endpoint_id);
-                                setActionMenuOpenId(null);
-                              }}
-                              className="w-full text-left rounded px-2.5 py-1.5 text-xs text-foreground hover:bg-muted transition flex items-center gap-2"
+                        <AnimatePresence>
+                          {actionMenuOpenId === ep.endpoint_id && (
+                            <motion.div
+                              variants={accessibleDropdown}
+                              initial="initial"
+                              animate="animate"
+                              exit="exit"
+                              style={{ transformOrigin: 'top right' }}
+                              className="absolute right-0 mt-1 w-48 rounded-xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular p-1 z-30"
                             >
-                              <Server className="h-3.5 w-3.5 text-primary" />
-                              <span>View Details</span>
-                            </button>
+                              <button
+                                onClick={() => {
+                                  setSelectedEndpointId(ep.endpoint_id);
+                                  setActionMenuOpenId(null);
+                                }}
+                                className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-surface-elevated transition-colors flex items-center gap-2 active:scale-[0.98]"
+                              >
+                                <Server className="h-3.5 w-3.5 text-primary" />
+                                <span>View details</span>
+                              </button>
 
-                            {canManageEndpoints && (
-                              <>
-                                <button
-                                  onClick={() => {
-                                    setActionEndpoint(ep);
-                                    setActionType('TOGGLE_STATUS');
-                                    setActionMenuOpenId(null);
-                                  }}
-                                  className="w-full text-left rounded px-2.5 py-1.5 text-xs text-foreground hover:bg-muted transition flex items-center gap-2"
-                                >
-                                  <Power className="h-3.5 w-3.5 text-amber-400" />
-                                  <span>{ep.is_disabled ? 'Enable Ingestion' : 'Disable Ingestion'}</span>
-                                </button>
+                              {canManageEndpoints && (
+                                <>
+                                  <button
+                                    onClick={() => {
+                                      setActionEndpoint(ep);
+                                      setActionType('TOGGLE_STATUS');
+                                      setActionMenuOpenId(null);
+                                    }}
+                                    className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-surface-elevated transition-colors flex items-center gap-2 active:scale-[0.98]"
+                                  >
+                                    <Power className="h-3.5 w-3.5 text-severity-medium" />
+                                    <span>{ep.is_disabled ? 'Enable ingestion' : 'Disable ingestion'}</span>
+                                  </button>
 
-                                {ep.active_agent && ep.active_agent.status !== 'REVOKED' && (
-                                  <>
-                                    <button
-                                      onClick={() => {
-                                        setActionEndpoint(ep);
-                                        setActionType('ROTATE_KEY');
-                                        setActionMenuOpenId(null);
-                                      }}
-                                      className="w-full text-left rounded px-2.5 py-1.5 text-xs text-foreground hover:bg-muted transition flex items-center gap-2"
-                                    >
-                                      <KeyRound className="h-3.5 w-3.5 text-primary" />
-                                      <span>Rotate API Key</span>
-                                    </button>
+                                  {ep.active_agent && ep.active_agent.status !== 'REVOKED' && (
+                                    <>
+                                      <button
+                                        onClick={() => {
+                                          setActionEndpoint(ep);
+                                          setActionType('ROTATE_KEY');
+                                          setActionMenuOpenId(null);
+                                        }}
+                                        className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-surface-elevated transition-colors flex items-center gap-2 active:scale-[0.98]"
+                                      >
+                                        <KeyRound className="h-3.5 w-3.5 text-primary" />
+                                        <span>Rotate API key</span>
+                                      </button>
 
-                                    <button
-                                      onClick={() => {
-                                        setActionEndpoint(ep);
-                                        setActionType('REVOKE');
-                                        setActionMenuOpenId(null);
-                                      }}
-                                      className="w-full text-left rounded px-2.5 py-1.5 text-xs text-rose-400 hover:bg-rose-500/10 transition flex items-center gap-2"
-                                    >
-                                      <ShieldBan className="h-3.5 w-3.5" />
-                                      <span>Revoke Agent</span>
-                                    </button>
-                                  </>
-                                )}
-                              </>
-                            )}
-                          </div>
-                        )}
+                                      <button
+                                        onClick={() => {
+                                          setActionEndpoint(ep);
+                                          setActionType('REVOKE');
+                                          setActionMenuOpenId(null);
+                                        }}
+                                        className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs font-medium text-severity-critical hover:bg-severity-critical/15 transition-colors flex items-center gap-2 active:scale-[0.98]"
+                                      >
+                                        <ShieldBan className="h-3.5 w-3.5" />
+                                        <span>Revoke agent</span>
+                                      </button>
+                                    </>
+                                  )}
+                                </>
+                              )}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </div>
                     </td>
-                  </tr>
+                  </motion.tr>
                 );
               })
             )}
@@ -528,45 +590,49 @@ export const EndpointsPage: React.FC = () => {
       </div>
 
       {/* PAGINATION BAR */}
-      <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground pt-1 border-t border-border">
         <span>
-          Showing {endpoints.length} of {totalEndpoints} endpoints
+          Showing <span className="font-mono text-foreground font-medium">{endpoints.length}</span> of <span className="font-mono text-foreground font-medium">{totalEndpoints}</span> endpoints
         </span>
 
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <span>Per page:</span>
-            <select
-              value={limit}
-              onChange={(e) => {
-                setLimit(Number(e.target.value));
+            <AnimatedSelect
+              value={String(limit)}
+              onChange={(val) => {
+                setLimit(Number(val));
                 setPage(1);
               }}
-              className="rounded border border-border bg-surface px-2 py-1 text-xs text-foreground focus:border-primary focus:outline-none"
-            >
-              <option value="15">15</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-              <option value="100">100</option>
-            </select>
+              options={[
+                { value: '15', label: '15' },
+                { value: '25', label: '25' },
+                { value: '50', label: '50' },
+                { value: '100', label: '100' },
+              ]}
+              menuClassName="min-w-[80px]"
+              aria-label="Endpoints per page"
+            />
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || isLoading}
-              className="rounded border border-border p-1 text-foreground hover:bg-muted disabled:opacity-40 transition"
+              className="h-8 flex items-center gap-1 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground disabled:opacity-40 transition-colors"
             >
               <ChevronLeft className="h-4 w-4" />
+              <span>Prev</span>
             </button>
-            <span className="font-mono text-foreground font-medium">
+            <span className="font-mono text-foreground font-medium px-1">
               Page {page} of {totalPages}
             </span>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || isLoading}
-              className="rounded border border-border p-1 text-foreground hover:bg-muted disabled:opacity-40 transition"
+              className="h-8 flex items-center gap-1 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground disabled:opacity-40 transition-colors"
             >
+              <span>Next</span>
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>

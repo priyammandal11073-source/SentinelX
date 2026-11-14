@@ -250,5 +250,7 @@ agent_buffer.db-wal
 agent_buffer.db-shm
 *.enc
 .sentinelx/
+scratch_screenshots/
+
 
 

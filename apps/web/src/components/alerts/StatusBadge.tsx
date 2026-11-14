@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertStatus } from '../../types/alert';
+import { LivePulse } from '../common/LivePulse';
 import { cn } from '../../lib/utils';
 
 interface StatusBadgeProps {
@@ -15,51 +16,69 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
 }) => {
   const norm = (status || 'NEW').toUpperCase() as AlertStatus;
 
-  const styleMap: Record<string, { label: string; style: string }> = {
+  const styleMap: Record<string, { label: string; style: string; dot: string }> = {
     NEW: {
       label: 'New',
       style: 'bg-primary/15 text-primary border-primary/30',
+      dot: 'bg-primary',
     },
     ACKNOWLEDGED: {
       label: 'Acknowledged',
-      style: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+      style: 'bg-severity-medium/15 text-severity-medium border-severity-medium/30',
+      dot: 'bg-severity-medium',
     },
     UNDER_INVESTIGATION: {
       label: 'Investigating',
-      style: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+      style: 'bg-primary/15 text-primary border-primary/30',
+      dot: 'bg-primary',
     },
     CONFIRMED_TRUE_POSITIVE: {
       label: 'True Positive',
-      style: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+      style: 'bg-severity-critical/15 text-severity-critical border-severity-critical/30',
+      dot: 'bg-severity-critical',
     },
     RESOLVED: {
       label: 'Resolved',
-      style: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+      style: 'bg-status-online/15 text-status-online border-status-online/30',
+      dot: 'bg-status-online',
     },
     CLOSED_FALSE_POSITIVE: {
       label: 'False Positive',
-      style: 'bg-zinc-500/15 text-zinc-400 border-zinc-500/30',
+      style: 'bg-surface-elevated text-muted-foreground border-border',
+      dot: 'bg-muted-foreground',
     },
     ESCALATED: {
       label: 'Escalated',
-      style: 'bg-red-600/20 text-red-300 border-red-500/40',
+      style: 'bg-severity-critical/15 text-severity-critical border-severity-critical/30',
+      dot: 'bg-severity-critical',
     },
   };
 
-  const current = styleMap[norm] || { label: norm, style: 'bg-muted text-muted-foreground border-border' };
+  const current = styleMap[norm] || {
+    label: norm,
+    style: 'bg-surface-elevated text-muted-foreground border-border',
+    dot: 'bg-muted-foreground',
+  };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded font-mono font-medium border select-none',
-        size === 'sm' ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs',
+        'inline-flex items-center gap-1.5 rounded-md font-mono font-medium border select-none',
+        size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-xs',
         current.style,
         className
       )}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-75" />
+      {norm === 'NEW' ? (
+        <LivePulse color="blue" size="xs" />
+      ) : norm === 'ESCALATED' ? (
+        <LivePulse color="red" size="xs" />
+      ) : (
+        <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', current.dot)} />
+      )}
       {current.label}
     </span>
   );
 };
+
 

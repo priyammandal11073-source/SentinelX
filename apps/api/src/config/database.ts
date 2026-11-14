@@ -3,15 +3,23 @@ import { env } from './env.js';
 import '../models/index.js';
 
 let isConnected = false;
+let listenersRegistered = false;
+let reconnectTimer: NodeJS.Timeout | null = null;
 
 export async function connectDatabase(): Promise<void> {
-  if (isConnected) {
+  if (mongoose.connection.readyState === 1) {
+    isConnected = true;
     return;
   }
 
-  try {
+  if (!listenersRegistered) {
+    listenersRegistered = true;
     mongoose.connection.on('connected', () => {
       isConnected = true;
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
       console.log('[Database] MongoDB connection established successfully.');
     });
 
@@ -24,14 +32,24 @@ export async function connectDatabase(): Promise<void> {
       isConnected = false;
       console.warn('[Database] MongoDB disconnected.');
     });
+  }
 
+  try {
     await mongoose.connect(env.MONGO_URI, {
       serverSelectionTimeoutMS: 5000,
     });
   } catch (error: any) {
     isConnected = false;
     console.error(`[Database] Initial MongoDB connection failed: ${error.message}`);
-    console.warn('[Database] Running in disconnected state. Ensure MongoDB container is running via docker compose.');
+    console.warn('[Database] Will retry connection in 5 seconds...');
+    if (!reconnectTimer) {
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        if (mongoose.connection.readyState !== 1) {
+          connectDatabase().catch(() => {});
+        }
+      }, 5000);
+    }
   }
 }
 
@@ -49,6 +67,10 @@ export function getDatabaseHealth(): { status: 'connected' | 'disconnected' | 'c
 }
 
 export async function disconnectDatabase(): Promise<void> {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
     console.log('[Database] MongoDB disconnected cleanly.');

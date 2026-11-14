@@ -7,6 +7,17 @@ const config: Config = {
     './src/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
+    fontWeight: {
+      thin: '400',
+      extralight: '400',
+      light: '400',
+      normal: '400',
+      medium: '500',
+      semibold: '600',
+      bold: '600',
+      extrabold: '600',
+      black: '600',
+    },
     extend: {
       colors: {
         background: 'hsl(var(--background))',
@@ -42,6 +53,46 @@ const config: Config = {
           offline: 'hsl(var(--status-offline))',
           degraded: 'hsl(var(--status-degraded))',
         },
+        // Semantic Typography Tokens (WCAG 2.2 AA Compliant)
+        text: {
+          primary: 'hsl(var(--text-primary))',
+          secondary: 'hsl(var(--text-secondary))',
+          muted: 'hsl(var(--text-muted))',
+          disabled: 'hsl(var(--text-disabled))',
+          interactive: 'hsl(var(--text-interactive))',
+          'interactive-hover': 'hsl(var(--text-interactive-hover))',
+          link: 'hsl(var(--text-link))',
+          'link-hover': 'hsl(var(--text-link-hover))',
+          placeholder: 'hsl(var(--text-placeholder))',
+        },
+        // Liquid Glass Semantic Colors
+        glass: {
+          subtle: 'var(--glass-bg-subtle)',
+          regular: 'var(--glass-bg-regular)',
+          prominent: 'var(--glass-bg-prominent)',
+          interactive: 'var(--glass-bg-interactive)',
+          pill: 'var(--glass-bg-pill)',
+          'solid-backing': 'var(--glass-solid-backing)',
+          border: 'var(--glass-border)',
+          highlight: 'var(--glass-border-highlight)',
+          'border-pill': 'var(--glass-border-pill)',
+        },
+      },
+      boxShadow: {
+        'glass-subtle': 'var(--glass-shadow-subtle)',
+        'glass-regular': 'var(--glass-shadow-regular)',
+        'glass-prominent': 'var(--glass-shadow-prominent)',
+        'glass-interactive': 'var(--glass-shadow-interactive)',
+        'glass-pill': 'var(--glass-shadow-pill)',
+        'glass-floating': '0 20px 48px -12px rgba(0, 0, 0, 0.45)',
+        'glass-glow-primary': 'none',
+        'glass-glow-critical': 'none',
+        'glass-glow-online': 'none',
+      },
+      backdropBlur: {
+        xs: '3px',
+        glass: '16px',
+        'glass-prominent': '24px',
       },
       fontFamily: {
         sans: [
@@ -66,9 +117,25 @@ const config: Config = {
         ],
       },
       borderRadius: {
-        sm: '4px',
-        md: '6px',
-        lg: '8px',
+        sm: '6px',
+        md: '8px',
+        lg: '12px',
+        xl: '16px',
+        '2xl': '20px',
+        '3xl': '24px',
+      },
+      transitionDuration: {
+        instant: '120ms',
+        fast: '180ms',
+        standard: '250ms',
+        page: '300ms',
+        max: '400ms',
+      },
+      transitionTimingFunction: {
+        enter: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        exit: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        standard: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        snappy: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },
