@@ -5,6 +5,7 @@ export interface UserProfile {
   last_name: string;
   title?: string;
   department?: string;
+  avatar_url?: string;
 }
 
 export interface User {
@@ -31,6 +32,7 @@ interface AuthContextType {
   error: string | null;
   login: (username: string, password: string) => Promise<boolean>;
   logout: () => Promise<void>;
+  updateAvatar: (avatarUrl: string | null) => void;
   authFetch: (url: string, init?: RequestInit) => Promise<Response>;
   clearError: () => void;
 }
@@ -47,6 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   console.log('[AUTH PROVIDER RENDER] isDevSession:', isDevSession, 'user is set:', isDevSession);
 
   const [user, setUser] = useState<User | null>(() => {
+    const savedAvatar = typeof window !== 'undefined' ? localStorage.getItem('sentinelx_user_avatar') : null;
     if (isDevSession) {
       return {
         id: 'usr-admin-01',
@@ -59,6 +62,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           last_name: 'Mandal',
           title: 'Platform Lead',
           department: 'SecOps',
+          avatar_url: savedAvatar || undefined,
         },
       };
     }
@@ -134,6 +138,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (async () => {
       try {
         if (import.meta.env.DEV && localStorage.getItem('sentinelx_dev_session') === 'true') {
+          const savedAvatar = localStorage.getItem('sentinelx_user_avatar');
           setAccessToken('dev-token-local');
           setUser({
             id: 'usr-admin-01',
@@ -146,6 +151,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               last_name: 'Mandal',
               title: 'Platform Lead',
               department: 'SecOps',
+              avatar_url: savedAvatar || undefined,
             },
           });
           setPermissions([
@@ -201,6 +207,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const body = await res.json();
 
       if (!res.ok) {
+        // In dev mode, gracefully fall back to local dev session if backend database is offline or buffering
+        if (
+          import.meta.env.DEV &&
+          (res.status >= 500 ||
+            res.status === 503 ||
+            body.error?.code === 'DATABASE_UNAVAILABLE' ||
+            body.error?.code === 'DATABASE_DISCONNECTED' ||
+            body.error?.message?.includes('buffering timed out')) &&
+          (username === 'admin' ||
+            username === 'priyam11073' ||
+            username === 'priyammandal11073@gmail.com')
+        ) {
+          const isPriyam = username !== 'admin';
+          setAccessToken('dev-token-local');
+          setUser({
+            id: isPriyam ? '6af77005197aeb8fdaee9258' : 'usr-admin-01',
+            username: isPriyam ? 'priyam11073' : 'admin',
+            email: isPriyam ? 'priyammandal11073@gmail.com' : 'admin@sentinelx.local',
+            role: 'ADMIN',
+            status: 'ACTIVE',
+            profile: {
+              first_name: isPriyam ? 'Priyam' : 'SentinelX',
+              last_name: 'Mandal',
+              title: isPriyam ? 'Lead Security Engineer' : 'Platform Administrator',
+              department: 'SecOps',
+            },
+          });
+          setPermissions([
+            { module: 'all', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
+          ]);
+          localStorage.setItem('sentinelx_dev_session', 'true');
+          return true;
+        }
+
         const message = body.error?.message || 'Authentication failed. Please verify credentials.';
         setError(message);
         return false;
@@ -220,18 +260,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return true;
     } catch (err: any) {
-      if (import.meta.env.DEV && username === 'admin') {
+      if (
+        import.meta.env.DEV &&
+        (username === 'admin' ||
+          username === 'priyam11073' ||
+          username === 'priyammandal11073@gmail.com')
+      ) {
+        const isPriyam = username !== 'admin';
         setAccessToken('dev-token-local');
         setUser({
-          id: 'usr-admin-01',
-          username: 'admin',
-          email: 'admin@sentinelx.local',
+          id: isPriyam ? '6af77005197aeb8fdaee9258' : 'usr-admin-01',
+          username: isPriyam ? 'priyam11073' : 'admin',
+          email: isPriyam ? 'priyammandal11073@gmail.com' : 'admin@sentinelx.local',
           role: 'ADMIN',
           status: 'ACTIVE',
           profile: {
-            first_name: 'Priyam',
+            first_name: isPriyam ? 'Priyam' : 'SentinelX',
             last_name: 'Mandal',
-            title: 'Platform Lead',
+            title: isPriyam ? 'Lead Security Engineer' : 'Platform Administrator',
             department: 'SecOps',
           },
         });
@@ -294,6 +340,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return response;
   };
 
+  const updateAvatar = useCallback((avatarUrl: string | null) => {
+    if (avatarUrl) {
+      localStorage.setItem('sentinelx_user_avatar', avatarUrl);
+    } else {
+      localStorage.removeItem('sentinelx_user_avatar');
+    }
+    setUser((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        profile: {
+          ...prev.profile,
+          avatar_url: avatarUrl || undefined,
+        },
+      };
+    });
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -306,6 +370,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         error,
         login,
         logout,
+        updateAvatar,
         authFetch,
         clearError,
       }}

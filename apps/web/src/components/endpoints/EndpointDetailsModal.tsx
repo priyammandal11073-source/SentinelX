@@ -172,7 +172,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
           initial="initial"
           animate="animate"
           exit="exit"
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 p-2 sm:p-4 md:p-6 backdrop-blur-md"
           onClick={onClose}
         >
           <motion.div
@@ -181,11 +181,11 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
             initial="initial"
             animate="animate"
             exit="exit"
-            className="relative flex h-[90vh] w-full max-w-6xl flex-col rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden"
+            className="relative flex h-[96vh] sm:h-[90vh] w-full max-w-6xl flex-col rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
         {/* MODAL HEADER */}
-        <div className="flex items-center justify-between border-b border-border bg-surface-elevated/40 px-6 py-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border bg-surface-elevated/40 px-4 sm:px-6 py-3 sm:py-4 gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-elevated text-primary border border-border">
               <Server className="h-5 w-5" />
@@ -348,7 +348,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                           ? `${endpoint.active_agent.health.cpu_usage_pct.toFixed(1)}%`
                           : 'Unknown'}
                       </div>
-                      <div className="mt-3 h-1.5 w-full bg-glass-subtle rounded-full overflow-hidden border border-glass-border/30">
+                      <div className="mt-3 h-1.5 w-full bg-glass-subtle rounded-md overflow-hidden border border-glass-border/30">
                         <div
                           className={`h-full transition-all ${
                             (endpoint.active_agent?.health?.cpu_usage_pct ?? 0) > 80
@@ -898,7 +898,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                 </div>
                 <button
                   onClick={() => setSelectedEvent(null)}
-                  className="rounded-full p-1.5 text-muted-foreground hover:bg-glass-interactive hover:text-foreground transition-all active:scale-[0.98]"
+                  className="rounded-lg p-1.5 text-muted-foreground hover:bg-glass-interactive hover:text-foreground transition-all active:scale-[0.98]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -911,7 +911,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
               <div className="flex justify-end pt-4 border-t border-glass-border mt-4">
                 <button
                   onClick={() => setSelectedEvent(null)}
-                  className="glass-pill px-4 py-1.5 text-xs font-medium text-foreground hover:border-glass-highlight active:scale-[0.98] transition-all"
+                  className="rounded-lg border border-border bg-surface hover:bg-surface-elevated px-4 py-1.5 text-xs font-mono font-medium text-foreground hover:border-[#E52D20]/40 dark:hover:border-[#F04444]/40 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   Close
                 </button>

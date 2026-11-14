@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
-import { useReducedMotionPreference } from '../../../lib/motion';
+import { useRouter } from '../../../context/RouterContext';
 
 interface Chapter {
   id: string;
@@ -9,22 +9,19 @@ interface Chapter {
 }
 
 const CHAPTERS: Chapter[] = [
-  { id: 'ch-overview', label: '01 Overview', targetId: 'overview' },
-  { id: 'ch-autonomy', label: '02 Autonomy', targetId: 'autonomy' },
-  { id: 'ch-engine', label: '03 Engine', targetId: 'engine' },
-  { id: 'ch-capabilities', label: '04 Capabilities', targetId: 'capabilities' },
-  { id: 'ch-showcase', label: '05 Console', targetId: 'showcase' },
-  { id: 'ch-architecture', label: '06 Pipeline', targetId: 'architecture' },
-  { id: 'ch-offline', label: '07 Air-Gap', targetId: 'offline-first' },
-  { id: 'ch-deploy', label: '08 Deployment', targetId: 'deploy' },
+  { id: 'ch-arrival', label: '01 Network Arrival', targetId: 'overview' },
+  { id: 'ch-threat', label: '02 Threat Investigation', targetId: 'threat-investigation' },
+  { id: 'ch-core', label: '03 Detection Core', targetId: 'detection-core' },
+  { id: 'ch-capabilities', label: '04 Capabilities Journey', targetId: 'capabilities' },
+  { id: 'ch-product', label: '05 Architecture & Reveal', targetId: 'showcase' },
+  { id: 'ch-sovereign', label: '06 Sovereign Final Reveal', targetId: 'offline-first' },
 ];
 
 /**
  * ScrollProgressIndicator — Cinematic right-edge timeline HUD
- * Displays active section and overall narrative progress
+ * Displays active section and overall narrative progress across the 6 continuous scenes.
  */
 export const ScrollProgressIndicator: React.FC = () => {
-  const isReducedMotion = useReducedMotionPreference();
   const [activeChapter, setActiveChapter] = useState<string>('overview');
   const [hoveredChapter, setHoveredChapter] = useState<string | null>(null);
 
@@ -38,7 +35,7 @@ export const ScrollProgressIndicator: React.FC = () => {
   useEffect(() => {
     const handleScroll = () => {
       const scrollPos = window.scrollY + window.innerHeight * 0.4;
-      
+
       for (let i = CHAPTERS.length - 1; i >= 0; i--) {
         const el = document.getElementById(CHAPTERS[i].targetId);
         if (el) {
@@ -57,11 +54,10 @@ export const ScrollProgressIndicator: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const { navigate } = useRouter();
+
   const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: isReducedMotion ? 'auto' : 'smooth' });
-    }
+    navigate(`#${id}`);
   };
 
   return (
@@ -70,9 +66,9 @@ export const ScrollProgressIndicator: React.FC = () => {
       className="fixed right-4 sm:right-6 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-end gap-3 select-none pointer-events-auto"
     >
       {/* Vertical Progress Rail */}
-      <div className="relative py-2 px-1 flex flex-col items-center gap-3.5 rounded-full bg-surface/70 backdrop-blur-md border border-border/80 shadow-xs">
+      <div className="relative py-2 px-1 flex flex-col items-center gap-3.5 rounded-xl bg-surface/70 backdrop-blur-md border border-border/80 shadow-xs">
         {/* Fill bar */}
-        <div className="absolute top-2 bottom-2 w-0.5 bg-border/40 rounded-full overflow-hidden">
+        <div className="absolute top-2 bottom-2 w-0.5 bg-border/40 rounded-md overflow-hidden">
           <motion.div
             style={{ scaleY: smoothProgress, transformOrigin: 'top' }}
             className="w-full h-full bg-primary"
@@ -125,4 +121,3 @@ export const ScrollProgressIndicator: React.FC = () => {
     </aside>
   );
 };
-

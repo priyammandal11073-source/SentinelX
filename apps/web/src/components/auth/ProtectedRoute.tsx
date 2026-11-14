@@ -48,7 +48,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background p-6">
         <div className="max-w-md rounded-lg border border-severity-critical/30 bg-surface p-6 text-center shadow-lg">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-severity-critical/15 text-severity-critical mb-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-severity-critical/15 text-severity-critical mb-4">
             <ShieldAlert className="h-6 w-6" />
           </div>
           <h2 className="text-base font-semibold text-foreground">Access Forbidden (403)</h2>
@@ -74,7 +74,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
       return (
         <div className="flex h-screen w-screen items-center justify-center bg-background p-6">
           <div className="max-w-md rounded-lg border border-severity-critical/30 bg-surface p-6 text-center shadow-lg">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-severity-critical/15 text-severity-critical mb-4">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-severity-critical/15 text-severity-critical mb-4">
               <ShieldAlert className="h-6 w-6" />
             </div>
             <h2 className="text-base font-semibold text-foreground">Insufficient Permission (403)</h2>

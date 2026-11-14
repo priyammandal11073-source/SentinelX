@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
+import { MobileBottomNav } from './MobileBottomNav';
+import { MobileNavDrawer } from './MobileNavDrawer';
+import { ProfilePhotoModal } from '../common/ProfilePhotoModal';
 import { CommandPalette } from '../glass/CommandPalette';
 import { NotificationPanel } from '../glass/NotificationPanel';
 import { pageVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
@@ -22,10 +25,22 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
   const { navigate } = useRouter();
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false);
+  const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const [isMobileMoreOpen, setIsMobileMoreOpen] = useState<boolean>(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState<boolean>(false);
+  const mainRef = useRef<HTMLElement>(null);
 
   const handleNavigate = (moduleId: string) => {
     setActiveModule(moduleId);
     navigate(`/${moduleId}`);
+  };
+
+  const handleScroll = (e: React.UIEvent<HTMLElement>) => {
+    const target = e.currentTarget;
+    const scrolled = target.scrollTop > 8;
+    if (scrolled !== isScrolled) {
+      setIsScrolled(scrolled);
+    }
   };
 
   // Global Ctrl+K / Cmd+K (search) and Ctrl+B / Cmd+B (sidebar) shortcut listener
@@ -58,7 +73,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
   }, []);
 
   return (
-    <div className="relative flex h-screen w-screen overflow-hidden bg-background text-foreground">
+    <div className="relative flex h-screen w-screen overflow-hidden bg-[#F7F6F2] dark:bg-[#08090D] text-foreground transition-colors duration-200">
       {/* Primary Collapsible Sidebar */}
       <Sidebar
         activeModule={activeModule}
@@ -68,7 +83,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
       />
 
       {/* Main View Area */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden relative">
         {/* Top Header */}
         <TopBar
           activeModule={activeModule}
@@ -77,10 +92,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
           onOpenSearch={() => setIsSearchOpen(true)}
           onToggleNotifications={() => setIsNotificationsOpen((prev) => !prev)}
           isNotificationsOpen={isNotificationsOpen}
+          isScrolled={isScrolled}
         />
 
         {/* Dynamic Main Body Content with Subdued Page Transitions */}
-        <main className="flex-1 overflow-y-auto p-6">
+        <main
+          ref={mainRef}
+          onScroll={handleScroll}
+          className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 pb-24 md:pb-6 scroll-smooth overflow-x-hidden"
+        >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeModule}
@@ -95,6 +115,29 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
           </AnimatePresence>
         </main>
       </div>
+
+      {/* Mobile Bottom Navigation Bar (md:hidden) */}
+      <MobileBottomNav
+        activeModule={activeModule}
+        onNavigate={handleNavigate}
+        onOpenMore={() => setIsMobileMoreOpen(true)}
+        isMoreOpen={isMobileMoreOpen}
+      />
+
+      {/* Mobile More Navigation Drawer (md:hidden) */}
+      <MobileNavDrawer
+        isOpen={isMobileMoreOpen}
+        onClose={() => setIsMobileMoreOpen(false)}
+        activeModule={activeModule}
+        onNavigate={handleNavigate}
+        onOpenProfileModal={() => setIsProfileModalOpen(true)}
+      />
+
+      {/* Profile Photo Modal */}
+      <ProfilePhotoModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
+      />
 
       {/* Liquid Glass Command Palette Modal */}
       <CommandPalette

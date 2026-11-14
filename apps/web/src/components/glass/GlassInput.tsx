@@ -32,7 +32,7 @@ export const GlassInput = React.forwardRef<HTMLInputElement, GlassInputProps>(
           <button
             type="button"
             onClick={onClear}
-            className="absolute right-2.5 rounded-full p-0.5 text-muted-foreground hover:text-foreground transition-colors"
+            className="absolute right-2.5 rounded-md p-0.5 text-muted-foreground hover:text-foreground transition-colors"
             title="Clear"
           >
             <span className="sr-only">Clear</span>

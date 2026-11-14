@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Server, Laptop, Shield, Radio, Terminal, AlertTriangle } from 'lucide-react';
-pushimport { useReducedMotionPreference } from '../../lib/motion';
+import { useReducedMotionPreference } from '../../lib/motion';
 
 export interface TopologyNode {
   id: string;
@@ -230,16 +230,16 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
                 onClick={() => handleNodeClick(node.id)}
                 className="cursor-pointer group"
               >
-                {/* Background Card */}
+                {/* Background Card - Transparent glass styling across all tiles */}
                 <rect
                   width={node.cardWidth}
                   height={node.cardHeight}
                   rx="8"
                   className={`transition-colors duration-200 ${isSelected
                       ? isCritical
-                        ? 'fill-red-950/40 stroke-red-500/70'
-                        : 'fill-blue-950/40 stroke-primary/70'
-                      : 'fill-slate-900/60 dark:fill-slate-950/70 stroke-white/15 hover:stroke-white/30'
+                        ? 'fill-red-950/30 stroke-red-500/70'
+                        : 'fill-blue-950/30 stroke-primary/70'
+                      : 'fill-white/[0.03] dark:fill-white/[0.025] stroke-white/15 hover:stroke-white/35 hover:fill-white/[0.06]'
                     }`}
                   strokeWidth={isSelected ? '1.8' : '1'}
                 />
@@ -280,8 +280,8 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
           })}
         </svg>
 
-        {/* Floating Critical Alert Trigger Badge for WIN-SRV-DC01 */}
-        <div className="absolute top-2 right-2 max-w-[240px] p-2.5 rounded-lg border border-red-500/30 bg-red-950/60 backdrop-blur-md shadow-lg text-left font-mono">
+        {/* Floating Critical Alert Trigger Badge for WIN-SRV-DC01 - Transparent Glass */}
+        <div className="absolute top-2 right-2 max-w-[240px] p-2.5 rounded-lg border border-red-500/30 bg-red-950/30 backdrop-blur-md shadow-lg text-left font-mono">
           <div className="flex items-center justify-between text-[10px]">
             <span className="text-red-400 font-semibold flex items-center gap-1">
               <AlertTriangle className="h-3 w-3" />

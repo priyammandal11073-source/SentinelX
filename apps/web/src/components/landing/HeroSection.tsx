@@ -1,213 +1,232 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, useSpring } from 'motion/react';
-import { ArrowRight, Terminal, Lock, Radio } from 'lucide-react';
-import { HeroVisual } from './HeroVisual';
+import { ArrowRight, CheckCircle2, Lock } from 'lucide-react';
 import { useRouter } from '../../context/RouterContext';
-import { useReducedMotionPreference } from '../../lib/motion';
+import { useReducedMotionPreference, DURATION, EASING } from '../../lib/motion';
 
+/**
+ * HeroSection — Cinematic Hero (Scene 01)
+ *
+ * Implements a full-screen, Kage-inspired cinematic cybersecurity hero:
+ * - Direct visual integration with the persistent 3D Security Core and WebGL canvas.
+ * - Confident editorial typography: "SEE EVERYTHING. STOP THREATS."
+ * - Minimal, quiet chrome adhering to Emil Kowalski's design engineering principles.
+ * - Interactive pointer parallax & smooth introductory stagger animation.
+ * - Dual CTAs: "Explore SentinelX" & "View GitHub".
+ * - Monospace telemetry indicators and vertical scroll invitation.
+ */
 export const HeroSection: React.FC = () => {
   const { navigate } = useRouter();
   const isReducedMotion = useReducedMotionPreference();
-  const sectionRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
 
-  // High-precision scroll tracking across the hero viewport
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
+  // Mouse position tracking for subtle interactive parallax
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
-  const smoothHeroProgress = useSpring(scrollYProgress, {
-    stiffness: 85,
+  useEffect(() => {
+    if (isReducedMotion) return;
+    const handleMouseMove = (e: MouseEvent) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 2;
+      const y = (e.clientY / window.innerHeight - 0.5) * 2;
+      setMousePos({ x, y });
+    };
+
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [isReducedMotion]);
+
+  const { scrollY } = useScroll();
+  const smoothScrollY = useSpring(scrollY, {
+    stiffness: 120,
     damping: 26,
-    restDelta: 0.001,
+    restDelta: 0.5,
   });
 
-  // =========================================================================
-  // CINEMATIC DEPTH & APPROACH TRANSFORMS (ZOOM PARALLAX TOWARDS VIEWER)
-  // =========================================================================
+  // Smooth departure upon scrolling into Scene 2 (Observe)
+  const contentOpacity = useTransform(smoothScrollY, [0, 450], [1, 0]);
+  const contentY = useTransform(smoothScrollY, [0, 450], [0, isReducedMotion ? 0 : -60]);
+  const contentScale = useTransform(smoothScrollY, [0, 450], [1, isReducedMotion ? 1 : 0.96]);
 
-  // Far background ambient spotlight & network depth
-  const farBgScale = useTransform(smoothHeroProgress, [0, 1], [1, isReducedMotion ? 1 : 1.15]);
-  const farBgOpacity = useTransform(smoothHeroProgress, [0, 0.5, 1], [0.25, 0.45, 0.05]);
-  const farBgY = useTransform(smoothHeroProgress, [0, 1], [0, isReducedMotion ? 0 : 90]);
-
-  // Midground approaching geometric panels (Approaches camera, scales up, passes viewer)
-  const midgroundZ = useTransform(smoothHeroProgress, [0, 1], [0, isReducedMotion ? 0 : 260]);
-  const midgroundScale = useTransform(smoothHeroProgress, [0, 1], [1, isReducedMotion ? 1 : 1.32]);
-  const midgroundOpacity = useTransform(smoothHeroProgress, [0, 0.6, 1], [0.75, 0.95, 0]);
-  const midgroundRotate = useTransform(smoothHeroProgress, [0, 1], [0, isReducedMotion ? 0 : -8]);
-  const midgroundY = useTransform(smoothHeroProgress, [0, 1], [0, isReducedMotion ? 0 : 70]);
-
-  // Dedicated Background-to-Foreground Approaching Dimensional Construct
-  const bgToFgZ = useTransform(smoothHeroProgress, [0, 0.45, 0.9], [isReducedMotion ? 0 : -320, isReducedMotion ? 0 : 40, isReducedMotion ? 0 : 360]);
-  const bgToFgScale = useTransform(smoothHeroProgress, [0, 0.45, 0.9], [isReducedMotion ? 1 : 0.65, isReducedMotion ? 1 : 1.1, isReducedMotion ? 1 : 1.6]);
-  const bgToFgOpacity = useTransform(smoothHeroProgress, [0, 0.25, 0.65, 0.95], [isReducedMotion ? 0.2 : 0.15, isReducedMotion ? 0.6 : 0.85, isReducedMotion ? 0.7 : 0.95, 0]);
-  const bgToFgRotate = useTransform(smoothHeroProgress, [0, 1], [0, isReducedMotion ? 0 : 35]);
-
-  // Foreground Security Visual — Grounded & Dimensional
-  const visualScale = useTransform(smoothHeroProgress, [0, 1], [1, isReducedMotion ? 1 : 0.96]);
-  const visualY = useTransform(smoothHeroProgress, [0, 1], [0, isReducedMotion ? 0 : 36]);
-  const visualRotateX = useTransform(smoothHeroProgress, [0, 1], [0, isReducedMotion ? 0 : 6]);
-
-  // Header content fade and slight upward drift on deep scroll
-  const headerOpacity = useTransform(smoothHeroProgress, [0, 0.75], [1, isReducedMotion ? 1 : 0.15]);
-  const headerY = useTransform(smoothHeroProgress, [0, 0.75], [0, isReducedMotion ? 0 : -28]);
+  const handleExplore = () => {
+    navigate('#observe');
+  };
 
   return (
     <section
-      ref={sectionRef}
+      ref={containerRef}
       id="overview"
-      style={{ perspective: 1200 }}
-      className="relative pt-28 pb-14 sm:pt-32 sm:pb-20 text-left overflow-hidden min-h-[95vh] flex flex-col justify-center"
+      className="relative min-h-screen flex flex-col justify-between pt-28 pb-12 sm:pt-36 sm:pb-16 text-center overflow-hidden select-none"
     >
-      {/* =========================================================================
-          FAR BACKGROUND: DISTANT NETWORK STRUCTURES & AMBIENT ILLUMINATION
-         ========================================================================= */}
-      <motion.div
-        style={{
-          scale: farBgScale,
-          opacity: farBgOpacity,
-          y: farBgY,
-        }}
-        className="absolute inset-0 pointer-events-none -z-20 overflow-hidden"
-        aria-hidden="true"
-      >
-        <div className="absolute top-1/4 right-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-primary/20 via-indigo-600/15 to-transparent blur-[120px]" />
-        <div className="absolute top-1/3 left-10 w-[450px] h-[450px] rounded-full bg-gradient-to-tr from-sky-500/12 via-blue-600/10 to-transparent blur-[100px]" />
+      {/* Top Spacer / Positioning Buffer */}
+      <div className="w-full h-2" aria-hidden="true" />
 
-        {/* Faint Distant Constellation Nodes */}
-        <svg className="w-full h-full opacity-20 dark:opacity-30">
-          <circle cx="15%" cy="25%" r="2" className="fill-primary" />
-          <circle cx="35%" cy="18%" r="1.5" className="fill-indigo-400" />
-          <circle cx="75%" cy="28%" r="2" className="fill-primary" />
-          <circle cx="85%" cy="40%" r="2.5" className="fill-sky-400" />
-          <line x1="15%" y1="25%" x2="35%" y2="18%" stroke="currentColor" strokeWidth="0.5" strokeDasharray="3 3" className="text-primary/40" />
-          <line x1="75%" y1="28%" x2="85%" y2="40%" stroke="currentColor" strokeWidth="0.5" strokeDasharray="3 3" className="text-primary/40" />
-        </svg>
-      </motion.div>
-
-      {/* =========================================================================
-          MIDGROUND: APPROACHING TELEMETRY CONDUITS & GEOMETRIC STRUCTURES
-         ========================================================================= */}
-      <motion.div
-        style={{
-          z: midgroundZ,
-          scale: midgroundScale,
-          opacity: midgroundOpacity,
-          rotate: midgroundRotate,
-          y: midgroundY,
-          transformStyle: 'preserve-3d',
-        }}
-        className="absolute inset-0 pointer-events-none -z-10 hidden sm:block will-change-transform"
-        aria-hidden="true"
-      >
-        {/* Floating Top-Right Security Telemetry Node */}
-        <div className="absolute top-16 right-[12%] p-3 rounded-lg border border-white/10 dark:border-white/10 bg-white/[0.04] dark:bg-white/[0.03] backdrop-blur-md shadow-2xl text-xs font-mono text-muted-foreground flex items-center gap-2.5">
-          <Radio className="h-4 w-4 text-emerald-500 animate-pulse" />
-          <div>
-            <div className="text-[10px] text-foreground font-semibold">ETW KERNEL HOOK</div>
-            <div className="text-[9px] text-muted-foreground">LATENCY: 0.8ms • 0 SPOOL</div>
-          </div>
-        </div>
-
-        {/* Floating Mid-Left Sovereign Cryptographic Anchor */}
-        <div className="absolute top-[48%] left-[4%] p-2.5 rounded-lg border border-white/10 dark:border-white/10 bg-white/[0.04] dark:bg-white/[0.03] backdrop-blur-md shadow-2xl text-xs font-mono text-muted-foreground flex items-center gap-2">
-          <Lock className="h-3.5 w-3.5 text-primary" />
-          <span className="text-[10px] text-foreground">SOVEREIGN AIR-GAP VALIDATED</span>
-        </div>
-      </motion.div>
-
-      {/* =========================================================================
-          BACKGROUND-TO-FOREGROUND: DIMENSIONAL RADAR CONSTRUCT THAT APPROACHES & CROSSES
-         ========================================================================= */}
-      <motion.div
-        style={{
-          z: bgToFgZ,
-          scale: bgToFgScale,
-          opacity: bgToFgOpacity,
-          rotate: bgToFgRotate,
-          transformStyle: 'preserve-3d',
-        }}
-        className="absolute inset-0 pointer-events-none -z-5 overflow-hidden flex items-center justify-center will-change-transform"
-        aria-hidden="true"
-      >
-        <div className="relative w-[780px] h-[780px]">
-          <svg className="w-full h-full" viewBox="0 0 780 780" fill="none">
-            <circle cx="390" cy="390" r="360" stroke="currentColor" strokeWidth="1" strokeDasharray="4 8" className="text-primary/25" />
-            <polygon points="390,40 730,215 730,565 390,740 50,565 50,215" stroke="currentColor" strokeWidth="1.2" strokeDasharray="6 6" className="text-indigo-400/30" />
-            <circle cx="390" cy="390" r="240" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 4" className="text-sky-400/25" />
-            <line x1="390" y1="20" x2="390" y2="760" stroke="currentColor" strokeWidth="0.8" strokeDasharray="4 6" className="text-primary/15" />
-            <line x1="20" y1="390" x2="760" y2="390" stroke="currentColor" strokeWidth="0.8" strokeDasharray="4 6" className="text-primary/15" />
-          </svg>
-        </div>
-      </motion.div>
-
-      {/* =========================================================================
-          FOREGROUND: EDITORIAL CONTENT & INTERACTIVE TOPOLOGY INSTRUMENT
-         ========================================================================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-        {/* Editorial Narrative Header */}
-        <motion.div
-          style={{ opacity: headerOpacity, y: headerY }}
-          className="max-w-3xl space-y-5"
-        >
-          {/* Status Meta Tag */}
-          <div className="inline-flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-mono text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
-            <span>Air-gapped architecture • Windows telemetry • Zero cloud egress</span>
-          </div>
-
-          {/* Main Headline */}
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-semibold tracking-tight text-foreground leading-[1.12]">
-            Offline-first endpoint detection and incident triage for Windows infrastructure
-          </h1>
-
-          {/* Supporting Copy */}
-          <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl leading-relaxed">
-            Collect Windows kernel event telemetry, evaluate MITRE ATT&CK rules with sub-second latency,
-            and contain compromised hosts—entirely on your sovereign private network.
-          </p>
-
-          {/* Dual Action CTAs */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
-            <motion.button
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.08 }}
-              onClick={() => navigate('#capabilities')}
-              className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs w-full sm:w-auto"
-            >
-              <span>Explore platform</span>
-              <ArrowRight className="h-4 w-4" />
-            </motion.button>
-
-            <motion.button
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.08 }}
-              onClick={() => navigate('/login')}
-              className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg text-sm font-medium border border-white/10 bg-white/[0.04] dark:bg-white/[0.03] backdrop-blur-md hover:bg-white/[0.08] text-foreground transition-colors shadow-xs w-full sm:w-auto"
-            >
-              <Terminal className="h-4 w-4 text-muted-foreground" />
-              <span>Analyst sign in</span>
-            </motion.button>
-          </div>
-        </motion.div>
-
-        {/* Foreground 3D Interactive Topology Console */}
+      {/* Main Hero Editorial Container */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full flex flex-col justify-between flex-1 my-auto pt-4 sm:pt-8">
+        {/* Top Editorial Tier: Eyebrow + Cinematic Headline */}
         <motion.div
           style={{
-            scale: visualScale,
-            y: visualY,
-            rotateX: visualRotateX,
-            transformStyle: 'preserve-3d',
+            opacity: contentOpacity,
+            y: contentY,
+            scale: contentScale,
+            x: isReducedMotion ? 0 : mousePos.x * 10,
           }}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, delay: 0.1 }}
-          className="mt-12 sm:mt-14 will-change-transform"
+          className="flex flex-col items-center space-y-4 sm:space-y-5 will-change-transform text-center"
         >
-          <HeroVisual />
+          {/* Eyebrow Metadata Badge */}
+          <motion.div
+            initial={isReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: DURATION.standard, ease: EASING.enter, delay: 0.05 }}
+            className="inline-flex items-center"
+          >
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-[#0c0c10]/75 backdrop-blur-md shadow-xs text-xs font-mono text-muted-foreground">
+              <span className="flex h-2 w-2 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+              </span>
+              <span className="tracking-wide">
+                <span className="text-foreground font-semibold">SENTINELX</span> // SOVEREIGN SECURITY ARCHITECTURE
+              </span>
+            </div>
+          </motion.div>
+
+          {/* Main Cinematic Headline */}
+          <motion.div
+            initial={isReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: DURATION.standard, ease: EASING.enter, delay: 0.12 }}
+            className="space-y-1"
+          >
+            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[76px] font-extrabold tracking-[-0.035em] text-foreground leading-[1.04] uppercase">
+              SEE EVERYTHING.
+              <span className="block mt-1 sm:mt-2 text-primary drop-shadow-[0_0_20px_rgba(255,51,34,0.3)]">
+                STOP THREATS.
+              </span>
+            </h1>
+          </motion.div>
+        </motion.div>
+
+        {/* Center Spatial Breathing Window: Dedicated 3D Core Amphitheater */}
+        <div className="w-full h-32 sm:h-44 md:h-52 pointer-events-none select-none" aria-hidden="true" />
+
+        {/* Lower Editorial Tier: Supporting Copy + Action Row */}
+        <motion.div
+          style={{
+            opacity: contentOpacity,
+            y: contentY,
+            x: isReducedMotion ? 0 : mousePos.x * 6,
+          }}
+          className="flex flex-col items-center space-y-4 sm:space-y-5 will-change-transform text-center max-w-2xl mx-auto"
+        >
+          {/* Supporting Copy with crisp contrast */}
+          <motion.p
+            initial={isReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: DURATION.standard, ease: EASING.enter, delay: 0.18 }}
+            className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed font-normal px-4 py-1.5 rounded-lg bg-background/50 dark:bg-black/40 backdrop-blur-xs border border-border/40 dark:border-white/[0.04]"
+          >
+            An intelligent security monitoring and threat detection platform designed to give you
+            visibility, context and control over your infrastructure.
+          </motion.p>
+
+          {/* Action Button Row */}
+          <motion.div
+            initial={isReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: DURATION.standard, ease: EASING.enter, delay: 0.24 }}
+            className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-1 w-full sm:w-auto"
+          >
+            {/* Primary CTA: Explore SentinelX */}
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              onClick={handleExplore}
+              className="inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-lg text-sm font-semibold bg-primary hover:bg-[#ff4433] text-primary-foreground shadow-lg shadow-primary/25 transition-[background-color,box-shadow] w-full sm:w-auto group cursor-pointer"
+            >
+              <span>Explore SentinelX</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </motion.button>
+
+            {/* Secondary CTA: View GitHub */}
+            <motion.a
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              href="https://github.com/priyam11073/SentinelX"
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-lg text-sm font-medium border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-[#121217]/75 backdrop-blur-md hover:bg-surface dark:hover:bg-[#1a1a22] text-foreground hover:border-border dark:hover:border-white/20 transition-all shadow-xs w-full sm:w-auto cursor-pointer"
+            >
+              <svg className="h-4 w-4 fill-current text-muted-foreground group-hover:text-foreground transition-colors" viewBox="0 0 24 24">
+                <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+              <span>View GitHub</span>
+            </motion.a>
+          </motion.div>
+        </motion.div>
+      </div>
+
+      {/* Bottom Telemetry HUD Ribbon & Scroll Invitation */}
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-8 sm:pt-12">
+        <motion.div
+          style={{ opacity: contentOpacity }}
+          className="flex flex-col items-center space-y-6"
+        >
+          {/* Tactical Telemetry Strip */}
+          <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 border-t border-border/80 dark:border-white/[0.08] pt-6 sm:pt-8 text-left font-mono">
+            <div className="p-2.5 sm:p-3 rounded-lg border border-border/60 dark:border-white/[0.05] bg-surface/50 dark:bg-white/[0.02] backdrop-blur-xs">
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Detection Engine</div>
+              <div className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-1.5 mt-0.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+                <span>Deterministic AST</span>
+              </div>
+            </div>
+
+            <div className="p-2.5 sm:p-3 rounded-lg border border-border/60 dark:border-white/[0.05] bg-surface/50 dark:bg-white/[0.02] backdrop-blur-xs">
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Kernel Latency</div>
+              <div className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-1.5 mt-0.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                <span>&lt; 4ms Sub-kernel</span>
+              </div>
+            </div>
+
+            <div className="p-2.5 sm:p-3 rounded-lg border border-border/60 dark:border-white/[0.05] bg-surface/50 dark:bg-white/[0.02] backdrop-blur-xs">
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wider">MITRE ATT&CK</div>
+              <div className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-1.5 mt-0.5">
+                <CheckCircle2 className="h-3 w-3 text-primary shrink-0" />
+                <span>Behavioral Coverage</span>
+              </div>
+            </div>
+
+            <div className="p-2.5 sm:p-3 rounded-lg border border-border/60 dark:border-white/[0.05] bg-surface/50 dark:bg-white/[0.02] backdrop-blur-xs">
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wider">WAN Egress</div>
+              <div className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-1.5 mt-0.5">
+                <Lock className="h-3 w-3 text-emerald-500 shrink-0" />
+                <span>Zero Packets / Air-Gap</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Scroll Cue */}
+          <button
+            onClick={handleExplore}
+            className="group flex flex-col items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus:outline-none"
+            aria-label="Scroll down to observe network telemetry"
+          >
+            <span className="tracking-widest uppercase text-[10px]">SCROLL TO OBSERVE</span>
+            <div className="w-4 h-7 rounded-lg border border-border/80 dark:border-white/20 flex items-start justify-center p-1">
+              <motion.div
+                animate={isReducedMotion ? {} : { y: [0, 8, 0] }}
+                transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
+                className="w-1 h-1.5 rounded-sm bg-primary"
+              />
+            </div>
+          </button>
         </motion.div>
       </div>
     </section>
   );
 };
+
+export default HeroSection;

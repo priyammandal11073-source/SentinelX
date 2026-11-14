@@ -27,12 +27,32 @@ export const CapabilitiesSection: React.FC = () => {
     restDelta: 0.001,
   });
 
-  // Background light effects moving between feature groups
-  const lightOrb1Y = useTransform(smoothProgress, [0, 1], [isReducedMotion ? 0 : 60, isReducedMotion ? 0 : 380]);
-  const lightOrb2Y = useTransform(smoothProgress, [0, 1], [isReducedMotion ? 0 : 180, isReducedMotion ? 0 : 620]);
-  const shape1Y = useTransform(smoothProgress, [0, 1], [isReducedMotion ? 0 : 40, isReducedMotion ? 0 : -80]);
-  const shape2Y = useTransform(smoothProgress, [0, 1], [isReducedMotion ? 0 : 90, isReducedMotion ? 0 : -60]);
-  const shapeRotate = useTransform(smoothProgress, [0, 1], [0, isReducedMotion ? 0 : 65]);
+  // Continuous scroll parallax & 3D perspective transforms for header and 6 capability pillars
+  const headerY = useTransform(smoothProgress, [0, 0.2, 0.4], [isReducedMotion ? 0 : 30, 0, isReducedMotion ? 0 : -20]);
+  const headerOpacity = useTransform(smoothProgress, [0, 0.12, 0.88, 1], [0.5, 1, 1, 0.5]);
+
+  const pillar1RotateX = useTransform(smoothProgress, [0.04, 0.22, 0.42], [isReducedMotion ? 0 : 6, 0, isReducedMotion ? 0 : -4]);
+  const pillar1Y = useTransform(smoothProgress, [0.04, 0.22, 0.42], [isReducedMotion ? 0 : 40, 0, isReducedMotion ? 0 : -25]);
+  const pillar1Scale = useTransform(smoothProgress, [0.04, 0.22, 0.42], [0.96, 1, 0.97]);
+
+  const pillar2RotateX = useTransform(smoothProgress, [0.16, 0.35, 0.55], [isReducedMotion ? 0 : 6, 0, isReducedMotion ? 0 : -4]);
+  const pillar2Y = useTransform(smoothProgress, [0.16, 0.35, 0.55], [isReducedMotion ? 0 : 40, 0, isReducedMotion ? 0 : -25]);
+  const pillar2Scale = useTransform(smoothProgress, [0.16, 0.35, 0.55], [0.96, 1, 0.97]);
+
+  const pillar3RotateX = useTransform(smoothProgress, [0.30, 0.48, 0.68], [isReducedMotion ? 0 : 6, 0, isReducedMotion ? 0 : -4]);
+  const pillar3Y = useTransform(smoothProgress, [0.30, 0.48, 0.68], [isReducedMotion ? 0 : 40, 0, isReducedMotion ? 0 : -25]);
+  const pillar3Scale = useTransform(smoothProgress, [0.30, 0.48, 0.68], [0.96, 1, 0.97]);
+
+  const pillar4RotateX = useTransform(smoothProgress, [0.44, 0.62, 0.82], [isReducedMotion ? 0 : 6, 0, isReducedMotion ? 0 : -4]);
+  const pillar4Y = useTransform(smoothProgress, [0.44, 0.62, 0.82], [isReducedMotion ? 0 : 40, 0, isReducedMotion ? 0 : -25]);
+  const pillar4Scale = useTransform(smoothProgress, [0.44, 0.62, 0.82], [0.96, 1, 0.97]);
+
+  const pillar5RotateX = useTransform(smoothProgress, [0.58, 0.76, 0.94], [isReducedMotion ? 0 : 6, 0, isReducedMotion ? 0 : -4]);
+  const pillar5Y = useTransform(smoothProgress, [0.58, 0.76, 0.94], [isReducedMotion ? 0 : 40, 0, isReducedMotion ? 0 : -25]);
+  const pillar5Scale = useTransform(smoothProgress, [0.58, 0.76, 0.94], [0.96, 1, 0.97]);
+
+  const pillar6Y = useTransform(smoothProgress, [0.70, 0.88, 1.0], [isReducedMotion ? 0 : 35, 0, isReducedMotion ? 0 : -15]);
+  const pillar6Scale = useTransform(smoothProgress, [0.70, 0.88, 1.0], [0.97, 1, 0.98]);
 
   // State for Capability 1 (Endpoint Management Interactive simulation)
   const [isHostIsolated, setIsHostIsolated] = useState(false);
@@ -61,44 +81,16 @@ export const CapabilitiesSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="capabilities"
-      className="py-20 md:py-24 relative text-left overflow-hidden"
+      style={{ perspective: 1200 }}
+      className="scroll-mt-20 py-20 md:py-24 relative text-left overflow-hidden"
     >
-      {/* Background Light Effects Moving Between Feature Groups */}
-      <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
-        <motion.div
-          style={{ y: lightOrb1Y }}
-          className="absolute top-1/4 -left-20 w-[480px] h-[480px] rounded-full bg-gradient-to-tr from-primary/10 via-indigo-500/08 to-transparent blur-[110px]"
-        />
-
-        <motion.div
-          style={{ y: lightOrb2Y }}
-          className="absolute top-1/3 -right-20 w-[520px] h-[520px] rounded-full bg-gradient-to-bl from-indigo-600/10 via-violet-600/08 to-transparent blur-[120px]"
-        />
-
-        <motion.div
-          style={{ y: shape1Y, rotate: shapeRotate }}
-          className="absolute top-1/4 right-[12%] opacity-[0.05] dark:opacity-[0.08]"
-        >
-          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-            <rect x="5" y="5" width="30" height="30" stroke="currentColor" strokeWidth="1" className="text-primary" />
-            <circle cx="20" cy="20" r="3" fill="currentColor" className="text-primary" />
-          </svg>
-        </motion.div>
-
-        <motion.div
-          style={{ y: shape2Y }}
-          className="absolute top-2/3 left-[8%] opacity-[0.05] dark:opacity-[0.08]"
-        >
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-            <polygon points="24,6 42,38 6,38" stroke="currentColor" strokeWidth="1" className="text-indigo-400" />
-            <circle cx="24" cy="26" r="3" fill="currentColor" className="text-emerald-500" />
-          </svg>
-        </motion.div>
-      </div>
+      <span id="investigate" className="absolute -top-20" aria-hidden="true" />
+      {/* Restrained Atmospheric Background Vignette */}
+      <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20 relative z-10">
-        {/* Section Heading */}
-        <div className="max-w-3xl space-y-3">
+        {/* Section Heading with Parallax Drift */}
+        <motion.div style={{ y: headerY, opacity: headerOpacity }} className="max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
             <Layers className="h-3.5 w-3.5 text-primary shrink-0" />
             <span>Platform capabilities</span>
@@ -110,10 +102,18 @@ export const CapabilitiesSection: React.FC = () => {
             From low-level Windows kernel events to multi-stage forensic triage, SentinelX
             delivers deep host visibility, deterministic scoring, and rapid incident containment.
           </p>
-        </div>
+        </motion.div>
 
         {/* PILLAR 1: Endpoint Fleet Management */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <motion.div
+          style={{
+            rotateX: pillar1RotateX,
+            y: pillar1Y,
+            scale: pillar1Scale,
+            transformStyle: 'preserve-3d',
+          }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center will-change-transform"
+        >
           <div className="lg:col-span-5 space-y-3">
             <span className="text-xs font-mono font-medium text-primary">
               Endpoint fleet management
@@ -142,10 +142,10 @@ export const CapabilitiesSection: React.FC = () => {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md p-5 shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/15">
-              <div className="flex items-center justify-between pb-3.5 border-b border-white/10 dark:border-white/10">
+            <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md p-5 shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-border/60 before:to-transparent dark:before:via-white/15">
+              <div className="flex items-center justify-between pb-3.5 border-b border-border/70 dark:border-white/10">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.05] dark:bg-white/[0.04] text-primary border border-white/10 dark:border-white/10 shrink-0">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-elevated/80 dark:bg-white/[0.04] text-primary border border-border/80 dark:border-white/10 shrink-0">
                     <Laptop className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
@@ -171,17 +171,17 @@ export const CapabilitiesSection: React.FC = () => {
 
               {/* Metric Row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-3.5">
-                <div className="p-3 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md">
+                <div className="p-3 rounded-xl border border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.02] backdrop-blur-md">
                   <span className="text-[10px] font-mono text-muted-foreground block">Event spool</span>
                   <div className="text-sm font-semibold font-mono text-foreground tabular-nums">0 queued</div>
                   <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">0% disk lag</span>
                 </div>
-                <div className="p-3 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md">
+                <div className="p-3 rounded-xl border border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.02] backdrop-blur-md">
                   <span className="text-[10px] font-mono text-muted-foreground block">Agent version</span>
                   <div className="text-sm font-semibold font-mono text-foreground">v1.2.0-win</div>
                   <span className="text-[10px] text-primary font-mono">Kernel hooked</span>
                 </div>
-                <div className="p-3 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md">
+                <div className="p-3 rounded-xl border border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.02] backdrop-blur-md">
                   <span className="text-[10px] font-mono text-muted-foreground block">Ingestion rate</span>
                   <div className="text-sm font-semibold font-mono text-foreground tabular-nums">340 EPS</div>
                   <span className="text-[10px] text-muted-foreground font-mono">Continuous</span>
@@ -189,7 +189,7 @@ export const CapabilitiesSection: React.FC = () => {
               </div>
 
               {/* Interactive Controls Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10 dark:border-white/10 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/70 dark:border-white/10 text-xs">
                 <div className="flex items-center gap-2">
                   <motion.button
                     whileTap={{ scale: 0.97 }}
@@ -198,7 +198,7 @@ export const CapabilitiesSection: React.FC = () => {
                     className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
                       isHostIsolated
                         ? 'bg-red-600 text-white'
-                        : 'border border-white/10 dark:border-white/10 bg-white/[0.04] dark:bg-white/[0.03] hover:bg-white/[0.08] text-foreground'
+                        : 'border border-border/80 dark:border-white/10 bg-surface-elevated/80 dark:bg-white/[0.03] hover:bg-surface-elevated dark:hover:bg-white/[0.08] text-foreground'
                     }`}
                   >
                     {isHostIsolated ? 'Reconnect host' : 'Simulate quarantine'}
@@ -210,7 +210,7 @@ export const CapabilitiesSection: React.FC = () => {
                       setIsKeyRotated(true);
                       setTimeout(() => setIsKeyRotated(false), 2000);
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 dark:border-white/10 bg-white/[0.04] dark:bg-white/[0.03] hover:bg-white/[0.08] text-foreground font-medium"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border/80 dark:border-white/10 bg-surface-elevated/80 dark:bg-white/[0.03] hover:bg-surface-elevated dark:hover:bg-white/[0.08] text-foreground font-medium"
                   >
                     <Key className="h-3 w-3 text-muted-foreground" />
                     <span>{isKeyRotated ? 'Key rotated' : 'Rotate credential'}</span>
@@ -220,26 +220,34 @@ export const CapabilitiesSection: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* PILLAR 2: Event Ingestion & Normalization */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <motion.div
+          style={{
+            rotateX: pillar2RotateX,
+            y: pillar2Y,
+            scale: pillar2Scale,
+            transformStyle: 'preserve-3d',
+          }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center will-change-transform"
+        >
           <div className="lg:col-span-7 order-2 lg:order-1">
-            <div className="rounded-2xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md p-5 shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/15">
-              <div className="flex items-center justify-between pb-3 border-b border-white/10 dark:border-white/10">
+            <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md p-5 shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-border/60 before:to-transparent dark:before:via-white/15">
+              <div className="flex items-center justify-between pb-3 border-b border-border/70 dark:border-white/10">
                 <div className="flex items-center gap-2">
                   <FileCode className="h-4 w-4 text-primary" />
                   <span className="text-xs font-semibold font-mono text-foreground">
                     Telemetry normalization pipeline
                   </span>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.04] dark:bg-white/[0.04] backdrop-blur-sm text-muted-foreground border border-white/10 dark:border-white/10">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-elevated/80 dark:bg-white/[0.04] backdrop-blur-sm text-muted-foreground border border-border/70 dark:border-white/10">
                   XML → ECS JSON
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-3.5">
-                <div className="p-3 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md font-mono text-[11px] space-y-1.5">
+                <div className="p-3 rounded-xl border border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.02] backdrop-blur-md font-mono text-[11px] space-y-1.5">
                   <div className="text-[10px] font-medium text-muted-foreground">
                     Raw Windows event (ID 4688)
                   </div>
@@ -261,7 +269,7 @@ export const CapabilitiesSection: React.FC = () => {
                   </pre>
                 </div>
 
-                <div className="p-3 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md font-mono text-[11px] space-y-1.5">
+                <div className="p-3 rounded-xl border border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.02] backdrop-blur-md font-mono text-[11px] space-y-1.5">
                   <div className="text-[10px] font-medium text-primary">
                     Normalized SentinelX ECS document
                   </div>
@@ -282,7 +290,7 @@ export const CapabilitiesSection: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-3.5 pt-2.5 border-t border-white/10 dark:border-white/10 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+              <div className="mt-3.5 pt-2.5 border-t border-border/70 dark:border-white/10 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
                 <span>Throughput: &gt;5,000 EPS</span>
                 <span className="text-emerald-600 dark:text-emerald-400 font-medium">Compound index deduplication</span>
               </div>
@@ -315,10 +323,18 @@ export const CapabilitiesSection: React.FC = () => {
               </li>
             </ul>
           </div>
-        </div>
+        </motion.div>
 
         {/* PILLAR 3: Threat Detection */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <motion.div
+          style={{
+            rotateX: pillar3RotateX,
+            y: pillar3Y,
+            scale: pillar3Scale,
+            transformStyle: 'preserve-3d',
+          }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center will-change-transform"
+        >
           <div className="lg:col-span-5 space-y-3">
             <span className="text-xs font-mono font-medium text-primary">
               Threat detection
@@ -347,8 +363,8 @@ export const CapabilitiesSection: React.FC = () => {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md p-5 shadow-2xl space-y-3.5 relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/15">
-              <div className="flex items-center justify-between pb-3 border-b border-white/10 dark:border-white/10">
+            <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md p-5 shadow-2xl space-y-3.5 relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-border/60 before:to-transparent dark:before:via-white/15">
+              <div className="flex items-center justify-between pb-3 border-b border-border/70 dark:border-white/10">
                 <div className="flex items-center gap-2">
                   <ShieldAlert className="h-4 w-4 text-red-500" />
                   <span className="text-xs font-semibold font-mono text-foreground">
@@ -361,17 +377,17 @@ export const CapabilitiesSection: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-xs font-mono">
-                <div className="p-3 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md">
+                <div className="p-3 rounded-xl border border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.02] backdrop-blur-md">
                   <span className="text-[10px] text-muted-foreground block">MITRE tactic</span>
                   <span className="text-foreground font-medium">Credential Access (TA0006)</span>
                 </div>
-                <div className="p-3 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md">
+                <div className="p-3 rounded-xl border border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.02] backdrop-blur-md">
                   <span className="text-[10px] text-muted-foreground block">Technique ID</span>
                   <span className="text-primary font-medium">T1003.001 (OS Credential Dumping)</span>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md font-mono text-xs space-y-1.5">
+              <div className="p-3.5 rounded-xl border border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.02] backdrop-blur-md font-mono text-xs space-y-1.5">
                 <div className="text-[10px] text-muted-foreground">
                   Detection logic &amp; conditions
                 </div>
@@ -386,13 +402,21 @@ export const CapabilitiesSection: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* PILLAR 4: Alert Management */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <motion.div
+          style={{
+            rotateX: pillar4RotateX,
+            y: pillar4Y,
+            scale: pillar4Scale,
+            transformStyle: 'preserve-3d',
+          }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center will-change-transform"
+        >
           <div className="lg:col-span-7 order-2 lg:order-1">
-            <div className="rounded-2xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md p-5 shadow-2xl space-y-3.5 relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/15">
-              <div className="flex items-center justify-between pb-3 border-b border-white/10 dark:border-white/10">
+            <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md p-5 shadow-2xl space-y-3.5 relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-border/60 before:to-transparent dark:before:via-white/15">
+              <div className="flex items-center justify-between pb-3 border-b border-border/70 dark:border-white/10">
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-primary" />
                   <span className="text-xs font-semibold font-mono text-foreground">
@@ -414,7 +438,7 @@ export const CapabilitiesSection: React.FC = () => {
                       className={`relative p-2 rounded-lg text-center font-mono text-xs transition-colors border select-none ${
                         isSelected
                           ? 'text-primary-foreground font-semibold border-primary'
-                          : 'border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.03] backdrop-blur-md hover:bg-white/[0.06] text-muted-foreground'
+                          : 'border-border/80 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.03] backdrop-blur-md hover:bg-surface-elevated dark:hover:bg-white/[0.06] text-muted-foreground'
                       }`}
                     >
                       {isSelected && (
@@ -431,7 +455,7 @@ export const CapabilitiesSection: React.FC = () => {
                 })}
               </div>
 
-              <div className="p-3.5 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md space-y-1.5 min-h-[76px]">
+              <div className="p-3.5 rounded-xl border border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.02] backdrop-blur-md space-y-1.5 min-h-[76px]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono font-semibold text-foreground">
                     State: {triageState}
@@ -490,10 +514,18 @@ export const CapabilitiesSection: React.FC = () => {
               </li>
             </ul>
           </div>
-        </div>
+        </motion.div>
 
         {/* PILLAR 5: Incident Investigation */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <motion.div
+          style={{
+            rotateX: pillar5RotateX,
+            y: pillar5Y,
+            scale: pillar5Scale,
+            transformStyle: 'preserve-3d',
+          }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center will-change-transform"
+        >
           <div className="lg:col-span-5 space-y-3">
             <span className="text-xs font-mono font-medium text-primary">
               Incident investigation
@@ -522,8 +554,8 @@ export const CapabilitiesSection: React.FC = () => {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md p-5 shadow-2xl space-y-3.5 relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/15">
-              <div className="flex items-center justify-between pb-3 border-b border-white/10 dark:border-white/10">
+            <div className="rounded-2xl border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md p-5 shadow-2xl space-y-3.5 relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-border/60 before:to-transparent dark:before:via-white/15">
+              <div className="flex items-center justify-between pb-3 border-b border-border/70 dark:border-white/10">
                 <div className="flex items-center gap-2">
                   <FolderGit2 className="h-4 w-4 text-muted-foreground" />
                   <span className="text-xs font-semibold font-mono text-foreground">
@@ -536,7 +568,7 @@ export const CapabilitiesSection: React.FC = () => {
               </div>
 
               {/* Forensic Timeline */}
-              <div className="space-y-3 relative pl-4 border-l-2 border-white/15 dark:border-white/15 my-2">
+              <div className="space-y-3 relative pl-4 border-l-2 border-border/80 dark:border-white/15 my-2">
                 <div className="relative">
                   <span className="absolute -left-[21px] top-1 h-2 w-2 rounded-full bg-red-500" />
                   <span className="text-[10px] font-mono text-muted-foreground">03:28:12 — Alert associated</span>
@@ -558,16 +590,22 @@ export const CapabilitiesSection: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-white/10 dark:border-white/10 text-[11px] font-mono text-muted-foreground">
+              <div className="flex items-center justify-between pt-2 border-t border-border/70 dark:border-white/10 text-[11px] font-mono text-muted-foreground">
                 <span>Containment: Contained</span>
                 <span className="text-primary font-medium">3 linked alerts correlated</span>
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* PILLAR 6: MITRE Matrix Alignment */}
-        <div className="space-y-5 max-w-4xl">
+        <motion.div
+          style={{
+            y: pillar6Y,
+            scale: pillar6Scale,
+          }}
+          className="space-y-5 max-w-4xl will-change-transform"
+        >
           <div className="space-y-2">
             <span className="text-xs font-mono font-medium text-primary">
               Threat intelligence
@@ -592,7 +630,7 @@ export const CapabilitiesSection: React.FC = () => {
                   className={`relative px-3 py-1 rounded-md text-xs font-mono capitalize transition-colors select-none ${
                     isSelected
                       ? 'text-primary-foreground font-semibold'
-                      : 'border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.03] backdrop-blur-md hover:bg-white/[0.06] text-muted-foreground'
+                      : 'border border-border/80 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.03] backdrop-blur-md hover:bg-surface-elevated dark:hover:bg-white/[0.06] text-muted-foreground'
                   }`}
                 >
                   {isSelected && (
@@ -619,7 +657,7 @@ export const CapabilitiesSection: React.FC = () => {
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                   key={tech.id}
-                  className="p-3.5 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md hover:border-primary/50 hover:bg-white/[0.06] dark:hover:bg-white/[0.05] transition-all shadow-lg space-y-1.5 relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/15 before:to-transparent dark:before:via-white/10"
+                  className="p-3.5 rounded-xl border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md hover:border-primary/50 hover:bg-surface-elevated/90 dark:hover:bg-white/[0.05] transition-all shadow-lg space-y-1.5 relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-border/50 before:to-transparent dark:before:via-white/10"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-semibold text-primary">{tech.id}</span>
@@ -634,7 +672,7 @@ export const CapabilitiesSection: React.FC = () => {
                     </span>
                   </div>
                   <div className="text-xs font-medium text-foreground leading-snug">{tech.name}</div>
-                  <div className="flex items-center justify-between pt-1.5 border-t border-white/10 dark:border-white/10 text-[10px] font-mono text-muted-foreground">
+                  <div className="flex items-center justify-between pt-1.5 border-t border-border/70 dark:border-white/10 text-[10px] font-mono text-muted-foreground">
                     <span>Tactic: {tech.tactic}</span>
                     <span>Rule: {tech.rule}</span>
                   </div>
@@ -642,7 +680,7 @@ export const CapabilitiesSection: React.FC = () => {
               ))}
             </AnimatePresence>
           </motion.div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

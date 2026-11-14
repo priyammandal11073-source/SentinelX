@@ -82,47 +82,56 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
 }) => {
   return (
-    <aside
+    <motion.aside
+      initial={false}
+      animate={{ width: collapsed ? 64 : 256 }}
+      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
       className={cn(
-        'relative flex flex-col glass-sidebar shadow-glass-prominent transition-[width] duration-standard ease-enter select-none z-20 will-change-[width]',
-        collapsed ? 'w-16' : 'w-64'
+        'relative hidden md:flex flex-col select-none z-20 shrink-0 overflow-hidden',
+        'bg-[#F7F6F2]/80 dark:bg-[#08090D]/80 backdrop-blur-2xl',
+        'border-r border-[#E4E2DC] dark:border-[#292E3A]',
+        'shadow-[1px_0_20px_rgba(0,0,0,0.03)] dark:shadow-[1px_0_28px_rgba(0,0,0,0.5)]',
+        'transition-colors duration-200'
       )}
       aria-label="Primary Navigation"
     >
       {/* Brand Header */}
       <div
         className={cn(
-          'flex h-14 items-center border-b border-border bg-transparent px-3.5',
+          'flex h-14 items-center border-b border-[#E4E2DC] dark:border-[#292E3A] px-3.5 shrink-0',
           collapsed ? 'justify-center px-2' : 'justify-between'
         )}
       >
         {collapsed ? (
-          <button
+          <motion.button
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
             onClick={onToggleCollapse}
             className={cn(
-              'group flex h-8 w-8 items-center justify-center rounded-lg select-none',
-              'text-muted-foreground hover:text-foreground hover:bg-surface-elevated',
-              'border border-border transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+              'group flex h-8 w-8 items-center justify-center rounded-md select-none cursor-pointer',
+              'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
+              'hover:bg-white dark:hover:bg-[#171B25]',
+              'border border-[#E4E2DC] dark:border-[#292E3A]',
+              'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'
             )}
             title="Expand sidebar (Ctrl+B)"
             aria-label="Expand sidebar"
           >
             <PanelLeft className="h-4 w-4 text-primary" />
-          </button>
+          </motion.button>
         ) : (
           <>
             <div className="flex items-center gap-2.5 overflow-hidden">
               {/* Flat Forensic Shield Emblem */}
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 shadow-xs">
                 <Shield className="h-4 w-4" />
               </div>
               <div className="flex flex-col truncate">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-semibold tracking-tight text-foreground">
+                  <span className="text-sm font-semibold tracking-tight text-[#20232B] dark:text-[#F4F5F8]">
                     Sentinel<span className="text-primary font-bold">X</span>
                   </span>
-                  <span className="px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground bg-surface-elevated border border-border rounded-md leading-tight">
+                  <span className="px-1.5 py-0.5 text-[10px] font-mono font-medium text-[#4A5160] dark:text-[#D4DAE8] bg-[#F0EFEA] dark:bg-white/[0.06] border border-[#E4E2DC] dark:border-white/10 rounded-md leading-tight">
                     SOC
                   </span>
                 </div>
@@ -130,19 +139,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
 
             {/* Sidebar collapse button */}
-            <button
+            <motion.button
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               onClick={onToggleCollapse}
               className={cn(
-                'group flex h-7 w-7 shrink-0 items-center justify-center rounded-lg select-none',
-                'text-muted-foreground hover:text-foreground hover:bg-surface-elevated',
-                'border border-transparent hover:border-border transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]',
-                'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+                'group flex h-7 w-7 shrink-0 items-center justify-center rounded-md select-none cursor-pointer',
+                'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
+                'hover:bg-white dark:hover:bg-[#171B25]',
+                'border border-transparent hover:border-[#E4E2DC] dark:hover:border-[#292E3A]',
+                'transition-[background-color,border-color,color] duration-150 focus:outline-none'
               )}
               title="Collapse sidebar (Ctrl+B)"
               aria-label="Collapse sidebar"
             >
               <PanelLeft className="h-4 w-4" />
-            </button>
+            </motion.button>
           </>
         )}
       </div>
@@ -152,37 +164,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {NAV_SECTIONS.map((section, sIdx) => (
           <div key={section.title} className="space-y-1">
             {!collapsed && (
-              <div className="px-2.5 pb-1 text-xs font-medium text-muted-foreground select-none">
+              <div className="px-2.5 pb-1 text-xs font-mono font-medium text-[#646C7B] dark:text-[#A6AFBF] select-none uppercase tracking-wider text-[10px]">
                 {section.title}
               </div>
             )}
             {collapsed && sIdx > 0 && (
-              <div className="h-[1px] w-6 mx-auto bg-border my-2" />
+              <div className="h-[1px] w-6 mx-auto bg-[#E4E2DC] dark:bg-[#292E3A] my-2" />
             )}
             {section.items.map((item) => {
               const Icon = item.icon;
               const isActive = activeModule === item.id;
 
               return (
-                <button
+                <motion.button
                   key={item.id}
+                  whileHover={{ x: collapsed ? 0 : 2 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => onSelectModule(item.id)}
                   title={collapsed ? item.label : undefined}
                   className={cn(
-                    'group relative flex w-full h-9 items-center gap-2.5 px-2.5 text-xs text-left select-none rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-                    'transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]',
-                    collapsed ? 'justify-center' : '',
+                    'group relative flex w-full h-9 items-center gap-2.5 px-2.5 text-xs text-left select-none rounded-lg focus:outline-none cursor-pointer',
+                    'transition-colors duration-150',
+                    collapsed ? 'justify-center px-0' : '',
                     isActive
-                      ? 'font-medium text-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-surface-elevated'
+                      ? 'font-semibold text-primary'
+                      : 'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8] hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
                   )}
                 >
                   {/* Clean active surface step with Emil Kowalski spring transition */}
                   {isActive && (
                     <motion.div
                       layoutId="sidebar-active-indicator"
-                      className="absolute inset-0 -z-10 glass-sidebar-active rounded-lg"
-                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                      className="absolute inset-0 -z-10 rounded-lg bg-[#E52D20]/10 dark:bg-[#F04444]/15 border border-[#E52D20]/25 dark:border-[#F04444]/35 shadow-[0_1px_6px_rgba(229,45,32,0.12),inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[0_0_14px_rgba(240,68,68,0.2),inset_0_1px_0_rgba(255,255,255,0.08)]"
+                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                     />
                   )}
 
@@ -191,12 +205,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       'h-4 w-4 shrink-0 transition-colors',
                       isActive
                         ? 'text-primary'
-                        : 'text-muted-foreground group-hover:text-foreground'
+                        : 'text-[#646C7B] dark:text-[#A6AFBF] group-hover:text-[#20232B] dark:group-hover:text-[#F4F5F8]'
                     )}
                   />
 
                   {!collapsed && (
-                    <span className="flex-1 truncate">
+                    <span className="flex-1 truncate font-medium">
                       {item.label}
                     </span>
                   )}
@@ -204,21 +218,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {!collapsed && item.badge && (
                     <span
                       className={cn(
-                        'ml-auto inline-flex items-center justify-center min-w-[18px] h-4.5 px-1.5 text-[11px] font-mono rounded-md border select-none',
+                        'ml-auto inline-flex items-center justify-center min-w-[18px] h-4.5 px-1.5 text-[11px] font-mono font-semibold rounded-md border select-none',
                         item.id === 'alerts'
-                          ? 'bg-severity-medium/15 border-severity-medium/30 text-severity-medium'
-                          : 'bg-severity-critical/15 border-severity-critical/30 text-severity-critical'
+                          ? 'bg-[#F5B83D]/15 border-[#F5B83D]/30 text-[#F5B83D]'
+                          : 'bg-[#FF4545]/15 border-[#FF4545]/30 text-[#FF4545]'
                       )}
                     >
                       {item.badge}
                     </span>
                   )}
-                </button>
+                </motion.button>
               );
             })}
           </div>
         ))}
       </nav>
-    </aside>
+    </motion.aside>
   );
 };

@@ -26,7 +26,15 @@ const app = express();
 // Global middleware
 app.use(
   cors({
-    origin: env.CORS_ORIGIN,
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const allowed = env.CORS_ORIGIN.split(',').map((o) => o.trim());
+      const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+      if (allowed.includes(origin) || (env.NODE_ENV === 'development' && isLocalhost)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS origin ${origin} not allowed`));
+    },
     credentials: true,
   })
 );
