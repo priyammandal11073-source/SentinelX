@@ -14,6 +14,9 @@ import { AlertsPage } from './pages/AlertsPage';
 import { IncidentsPage } from './pages/IncidentsPage';
 import { EndpointsPage } from './pages/EndpointsPage';
 import { ThreatIntelPage } from './pages/ThreatIntelPage';
+import { DetectionRulesPage } from './pages/DetectionRulesPage';
+import { EventsPage } from './pages/EventsPage';
+import { MitreAttackPage } from './pages/MitreAttackPage';
 import { ModulePlaceholder } from './pages/ModulePlaceholder';
 
 export const AppContent: React.FC = () => {
@@ -52,6 +55,15 @@ export const AppContent: React.FC = () => {
               }
               if (activeModule === 'threat-intel') {
                 return <ThreatIntelPage onNavigate={onNavigate} />;
+              }
+              if (activeModule === 'detection-rules') {
+                return <DetectionRulesPage onNavigate={onNavigate} />;
+              }
+              if (activeModule === 'events') {
+                return <EventsPage onNavigate={onNavigate} />;
+              }
+              if (activeModule === 'mitre-attack') {
+                return <MitreAttackPage onNavigate={onNavigate} />;
               }
               return <ModulePlaceholder moduleId={activeModule} />;
             }}

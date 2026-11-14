@@ -1,0 +1,427 @@
+import React, { useState } from 'react';
+import {
+  X,
+  Shield,
+  History,
+  Play,
+  RotateCcw,
+  AlertTriangle,
+  Code2,
+  Trash2,
+  Edit,
+} from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../toast/ToastContext';
+import { restoreRuleVersion, deleteDetectionRule } from '../../services/api';
+import { IDetectionRule, IRuleVersionSnapshot } from '../../types/detection';
+
+interface RuleDetailsDrawerProps {
+  rule: IDetectionRule | null;
+  onClose: () => void;
+  onRuleUpdated: (updatedRule: IDetectionRule) => void;
+  onRuleDeleted: (ruleId: string) => void;
+  onOpenTestModal: (rule: IDetectionRule) => void;
+  onOpenEditModal: (rule: IDetectionRule) => void;
+}
+
+export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
+  rule,
+  onClose,
+  onRuleUpdated,
+  onRuleDeleted,
+  onOpenTestModal,
+  onOpenEditModal,
+}) => {
+  const { authFetch } = useAuth();
+  const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState<'overview' | 'conditions' | 'versions' | 'stats'>('overview');
+  const [isRestoring, setIsRestoring] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  if (!rule) return null;
+
+  const handleRestoreVersion = async (snapshot: IRuleVersionSnapshot) => {
+    if (!window.confirm(`Are you sure you want to restore Version ${snapshot.version}? This will overwrite current rule logic and create a new version.`)) {
+      return;
+    }
+    setIsRestoring(true);
+    try {
+      const restored = await restoreRuleVersion(authFetch, rule._id, snapshot.version);
+      toast.success(
+        `Successfully restored rule to version ${snapshot.version}. Now running as v${restored.version}.`,
+        'Rule Version Restored'
+      );
+      onRuleUpdated(restored);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to restore rule version', 'Restore Failed');
+    } finally {
+      setIsRestoring(false);
+    }
+  };
+
+  const handleDeleteRule = async () => {
+    if (!window.confirm(`Are you sure you want to delete rule "${rule.name}" (${rule.rule_id})? This action cannot be undone.`)) {
+      return;
+    }
+    setIsDeleting(true);
+    try {
+      await deleteDetectionRule(authFetch, rule._id);
+      toast.success(
+        `Detection rule ${rule.rule_id} has been permanently deleted.`,
+        'Rule Deleted'
+      );
+      onRuleDeleted(rule._id);
+      onClose();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to delete detection rule', 'Delete Failed');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const getSeverityColor = (sev: string) => {
+    switch (sev) {
+      case 'CRITICAL':
+        return 'bg-red-500/15 text-red-500 dark:text-red-400 border-red-500/30';
+      case 'HIGH':
+        return 'bg-orange-500/15 text-orange-500 dark:text-orange-400 border-orange-500/30';
+      case 'MEDIUM':
+        return 'bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-yellow-500/30';
+      case 'LOW':
+        return 'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-500/30';
+      default:
+        return 'bg-slate-500/15 text-slate-500 dark:text-slate-400 border-slate-500/30';
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'ENABLED':
+        return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
+      case 'TESTING':
+        return 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30';
+      default:
+        return 'bg-muted text-muted-foreground border-border';
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm flex justify-end animate-fadeIn">
+      <div className="w-full max-w-2xl bg-card border-l border-border h-full flex flex-col shadow-2xl text-foreground">
+        {/* Drawer Header */}
+        <div className="p-6 border-b border-border bg-muted/40 flex items-start justify-between">
+          <div>
+            <div className="flex items-center space-x-2 mb-2">
+              <span className="font-mono text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground font-medium border border-border">
+                {rule.rule_id}
+              </span>
+              <span className={`text-xs px-2 py-0.5 rounded border font-semibold ${getSeverityColor(rule.severity)}`}>
+                {rule.severity}
+              </span>
+              <span className={`text-xs px-2 py-0.5 rounded border font-semibold ${getStatusColor(rule.status)}`}>
+                {rule.status}
+              </span>
+              <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-medium">
+                v{rule.version || 1}
+              </span>
+            </div>
+            <h2 className="text-lg font-bold text-foreground tracking-tight">{rule.name}</h2>
+            <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{rule.description || 'No description provided.'}</p>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Quick Action Toolbar */}
+        <div className="px-6 py-3 border-b border-border bg-muted/20 flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => onOpenTestModal(rule)}
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition"
+            >
+              <Play className="w-3.5 h-3.5" />
+              <span>Dry-Run Test</span>
+            </button>
+            <button
+              onClick={() => onOpenEditModal(rule)}
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition"
+            >
+              <Edit className="w-3.5 h-3.5" />
+              <span>Edit Rule</span>
+            </button>
+          </div>
+          <button
+            onClick={handleDeleteRule}
+            disabled={isDeleting}
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 text-xs font-semibold transition disabled:opacity-50"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Delete</span>
+          </button>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="flex border-b border-border bg-muted/20 px-6">
+          <button
+            onClick={() => setActiveTab('overview')}
+            className={`py-3 px-4 text-xs font-medium border-b-2 transition ${
+              activeTab === 'overview'
+                ? 'border-primary text-primary font-semibold'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Overview
+          </button>
+          <button
+            onClick={() => setActiveTab('conditions')}
+            className={`py-3 px-4 text-xs font-medium border-b-2 transition ${
+              activeTab === 'conditions'
+                ? 'border-primary text-primary font-semibold'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Detection Logic
+          </button>
+          <button
+            onClick={() => setActiveTab('versions')}
+            className={`py-3 px-4 text-xs font-medium border-b-2 transition ${
+              activeTab === 'versions'
+                ? 'border-primary text-primary font-semibold'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Version History ({rule.version_history?.length || 0})
+          </button>
+          <button
+            onClick={() => setActiveTab('stats')}
+            className={`py-3 px-4 text-xs font-medium border-b-2 transition ${
+              activeTab === 'stats'
+                ? 'border-primary text-primary font-semibold'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Execution Stats
+          </button>
+        </div>
+
+        {/* Content Body */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          {activeTab === 'overview' && (
+            <div className="space-y-6">
+              {/* Properties Grid */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-card border border-border shadow-sm">
+                  <span className="text-xs text-muted-foreground block mb-1">Rule Type</span>
+                  <span className="text-sm font-semibold text-foreground font-mono">
+                    {rule.rule_type}
+                  </span>
+                </div>
+                <div className="p-4 rounded-xl bg-card border border-border shadow-sm">
+                  <span className="text-xs text-muted-foreground block mb-1">Detection Confidence</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="flex-1 bg-muted rounded-full h-2 overflow-hidden">
+                      <div
+                        className="bg-primary h-full rounded-full"
+                        style={{ width: `${rule.confidence || 80}%` }}
+                      />
+                    </div>
+                    <span className="text-sm font-semibold text-primary font-mono">
+                      {rule.confidence || 80}%
+                    </span>
+                  </div>
+                </div>
+                <div className="p-4 rounded-xl bg-card border border-border shadow-sm">
+                  <span className="text-xs text-muted-foreground block mb-1">Suppression Window</span>
+                  <span className="text-sm font-semibold text-foreground">
+                    {rule.suppression_window_sec || 300} seconds
+                  </span>
+                </div>
+                <div className="p-4 rounded-xl bg-card border border-border shadow-sm">
+                  <span className="text-xs text-muted-foreground block mb-1">Author</span>
+                  <span className="text-sm font-semibold text-foreground">{rule.author || 'System'}</span>
+                </div>
+              </div>
+
+              {/* MITRE ATT&CK Mappings */}
+              <div>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center space-x-1.5">
+                  <Shield className="w-4 h-4 text-primary" />
+                  <span>MITRE ATT&CK Alignment</span>
+                </h3>
+                {rule.mitre_techniques && rule.mitre_techniques.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-2">
+                    {rule.mitre_techniques.map((tech, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3 rounded-lg bg-card border border-border flex items-center justify-between shadow-sm"
+                      >
+                        <div className="flex items-center space-x-2">
+                          <span className="px-2 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-mono text-xs font-semibold">
+                            {tech.technique_id}
+                          </span>
+                          <span className="text-sm font-medium text-foreground">
+                            {tech.technique_name}
+                          </span>
+                        </div>
+                        <span className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                          {tech.tactic}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground italic">No MITRE techniques mapped.</p>
+                )}
+              </div>
+
+              {/* Timestamps */}
+              <div className="border-t border-border pt-4 flex items-center justify-between text-xs text-muted-foreground">
+                <span>Created: {new Date(rule.created_at).toLocaleString()}</span>
+                <span>Last Updated: {new Date(rule.updated_at).toLocaleString()}</span>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'conditions' && (
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center space-x-1.5">
+                  <Code2 className="w-4 h-4 text-primary" />
+                  <span>Query Conditions (CES Schema)</span>
+                </h3>
+                <div className="p-4 rounded-xl bg-muted/40 border border-border font-mono text-xs text-emerald-600 dark:text-emerald-400 overflow-x-auto max-h-72">
+                  <pre>{JSON.stringify(rule.detection_logic?.query_conditions || {}, null, 2)}</pre>
+                </div>
+              </div>
+
+              {rule.detection_logic?.exceptions && rule.detection_logic.exceptions.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-semibold text-amber-500 uppercase tracking-wider mb-2 flex items-center space-x-1.5">
+                    <AlertTriangle className="w-4 h-4 text-amber-500" />
+                    <span>Rule Exceptions / Exclusions ({rule.detection_logic.exceptions.length})</span>
+                  </h3>
+                  <div className="p-4 rounded-xl bg-muted/40 border border-amber-500/30 font-mono text-xs text-amber-500 overflow-x-auto max-h-48">
+                    <pre>{JSON.stringify(rule.detection_logic.exceptions, null, 2)}</pre>
+                  </div>
+                </div>
+              )}
+
+              {rule.rule_type === 'THRESHOLD_WINDOW' && (
+                <div className="p-4 rounded-xl bg-card border border-border text-xs space-y-2 shadow-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Threshold Count:</span>
+                    <span className="font-semibold text-foreground">{rule.detection_logic?.threshold_count || 5} events</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Time Window:</span>
+                    <span className="font-semibold text-foreground">{rule.detection_logic?.window_seconds || 60} seconds</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Group By Fields:</span>
+                    <span className="font-mono text-primary">
+                      {rule.detection_logic?.group_by_fields?.join(', ') || 'user.name, host.hostname'}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'versions' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-muted-foreground">
+                  Total snapshots recorded: {rule.version_history?.length || 0}
+                </span>
+                <span className="text-xs font-semibold text-primary">
+                  Current: v{rule.version || 1}
+                </span>
+              </div>
+
+              {(!rule.version_history || rule.version_history.length === 0) ? (
+                <div className="text-center py-8 text-muted-foreground text-xs">
+                  <History className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                  No prior version snapshots recorded yet. Snapshots are created automatically when rules are modified.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {[...rule.version_history].reverse().map((snap, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 rounded-xl bg-card border border-border space-y-3 hover:border-primary/50 transition shadow-sm"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <span className="px-2 py-0.5 rounded bg-muted text-primary font-mono text-xs font-bold border border-border">
+                            v{snap.version}
+                          </span>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded border font-semibold ${getSeverityColor(snap.severity)}`}>
+                            {snap.severity}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            by <span className="text-foreground font-medium">{snap.updated_by || 'admin'}</span>
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => handleRestoreVersion(snap)}
+                          disabled={isRestoring}
+                          className="inline-flex items-center space-x-1 px-2.5 py-1 rounded bg-muted hover:bg-primary/20 hover:text-primary text-foreground text-xs font-medium border border-border transition"
+                          title="Restore this version"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          <span>Restore v{snap.version}</span>
+                        </button>
+                      </div>
+
+                      <div className="text-xs text-foreground">
+                        {snap.change_summary || 'No change summary noted.'}
+                      </div>
+
+                      <div className="text-[11px] text-muted-foreground">
+                        {new Date(snap.updated_at).toLocaleString()}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'stats' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-card border border-border shadow-sm">
+                  <span className="text-xs text-muted-foreground block mb-1">Total Trigger Count</span>
+                  <span className="text-2xl font-bold text-foreground font-mono">
+                    {rule.execution_stats?.trigger_count || 0}
+                  </span>
+                </div>
+                <div className="p-4 rounded-xl bg-card border border-border shadow-sm">
+                  <span className="text-xs text-muted-foreground block mb-1">Last Evaluated</span>
+                  <span className="text-xs font-medium text-foreground">
+                    {rule.execution_stats?.last_evaluated_at
+                      ? new Date(rule.execution_stats.last_evaluated_at).toLocaleString()
+                      : 'Not yet recorded'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-card border border-border shadow-sm">
+                <span className="text-xs text-muted-foreground block mb-1">Last Triggered At</span>
+                <span className="text-sm font-semibold text-foreground">
+                  {rule.execution_stats?.last_triggered_at
+                    ? new Date(rule.execution_stats.last_triggered_at).toLocaleString()
+                    : 'Never triggered'}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

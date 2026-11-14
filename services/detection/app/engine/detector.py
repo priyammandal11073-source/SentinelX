@@ -138,6 +138,31 @@ class DetectionEngine:
                             matched = True
                             matched_evidence_events = [event]
 
+                elif rule.rule_type in ("CROSS_ENDPOINT", "MULTI_EVENT"):
+                    # Cross-endpoint correlation across multiple distinct hosts
+                    if SafeEvaluator.evaluate_condition(event, rule.detection_logic.query_conditions):
+                        group_key = self.sliding_windows.build_group_key(
+                            event,
+                            rule.detection_logic.group_by_fields
+                        )
+                        threshold = rule.detection_logic.threshold_count or 2
+                        window_sec = rule.detection_logic.window_seconds or 300
+                        matched, matched_evidence_events = self.sliding_windows.check_cross_endpoint_threshold(
+                            rule_id=rule.rule_id,
+                            group_key=group_key,
+                            event=event,
+                            distinct_endpoint_threshold=threshold,
+                            window_seconds=window_sec
+                        )
+
+                # Check rule exceptions / exclusions
+                if matched and rule.detection_logic.exceptions:
+                    for exc in rule.detection_logic.exceptions:
+                        if SafeEvaluator.evaluate_condition(event, exc):
+                            matched = False
+                            matched_evidence_events = []
+                            break
+
                 if matched and matched_evidence_events:
                     # Construct entity key for suppression
                     entity_key = extract_entity_key(event, rule.detection_logic.group_by_fields)
@@ -333,4 +358,45 @@ class DetectionEngine:
 
         result["processed_count"] = len(events)
         return result
+
+    def test_rule(
+        self,
+        rule: DetectionRuleModel,
+        sample_event: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """
+        Safely evaluates a rule against a sample event document.
+        Does NOT generate production alerts, touch the database, or pollute sliding windows.
+        """
+        is_valid, err = SafeEvaluator.validate_syntax(rule.detection_logic.query_conditions)
+        if not is_valid:
+            return {
+                "matched": False,
+                "rule_id": rule.rule_id,
+                "matched_conditions": [],
+                "excluded_by": None,
+                "error": err,
+                "details": {"syntax_valid": False}
+            }
+
+        matched, matched_conditions, excluded_by = SafeEvaluator.evaluate_with_details(
+            event=sample_event,
+            query_conditions=rule.detection_logic.query_conditions,
+            exceptions=rule.detection_logic.exceptions
+        )
+
+        return {
+            "matched": matched,
+            "rule_id": rule.rule_id,
+            "matched_conditions": matched_conditions,
+            "excluded_by": excluded_by,
+            "details": {
+                "rule_name": rule.name,
+                "severity": rule.severity,
+                "confidence": rule.confidence,
+                "mitre_techniques": [t.model_dump() for t in rule.mitre_techniques],
+                "rule_type": rule.rule_type
+            }
+        }
+
 

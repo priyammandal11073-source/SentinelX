@@ -20,6 +20,16 @@ import {
   CreateIndicatorPayload,
   ImportFeedPayload,
 } from '../types/threatIntel';
+import {
+  IDetectionRule,
+  RuleFilterParams,
+  IStructuredHuntQuery,
+  IThreatHuntQuery,
+  ISecurityEvent,
+  MitreCoverageOverview,
+  IRuleTestRequest,
+  IRuleTestResult,
+} from '../types/detection';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -1093,5 +1103,262 @@ export async function importThreatFeed(
   const body = await res.json();
   return body.data;
 }
+
+// ==================== STAGE 14: DETECTION RULES ====================
+
+export async function getDetectionRules(
+  authFetch: Fetcher,
+  params: RuleFilterParams = {}
+): Promise<{
+  rules: IDetectionRule[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}> {
+  try {
+    const query = new URLSearchParams();
+    if (params.search) query.set('search', params.search);
+    if (params.severity) query.set('severity', params.severity);
+    if (params.status) query.set('status', params.status);
+    if (params.rule_type) query.set('rule_type', params.rule_type);
+    if (params.tactic) query.set('tactic', params.tactic);
+    if (params.page) query.set('page', params.page.toString());
+    if (params.limit) query.set('limit', params.limit.toString());
+
+    const res = await authFetch(`${API_BASE}/api/v1/rules?${query.toString()}`);
+    if (res.ok) {
+      const body = await res.json();
+      return {
+        rules: body.data || [],
+        total: body.pagination?.total || 0,
+        page: body.pagination?.page || 1,
+        limit: body.pagination?.limit || 20,
+        total_pages: body.pagination?.total_pages || 1,
+      };
+    }
+  } catch (_e) {
+    // Fallback to empty if offline
+  }
+  return { rules: [], total: 0, page: 1, limit: 20, total_pages: 1 };
+}
+
+export async function getDetectionRuleById(
+  authFetch: Fetcher,
+  id: string
+): Promise<IDetectionRule> {
+  const res = await authFetch(`${API_BASE}/api/v1/rules/${id}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch detection rule');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function createDetectionRule(
+  authFetch: Fetcher,
+  payload: Partial<IDetectionRule>
+): Promise<IDetectionRule> {
+  const res = await authFetch(`${API_BASE}/api/v1/rules`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to create detection rule');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updateDetectionRule(
+  authFetch: Fetcher,
+  id: string,
+  payload: Partial<IDetectionRule> & { change_summary?: string }
+): Promise<IDetectionRule> {
+  const res = await authFetch(`${API_BASE}/api/v1/rules/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update detection rule');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function restoreRuleVersion(
+  authFetch: Fetcher,
+  id: string,
+  version: number
+): Promise<IDetectionRule> {
+  const res = await authFetch(`${API_BASE}/api/v1/rules/${id}/restore-version`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ version }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to restore rule version');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function deleteDetectionRule(
+  authFetch: Fetcher,
+  id: string
+): Promise<{ message: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/rules/${id}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to delete detection rule');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function testDetectionRule(
+  authFetch: Fetcher,
+  payload: IRuleTestRequest
+): Promise<IRuleTestResult> {
+  const res = await authFetch(`${API_BASE}/api/v1/rules/test`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to test detection rule');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+// ==================== STAGE 14: THREAT HUNTING ====================
+
+export async function executeThreatHunt(
+  authFetch: Fetcher,
+  query: IStructuredHuntQuery,
+  pagination: { page?: number; limit?: number; sort_by?: string; sort_order?: 'asc' | 'desc' } = {}
+): Promise<{
+  events: ISecurityEvent[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}> {
+  const res = await authFetch(`${API_BASE}/api/v1/hunting/execute`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      query,
+      page: pagination.page || 1,
+      limit: pagination.limit || 50,
+      sort_by: pagination.sort_by || '@timestamp',
+      sort_order: pagination.sort_order || 'desc',
+    }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to execute threat hunt');
+  }
+  const body = await res.json();
+  return {
+    events: body.data || [],
+    total: body.pagination?.total || 0,
+    page: body.pagination?.page || 1,
+    limit: body.pagination?.limit || 50,
+    total_pages: body.pagination?.total_pages || 1,
+  };
+}
+
+export async function getSavedHuntQueries(
+  authFetch: Fetcher,
+  tags?: string[]
+): Promise<IThreatHuntQuery[]> {
+  try {
+    const url = tags && tags.length > 0
+      ? `${API_BASE}/api/v1/hunting/saved?tags=${encodeURIComponent(tags.join(','))}`
+      : `${API_BASE}/api/v1/hunting/saved`;
+    const res = await authFetch(url);
+    if (res.ok) {
+      const body = await res.json();
+      return body.data || [];
+    }
+  } catch (_e) {
+    // Fallback
+  }
+  return [];
+}
+
+export async function createSavedHuntQuery(
+  authFetch: Fetcher,
+  payload: { name: string; description?: string; query: IStructuredHuntQuery; is_shared?: boolean; tags?: string[] }
+): Promise<IThreatHuntQuery> {
+  const res = await authFetch(`${API_BASE}/api/v1/hunting/saved`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to save hunt query');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updateSavedHuntQuery(
+  authFetch: Fetcher,
+  id: string,
+  payload: Partial<{ name: string; description?: string; query: IStructuredHuntQuery; is_shared?: boolean; tags?: string[] }>
+): Promise<IThreatHuntQuery> {
+  const res = await authFetch(`${API_BASE}/api/v1/hunting/saved/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update hunt query');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function deleteSavedHuntQuery(
+  authFetch: Fetcher,
+  id: string
+): Promise<{ message: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/hunting/saved/${id}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to delete hunt query');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+// ==================== STAGE 14: MITRE ATT&CK ====================
+
+export async function getMitreOverview(authFetch: Fetcher): Promise<MitreCoverageOverview> {
+  const res = await authFetch(`${API_BASE}/api/v1/mitre/overview`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch MITRE ATT&CK overview');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
 
 

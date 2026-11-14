@@ -1,6 +1,28 @@
 import re
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 from app.core.logging import logger
+
+MAX_REGEX_LEN = 250
+REDOS_PATTERNS = [
+    re.compile(r"\([^\)]*[\+\*]\)[\+\*]"),      # Nested quantifiers like (a+)+ or (x*)*
+    re.compile(r"\([^\)]*\{[0-9]+,\}\)[\+\*]"), # Nested like (a{2,})+
+]
+
+VALID_OPERATORS = {
+    "eq", "equal", "==",
+    "neq", "ne", "!=",
+    "contains", "icontains",
+    "startswith", "istartswith",
+    "endswith", "iendswith",
+    "in", "$in",
+    "not_in", "nin", "$nin",
+    "gt", ">",
+    "gte", ">=",
+    "lt", "<",
+    "lte", "<=",
+    "regex", "regex_match", "$regex",
+    "exists", "$exists",
+}
 
 
 def get_nested_field(data: Dict[str, Any], path: str) -> Any:
@@ -28,7 +50,8 @@ def get_nested_field(data: Dict[str, Any], path: str) -> Any:
 class SafeEvaluator:
     """
     Zero-eval, zero-exec declarative condition evaluator.
-    Processes both condition dictionaries and MongoDB-style operators.
+    Processes compound boolean groups ('and', 'or', 'not'), structured conditions,
+    and MongoDB-style operators with strict type checking and ReDoS protection.
     """
 
     @staticmethod
@@ -43,22 +66,35 @@ class SafeEvaluator:
         if not isinstance(condition, dict):
             return False
 
-        # 1. Compound boolean operators: 'and', 'or', 'not'
+        # 1. Compound boolean operators: 'and', 'or', 'not', '$not'
         if "and" in condition:
             sub = condition["and"]
             if not isinstance(sub, list):
                 return False
-            return all(SafeEvaluator.evaluate_condition(event, c) for c in sub)
+            if not all(SafeEvaluator.evaluate_condition(event, c) for c in sub):
+                return False
 
         if "or" in condition:
             sub = condition["or"]
             if not isinstance(sub, list):
                 return False
-            return any(SafeEvaluator.evaluate_condition(event, c) for c in sub)
+            if not any(SafeEvaluator.evaluate_condition(event, c) for c in sub):
+                return False
 
         if "not" in condition:
             sub = condition["not"]
-            return not SafeEvaluator.evaluate_condition(event, sub)
+            if SafeEvaluator.evaluate_condition(event, sub):
+                return False
+
+        if "$not" in condition:
+            sub = condition["$not"]
+            if SafeEvaluator.evaluate_condition(event, sub):
+                return False
+
+        # If it only had compound boolean keys, return True
+        boolean_keys = {"and", "or", "not", "$not"}
+        if all(k in boolean_keys for k in condition.keys()):
+            return True
 
         # 2. Structured single condition: {"field": "...", "operator": "...", "value": ...}
         if "field" in condition and "operator" in condition:
@@ -162,6 +198,15 @@ class SafeEvaluator:
                 if actual is None or expected is None:
                     return False
                 pattern = str(expected)
+                # Enforce pattern length bound
+                if len(pattern) > MAX_REGEX_LEN:
+                    logger.warning("Regex pattern exceeds maximum length (%d > %d)", len(pattern), MAX_REGEX_LEN)
+                    return False
+                # Reject ReDoS catastrophic patterns
+                for redos in REDOS_PATTERNS:
+                    if redos.search(pattern):
+                        logger.warning("Potential ReDoS pattern rejected: %s", pattern)
+                        return False
                 # Compile with safe flags (case-insensitive by default)
                 regex = re.compile(pattern, re.IGNORECASE)
                 return bool(regex.search(str(actual)))
@@ -180,10 +225,10 @@ class SafeEvaluator:
             return False
 
     @staticmethod
-    def validate_syntax(conditions: Any) -> tuple[bool, Optional[str]]:
+    def validate_syntax(conditions: Any) -> Tuple[bool, Optional[str]]:
         """
         Validates condition structure without executing anything.
-        Guarantees no code injection or malformed definitions.
+        Guarantees no code injection, bounded regex complexity, and supported operators.
         """
         if conditions is None:
             return True, None
@@ -191,15 +236,31 @@ class SafeEvaluator:
         if not isinstance(conditions, (dict, list)):
             return False, "Conditions must be a dictionary or list."
 
-        # Recursively check keys and string values for dangerous patterns
+        forbidden_keywords = (
+            "eval", "exec", "__import__", "globals", "locals",
+            "os.", "sys.", "subprocess", "compile", "open(",
+            "importlib", "__builtins__", "system("
+        )
+
         def _check_node(node: Any) -> Optional[str]:
-            forbidden_keywords = ("eval", "exec", "__import__", "globals", "locals", "os.", "sys.", "subprocess", "compile")
             if isinstance(node, str):
                 lower_str = node.lower()
                 for bad in forbidden_keywords:
                     if bad in lower_str:
                         return f"Forbidden keyword detected in rule expression: {bad}"
             elif isinstance(node, dict):
+                # If structured condition
+                if "field" in node and "operator" in node:
+                    op = str(node["operator"]).lower()
+                    if op not in VALID_OPERATORS:
+                        return f"Unsupported operator '{op}'"
+                    val = node.get("value")
+                    if op in ("regex", "regex_match", "$regex") and isinstance(val, str):
+                        if len(val) > MAX_REGEX_LEN:
+                            return f"Regex pattern exceeds length bound ({len(val)} > {MAX_REGEX_LEN})"
+                        for redos in REDOS_PATTERNS:
+                            if redos.search(val):
+                                return f"Potentially catastrophic ReDoS regex pattern: {val}"
                 for k, v in node.items():
                     k_lower = str(k).lower()
                     for bad in forbidden_keywords:
@@ -220,3 +281,72 @@ class SafeEvaluator:
             return False, err
         return True, None
 
+    @staticmethod
+    def evaluate_with_details(
+        event: Dict[str, Any],
+        query_conditions: Union[Dict[str, Any], List[Any]],
+        exceptions: Optional[List[Dict[str, Any]]] = None
+    ) -> Tuple[bool, List[str], Optional[str]]:
+        """
+        Evaluates conditions against a test event, extracting human-readable match traces
+        and checking exceptions. Used for safe testing without mutating production state.
+        """
+        matched_traces: List[str] = []
+
+        def _collect_traces(cond: Any) -> bool:
+            if isinstance(cond, dict):
+                if "field" in cond and "operator" in cond:
+                    f = cond["field"]
+                    op = cond["operator"]
+                    v = cond.get("value")
+                    act = get_nested_field(event, f)
+                    res = SafeEvaluator._match_operator(act, str(op).lower(), v)
+                    if res:
+                        matched_traces.append(f"{f} {op} {repr(v)} (actual: {repr(act)})")
+                    return res
+                if "and" in cond:
+                    return all(_collect_traces(c) for c in cond["and"])
+                if "or" in cond:
+                    res = any(_collect_traces(c) for c in cond["or"])
+                    return res
+                if "not" in cond:
+                    return not SafeEvaluator.evaluate_condition(event, cond["not"])
+
+                # Direct map
+                all_match = True
+                for f, val in cond.items():
+                    if f.startswith("$"):
+                        continue
+                    act = get_nested_field(event, f)
+                    if isinstance(val, dict):
+                        for sub_op, sub_val in val.items():
+                            op_clean = sub_op.lstrip("$").lower()
+                            m = SafeEvaluator._match_operator(act, op_clean, sub_val)
+                            if m:
+                                matched_traces.append(f"{f} {op_clean} {repr(sub_val)} (actual: {repr(act)})")
+                            else:
+                                all_match = False
+                    else:
+                        m = SafeEvaluator._match_operator(act, "eq", val)
+                        if m:
+                            matched_traces.append(f"{f} == {repr(val)} (actual: {repr(act)})")
+                        else:
+                            all_match = False
+                return all_match
+            elif isinstance(cond, list):
+                return all(_collect_traces(c) for c in cond)
+            return False
+
+        main_match = _collect_traces(query_conditions) if query_conditions else True
+
+        if not main_match:
+            return False, [], None
+
+        # Check exceptions / exclusions
+        if exceptions:
+            for exc in exceptions:
+                if SafeEvaluator.evaluate_condition(event, exc):
+                    exc_str = str(exc)
+                    return False, matched_traces, f"Excluded by rule exception: {exc_str}"
+
+        return True, matched_traces, None
