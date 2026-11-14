@@ -30,6 +30,17 @@ import {
   IRuleTestRequest,
   IRuleTestResult,
 } from '../types/detection';
+import {
+  IForensicTimelineEntry,
+  TimelineFilterParams,
+  IInvestigationEvidence,
+  CreateEvidencePayload,
+  IInvestigationFinding,
+  CreateFindingPayload,
+  IProcessTreeResponse,
+  IRelationshipGraph,
+  IForensicReport,
+} from '../types/forensics';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -1359,6 +1370,216 @@ export async function getMitreOverview(authFetch: Fetcher): Promise<MitreCoverag
   const body = await res.json();
   return body.data;
 }
+
+// ==================== STAGE 15: ADVANCED INVESTIGATION & FORENSICS ====================
+
+export async function getUnifiedTimeline(
+  authFetch: Fetcher,
+  incidentId: string,
+  params: TimelineFilterParams = {}
+): Promise<{
+  entries: IForensicTimelineEntry[];
+  pagination: { total: number; page: number; limit: number; total_pages: number };
+}> {
+  const query = new URLSearchParams();
+  if (params.page) query.set('page', String(params.page));
+  if (params.limit) query.set('limit', String(params.limit));
+  if (params.sort) query.set('sort', params.sort);
+  if (params.entry_type) query.set('entry_type', params.entry_type);
+  if (params.severity) query.set('severity', params.severity);
+  if (params.search) query.set('search', params.search);
+  if (params.start_time) query.set('start_time', params.start_time);
+  if (params.end_time) query.set('end_time', params.end_time);
+  if (params.endpoint) query.set('endpoint', params.endpoint);
+  if (params.user) query.set('user', params.user);
+
+  const qs = query.toString();
+  const url = `${API_BASE}/api/v1/incidents/${incidentId}/forensics/timeline${qs ? `?${qs}` : ''}`;
+  const res = await authFetch(url);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch unified investigation timeline');
+  }
+  const body = await res.json();
+  return {
+    entries: body.data || [],
+    pagination: body.pagination || { total: 0, page: 1, limit: 50, total_pages: 1 },
+  };
+}
+
+export async function getIncidentEvidence(
+  authFetch: Fetcher,
+  incidentId: string
+): Promise<IInvestigationEvidence[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/evidence`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch incident evidence');
+  }
+  const body = await res.json();
+  return body.data || [];
+}
+
+export async function createIncidentEvidence(
+  authFetch: Fetcher,
+  incidentId: string,
+  payload: CreateEvidencePayload
+): Promise<IInvestigationEvidence> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/evidence`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to preserve evidence');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function verifyEvidenceIntegrity(
+  authFetch: Fetcher,
+  incidentId: string,
+  evidenceId: string
+): Promise<{
+  evidence: IInvestigationEvidence;
+  is_valid: boolean;
+  computed_hash: string;
+  expected_hash: string;
+}> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/evidence/${evidenceId}/verify`, {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to verify evidence cryptographic integrity');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function deleteIncidentEvidence(
+  authFetch: Fetcher,
+  incidentId: string,
+  evidenceId: string
+): Promise<{ message: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/evidence/${evidenceId}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to delete evidence');
+  }
+  const body = await res.json();
+  return body;
+}
+
+export async function getProcessTree(
+  authFetch: Fetcher,
+  incidentId: string
+): Promise<IProcessTreeResponse> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/forensics/processes`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to generate process execution trees');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getRelationshipGraph(
+  authFetch: Fetcher,
+  incidentId: string
+): Promise<IRelationshipGraph> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/forensics/graph`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to compute relationship graph');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getIncidentFindings(
+  authFetch: Fetcher,
+  incidentId: string
+): Promise<IInvestigationFinding[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/findings`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch investigation findings');
+  }
+  const body = await res.json();
+  return body.data || [];
+}
+
+export async function createIncidentFinding(
+  authFetch: Fetcher,
+  incidentId: string,
+  payload: CreateFindingPayload
+): Promise<IInvestigationFinding> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/findings`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to create finding');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updateIncidentFinding(
+  authFetch: Fetcher,
+  incidentId: string,
+  findingId: string,
+  payload: Partial<CreateFindingPayload>
+): Promise<IInvestigationFinding> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/findings/${findingId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update finding');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function deleteIncidentFinding(
+  authFetch: Fetcher,
+  incidentId: string,
+  findingId: string
+): Promise<{ message: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/findings/${findingId}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to delete finding');
+  }
+  const body = await res.json();
+  return body;
+}
+
+export async function getForensicReport(
+  authFetch: Fetcher,
+  incidentId: string
+): Promise<IForensicReport> {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/forensics/report`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to generate forensic investigation dossier report');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
 
 
 

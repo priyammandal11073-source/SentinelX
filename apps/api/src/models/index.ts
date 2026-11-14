@@ -21,6 +21,8 @@ import { Incident } from './Incident.js';
 import { ThreatIndicator } from './ThreatIndicator.js';
 import { ThreatFeed } from './ThreatFeed.js';
 import { ThreatHuntQuery } from './ThreatHuntQuery.js';
+import { InvestigationEvidence } from './InvestigationEvidence.js';
+import { InvestigationFinding } from './InvestigationFinding.js';
 
 // Re-export all models and associated interfaces/types
 export * from './Role.js';
@@ -39,6 +41,8 @@ export * from './Incident.js';
 export * from './ThreatIndicator.js';
 export * from './ThreatFeed.js';
 export * from './ThreatHuntQuery.js';
+export * from './InvestigationEvidence.js';
+export * from './InvestigationFinding.js';
 
 /**
  * Explicit registry hook to guarantee all models are initialized and registered.
@@ -62,6 +66,8 @@ export function registerAllModels(): void {
     ThreatIndicator,
     ThreatFeed,
     ThreatHuntQuery,
+    InvestigationEvidence,
+    InvestigationFinding,
   ];
   return;
 }
