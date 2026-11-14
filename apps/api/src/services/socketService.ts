@@ -22,7 +22,15 @@ export interface AuthenticatedSocket extends Socket {
 export function initSocketServer(httpServer: HttpServer): SocketIOServer {
   io = new SocketIOServer(httpServer, {
     cors: {
-      origin: env.CORS_ORIGIN,
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        const allowed = env.CORS_ORIGIN.split(',').map((o) => o.trim());
+        const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+        if (allowed.includes(origin) || (env.NODE_ENV === 'development' && isLocalhost)) {
+          return callback(null, true);
+        }
+        return callback(new Error('Origin not allowed by CORS'));
+      },
       credentials: true,
       methods: ['GET', 'POST'],
     },

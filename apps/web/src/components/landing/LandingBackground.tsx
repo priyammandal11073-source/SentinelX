@@ -31,13 +31,6 @@ export const LandingBackground: React.FC = () => {
     restDelta: 0.001,
   });
 
-  // Layer 1 Parallax: Large ambient gradient orbs (Slow depth)
-  const orb1Y = useTransform(smoothProgress, [0, 1], [0, isReducedMotion ? 0 : -220]);
-  const orb1X = useTransform(smoothProgress, [0, 1], [0, isReducedMotion ? 0 : 40]);
-  const orb2Y = useTransform(smoothProgress, [0, 1], [0, isReducedMotion ? 0 : -340]);
-  const orb2Scale = useTransform(smoothProgress, [0, 0.5, 1], [1, isReducedMotion ? 1 : 1.1, 0.95]);
-  const orb3Y = useTransform(smoothProgress, [0, 1], [0, isReducedMotion ? 0 : -280]);
-
   // Layer 2 Parallax: Fine technical grid vertical shift (Medium depth)
   const gridY = useTransform(smoothProgress, [0, 1], [0, isReducedMotion ? 0 : -120]);
 
@@ -55,28 +48,12 @@ export const LandingBackground: React.FC = () => {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
+      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none"
     >
       {/* =========================================================================
-          LAYER 1: LARGE BLURRED NAVY, INDIGO & VIOLET GRADIENT ORBS (SLOW PARALLAX)
+          LAYER 1: ATMOSPHERIC CINEMATIC VIGNETTE (CALIBRATED VERMILION & CHARCOAL)
          ========================================================================= */}
-      <motion.div
-        style={{ y: orb1Y, x: orb1X }}
-        className="absolute -top-32 -left-32 w-[620px] h-[620px] rounded-full bg-gradient-to-br from-blue-600/18 via-indigo-600/12 to-transparent blur-[110px] dark:from-blue-600/22 dark:via-indigo-600/15"
-      />
-
-      <motion.div
-        style={{ y: orb2Y, scale: orb2Scale }}
-        className="absolute top-[28%] -right-40 w-[680px] h-[680px] rounded-full bg-gradient-to-bl from-indigo-500/16 via-violet-600/10 to-transparent blur-[120px] dark:from-indigo-500/20 dark:via-violet-600/14"
-      />
-
-      <motion.div
-        style={{ y: orb3Y }}
-        className="absolute top-[62%] -left-32 w-[580px] h-[580px] rounded-full bg-gradient-to-tr from-sky-600/14 via-indigo-500/10 to-transparent blur-[100px] dark:from-sky-600/18 dark:via-indigo-500/12"
-      />
-
-      {/* Subtle Bottom Ambient Settling Spotlight */}
-      <div className="absolute -bottom-40 left-1/3 w-[500px] h-[500px] rounded-full bg-primary/10 blur-[110px]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_25%,rgba(255,51,34,0.04),transparent_70%)] dark:bg-[radial-gradient(ellipse_80%_55%_at_50%_25%,rgba(255,51,34,0.06),transparent_70%)]" />
 
       {/* =========================================================================
           LAYER 2: FINE TECHNICAL HAIRLINE GRID WITH VERTICAL PARALLAX SHIFT
@@ -137,7 +114,7 @@ export const LandingBackground: React.FC = () => {
             stroke="currentColor"
             strokeWidth="1"
             strokeDasharray="5 7"
-            className="text-indigo-400"
+            className="text-zinc-500/30"
           />
           <path
             d="M 240 920 L 620 860 L 960 980 L 1260 880"
@@ -148,14 +125,14 @@ export const LandingBackground: React.FC = () => {
           />
 
           {/* Connected Network Relay Nodes */}
-          <circle cx="480" cy="320" r="3.5" fill="currentColor" className="text-primary" />
-          <circle cx="720" cy="240" r="3" fill="currentColor" className="text-indigo-400" />
-          <circle cx="1080" cy="360" r="3.5" fill="currentColor" className="text-primary" />
-          <circle cx="420" cy="540" r="3" fill="currentColor" className="text-indigo-400" />
-          <circle cx="780" cy="720" r="4" fill="currentColor" className="text-emerald-500" />
-          <circle cx="1120" cy="580" r="3" fill="currentColor" className="text-primary" />
-          <circle cx="620" cy="860" r="3" fill="currentColor" className="text-primary" />
-          <circle cx="960" cy="980" r="3.5" fill="currentColor" className="text-indigo-400" />
+          <circle cx="480" cy="320" r="3" fill="currentColor" className="text-primary" />
+          <circle cx="720" cy="240" r="2.5" fill="currentColor" className="text-zinc-500/50" />
+          <circle cx="1080" cy="360" r="3" fill="currentColor" className="text-primary" />
+          <circle cx="420" cy="540" r="2.5" fill="currentColor" className="text-zinc-500/50" />
+          <circle cx="780" cy="720" r="3.5" fill="currentColor" className="text-primary" />
+          <circle cx="1120" cy="580" r="2.5" fill="currentColor" className="text-primary" />
+          <circle cx="620" cy="860" r="2.5" fill="currentColor" className="text-primary" />
+          <circle cx="960" cy="980" r="3" fill="currentColor" className="text-zinc-500/50" />
         </svg>
       </motion.div>
 
@@ -182,11 +159,11 @@ export const LandingBackground: React.FC = () => {
 
           {/* Small Telemetry Dots */}
           <circle cx="280" cy="380" r="2" fill="currentColor" className="text-primary" />
-          <circle cx="940" cy="210" r="1.5" fill="currentColor" className="text-indigo-400" />
+          <circle cx="940" cy="210" r="1.5" fill="currentColor" className="text-muted-foreground/50" />
           <circle cx="1180" cy="460" r="2" fill="currentColor" className="text-primary" />
           <circle cx="160" cy="740" r="2" fill="currentColor" className="text-emerald-500" />
           <circle cx="740" cy="880" r="1.5" fill="currentColor" className="text-primary" />
-          <circle cx="1320" cy="940" r="2" fill="currentColor" className="text-indigo-400" />
+          <circle cx="1320" cy="940" r="2" fill="currentColor" className="text-muted-foreground/50" />
         </svg>
       </motion.div>
 
@@ -211,7 +188,7 @@ export const LandingBackground: React.FC = () => {
             stroke="currentColor"
             strokeWidth="1"
             transform="rotate(45 1024 764)"
-            className="text-indigo-400"
+            className="text-muted-foreground/50"
           />
           <polygon
             points="320,1120 326,1132 314,1132"

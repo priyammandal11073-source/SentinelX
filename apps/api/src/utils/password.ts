@@ -11,8 +11,8 @@ export function validatePasswordStrength(password: string): { isValid: boolean; 
     return { isValid: false, message: 'Password is required' };
   }
 
-  if (password.length < 12) {
-    return { isValid: false, message: 'Password must be at least 12 characters long' };
+  if (password.length < 8) {
+    return { isValid: false, message: 'Password must be at least 8 characters long' };
   }
 
   if (password.length > 128) {

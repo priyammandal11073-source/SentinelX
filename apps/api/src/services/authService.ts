@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import mongoose from 'mongoose';
 import { User, IUser } from '../models/User.js';
 import { Role, IRole } from '../models/Role.js';
 import { RefreshToken } from '../models/RefreshToken.js';
@@ -54,6 +55,14 @@ export class AuthService {
   static async login(params: LoginParams): Promise<AuthResult> {
     const { usernameOrEmail, password, ipAddress, userAgent } = params;
     const identifier = usernameOrEmail.toLowerCase().trim();
+
+    // Defensive check: verify database connection readyState
+    if (mongoose.connection.readyState !== 1) {
+      throw ApiError.serviceUnavailable(
+        'Security operations database is currently connecting or offline. Please retry in a moment.',
+        'DATABASE_DISCONNECTED'
+      );
+    }
 
     // 1. Look up user by username or email
     const user = await User.findOne({

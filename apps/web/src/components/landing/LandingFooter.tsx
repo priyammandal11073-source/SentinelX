@@ -10,13 +10,13 @@ export const LandingFooter: React.FC = () => {
   };
 
   return (
-    <footer className="border-t border-white/10 dark:border-white/10 bg-transparent pt-16 pb-12 text-left relative z-10 overflow-hidden">
+    <footer className="border-t border-border/80 dark:border-white/10 bg-transparent pt-16 pb-12 text-left relative z-10 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand Info Column */}
           <div className="sm:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] dark:bg-white/[0.03] backdrop-blur-sm text-primary">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-sm text-primary">
                 <Shield className="h-4 w-4" />
               </div>
               <span className="text-base font-semibold tracking-tight text-foreground">
@@ -29,7 +29,7 @@ export const LandingFooter: React.FC = () => {
               host telemetry collection, deterministic detection, and sovereign forensic investigation.
             </p>
 
-            <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded-md border border-white/10 bg-white/[0.04] dark:bg-white/[0.03] backdrop-blur-sm text-[11px] font-mono text-muted-foreground">
+            <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-sm text-[11px] font-mono text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
               <span>Offline SOC node: active</span>
             </div>

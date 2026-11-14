@@ -21,7 +21,7 @@ export const GlassContainer: React.FC<GlassContainerProps> = ({
   return (
     <div
       className={cn(
-        pill ? 'glass-pill rounded-full' : 'glass-container rounded-xl',
+        pill ? 'glass-pill rounded-xl' : 'glass-container rounded-xl',
         'flex items-center',
         orientation === 'horizontal' ? 'flex-row' : 'flex-col',
         spacingClass,

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Server,
@@ -30,8 +31,9 @@ import {
 import { useToast } from '../components/toast/ToastContext';
 import { AnimatedSelect, SelectOption } from '../components/common/AnimatedSelect';
 import { AnimatedCounter } from '../components/common';
-import { dropdownVariants, useReducedMotionPreference, getAccessibleVariants } from '../lib/motion';
+import { useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
+import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 
 export const EndpointsPage: React.FC = () => {
   const { authFetch, user } = useAuth();
@@ -72,10 +74,60 @@ export const EndpointsPage: React.FC = () => {
   const [actionEndpoint, setActionEndpoint] = useState<IEndpoint | null>(null);
   const [actionType, setActionType] = useState<ActionDialogType>(null);
   const [actionMenuOpenId, setActionMenuOpenId] = useState<string | null>(null);
+  const [actionMenuCoords, setActionMenuCoords] = useState<{ top: number; right: number; openUpward: boolean }>({
+    top: 0,
+    right: 0,
+    openUpward: false,
+  });
 
   const canManageEndpoints = user?.role === 'ADMIN' || user?.role === 'SOC_MANAGER';
   const isReduced = useReducedMotionPreference();
-  const accessibleDropdown = getAccessibleVariants(dropdownVariants, isReduced);
+
+  // Scroll tracking for parallax ambient background
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrollY, setScrollY] = useState(0);
+
+  // Viewport reveal animation variants for smooth scroll-aware transitions
+  const sectionVariants = {
+    hidden: isReduced
+      ? { opacity: 1, y: 0, scale: 1 }
+      : { opacity: 0, y: 24, scale: 0.985 },
+    visible: (customDelay: number = 0) => ({
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
+    }),
+  };
+
+  const cardItemVariants = {
+    hidden: isReduced
+      ? { opacity: 1, y: 0, scale: 1 }
+      : { opacity: 0, y: 20, scale: 0.98 },
+    visible: (idx: number) => ({
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1], delay: idx * 0.05 },
+    }),
+  };
+
+  useEffect(() => {
+    const mainEl = document.querySelector('main');
+    if (!mainEl) return;
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = mainEl;
+      const total = scrollHeight - clientHeight;
+      const progress = total > 0 ? scrollTop / total : 0;
+      setScrollProgress(progress);
+      setScrollY(scrollTop);
+    };
+
+    mainEl.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => mainEl.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const OS_OPTIONS: SelectOption[] = [
     { value: 'ALL', label: 'All OS families' },
@@ -93,12 +145,26 @@ export const EndpointsPage: React.FC = () => {
     { value: 'REVOKED', label: 'Revoked' },
   ];
 
-  // Dismiss row action menu on click outside
+  // Dismiss row action menu on click outside, scroll, resize
   useEffect(() => {
     if (!actionMenuOpenId) return;
     const handleDocClick = () => setActionMenuOpenId(null);
+    const handleScrollOrResize = () => setActionMenuOpenId(null);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActionMenuOpenId(null);
+    };
+
     document.addEventListener('click', handleDocClick);
-    return () => document.removeEventListener('click', handleDocClick);
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    window.addEventListener('resize', handleScrollOrResize);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('click', handleDocClick);
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+      window.removeEventListener('resize', handleScrollOrResize);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [actionMenuOpenId]);
 
   // Search debounce
@@ -227,91 +293,152 @@ export const EndpointsPage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 space-y-6">
+    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200">
+      <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
+
       {/* PAGE HEADER */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.05 }}
+        variants={sectionVariants}
+        custom={0}
+        className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E4E2DC] dark:border-[#292E3A] pb-6"
+      >
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2.5">
-            <Server className="h-5 w-5 text-primary" />
-            Endpoint Management &amp; Asset Inventory
+          <div className="flex items-center gap-2 mb-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono tracking-widest uppercase bg-[#FFF0ED] dark:bg-[#F04444]/10 text-[#E52D20] dark:text-[#F04444] border border-[#E52D20]/20 dark:border-[#F04444]/30 font-semibold shadow-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E52D20] dark:bg-[#F04444] animate-pulse" />
+              OPERATIONS // ENDPOINTS
+            </span>
+            <span
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-mono font-medium border select-none shadow-xs',
+                isConnected
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  : 'border-[#E52D20]/30 bg-[#E52D20]/10 text-[#E52D20] dark:text-[#F04444]'
+              )}
+            >
+              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-[#E52D20]')} />
+              <span>{isConnected ? 'Telemetry active' : 'Offline'}</span>
+            </span>
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#20232B] dark:text-[#F4F5F8]">
+            Endpoint Management <span className="text-[#646C7B] dark:text-[#A6AFBF] font-normal">&amp; Asset Inventory.</span>
           </h1>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-[#4A5160] dark:text-[#D4DAE8] mt-1 font-mono">
             Monitor native endpoint telemetry, track agent connectivity, and enforce administrative controls.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-mono font-medium border select-none',
-              isConnected
-                ? 'border-status-online/30 bg-status-online/15 text-status-online'
-                : 'border-severity-critical/30 bg-severity-critical/15 text-severity-critical'
-            )}
-          >
-            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-status-online' : 'bg-severity-critical')} />
-            <span>{isConnected ? 'Telemetry active' : 'Offline'}</span>
-          </div>
-
-          <button
+        <div className="flex items-center gap-2.5">
+          <motion.button
+            whileHover={isReduced ? {} : { scale: 1.04, y: -1 }}
+            whileTap={isReduced ? {} : { scale: 0.95, y: 1 }}
             onClick={async () => {
               await fetchInventory();
               toast.info('Endpoint inventory refreshed');
             }}
             disabled={isLoading}
-            className="h-8 flex items-center gap-1.5 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-colors duration-fast disabled:opacity-50 active:scale-[0.98]"
+            className="group h-9 px-4 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] transition-colors disabled:opacity-50 flex items-center gap-2 shadow-xs cursor-pointer"
+            title="Refresh inventory"
           >
-            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform duration-500', isLoading && 'animate-spin')} />
-            <span>Refresh</span>
-          </button>
+            <RefreshCw className={cn('h-3.5 w-3.5 text-[#646C7B] dark:text-[#A6AFBF] transition-transform duration-500 group-hover:rotate-180', isLoading && 'animate-spin')} />
+            <span className="transition-transform duration-150 group-hover:translate-x-0.5">Refresh</span>
+          </motion.button>
         </div>
-      </div>
+      </motion.div>
 
-      {/* METRIC SUMMARY CARDS */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
-          <span className="text-xs font-medium text-muted-foreground">Total endpoints</span>
-          <div className="text-2xl font-bold font-mono text-foreground mt-1">
+      {/* METRIC SUMMARY CARDS WITH STAGGER & HOVER MOTION */}
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.05 }}
+        variants={sectionVariants}
+        custom={0.04}
+        className="relative z-10 grid grid-cols-2 md:grid-cols-5 gap-3"
+      >
+        <motion.div
+          variants={cardItemVariants}
+          custom={0}
+          whileHover={isReduced ? {} : { y: -3 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="soc-card relative p-4 flex flex-col justify-between overflow-hidden group select-none"
+        >
+          <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">Total endpoints</span>
+          <div className="text-2xl font-bold font-mono text-[#20232B] dark:text-[#F4F5F8] mt-2">
             <AnimatedCounter value={metrics.total} flashOnChange />
           </div>
-        </div>
-        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
-          <span className="text-xs font-medium text-muted-foreground">Online</span>
-          <div className="text-2xl font-bold font-mono text-status-online mt-1">
+        </motion.div>
+        <motion.div
+          variants={cardItemVariants}
+          custom={1}
+          whileHover={isReduced ? {} : { y: -3 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="soc-card relative p-4 flex flex-col justify-between overflow-hidden group select-none hover:border-emerald-500/40"
+        >
+          <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">Online</span>
+          <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-2">
             <AnimatedCounter value={metrics.online} flashOnChange />
           </div>
-        </div>
-        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
-          <span className="text-xs font-medium text-muted-foreground">Degraded</span>
-          <div className="text-2xl font-bold font-mono text-severity-medium mt-1">
+        </motion.div>
+        <motion.div
+          variants={cardItemVariants}
+          custom={2}
+          whileHover={isReduced ? {} : { y: -3 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="soc-card relative p-4 flex flex-col justify-between overflow-hidden group select-none hover:border-amber-500/40"
+        >
+          <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">Degraded</span>
+          <div className="text-2xl font-bold font-mono text-amber-600 dark:text-[#F5B83D] mt-2">
             <AnimatedCounter value={metrics.degraded} flashOnChange />
           </div>
-        </div>
-        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
-          <span className="text-xs font-medium text-muted-foreground">Offline</span>
-          <div className="text-2xl font-bold font-mono text-muted-foreground mt-1">
+        </motion.div>
+        <motion.div
+          variants={cardItemVariants}
+          custom={3}
+          whileHover={isReduced ? {} : { y: -3 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="soc-card relative p-4 flex flex-col justify-between overflow-hidden group select-none"
+        >
+          <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">Offline</span>
+          <div className="text-2xl font-bold font-mono text-[#646C7B] dark:text-[#A6AFBF] mt-2">
             <AnimatedCounter value={metrics.offline} flashOnChange />
           </div>
-        </div>
-        <div className="rounded-xl border border-glass-border glass-regular glass-specular p-4 shadow-glass-subtle hover:border-glass-border-highlight hover:-translate-y-0.5 transition-[transform,border-color] duration-fast">
-          <span className="text-xs font-medium text-muted-foreground">Disabled</span>
-          <div className="text-2xl font-bold font-mono text-severity-low mt-1">
+        </motion.div>
+        <motion.div
+          variants={cardItemVariants}
+          custom={4}
+          whileHover={isReduced ? {} : { y: -3 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className="soc-card relative p-4 flex flex-col justify-between overflow-hidden group select-none"
+        >
+          <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">Disabled</span>
+          <div className="text-2xl font-bold font-mono text-[#4A5160] dark:text-[#D4DAE8] mt-2">
             <AnimatedCounter value={metrics.disabled} flashOnChange />
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* FILTER & SEARCH BAR */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-glass-border glass-regular glass-specular p-3 shadow-glass-subtle">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.05 }}
+        variants={sectionVariants}
+        custom={0.08}
+        className="soc-card relative z-20 flex flex-wrap items-center justify-between gap-3 p-4"
+      >
         <div className="flex flex-wrap items-center gap-3 flex-1">
           <div className="relative flex-1 min-w-[200px] max-w-md">
-            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+            <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-[#646C7B] dark:text-[#A6AFBF] pointer-events-none" />
             <input
               type="text"
               placeholder="Search by hostname, endpoint ID..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="h-8 w-full rounded-lg border border-border bg-surface-elevated pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary font-mono transition-colors"
+              className="h-9 w-full rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 pl-10 pr-3 text-xs text-[#20232B] dark:text-[#F4F5F8] placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:outline-none focus:border-[#E52D20] dark:focus:border-[#F04444] font-mono transition-colors"
             />
           </div>
 
@@ -346,72 +473,79 @@ export const EndpointsPage: React.FC = () => {
               setSelectedStatus('ALL');
               setPage(1);
             }}
-            className="text-xs text-primary hover:underline font-medium"
+            className="text-xs text-[#E52D20] dark:text-[#F04444] hover:underline font-mono font-medium"
           >
             Reset filters
           </button>
         )}
-      </div>
+      </motion.div>
 
       {/* ERROR MESSAGE */}
       {error && (
-        <div className="rounded-xl border border-severity-critical/30 bg-severity-critical/10 p-3 text-xs text-severity-critical font-medium">
+        <div className="soc-card relative z-10 border-red-500/30 bg-red-500/10 p-4 text-xs text-[#E52D20] dark:text-[#FF4545] font-medium font-mono">
           {error}
         </div>
       )}
 
       {/* ENDPOINT INVENTORY TABLE */}
-      <div className="rounded-xl border border-glass-border glass-regular glass-specular shadow-glass-subtle overflow-hidden">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.05 }}
+        variants={sectionVariants}
+        custom={0.12}
+        className="soc-card relative z-10 p-0 overflow-hidden shadow-xs"
+      >
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="border-b border-border bg-surface-elevated/20 text-xs font-semibold text-muted-foreground">
-              <th className="px-4 py-2.5">
+            <tr className="border-b border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA]/60 dark:bg-[#171B25]/60 text-xs font-semibold text-[#4A5160] dark:text-[#D4DAE8]">
+              <th className="px-5 py-3 font-mono">
                 <button
                   onClick={() => handleSort('hostname')}
-                  className="inline-flex items-center gap-1 hover:text-foreground"
+                  className="inline-flex items-center gap-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8]"
                 >
                   <span>Hostname / ID</span>
                   <ArrowUpDown className="h-3 w-3" />
                 </button>
               </th>
-              <th className="px-4 py-2.5">OS &amp; Platform</th>
-              <th className="px-4 py-2.5">Network Interface</th>
-              <th className="px-4 py-2.5">Agent Version</th>
-              <th className="px-4 py-2.5">
+              <th className="px-5 py-3 font-mono">OS &amp; Platform</th>
+              <th className="px-5 py-3 font-mono">Network Interface</th>
+              <th className="px-5 py-3 font-mono">Agent Version</th>
+              <th className="px-5 py-3 font-mono">
                 <button
                   onClick={() => handleSort('status')}
-                  className="inline-flex items-center gap-1 hover:text-foreground"
+                  className="inline-flex items-center gap-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8]"
                 >
                   <span>Status</span>
                   <ArrowUpDown className="h-3 w-3" />
                 </button>
               </th>
-              <th className="px-4 py-2.5">CPU / RAM</th>
-              <th className="px-4 py-2.5 text-center">Alerts</th>
-              <th className="px-4 py-2.5">
+              <th className="px-5 py-3 font-mono">CPU / RAM</th>
+              <th className="px-5 py-3 font-mono text-center">Alerts</th>
+              <th className="px-5 py-3 font-mono">
                 <button
                   onClick={() => handleSort('last_seen_at')}
-                  className="inline-flex items-center gap-1 hover:text-foreground"
+                  className="inline-flex items-center gap-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8]"
                 >
                   <span>Last seen</span>
                   <ArrowUpDown className="h-3 w-3" />
                 </button>
               </th>
-              <th className="px-4 py-2.5 text-right">Actions</th>
+              <th className="px-5 py-3 font-mono text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className="divide-y divide-[#E4E2DC] dark:divide-[#292E3A]">
             {isLoading ? (
               <tr>
-                <td colSpan={9} className="text-center py-12 text-muted-foreground font-mono">
-                  <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
+                <td colSpan={9} className="text-center py-16 text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+                  <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-[#E52D20] dark:text-[#F04444]" />
                   Loading endpoint assets...
                 </td>
               </tr>
             ) : endpoints.length === 0 ? (
               <tr>
-                <td colSpan={9} className="text-center py-12 text-muted-foreground">
-                  <Server className="h-8 w-8 mx-auto mb-2 text-muted-foreground opacity-50" />
+                <td colSpan={9} className="text-center py-16 text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+                  <Server className="h-8 w-8 mx-auto mb-2 text-[#646C7B] dark:text-[#A6AFBF] opacity-50" />
                   No endpoints found matching the active filters.
                 </td>
               </tr>
@@ -433,152 +567,195 @@ export const EndpointsPage: React.FC = () => {
                     initial={{ opacity: 0, y: 3 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="cursor-pointer hover:bg-surface-elevated transition-colors duration-fast"
+                    className="cursor-pointer hover:bg-[#F0EFEA]/80 dark:hover:bg-[#171B25]/70 transition-colors duration-fast"
                     onClick={() => setSelectedEndpointId(ep.endpoint_id)}
                   >
-                    <td className="px-4 py-3">
-                      <span className="font-medium text-foreground block">{ep.hostname}</span>
-                      <span className="font-mono text-xs text-muted-foreground">
+                    <td className="px-5 py-3.5">
+                      <span className="font-medium text-[#20232B] dark:text-[#F4F5F8] block">{ep.hostname}</span>
+                      <span className="font-mono text-xs text-[#646C7B] dark:text-[#A6AFBF]">
                         {ep.endpoint_id}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="capitalize font-medium text-foreground block">
+                    <td className="px-5 py-3.5">
+                      <span className="capitalize font-medium text-[#20232B] dark:text-[#F4F5F8] block font-mono">
                         {ep.os_family}
                       </span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">
                         {ep.os_details?.platform || 'Unknown'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs">
-                      <span className="text-foreground font-medium block">{ipStr}</span>
-                      <span className="text-muted-foreground">
+                    <td className="px-5 py-3.5 font-mono text-xs">
+                      <span className="text-[#20232B] dark:text-[#F4F5F8] font-medium block">{ipStr}</span>
+                      <span className="text-[#646C7B] dark:text-[#A6AFBF]">
                         {primaryIface?.mac_address || 'No MAC'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-foreground font-medium">
+                    <td className="px-5 py-3.5 font-mono text-xs text-[#20232B] dark:text-[#F4F5F8] font-medium">
                       {ep.active_agent ? `v${ep.active_agent.version}` : 'No Agent'}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-3.5">
                       <EndpointStatusBadge status={ep.computed_status} />
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs">
+                    <td className="px-5 py-3.5 font-mono text-xs">
                       {ep.active_agent?.health ? (
                         <>
                           <span
                             className={
                               (ep.active_agent.health.cpu_usage_pct ?? 0) > 80
-                                ? 'text-severity-critical font-medium'
-                                : 'text-foreground'
+                                ? 'text-[#E52D20] dark:text-[#FF4545] font-medium'
+                                : 'text-[#20232B] dark:text-[#F4F5F8]'
                             }
                           >
                             CPU: {(ep.active_agent.health.cpu_usage_pct ?? 0).toFixed(0)}%
                           </span>
-                          <span className="text-muted-foreground block">
+                          <span className="text-[#646C7B] dark:text-[#A6AFBF] block">
                             RAM: {(ep.active_agent.health.ram_usage_mb ?? 0).toFixed(0)} MB
                           </span>
                         </>
                       ) : (
-                        <span className="text-muted-foreground">Unavailable</span>
+                        <span className="text-[#646C7B] dark:text-[#A6AFBF]">Unavailable</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className="px-5 py-3.5 text-center">
                       <span
                         className={cn(
-                          'inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-mono font-medium border select-none',
+                          'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-mono font-medium border select-none',
                           (ep.alert_count ?? 0) > 0
-                            ? 'border-severity-critical/30 bg-severity-critical/15 text-severity-critical'
-                            : 'border-border bg-surface-elevated text-muted-foreground'
+                            ? 'border-red-500/30 bg-red-500/10 text-[#E52D20] dark:text-[#FF4545]'
+                            : 'border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA] dark:bg-[#171B25] text-[#646C7B] dark:text-[#A6AFBF]'
                         )}
                       >
                         {ep.alert_count ?? 0}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground whitespace-nowrap">
+                    <td className="px-5 py-3.5 font-mono text-xs text-[#646C7B] dark:text-[#A6AFBF] whitespace-nowrap">
                       {ep.last_seen_at ? new Date(ep.last_seen_at).toLocaleString() : 'Unknown'}
                     </td>
                     <td
-                      className="px-4 py-3 text-right"
+                      className="px-5 py-3.5 text-right"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="relative inline-block text-left">
-                        <button
-                          onClick={() =>
-                            setActionMenuOpenId(actionMenuOpenId === ep.endpoint_id ? null : ep.endpoint_id)
-                          }
-                          className="rounded-lg p-1.5 text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (actionMenuOpenId === ep.endpoint_id) {
+                              setActionMenuOpenId(null);
+                            } else {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const spaceBelow = window.innerHeight - rect.bottom;
+                              const menuHeight = canManageEndpoints ? 160 : 50;
+                              const openUpward = spaceBelow < menuHeight && rect.top > menuHeight;
+                              setActionMenuCoords({
+                                top: openUpward ? rect.top - 6 : rect.bottom + 6,
+                                right: window.innerWidth - rect.right,
+                                openUpward,
+                              });
+                              setActionMenuOpenId(ep.endpoint_id);
+                            }
+                          }}
+                          className="rounded-lg p-1.5 text-[#646C7B] dark:text-[#A6AFBF] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] hover:text-[#20232B] dark:hover:text-[#F4F5F8] transition-colors cursor-pointer"
                           title="Endpoint actions"
                         >
                           <MoreVertical className="h-4 w-4" />
-                        </button>
+                        </motion.button>
 
-                        <AnimatePresence>
-                          {actionMenuOpenId === ep.endpoint_id && (
-                            <motion.div
-                              variants={accessibleDropdown}
-                              initial="initial"
-                              animate="animate"
-                              exit="exit"
-                              style={{ transformOrigin: 'top right' }}
-                              className="absolute right-0 mt-1 w-48 rounded-xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular p-1 z-30"
-                            >
-                              <button
-                                onClick={() => {
-                                  setSelectedEndpointId(ep.endpoint_id);
-                                  setActionMenuOpenId(null);
-                                }}
-                                className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-surface-elevated transition-colors flex items-center gap-2 active:scale-[0.98]"
-                              >
-                                <Server className="h-3.5 w-3.5 text-primary" />
-                                <span>View details</span>
-                              </button>
-
-                              {canManageEndpoints && (
-                                <>
+                        {typeof document !== 'undefined' &&
+                          createPortal(
+                            <AnimatePresence>
+                              {actionMenuOpenId === ep.endpoint_id && (
+                                <motion.div
+                                  initial={
+                                    isReduced
+                                      ? { opacity: 0 }
+                                      : {
+                                          opacity: 0,
+                                          scale: 0.95,
+                                          y: actionMenuCoords.openUpward ? 6 : -6,
+                                        }
+                                  }
+                                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                                  exit={
+                                    isReduced
+                                      ? { opacity: 0 }
+                                      : {
+                                          opacity: 0,
+                                          scale: 0.95,
+                                          y: actionMenuCoords.openUpward ? 4 : -4,
+                                        }
+                                  }
+                                  transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                                  style={{
+                                    position: 'fixed',
+                                    top: actionMenuCoords.top,
+                                    right: actionMenuCoords.right,
+                                    transformOrigin: actionMenuCoords.openUpward ? 'bottom right' : 'top right',
+                                    transform: actionMenuCoords.openUpward ? 'translateY(-100%)' : undefined,
+                                  }}
+                                  className="w-48 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/95 dark:bg-[#11141C]/95 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.7)] p-1.5 z-[99999]"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
                                   <button
                                     onClick={() => {
-                                      setActionEndpoint(ep);
-                                      setActionType('TOGGLE_STATUS');
+                                      setSelectedEndpointId(ep.endpoint_id);
                                       setActionMenuOpenId(null);
                                     }}
-                                    className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-surface-elevated transition-colors flex items-center gap-2 active:scale-[0.98]"
+                                    className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-[#20232B] dark:text-[#F4F5F8] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors flex items-center gap-2 active:scale-[0.98] font-mono"
                                   >
-                                    <Power className="h-3.5 w-3.5 text-severity-medium" />
-                                    <span>{ep.is_disabled ? 'Enable ingestion' : 'Disable ingestion'}</span>
+                                    <Server className="h-3.5 w-3.5 text-[#E52D20] dark:text-[#F04444]" />
+                                    <span>View details</span>
                                   </button>
 
-                                  {ep.active_agent && ep.active_agent.status !== 'REVOKED' && (
+                                  {canManageEndpoints && (
                                     <>
                                       <button
                                         onClick={() => {
                                           setActionEndpoint(ep);
-                                          setActionType('ROTATE_KEY');
+                                          setActionType('TOGGLE_STATUS');
                                           setActionMenuOpenId(null);
                                         }}
-                                        className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-surface-elevated transition-colors flex items-center gap-2 active:scale-[0.98]"
+                                        className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-[#20232B] dark:text-[#F4F5F8] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors flex items-center gap-2 active:scale-[0.98] font-mono"
                                       >
-                                        <KeyRound className="h-3.5 w-3.5 text-primary" />
-                                        <span>Rotate API key</span>
+                                        <Power className="h-3.5 w-3.5 text-amber-500" />
+                                        <span>{ep.is_disabled ? 'Enable ingestion' : 'Disable ingestion'}</span>
                                       </button>
 
-                                      <button
-                                        onClick={() => {
-                                          setActionEndpoint(ep);
-                                          setActionType('REVOKE');
-                                          setActionMenuOpenId(null);
-                                        }}
-                                        className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs font-medium text-severity-critical hover:bg-severity-critical/15 transition-colors flex items-center gap-2 active:scale-[0.98]"
-                                      >
-                                        <ShieldBan className="h-3.5 w-3.5" />
-                                        <span>Revoke agent</span>
-                                      </button>
+                                      {ep.active_agent && ep.active_agent.status !== 'REVOKED' && (
+                                        <>
+                                          <button
+                                            onClick={() => {
+                                              setActionEndpoint(ep);
+                                              setActionType('ROTATE_KEY');
+                                              setActionMenuOpenId(null);
+                                            }}
+                                            className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-[#20232B] dark:text-[#F4F5F8] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors flex items-center gap-2 active:scale-[0.98] font-mono"
+                                          >
+                                            <KeyRound className="h-3.5 w-3.5 text-[#E52D20] dark:text-[#F04444]" />
+                                            <span>Rotate API key</span>
+                                          </button>
+
+                                          <button
+                                            onClick={() => {
+                                              setActionEndpoint(ep);
+                                              setActionType('REVOKE');
+                                              setActionMenuOpenId(null);
+                                            }}
+                                            className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#E52D20] dark:text-[#FF4545] hover:bg-red-500/10 transition-colors flex items-center gap-2 active:scale-[0.98] font-mono"
+                                          >
+                                            <ShieldBan className="h-3.5 w-3.5" />
+                                            <span>Revoke agent</span>
+                                          </button>
+                                        </>
+                                      )}
                                     </>
                                   )}
-                                </>
+                                </motion.div>
                               )}
-                            </motion.div>
+                            </AnimatePresence>,
+                            document.body
                           )}
-                        </AnimatePresence>
                       </div>
                     </td>
                   </motion.tr>
@@ -587,17 +764,24 @@ export const EndpointsPage: React.FC = () => {
             )}
           </tbody>
         </table>
-      </div>
+      </motion.div>
 
       {/* PAGINATION BAR */}
-      <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground pt-1 border-t border-border">
-        <span>
-          Showing <span className="font-mono text-foreground font-medium">{endpoints.length}</span> of <span className="font-mono text-foreground font-medium">{totalEndpoints}</span> endpoints
-        </span>
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.05 }}
+        variants={sectionVariants}
+        custom={0.16}
+        className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#E4E2DC] dark:border-[#292E3A] pt-4 text-xs text-[#4A5160] dark:text-[#A6AFBF]"
+      >
+        <div>
+          Showing <span className="font-mono text-[#20232B] dark:text-[#F4F5F8] font-medium">{endpoints.length}</span> of <span className="font-mono text-[#20232B] dark:text-[#F4F5F8] font-medium">{totalEndpoints}</span> endpoints
+        </div>
 
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <span>Per page:</span>
+            <span className="font-mono">Per page:</span>
             <AnimatedSelect
               value={String(limit)}
               onChange={(val) => {
@@ -616,28 +800,32 @@ export const EndpointsPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <motion.button
+              whileHover={page <= 1 ? {} : { scale: 1.04, x: -2 }}
+              whileTap={page <= 1 ? {} : { scale: 0.95 }}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || isLoading}
-              className="h-8 flex items-center gap-1 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground disabled:opacity-40 transition-colors"
+              className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4 transition-transform duration-150 group-hover:-translate-x-0.5" />
               <span>Prev</span>
-            </button>
-            <span className="font-mono text-foreground font-medium px-1">
+            </motion.button>
+            <span className="font-mono text-[#20232B] dark:text-[#F4F5F8] font-medium px-1">
               Page {page} of {totalPages}
             </span>
-            <button
+            <motion.button
+              whileHover={page >= totalPages ? {} : { scale: 1.04, x: 2 }}
+              whileTap={page >= totalPages ? {} : { scale: 0.95 }}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || isLoading}
-              className="h-8 flex items-center gap-1 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground disabled:opacity-40 transition-colors"
+              className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
             >
               <span>Next</span>
-              <ChevronRight className="h-4 w-4" />
-            </button>
+              <ChevronRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+            </motion.button>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* ENDPOINT DETAILS MODAL */}
       <EndpointDetailsModal
