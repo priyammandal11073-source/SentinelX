@@ -302,6 +302,72 @@ export const IntroductionSection: React.FC = () => {
         </div>
 
         {/* =========================================================================
+            SCENE 2: THE THREAT EMERGES (ILLUSTRATIVE INTRUSION PROPAGATION)
+           ========================================================================= */}
+        <div className="max-w-5xl rounded-2xl border border-red-500/20 dark:border-red-500/20 bg-red-950/[0.08] dark:bg-red-950/[0.06] backdrop-blur-md p-6 sm:p-8 shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-red-500/30 before:to-transparent">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-white/10 text-left">
+            <div>
+              <div className="inline-flex items-center gap-2 text-xs font-mono text-red-400 mb-1">
+                <ShieldAlert className="h-3.5 w-3.5 animate-pulse" />
+                <span>Scene 02 &bull; Threat emergence sequence</span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-semibold text-foreground">
+                Autonomous threat identification &amp; path isolation
+              </h3>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                When an adversary injects unauthorized code, the detection core tracks the signal across network conduits in real-time.
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-medium border border-red-500/30 bg-red-500/10 text-red-400 shrink-0">
+              Illustrative security scenario (Simulated threat propagation)
+            </span>
+          </div>
+
+          {/* Emergent Intrusion Path Flow */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-6 text-left font-mono">
+            <div className="p-4 rounded-xl border border-red-500/30 bg-red-950/20 space-y-2">
+              <div className="text-[10px] text-red-400 flex items-center justify-between">
+                <span>01 &bull; Host Origin</span>
+                <span className="h-2 w-2 rounded-full bg-red-500 animate-ping" />
+              </div>
+              <div className="text-sm font-semibold text-foreground">WIN-SRV-DC01</div>
+              <div className="text-[11px] text-muted-foreground">10.0.1.10 &bull; Domain Controller</div>
+              <div className="text-[10px] text-red-400 pt-1">Threat Beacon Emitted</div>
+            </div>
+
+            <div className="p-4 rounded-xl border border-white/10 bg-white/[0.02] space-y-2">
+              <div className="text-[10px] text-muted-foreground flex items-center justify-between">
+                <span>02 &bull; Network Conduit</span>
+                <span className="text-primary text-[10px]">&lt; 0.8ms</span>
+              </div>
+              <div className="text-sm font-semibold text-foreground">Conduit Branch Alpha</div>
+              <div className="text-[11px] text-muted-foreground">Encrypted Kernel Stream</div>
+              <div className="text-[10px] text-primary pt-1">Vector Path Highlighted</div>
+            </div>
+
+            <div className="p-4 rounded-xl border border-white/10 bg-white/[0.02] space-y-2">
+              <div className="text-[10px] text-muted-foreground flex items-center justify-between">
+                <span>03 &bull; Ingestion Core</span>
+                <span className="text-emerald-400 text-[10px]">Active Scan</span>
+              </div>
+              <div className="text-sm font-semibold text-foreground">Detection Core</div>
+              <div className="text-[11px] text-muted-foreground">Deterministic Evaluation</div>
+              <div className="text-[10px] text-emerald-400 pt-1">AST Sliding Match</div>
+            </div>
+
+            <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-950/20 space-y-2">
+              <div className="text-[10px] text-emerald-400 flex items-center justify-between">
+                <span>04 &bull; Auto-Containment</span>
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              </div>
+              <div className="text-sm font-semibold text-foreground">Host Quarantined</div>
+              <div className="text-[11px] text-muted-foreground">Handle Terminated</div>
+              <div className="text-[10px] text-emerald-400 pt-1">T1003.001 Blocked</div>
+            </div>
+          </div>
+        </div>
+
+        {/* =========================================================================
             SCENE 3: EVENT-PROCESSING DETECTION ENGINE ARCHITECTURE INSTRUMENT
            ========================================================================= */}
         <div id="engine" className="max-w-5xl rounded-2xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md p-6 sm:p-8 shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/15">

@@ -12,14 +12,25 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ): void {
-  const statusCode = err.statusCode || 500;
-  const errorCode = err.code || (statusCode >= 500 ? 'INTERNAL_SERVER_ERROR' : 'BAD_REQUEST');
+  let statusCode = err.statusCode || 500;
+  let errorCode = err.code || (statusCode >= 500 ? 'INTERNAL_SERVER_ERROR' : 'BAD_REQUEST');
   const requestId = (req.headers['x-request-id'] as string) || 'unknown';
 
-  // Do not leak internal stack traces or database connection details to clients
-  const message = statusCode >= 500 && process.env.NODE_ENV === 'production'
-    ? 'An internal server error occurred. Please contact the administrator.'
-    : err.message || 'An unexpected error occurred.';
+  let message = err.message || 'An unexpected error occurred.';
+
+  // Gracefully handle Mongoose connection buffer timeouts without exposing raw driver internals
+  if (
+    err.name === 'MongooseError' &&
+    (err.message.includes('buffering timed out') ||
+      err.message.includes('before initial connection') ||
+      err.message.includes('bufferCommands'))
+  ) {
+    statusCode = 503;
+    errorCode = 'DATABASE_UNAVAILABLE';
+    message = 'Security operations database is currently connecting or unavailable. Please retry in a moment.';
+  } else if (statusCode >= 500 && process.env.NODE_ENV === 'production') {
+    message = 'An internal server error occurred. Please contact the administrator.';
+  }
 
   console.error(`[Error] [${requestId}] ${err.name || 'Error'}: ${err.message}`, err.stack);
 

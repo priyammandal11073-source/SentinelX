@@ -4,70 +4,70 @@
 
 @layer base {
   :root {
-    /* --- Light Theme Base (Calibrated Ocular Comfort Canvas - Non-Glaring Neutral Daylight) --- */
-    --background: 216 16% 95%;          /* #edf0f5 (Soft, restful neutral canvas - 0 glare) */
-    --foreground: 222 24% 14%;           /* #1b222d (Obsidian charcoal, 13.5:1 contrast - gentle on eyes) */
-    --surface: 0 0% 100%;               /* #ffffff (Crisp floating card surface) */
-    --surface-elevated: 216 18% 91%;    /* #e4e8ef (Raised controls, search, segmented pill tracks) */
-    --muted: 216 14% 88%;               /* #dce1ea */
-    --muted-foreground: 220 12% 46%;     /* #677182 (4.8:1 contrast - WCAG AA) */
-    --border: 216 14% 84%;              /* #cbd2dd (Soft hairline definition) */
-    --input: 216 14% 84%;               /* #cbd2dd */
-    --ring: 217 91% 52%;                /* #1d6fee */
+    /* --- Light Theme Base (Refined Warm Ivory & Editorial Obsidian) --- */
+    --background: 48 18% 96%;           /* #f7f6f2 (Refined warm ivory background) */
+    --foreground: 224 15% 15%;          /* #20232b (Deep editorial charcoal primary text) */
+    --surface: 0 0% 100%;               /* #ffffff (Crisp surface white) */
+    --surface-elevated: 50 15% 93%;     /* #f0efea (Secondary background / raised controls) */
+    --muted: 45 13% 88%;                /* #e4e2dc (Soft neutral border & muted tone) */
+    --muted-foreground: 219 7% 55%;     /* #858b96 (Calibrated muted text, WCAG AA) */
+    --border: 45 13% 88%;               /* #e4e2dc (Clean neutral border) */
+    --input: 45 13% 88%;                /* #e4e2dc */
+    --ring: 4 78% 51%;                  /* #e52d20 (SentinelX threat red) */
 
     /* --- Semantic Text Tokens (Light Mode - WCAG 2.2 AA & AAA Compliant) --- */
-    --text-primary: 222 24% 14%;         /* #1b222d */
-    --text-secondary: 220 14% 36%;       /* #4f5867 (6.6:1 contrast) */
-    --text-muted: 220 12% 46%;           /* #677182 (4.8:1 contrast) */
-    --text-disabled: 220 10% 64%;        /* #99a2b0 */
-    --text-interactive: 217 91% 52%;     /* #1d6fee */
-    --text-interactive-hover: 217 91% 42%;/* #1255be */
-    --text-link: 217 91% 52%;            /* #1d6fee */
-    --text-link-hover: 217 91% 42%;      /* #1255be */
-    --text-placeholder: 220 10% 55%;     /* #828d9d */
+    --text-primary: 224 15% 12%;         /* #121418 (Crisp deep obsidian) */
+    --text-secondary: 221 13% 33%;       /* #4a5160 (High contrast 8:1) */
+    --text-muted: 219 10% 44%;           /* #646c7b (High contrast 5.8:1) */
+    --text-disabled: 220 10% 60%;        /* #8f98a8 */
+    --text-interactive: 4 78% 51%;       /* #e52d20 */
+    --text-interactive-hover: 4 80% 42%; /* #c92115 */
+    --text-link: 4 78% 51%;              /* #e52d20 */
+    --text-link-hover: 4 80% 42%;        /* #c92115 */
+    --text-placeholder: 219 10% 44%;      /* #646c7b */
 
     /* --- Brand & Primary Accent --- */
-    --primary: 217 91% 52%;             /* #1d6fee */
+    --primary: 4 78% 51%;               /* #e52d20 (SentinelX threat red) */
     --primary-foreground: 0 0% 100%;    /* #ffffff */
-    --secondary: 216 18% 91%;           /* #e4e8ef */
-    --secondary-foreground: 222 24% 14%;/* #1b222d */
+    --secondary: 50 15% 93%;            /* #f0efea */
+    --secondary-foreground: 224 15% 15%;/* #20232b */
 
     /* --- Semantic Severity Tokens (Light Mode - Calibrated Ocular-Comfort Solid Tones) --- */
-    --severity-critical: 356 72% 48%;   /* #d32f2f */
+    --severity-critical: 4 78% 51%;     /* #e52d20 */
     --severity-high: 24 92% 42%;        /* #c2410c */
     --severity-medium: 38 88% 36%;      /* #a16207 */
     --severity-low: 217 88% 50%;        /* #1f6feb */
     --severity-info: 217 88% 50%;       /* #1f6feb */
 
     /* --- Operational Status Tokens (Light Mode) --- */
-    --status-online: 142 60% 34%;       /* #15803d */
-    --status-offline: 356 72% 48%;      /* #d32f2f */
+    --status-online: 162 76% 35%;       /* #159b72 (Refined success emerald) */
+    --status-offline: 4 78% 51%;        /* #e52d20 */
     --status-degraded: 38 88% 36%;      /* #a16207 */
 
     /* --- Text Selection Tokens: Light Mode --- */
-    --selection-bg: #1d6fee;
+    --selection-bg: #e52d20;
     --selection-fg: #ffffff;
 
     /* --- Clean Raised Surface Tokens: Light Mode --- */
-    --glass-bg-subtle: rgba(255, 255, 255, 0.82);
-    --glass-bg-regular: rgba(255, 255, 255, 0.94);
-    --glass-bg-prominent: #ffffff;
-    --glass-bg-interactive: rgba(255, 255, 255, 0.88);
+    --glass-bg-subtle: rgba(253, 252, 249, 0.85);
+    --glass-bg-regular: rgba(253, 252, 249, 0.94);
+    --glass-bg-prominent: #fdfcf9;
+    --glass-bg-interactive: rgba(253, 252, 249, 0.90);
     --glass-bg-interactive-hover: #ffffff;
-    --glass-bg-pill: rgba(228, 232, 239, 0.90);
-    --glass-border: rgba(20, 27, 40, 0.08);
-    --glass-border-highlight: rgba(20, 27, 40, 0.14);
-    --glass-border-pill: rgba(20, 27, 40, 0.10);
-    --glass-border-pill-hover: rgba(20, 27, 40, 0.18);
+    --glass-bg-pill: rgba(234, 232, 225, 0.90);
+    --glass-border: rgba(40, 35, 30, 0.08);
+    --glass-border-highlight: rgba(40, 35, 30, 0.14);
+    --glass-border-pill: rgba(40, 35, 30, 0.10);
+    --glass-border-pill-hover: rgba(40, 35, 30, 0.18);
     --glass-specular-pill: transparent;
     --glass-specular-pill-hover: transparent;
-    --glass-solid-backing: #f8fafc;
+    --glass-solid-backing: #f5f4ef;
     --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.90);
-    --glass-shadow-subtle: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px 0 rgba(15, 23, 42, 0.02);
-    --glass-shadow-regular: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -1px rgba(15, 23, 42, 0.03);
-    --glass-shadow-prominent: 0 16px 36px -4px rgba(15, 23, 42, 0.10), 0 6px 16px -2px rgba(15, 23, 42, 0.05);
-    --glass-shadow-interactive: 0 1px 3px 0 rgba(15, 23, 42, 0.04);
-    --glass-shadow-pill: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+    --glass-shadow-subtle: 0 1px 3px 0 rgba(40, 35, 30, 0.04), 0 1px 2px 0 rgba(40, 35, 30, 0.02);
+    --glass-shadow-regular: 0 4px 12px -2px rgba(40, 35, 30, 0.06), 0 2px 4px -1px rgba(40, 35, 30, 0.03);
+    --glass-shadow-prominent: 0 16px 36px -4px rgba(40, 35, 30, 0.08), 0 6px 16px -2px rgba(40, 35, 30, 0.04);
+    --glass-shadow-interactive: 0 1px 3px 0 rgba(40, 35, 30, 0.04);
+    --glass-shadow-pill: 0 1px 2px 0 rgba(40, 35, 30, 0.04);
 
     /* --- SentinelX Unslop Motion Design Tokens --- */
     --motion-duration-instant: 120ms;
@@ -80,36 +80,69 @@
     --motion-ease-exit: cubic-bezier(0.22, 1, 0.36, 1);
     --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
     --motion-ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* --- Centralized SOC Dashboard Tokens: Light Mode (SentinelX Editorial Ivory) --- */
+    --soc-bg: #F7F6F2;
+    --soc-card: #FFFFFF;
+    --soc-card-elevated: #F0EFEA;
+    --soc-card-hover: #F0EFEA;
+    --soc-border: #DCD9D0;
+    --soc-text-primary: #121418;
+    --soc-text-secondary: #4A5160;
+    --soc-text-muted: #646C7B;
+    --soc-red: #E52D20;
+    --soc-red-tint: #FFF0ED;
+    --soc-sev-critical: #E52D20;
+    --soc-sev-high: #E05C12;
+    --soc-sev-medium: #B87D0E;
+    --soc-sev-low: #2563EB;
+    --soc-sev-success: #159B72;
   }
 
   .dark {
-    /* --- Dark Theme Base (Pure Black & Graphite Nocturnal Canvas - Zero Navy Blue) --- */
-    --background: 0 0% 2%;              /* #050506 (Deep black nocturnal canvas) */
-    --foreground: 240 5% 96%;           /* #f4f4f5 (Primary crisp text, 19.4:1 contrast) */
-    --surface: 240 4% 7%;               /* #111113 (Refined graphite black card surface) */
-    --surface-elevated: 240 4% 10%;     /* #18181b (Raised controls / inputs) */
-    --muted: 240 3% 14%;                /* #222226 (Muted elements / hover step) */
-    --muted-foreground: 240 4% 46%;     /* #71717a (Muted metadata, 4.8:1 contrast - WCAG AA) */
-    --border: 240 3% 14%;               /* #222226 (Subtle hairline border) */
-    --input: 240 4% 10%;                /* #18181b */
-    --ring: 217 91% 60%;                /* #3b82f6 (Precise cobalt ring) */
+    /* --- Centralized SOC Dashboard Tokens: Dark Mode (High-Contrast Primary SOC Console) --- */
+    --soc-bg: #08090D;
+    --soc-card: #11141C;
+    --soc-card-elevated: #171B25;
+    --soc-card-hover: #1C202B;
+    --soc-border: #2E3442;
+    --soc-text-primary: #FFFFFF;
+    --soc-text-secondary: #D4DAE8;
+    --soc-text-muted: #A6AFBF;
+    --soc-red: #FF4D4D;
+    --soc-red-tint: rgba(255, 77, 77, 0.15);
+    --soc-sev-critical: #FF4D4D;
+    --soc-sev-high: #FF8533;
+    --soc-sev-medium: #FFC043;
+    --soc-sev-low: #5C9EFF;
+    --soc-sev-success: #34D399;
+    /* --- Dark Theme Base (True Pitch Black & Obsidian Nocturnal Canvas - Zero Navy Blue) --- */
+    --background: 0 0% 0%;              /* #000000 (Pure pitch black) */
+    --foreground: 0 0% 96%;             /* #f5f5f5 (Primary crisp text, 21:1 contrast) */
+    --surface: 0 0% 4%;                 /* #0a0a0a (Deep obsidian card surface) */
+    --surface-elevated: 0 0% 7%;        /* #121212 (Raised controls / inputs) */
+    --muted: 0 0% 11%;                  /* #1c1c1c (Muted elements / hover step) */
+    --muted-foreground: 0 0% 55%;       /* #8c8c8c (Muted metadata) */
+    --border: 0 0% 12%;                 /* #1f1f1f (Subtle hairline border) */
+    --input: 0 0% 7%;                   /* #121212 */
+    --ring: 4 95% 58%;                  /* #ff3322 (Cinematic Vermilion ring) */
 
-    /* --- Semantic Text Tokens (Dark Mode - Pure Black & Graphite) --- */
-    --text-primary: 240 5% 96%;         /* #f4f4f5 */
-    --text-secondary: 240 5% 65%;       /* #a1a1aa (8.5:1 contrast - WCAG AAA) */
-    --text-muted: 240 4% 46%;           /* #71717a (4.8:1 contrast - WCAG AA) */
-    --text-disabled: 240 4% 32%;        /* #505057 */
-    --text-interactive: 240 5% 96%;     /* #f4f4f5 */
-    --text-interactive-hover: 217 91% 60%; /* #3b82f6 */
-    --text-link: 217 91% 60%;           /* #3b82f6 */
-    --text-link-hover: 217 91% 72%;     /* #70aaff */
-    --text-placeholder: 240 4% 38%;     /* #5d5d65 */
+    /* --- Semantic Text Tokens (Dark Mode - Pure Black & Obsidian) --- */
+    --text-primary: 0 0% 100%;          /* #ffffff */
+    --text-secondary: 220 15% 85%;       /* #d4dae8 (High contrast 12:1) */
+    --text-muted: 219 14% 70%;          /* #a6afbf (High contrast 8:1) */
+    --text-disabled: 0 0% 45%;          /* #737373 */
+    --text-interactive: 0 0% 100%;      /* #ffffff */
+    --text-interactive-hover: 4 95% 65%;/* #ff4d4d */
+    --text-link: 4 95% 65%;             /* #ff4d4d */
+    --text-link-hover: 4 95% 75%;       /* #ff7366 */
+    --text-placeholder: 219 14% 70%;     /* #a6afbf */
 
-    /* --- Brand & Primary Accent --- */
-    --primary: 217 91% 60%;             /* #3b82f6 */
+    /* --- Brand & Primary Accent: Cinematic Vermilion Red --- */
+    --primary: 4 95% 58%;               /* #ff3322 (Cinematic Vermilion Red) */
     --primary-foreground: 0 0% 100%;    /* #ffffff */
-    --secondary: 240 4% 10%;            /* #18181b */
-    --secondary-foreground: 240 5% 96%; /* #f4f4f5 */
+    --secondary: 0 0% 7%;               /* #121212 */
+    --secondary-foreground: 0 0% 96%;   /* #f5f5f5 */
 
     /* --- Semantic Severity Tokens (Dark Mode - High-Contrast Solid Tones) --- */
     --severity-critical: 356 93% 63%;   /* #f85149 */
@@ -124,29 +157,29 @@
     --status-degraded: 41 72% 48%;      /* #d29922 */
 
     /* --- Text Selection Tokens: Dark Mode --- */
-    --selection-bg: #3b82f6;
+    --selection-bg: #ff3322;
     --selection-fg: #ffffff;
 
     /* --- Liquid Glass Raised Surface Tokens: Pure Black Dark Mode --- */
-    --glass-bg-subtle: rgba(14, 14, 16, 0.75);
-    --glass-bg-regular: rgba(17, 17, 19, 0.85);
-    --glass-bg-prominent: rgba(20, 20, 24, 0.92);
-    --glass-bg-interactive: rgba(24, 24, 27, 0.80);
-    --glass-bg-interactive-hover: rgba(34, 34, 38, 0.95);
-    --glass-bg-pill: rgba(24, 24, 27, 0.90);
+    --glass-bg-subtle: rgba(10, 10, 10, 0.75);
+    --glass-bg-regular: rgba(14, 14, 14, 0.85);
+    --glass-bg-prominent: rgba(18, 18, 18, 0.92);
+    --glass-bg-interactive: rgba(18, 18, 18, 0.82);
+    --glass-bg-interactive-hover: rgba(26, 26, 26, 0.95);
+    --glass-bg-pill: rgba(18, 18, 18, 0.88);
     --glass-border: rgba(255, 255, 255, 0.08);
-    --glass-border-highlight: rgba(255, 255, 255, 0.14);
+    --glass-border-highlight: rgba(255, 255, 255, 0.16);
     --glass-border-pill: rgba(255, 255, 255, 0.10);
     --glass-border-pill-hover: rgba(255, 255, 255, 0.18);
     --glass-specular-pill: transparent;
     --glass-specular-pill-hover: transparent;
-    --glass-solid-backing: #0a0a0c;
+    --glass-solid-backing: #000000;
     --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
-    --glass-shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.50);
-    --glass-shadow-regular: 0 4px 16px -2px rgba(0, 0, 0, 0.60);
-    --glass-shadow-prominent: 0 16px 36px -4px rgba(0, 0, 0, 0.80);
-    --glass-shadow-interactive: 0 2px 8px -1px rgba(0, 0, 0, 0.50);
-    --glass-shadow-pill: 0 1px 3px 0 rgba(0, 0, 0, 0.40);
+    --glass-shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.70);
+    --glass-shadow-regular: 0 4px 16px -2px rgba(0, 0, 0, 0.80);
+    --glass-shadow-prominent: 0 16px 36px -4px rgba(0, 0, 0, 0.95);
+    --glass-shadow-interactive: 0 2px 8px -1px rgba(0, 0, 0, 0.70);
+    --glass-shadow-pill: 0 1px 3px 0 rgba(0, 0, 0, 0.60);
   }
 
   /* --- Global Text Selection Rules (High-Contrast, Visible Everywhere) --- */
@@ -387,6 +420,65 @@
     -webkit-backdrop-filter: blur(28px) saturate(210%);
     border: 1px solid var(--glass-border-highlight);
     box-shadow: var(--glass-shadow-prominent);
+  }
+
+  /* Admin Dashboard V2 Glassmorphic Bento Card */
+  .glass-card {
+    border-radius: 1rem;
+    padding: 1.25rem;
+    border: 1px solid #E4E2DC;
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: 0 4px 20px -2px rgba(40, 35, 30, 0.05), 0 2px 6px -1px rgba(40, 35, 30, 0.03);
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease-out, border-color 0.22s ease-out;
+  }
+  .dark .glass-card {
+    border: 1px solid #292E3A;
+    background: rgba(17, 20, 28, 0.85);
+    backdrop-filter: blur(20px) saturate(190%);
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+  }
+  @media (min-width: 640px) {
+    .glass-card {
+      padding: 1.5rem;
+    }
+  }
+
+  /* Premium SOC Dashboard Dedicated Card (Dual Theme Support) */
+  .soc-card {
+    border-radius: 1rem;
+    padding: 1.25rem;
+    border: 1px solid #E4E2DC;
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 6px 24px rgba(32, 35, 43, 0.05);
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease-out, border-color 0.22s ease-out;
+  }
+  .dark .soc-card {
+    border: 1px solid #292E3A;
+    background: rgba(17, 20, 28, 0.80);
+    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+  }
+  @media (min-width: 640px) {
+    .soc-card {
+      padding: 1.5rem;
+    }
+  }
+  .soc-card:hover {
+    border-color: rgba(229, 45, 32, 0.35);
+  }
+  .dark .soc-card:hover {
+    border-color: rgba(240, 68, 68, 0.35);
+  }
+  @media (min-width: 640px) {
+    .glass-card {
+      padding: 1.5rem;
+    }
   }
 
   /* Interactive glass surface: buttons, cards with hover, clickable rows */

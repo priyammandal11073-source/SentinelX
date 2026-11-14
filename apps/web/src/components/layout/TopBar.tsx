@@ -5,15 +5,17 @@ import {
   Bell,
   Sun,
   Moon,
-  User as UserIcon,
   LogOut,
   ChevronDown,
+  Camera,
 } from 'lucide-react';
 import { NAV_ITEMS, NAV_SECTIONS } from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from '../../context/RouterContext';
 import { dropdownVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 import { cn } from '../../lib/utils';
+import { AnalystAvatar } from '../common/AnalystAvatar';
+import { ProfilePhotoModal } from '../common/ProfilePhotoModal';
 
 interface TopBarProps {
   activeModule: string;
@@ -22,6 +24,7 @@ interface TopBarProps {
   onOpenSearch?: () => void;
   onToggleNotifications?: () => void;
   isNotificationsOpen?: boolean;
+  isScrolled?: boolean;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -31,6 +34,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenSearch,
   onToggleNotifications,
   isNotificationsOpen,
+  isScrolled = false,
 }) => {
   const { user, logout } = useAuth();
   const { navigate } = useRouter();
@@ -39,9 +43,9 @@ export const TopBar: React.FC<TopBarProps> = ({
     currentSection?.items.find((i) => i.id === activeModule) ||
     NAV_ITEMS.find((item) => item.id === activeModule);
   const isMac = typeof window !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-  const initial = user?.profile?.first_name?.[0] || user?.username?.[0] || 'A';
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const isReduced = useReducedMotionPreference();
   const accessibleDropdown = getAccessibleVariants(dropdownVariants, isReduced);
@@ -65,64 +69,80 @@ export const TopBar: React.FC<TopBarProps> = ({
   }, [isUserMenuOpen]);
 
   return (
-    <header className="flex h-14 items-center justify-between px-4 sm:px-6 border-b glass-topbar z-20 select-none gap-4">
+    <header
+      className={cn(
+        'flex h-14 items-center justify-between px-4 sm:px-6 z-20 select-none gap-4 transition-all duration-200',
+        isScrolled
+          ? 'bg-[#F7F6F2]/90 dark:bg-[#08090D]/90 backdrop-blur-2xl border-b border-[#E4E2DC] dark:border-[#292E3A] shadow-xs'
+          : 'bg-[#F7F6F2]/50 dark:bg-[#08090D]/50 backdrop-blur-md border-b border-transparent'
+      )}
+    >
       {/* 1. View Context & Breadcrumb */}
       <div className="flex items-center gap-2 shrink-0">
-        <span className="text-xs text-muted-foreground font-medium">
+        <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-medium font-mono">
           {currentSection?.title || 'SentinelX'}
         </span>
-        <span className="text-muted-foreground/60 text-xs">/</span>
-        <span className="text-xs font-semibold text-foreground">
+        <span className="text-[#646C7B]/40 dark:text-[#A6AFBF]/40 text-xs">/</span>
+        <span className="text-xs font-semibold text-[#20232B] dark:text-[#F4F5F8]">
           {currentItem?.label || 'Overview'}
         </span>
       </div>
 
       {/* 2. Focused Search Trigger */}
       <div className="flex-1 flex justify-center max-w-md mx-2">
-        <button
+        <motion.button
+          whileHover={{ scale: 1.015, y: -1 }}
+          whileTap={{ scale: 0.97, y: 1 }}
           onClick={onOpenSearch}
           className={cn(
-            'group relative flex w-full h-9 items-center justify-between gap-3 px-3 rounded-lg text-xs font-normal select-none cursor-pointer',
-            'bg-surface-elevated text-muted-foreground hover:text-foreground border border-border hover:border-border/80',
-            'transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985]',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+            'group relative flex w-full h-9 items-center justify-between gap-3 px-3.5 rounded-lg text-xs font-normal select-none cursor-pointer',
+            'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25]',
+            'border border-[#E4E2DC] dark:border-[#292E3A] hover:border-[#E52D20]/40 dark:hover:border-[#F04444]/40',
+            'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
+            'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'
           )}
           title="Open Command Palette (Ctrl+K)"
           aria-label="Open Command Palette"
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <Search className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
+          <div className="flex items-center gap-2 min-w-0 transition-transform duration-150 group-hover:translate-x-0.5">
+            <Search className="h-3.5 w-3.5 shrink-0 text-[#646C7B] dark:text-[#A6AFBF] group-hover:text-primary transition-colors" />
             <span className="truncate">
               Search or jump to...
             </span>
           </div>
 
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 shrink-0">
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-medium bg-[#F0EFEA] dark:bg-[#171B25] text-[#646C7B] dark:text-[#A6AFBF] border border-[#E4E2DC] dark:border-white/10 shrink-0">
             {isMac ? '⌘K' : 'Ctrl+K'}
           </kbd>
-        </button>
+        </motion.button>
       </div>
 
       {/* 3. Right Status, Controls & Profile */}
       <div className="flex items-center gap-2 shrink-0">
-        {/* Live Ingestion Status Indicator (Static 6px jewel) */}
+        {/* Live Ingestion Status Indicator (Rectangular with slightly rounded edges) */}
         <div
-          className="hidden xl:flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-mono select-none border border-border bg-surface"
+          className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-mono select-none border border-[#E4E2DC] dark:border-[#292E3A] bg-white/70 dark:bg-[#11141C]/80 backdrop-blur-md shadow-xs"
           title="Event Ingestion Pipeline Health: 14.5 EPS Active"
         >
-          <span className="h-2 w-2 rounded-full bg-status-online shrink-0" />
-          <span className="text-xs text-muted-foreground">Pipeline:</span>
-          <span className="font-semibold text-foreground tracking-tight">14.5 EPS</span>
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+          </span>
+          <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF]">Pipeline:</span>
+          <span className="font-semibold text-[#20232B] dark:text-[#F4F5F8] tracking-tight">14.5 EPS</span>
         </div>
 
-        {/* Theme Toggle Button */}
-        <button
+        {/* Theme Toggle Button (Rectangular with slightly rounded edges) */}
+        <motion.button
+          whileHover={{ scale: 1.05, y: -1, rotate: 12 }}
+          whileTap={{ scale: 0.92, y: 1, rotate: -12 }}
           onClick={onToggleTheme}
           className={cn(
-            'group flex h-8 w-8 items-center justify-center rounded-lg select-none',
-            'text-muted-foreground hover:text-foreground bg-surface hover:bg-surface-elevated border border-border',
-            'transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+            'group flex h-8 w-8 items-center justify-center rounded-lg select-none cursor-pointer',
+            'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25]',
+            'border border-[#E4E2DC] dark:border-[#292E3A]',
+            'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
+            'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'
           )}
           title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
           aria-label="Toggle theme"
@@ -148,71 +168,77 @@ export const TopBar: React.FC<TopBarProps> = ({
                 transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
                 className="flex items-center justify-center"
               >
-                <Moon className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                <Moon className="h-4 w-4 text-[#20232B] transition-colors" />
               </motion.div>
             )}
           </AnimatePresence>
-        </button>
+        </motion.button>
 
-        {/* Notifications Icon Button */}
-        <button
+        {/* Notifications Icon Button (Rectangular with slightly rounded edges) */}
+        <motion.button
+          whileHover={{ scale: 1.05, y: -1 }}
+          whileTap={{ scale: 0.92, y: 1 }}
           onClick={onToggleNotifications}
           className={cn(
-            'group relative flex h-8 w-8 items-center justify-center rounded-lg select-none',
+            'group relative flex h-8 w-8 items-center justify-center rounded-lg select-none cursor-pointer',
             isNotificationsOpen
-              ? 'bg-surface-elevated border-border text-foreground'
-              : 'text-muted-foreground hover:text-foreground bg-surface hover:bg-surface-elevated border border-border',
-            'transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+              ? 'bg-[#F0EFEA] dark:bg-[#171B25] border-[#E52D20]/40 dark:border-[#F04444]/40 text-[#20232B] dark:text-[#F4F5F8]'
+              : 'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25] border border-[#E4E2DC] dark:border-[#292E3A] text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
+            'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'
           )}
           title="Security Notifications"
           aria-label="Security Notifications"
         >
-          <Bell className="h-4 w-4" />
-          <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-severity-medium" />
-        </button>
+          <Bell className="h-4 w-4 transition-transform duration-150 group-hover:rotate-12" />
+          <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#FF4545]" />
+        </motion.button>
 
-        {/* Authenticated Analyst Profile with Animated Dropdown Menu */}
+        {/* Authenticated Analyst Profile with Animated Dropdown Menu (Rectangular with slightly rounded edges) */}
         <div ref={userMenuRef} className="relative inline-block text-left">
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.02, y: -1 }}
+            whileTap={{ scale: 0.97, y: 1 }}
             onClick={() => setIsUserMenuOpen((prev) => !prev)}
             className={cn(
-              'flex items-center gap-2 pl-2 pr-2 py-1 rounded-lg select-none border cursor-pointer',
-              'border-border bg-surface hover:bg-surface-elevated hover:border-border/80',
-              'transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+              'group flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg select-none border cursor-pointer',
+              'border-[#E4E2DC] dark:border-[#292E3A]',
+              'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25]',
+              'transition-[background-color,border-color] duration-150 shadow-xs focus:outline-none'
             )}
             title="Analyst profile and account controls"
             aria-expanded={isUserMenuOpen}
             aria-haspopup="menu"
           >
-            {/* Analyst Avatar */}
-            <div
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-surface-elevated border border-border text-foreground font-semibold text-xs"
-            >
-              {user?.username ? initial.toUpperCase() : <UserIcon className="h-3 w-3 text-muted-foreground" />}
-            </div>
+            {/* Analyst Avatar: Custom Uploaded Picture or High-Res Headshot Vector */}
+            <AnalystAvatar
+              avatarUrl={user?.profile?.avatar_url}
+              firstName={user?.profile?.first_name}
+              lastName={user?.profile?.last_name}
+              username={user?.username}
+              size="xs"
+              className="w-6 h-6 rounded-md group-hover:scale-105 transition-transform"
+            />
 
             {/* User Details */}
-            <div className="hidden sm:flex flex-col text-left">
-              <span className="text-xs font-semibold text-foreground leading-tight">
-                {user?.username || 'sec_analyst'}
+            <div className="hidden sm:flex flex-col text-left transition-transform duration-150 group-hover:translate-x-0.5">
+              <span className="text-xs font-semibold text-[#121418] dark:text-[#FFFFFF] leading-tight">
+                {user?.profile?.first_name || user?.username || 'sec_analyst'}
               </span>
             </div>
 
-            <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground bg-surface-elevated border border-border rounded">
+            <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-[#4A5160] dark:text-[#D4DAE8] bg-[#F0EFEA] dark:bg-white/[0.06] border border-[#E4E2DC] dark:border-white/10 rounded-md">
               {user?.role || 'ADMIN'}
             </span>
 
             <motion.span
               animate={{ rotate: isUserMenuOpen ? 180 : 0 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="text-muted-foreground ml-0.5"
+              className="text-[#646C7B] dark:text-[#A6AFBF] ml-0.5"
             >
               <ChevronDown className="h-3.5 w-3.5" />
             </motion.span>
-          </button>
+          </motion.button>
 
           {/* Animated Dropdown Menu */}
           <AnimatePresence>
@@ -223,76 +249,150 @@ export const TopBar: React.FC<TopBarProps> = ({
                 animate="animate"
                 exit="exit"
                 style={{ transformOrigin: 'top right' }}
-                className="absolute right-0 mt-1.5 w-64 rounded-xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular p-1.5 z-50 text-xs"
+                className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/95 dark:bg-[#11141C]/95 backdrop-blur-2xl shadow-2xl p-1.5 z-50 text-xs"
                 role="menu"
               >
-                {/* User Summary Header */}
-                <div className="px-3 py-2 border-b border-border/80">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-foreground truncate">
-                      {user?.profile?.first_name ? `${user.profile.first_name} ${user.profile.last_name || ''}` : user?.username || 'Security Analyst'}
-                    </span>
-                    <span className="px-1.5 py-0.5 text-[10px] font-mono text-primary bg-primary/10 border border-primary/20 rounded">
-                      {user?.role || 'ADMIN'}
-                    </span>
+                {/* User Summary Header with Avatar and Change Photo Trigger */}
+                <div className="px-3 py-3 border-b border-[#E4E2DC] dark:border-[#292E3A]">
+                  <div className="flex items-center gap-3">
+                    <div className="relative group/avatar cursor-pointer" onClick={() => { setIsProfileModalOpen(true); setIsUserMenuOpen(false); }}>
+                      <AnalystAvatar
+                        avatarUrl={user?.profile?.avatar_url}
+                        firstName={user?.profile?.first_name}
+                        lastName={user?.profile?.last_name}
+                        username={user?.username}
+                        size="md"
+                        className="w-11 h-11 rounded-xl"
+                      />
+                      <div className="absolute inset-0 rounded-xl bg-black/40 text-white flex items-center justify-center opacity-0 group-hover/avatar:opacity-100 transition-opacity">
+                        <Camera className="w-4 h-4" />
+                      </div>
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-[#121418] dark:text-[#FFFFFF] truncate text-sm">
+                          {user?.profile?.first_name ? `${user.profile.first_name} ${user.profile.last_name || ''}` : user?.username || 'Security Analyst'}
+                        </span>
+                        <span className="px-1.5 py-0.5 text-[10px] font-mono text-primary bg-primary/10 border border-primary/20 rounded-md">
+                          {user?.role || 'ADMIN'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#646C7B] dark:text-[#A6AFBF] truncate font-mono mt-0.5">
+                        {user?.email || 'admin@sentinelx.local'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsProfileModalOpen(true);
+                          setIsUserMenuOpen(false);
+                        }}
+                        className="text-[11px] text-[#E52D20] dark:text-[#FF4D4D] font-mono hover:underline flex items-center gap-1 mt-1 cursor-pointer font-medium"
+                      >
+                        <Camera className="w-3 h-3" />
+                        <span>Change profile picture</span>
+                      </button>
+                    </div>
                   </div>
-                  <p className="text-[11px] text-muted-foreground truncate font-mono mt-0.5">
-                    {user?.email || 'admin@sentinelx.local'}
-                  </p>
-                  <p className="text-[10px] text-muted-foreground mt-1">
-                    {user?.profile?.department || 'Security Operations Center'}
-                  </p>
                 </div>
 
                 {/* Quick actions */}
                 <div className="py-1 space-y-0.5">
-                  <button
+                  <motion.button
+                    whileHover={{ x: 2 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => {
+                      setIsProfileModalOpen(true);
+                      setIsUserMenuOpen(false);
+                    }}
+                    className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[#121418] dark:text-[#FFFFFF] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors text-left cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Camera className="h-3.5 w-3.5 text-primary" />
+                      <span>Upload Profile Photo</span>
+                    </div>
+                  </motion.button>
+
+                  <motion.button
+                    whileHover={{ x: 2 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => {
                       onToggleTheme();
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-foreground hover:bg-surface-elevated transition-colors text-left active:scale-[0.98]"
+                    className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[#121418] dark:text-[#FFFFFF] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-2">
                       {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-primary" />}
                       <span>Switch to {theme === 'dark' ? 'Light' : 'Dark'} mode</span>
                     </div>
-                  </button>
+                  </motion.button>
 
-                  <button
+                  <motion.button
+                    whileHover={{ x: 2 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => {
                       if (onOpenSearch) onOpenSearch();
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-foreground hover:bg-surface-elevated transition-colors text-left active:scale-[0.98]"
+                    className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[#121418] dark:text-[#FFFFFF] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-2">
                       <Search className="h-3.5 w-3.5 text-muted-foreground" />
                       <span>Command palette</span>
                     </div>
-                    <kbd className="text-[10px]">{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
-                  </button>
+                    <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
+                  </motion.button>
                 </div>
 
                 {/* Sign out */}
-                <div className="pt-1 border-t border-border/80">
-                  <button
+                <div className="pt-1 border-t border-[#E4E2DC] dark:border-[#292E3A]">
+                  <motion.button
+                    whileHover={{ x: 2 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={async () => {
                       setIsUserMenuOpen(false);
                       await logout();
                       navigate('/');
                     }}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-severity-critical hover:bg-severity-critical/15 transition-colors text-left font-medium active:scale-[0.98]"
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-[#FF4545] hover:bg-[#FF4545]/10 transition-colors text-left font-medium cursor-pointer"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     <span>Sign out session</span>
-                  </button>
+                  </motion.button>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
+
+        {/* Dedicated Standalone Logout Button on TopBar */}
+        <motion.button
+          whileHover={{ scale: 1.03, y: -1 }}
+          whileTap={{ scale: 0.97, y: 1 }}
+          onClick={async () => {
+            await logout();
+            navigate('/');
+          }}
+          className={cn(
+            'group flex h-8 items-center gap-1.5 px-2.5 sm:px-3 rounded-lg select-none cursor-pointer',
+            'border border-rose-500/20 hover:border-rose-500/40 dark:border-rose-500/30 dark:hover:border-rose-500/50',
+            'bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400',
+            'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'
+          )}
+          title="Sign out of SentinelX SOC Console"
+          aria-label="Sign out"
+        >
+          <LogOut className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
+          <span className="hidden sm:inline font-mono font-medium text-xs tracking-tight">Logout</span>
+        </motion.button>
       </div>
+
+      {/* Profile Photo Upload / Customization Dialog */}
+      <ProfilePhotoModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
+      />
     </header>
   );
 };

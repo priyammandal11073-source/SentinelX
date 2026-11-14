@@ -5,12 +5,17 @@ import '../models/index.js';
 let isConnected = false;
 let listenersRegistered = false;
 let reconnectTimer: NodeJS.Timeout | null = null;
+let memoryServer: any = null;
 
 export async function connectDatabase(): Promise<void> {
   if (mongoose.connection.readyState === 1) {
     isConnected = true;
     return;
   }
+
+  // Set Mongoose buffer timeout to 2 seconds and disable buffering hangs
+  mongoose.set('bufferTimeoutMS', 2000);
+  mongoose.set('bufferCommands', false);
 
   if (!listenersRegistered) {
     listenersRegistered = true;
@@ -35,13 +40,73 @@ export async function connectDatabase(): Promise<void> {
   }
 
   try {
+    console.log(`[Database] Attempting connection to MongoDB at ${env.MONGO_URI.replace(/:[^:]*@/, ':****@')}...`);
     await mongoose.connect(env.MONGO_URI, {
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 2500,
     });
+    isConnected = true;
   } catch (error: any) {
     isConnected = false;
-    console.error(`[Database] Initial MongoDB connection failed: ${error.message}`);
-    console.warn('[Database] Will retry connection in 5 seconds...');
+    console.warn(`[Database] Primary MongoDB URI connection failed: ${error.message}`);
+
+    // Disconnect any active/stalled state before attempting fallback connection
+    try {
+      await mongoose.disconnect();
+    } catch {}
+
+    // Fallback 1: Try unauthenticated local MongoDB at mongodb://127.0.0.1:27017/sentinelx
+    try {
+      console.log('[Database] Attempting connection to local standalone MongoDB at mongodb://127.0.0.1:27017/sentinelx...');
+      await mongoose.connect('mongodb://127.0.0.1:27017/sentinelx', {
+        serverSelectionTimeoutMS: 2000,
+      });
+      isConnected = true;
+      console.log('[Database] Connected to local standalone MongoDB at mongodb://127.0.0.1:27017/sentinelx');
+
+      // Seed default accounts if database is fresh
+      const { runSeed } = await import('../scripts/seed.js');
+      await runSeed();
+      return;
+    } catch (localErr: any) {
+      console.warn(`[Database] Local standalone MongoDB connection failed: ${localErr.message}`);
+      try {
+        await mongoose.disconnect();
+      } catch {}
+    }
+
+    // Fallback 2: In development or test, spawn a local MongoMemoryServer
+    if (env.NODE_ENV === 'development' || env.NODE_ENV === 'test') {
+      try {
+        console.log('[Database] Spawning local development MongoDB server (MongoMemoryServer)...');
+        const { MongoMemoryServer } = await import('mongodb-memory-server');
+        if (!memoryServer) {
+          memoryServer = await MongoMemoryServer.create({
+            instance: {
+              dbName: 'sentinelx',
+            },
+          });
+        }
+        const fallbackUri = memoryServer.getUri();
+        await mongoose.connect(fallbackUri, {
+          serverSelectionTimeoutMS: 3000,
+        });
+        isConnected = true;
+        console.log(`[Database] Local development MongoDB active and connected at ${fallbackUri}`);
+
+        // Seed initial roles, administrator accounts ('admin' and configured ADMIN_INITIAL_USERNAME)
+        const { runSeed } = await import('../scripts/seed.js');
+        await runSeed();
+        console.log('[Database] Database automatically seeded with administrative credentials.');
+        return;
+      } catch (memErr: any) {
+        console.error('[Database] Failed to initialize local development MongoDB:', memErr.message);
+        try {
+          await mongoose.disconnect();
+        } catch {}
+      }
+    }
+
+    console.warn('[Database] Will retry connection to standalone MongoDB in 5 seconds...');
     if (!reconnectTimer) {
       reconnectTimer = setTimeout(() => {
         reconnectTimer = null;
@@ -74,5 +139,10 @@ export async function disconnectDatabase(): Promise<void> {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
     console.log('[Database] MongoDB disconnected cleanly.');
+  }
+  if (memoryServer) {
+    await memoryServer.stop();
+    memoryServer = null;
+    console.log('[Database] Local development MongoDB stopped.');
   }
 }
