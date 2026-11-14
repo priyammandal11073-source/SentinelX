@@ -790,10 +790,12 @@
 
 .animate-radar {
   /* Disabled looping animation in forensic SOC environment */
+  animation: none;
 }
 
 .animate-threat-pulse {
   /* Disabled looping animation in forensic SOC environment */
+  animation: none;
 }
 
 /* Skeleton loader component */

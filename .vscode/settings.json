@@ -11,5 +11,9 @@
     "${workspaceFolder}/services/detection/.venv/Lib/site-packages",
     "${workspaceFolder}/agents/windows",
     "${workspaceFolder}/agents/windows/.venv/Lib/site-packages"
-  ]
+  ],
+  "css.lint.unknownAtRules": "ignore",
+  "scss.lint.unknownAtRules": "ignore",
+  "less.lint.unknownAtRules": "ignore",
+  "css.lint.emptyRules": "ignore"
 }
