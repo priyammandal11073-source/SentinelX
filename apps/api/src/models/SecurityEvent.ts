@@ -51,6 +51,7 @@ export interface ISecurityEvent extends Document {
     protocol?: string;
   };
   message: string;
+  threat_intel_matches?: any[];
   source_data: Record<string, unknown>;
   raw: Record<string, unknown>;
   metadata: {
@@ -150,6 +151,10 @@ const SecurityEventSchema = new Schema<ISecurityEvent>(
       type: String,
       required: true,
       trim: true,
+    },
+    threat_intel_matches: {
+      type: [Schema.Types.Mixed],
+      default: [],
     },
     source_data: {
       type: Schema.Types.Mixed,

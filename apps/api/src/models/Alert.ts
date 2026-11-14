@@ -68,6 +68,7 @@ export interface IAlert extends Document {
   trigger_summary: ITriggerSummary;
   evidence: IEvidenceItem[];
   mitre_mappings: IMitreMapping[];
+  threat_intel_matches?: any[];
   assigned_to?: Types.ObjectId;
   incident_id?: Types.ObjectId;
   triage_history: ITriageEntry[];
@@ -191,6 +192,10 @@ const AlertSchema = new Schema<IAlert>(
     },
     mitre_mappings: {
       type: [MitreMappingSchema],
+      default: [],
+    },
+    threat_intel_matches: {
+      type: [Schema.Types.Mixed],
       default: [],
     },
     assigned_to: {

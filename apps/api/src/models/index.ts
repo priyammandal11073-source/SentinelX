@@ -18,6 +18,8 @@ import { SystemSetting } from './SystemSetting.js';
 import { DetectionRule } from './DetectionRule.js';
 import { Alert } from './Alert.js';
 import { Incident } from './Incident.js';
+import { ThreatIndicator } from './ThreatIndicator.js';
+import { ThreatFeed } from './ThreatFeed.js';
 
 // Re-export all models and associated interfaces/types
 export * from './Role.js';
@@ -33,6 +35,8 @@ export * from './SystemSetting.js';
 export * from './DetectionRule.js';
 export * from './Alert.js';
 export * from './Incident.js';
+export * from './ThreatIndicator.js';
+export * from './ThreatFeed.js';
 
 /**
  * Explicit registry hook to guarantee all models are initialized and registered.
@@ -53,6 +57,8 @@ export function registerAllModels(): void {
     DetectionRule,
     Alert,
     Incident,
+    ThreatIndicator,
+    ThreatFeed,
   ];
   return;
 }

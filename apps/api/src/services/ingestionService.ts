@@ -6,6 +6,7 @@ import { IEndpoint } from '../models/Endpoint.js';
 import { ApiError } from '../utils/errors.js';
 import { recordAudit } from './auditService.js';
 import { env } from '../config/env.js';
+import { enrichEventWithThreatIntel } from './threatIntelService.js';
 
 // Raw agent ingestion event schema
 const RawEventItemSchema = z.object({
@@ -279,6 +280,11 @@ export async function ingestEventBatch(
       }
 
       const normalized = normalizeToCES(rawItem, agent, endpoint, payload.batch_id, ingestedAt);
+      try {
+        await enrichEventWithThreatIntel(normalized);
+      } catch {
+        // Non-blocking enrichment
+      }
       validDocs.push(normalized);
     } catch (err) {
       rejectedCount += 1;

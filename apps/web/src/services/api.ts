@@ -12,6 +12,14 @@ import {
   EndpointMetrics,
   IEndpointSecurityEvent,
 } from '../types/endpoint';
+import {
+  IThreatIndicator,
+  IThreatFeed,
+  ThreatIntelOverviewMetrics,
+  ThreatIntelFilterParams,
+  CreateIndicatorPayload,
+  ImportFeedPayload,
+} from '../types/threatIntel';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -885,6 +893,202 @@ export async function revokeEndpointAgent(
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to revoke agent credentials');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+// --------------------------------------------------------------------------
+// Threat Intelligence APIs (Stage 13)
+// --------------------------------------------------------------------------
+
+export async function getThreatIntelOverview(
+  authFetch: Fetcher
+): Promise<ThreatIntelOverviewMetrics> {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/overview`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch threat intel overview');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function lookupIndicator(
+  authFetch: Fetcher,
+  value: string
+): Promise<{ matched: boolean; indicator: IThreatIndicator | null }> {
+  const query = new URLSearchParams({ value: value.trim() });
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/lookup?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to lookup indicator');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getIndicators(
+  authFetch: Fetcher,
+  params: ThreatIntelFilterParams = {}
+): Promise<{
+  indicators: IThreatIndicator[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}> {
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.type) query.set('type', params.type);
+  if (params.classification) query.set('classification', params.classification);
+  if (params.severity) query.set('severity', params.severity);
+  if (params.status) query.set('status', params.status);
+  if (params.source) query.set('source', params.source);
+  if (params.page) query.set('page', params.page.toString());
+  if (params.limit) query.set('limit', params.limit.toString());
+  if (params.sort_by) query.set('sort_by', params.sort_by);
+  if (params.sort_order) query.set('sort_order', params.sort_order);
+
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch threat indicators');
+  }
+  const body = await res.json();
+  const data = body.data;
+  const indicatorsList: IThreatIndicator[] = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.indicators)
+    ? data.indicators
+    : [];
+  const pagination = data?.pagination || body.pagination;
+  return {
+    indicators: indicatorsList,
+    total: pagination?.total ?? indicatorsList.length,
+    page: pagination?.page ?? 1,
+    limit: pagination?.limit ?? 20,
+    totalPages: pagination?.totalPages ?? pagination?.pages ?? 1,
+  };
+}
+
+export async function getIndicatorDetails(
+  authFetch: Fetcher,
+  id: string
+): Promise<{
+  indicator: IThreatIndicator;
+  correlatedAlerts: IAlert[];
+  correlatedIncidents: IIncident[];
+  correlatedEventsCount: number;
+}> {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${id}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch indicator details');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function createIndicator(
+  authFetch: Fetcher,
+  payload: CreateIndicatorPayload
+): Promise<IThreatIndicator> {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to create threat indicator');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updateIndicator(
+  authFetch: Fetcher,
+  id: string,
+  payload: Partial<IThreatIndicator>
+): Promise<IThreatIndicator> {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update indicator');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function addIndicatorNote(
+  authFetch: Fetcher,
+  id: string,
+  content: string
+): Promise<IThreatIndicator> {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${id}/notes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to add note');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function deleteIndicator(
+  authFetch: Fetcher,
+  id: string
+): Promise<{ deletedId: string; message: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${id}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to delete indicator');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getThreatFeeds(authFetch: Fetcher): Promise<IThreatFeed[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/feeds`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch threat feeds');
+  }
+  const body = await res.json();
+  return body.data || [];
+}
+
+export async function importThreatFeed(
+  authFetch: Fetcher,
+  payload: ImportFeedPayload
+): Promise<{
+  feed: IThreatFeed;
+  stats: {
+    added: number;
+    updated: number;
+    skipped: number;
+    errors: number;
+    errorSamples?: string[];
+  };
+}> {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/feeds/import`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to import threat feed');
   }
   const body = await res.json();
   return body.data;

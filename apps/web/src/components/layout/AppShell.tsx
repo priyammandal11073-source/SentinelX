@@ -30,6 +30,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
     navigate(`/${moduleId}`);
   };
 
+  // Synchronize activeModule when initialModule changes (e.g., direct route navigation)
+  useEffect(() => {
+    if (initialModule && initialModule !== activeModule) {
+      setActiveModule(initialModule);
+    }
+  }, [initialModule, activeModule]);
+
   const handleScroll = (e: React.UIEvent<HTMLElement>) => {
     const target = e.currentTarget;
     const scrolled = target.scrollTop > 8;
@@ -115,7 +122,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
       <CommandPalette
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
-        onNavigate={setActiveModule}
+        onNavigate={handleNavigate}
         theme={theme}
         onToggleTheme={toggleTheme}
       />

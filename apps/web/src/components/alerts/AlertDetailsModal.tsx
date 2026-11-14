@@ -52,7 +52,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   // Tabs
-  const [activeTab, setActiveTab] = useState<'evidence' | 'timeline' | 'related'>('evidence');
+  const [activeTab, setActiveTab] = useState<'evidence' | 'timeline' | 'related' | 'threat-intel'>('evidence');
   const [expandedEvidence, setExpandedEvidence] = useState<Record<string, boolean>>({});
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
@@ -448,15 +448,48 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
               </div>
             </div>
 
+            {/* Threat Intelligence Enrichment Banner */}
+            {alert.threat_intel_matches && alert.threat_intel_matches.length > 0 && (
+              <div className="mx-4 sm:mx-5 my-3 p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 dark:bg-red-950/20 text-xs">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-1.5 font-bold text-red-500 uppercase tracking-wider text-[11px]">
+                    <ShieldAlert className="h-3.5 w-3.5" />
+                    <span>Threat Intelligence Match Detected ({alert.threat_intel_matches.length})</span>
+                  </div>
+                  <span className="text-[10px] text-muted-foreground font-mono">Automated IOC Correlation</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {alert.threat_intel_matches.map((m: any, idx: number) => (
+                    <div key={idx} className="p-2.5 rounded-lg border border-border bg-card/80 font-mono text-[11px] space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-foreground truncate">{m.value}</span>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold text-red-400 bg-red-500/15 border border-red-500/30">
+                          {m.severity}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-muted-foreground text-[10px]">
+                        <span>Type: {m.type?.toUpperCase()} &bull; {m.classification}</span>
+                        <span>Conf: {m.confidence}%</span>
+                      </div>
+                      <div className="text-[10px] text-muted-foreground truncate">
+                        Source: <strong className="text-foreground">{m.source}</strong>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Tab Navigation with sliding indicator */}
             <div className="flex items-center border-b border-border bg-surface px-4 gap-1">
-              {(
-                [
-                  { id: 'evidence', label: `Supporting Evidence (${alert.evidence?.length || 0})` },
-                  { id: 'timeline', label: `Investigation Timeline (${alert.triage_history?.length || 0})` },
-                  { id: 'related', label: `Related Alerts (${relatedAlerts.length})` },
-                ] as const
-              ).map((tab) => {
+              {[
+                { id: 'evidence' as const, label: `Supporting Evidence (${alert.evidence?.length || 0})` },
+                ...(alert.threat_intel_matches && alert.threat_intel_matches.length > 0
+                  ? [{ id: 'threat-intel' as const, label: `Threat Intel (${alert.threat_intel_matches.length})` }]
+                  : []),
+                { id: 'timeline' as const, label: `Investigation Timeline (${alert.triage_history?.length || 0})` },
+                { id: 'related' as const, label: `Related Alerts (${relatedAlerts.length})` },
+              ].map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
                   <button
@@ -556,6 +589,64 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                         </div>
                       );
                     })
+                  )}
+                </div>
+              )}
+
+              {/* TAB: Threat Intel Matches */}
+              {activeTab === 'threat-intel' && (
+                <div className="space-y-3 font-mono text-xs">
+                  <p className="text-xs text-muted-foreground font-sans">
+                    Threat indicators matching observables extracted from this alert's trigger telemetry:
+                  </p>
+                  {(alert.threat_intel_matches || []).length === 0 ? (
+                    <div className="p-8 text-center text-muted-foreground font-mono">
+                      No threat intel matches recorded.
+                    </div>
+                  ) : (
+                    (alert.threat_intel_matches || []).map((m: any, idx: number) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-red-500/30 bg-card/80 p-4 space-y-2 hover:border-red-500/50 transition-colors"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-foreground text-sm">{m.value}</span>
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-500/15 text-red-400 border border-red-500/30">
+                              {m.severity}
+                            </span>
+                            <span className="px-2 py-0.5 rounded text-[10px] uppercase font-semibold bg-primary/10 text-primary border border-primary/20">
+                              {m.type}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-muted-foreground">
+                            Conf: <strong className="text-foreground">{m.confidence}%</strong>
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] text-muted-foreground pt-1 border-t border-border/40">
+                          <div>
+                            Classification: <strong className="text-foreground uppercase">{m.classification}</strong>
+                          </div>
+                          <div>
+                            Source: <strong className="text-foreground">{m.source}</strong>
+                          </div>
+                          <div>
+                            Matched: <strong className="text-foreground">{m.matchedAt ? new Date(m.matchedAt).toLocaleTimeString() : 'Recent'}</strong>
+                          </div>
+                        </div>
+
+                        {m.tags && m.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pt-1">
+                            {m.tags.map((t: string, i: number) => (
+                              <span key={i} className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground text-[10px]">
+                                #{t}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))
                   )}
                 </div>
               )}

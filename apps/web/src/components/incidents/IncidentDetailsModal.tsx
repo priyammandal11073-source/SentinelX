@@ -633,6 +633,40 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                     </div>
                   </div>
 
+                  {/* Threat Intelligence Correlated IOCs */}
+                  {alerts.some((a) => a.threat_intel_matches && a.threat_intel_matches.length > 0) && (
+                    <div className="glass-subtle rounded-2xl border border-red-500/30 bg-red-500/5 p-4 space-y-3 shadow-glass-subtle">
+                      <div className="flex items-center justify-between border-b border-red-500/20 pb-2">
+                        <span className="text-xs font-semibold text-red-500 dark:text-red-400 flex items-center gap-1.5">
+                          <ShieldAlert className="h-4 w-4" />
+                          Threat Intelligence Correlated Observables
+                        </span>
+                        <span className="text-[10px] font-mono text-muted-foreground">Automated Feed & IOC Matches</span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        {alerts
+                          .flatMap((a) => a.threat_intel_matches || [])
+                          .map((ioc: any, idx: number) => (
+                            <div
+                              key={idx}
+                              className="rounded-xl border border-border bg-card/80 p-2.5 text-xs font-mono space-y-1"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="font-bold text-foreground truncate">{ioc.value}</span>
+                                <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold text-red-400 bg-red-500/15 border border-red-500/30">
+                                  {ioc.severity}
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-muted-foreground flex justify-between">
+                                <span>{ioc.type?.toUpperCase()} &bull; {ioc.classification}</span>
+                                <span>{ioc.confidence}% conf</span>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Containment Strategy Box */}
                   <div className="glass-subtle rounded-2xl border border-glass-border p-4 space-y-2 shadow-glass-subtle">
                     <div className="flex items-center justify-between border-b border-glass-border pb-2">
@@ -706,7 +740,14 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                                 <SeverityBadge severity={al.severity} />
                               </td>
                               <td className="px-4 py-3">
-                                <div className="font-medium text-foreground line-clamp-1">{al.title}</div>
+                                <div className="flex items-center gap-2">
+                                  <div className="font-medium text-foreground line-clamp-1">{al.title}</div>
+                                  {al.threat_intel_matches && al.threat_intel_matches.length > 0 && (
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">
+                                      {al.threat_intel_matches.length} IOC
+                                    </span>
+                                  )}
+                                </div>
                                 <div className="font-mono text-[11px] text-primary">{al.alert_id}</div>
                               </td>
                               <td className="px-4 py-3 whitespace-nowrap font-mono text-[11px]">
