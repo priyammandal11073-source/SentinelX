@@ -15,6 +15,7 @@ import {
   Settings,
   PanelLeft,
   Shield,
+  Workflow,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -46,6 +47,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { id: 'detection-rules', label: 'Detection Rules', icon: Cpu },
       { id: 'alerts', label: 'Alerts', icon: AlertTriangle, badge: '3' },
       { id: 'incidents', label: 'Incidents', icon: ShieldAlert, badge: '1' },
+      { id: 'playbooks', label: 'Playbooks', icon: Workflow },
     ],
   },
   {

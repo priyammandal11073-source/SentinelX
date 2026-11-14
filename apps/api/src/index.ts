@@ -19,6 +19,7 @@ import { incidentRouter } from './routes/incidents.js';
 import { threatIntelRouter } from './routes/threatIntel.js';
 import { huntingRouter } from './routes/hunting.js';
 import { mitreRouter } from './routes/mitre.js';
+import { playbookRouter } from './routes/playbooks.js';
 import { getActiveRulesInternalHandler } from './controllers/ruleController.js';
 import { requireInternalServiceKey } from './middleware/internalAuth.js';
 import { initSocketServer, getSocketServer } from './services/socketService.js';
@@ -59,6 +60,7 @@ app.use('/api/v1/incidents', incidentRouter);
 app.use('/api/v1/threat-intel', threatIntelRouter);
 app.use('/api/v1/hunting', huntingRouter);
 app.use('/api/v1/mitre', mitreRouter);
+app.use('/api/v1/playbooks', playbookRouter);
 
 // Inter-service endpoints (Section 3 of API_DESIGN.md)
 app.get('/internal/rules/active', requireInternalServiceKey, getActiveRulesInternalHandler);

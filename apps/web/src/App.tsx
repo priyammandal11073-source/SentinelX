@@ -17,6 +17,7 @@ import { ThreatIntelPage } from './pages/ThreatIntelPage';
 import { DetectionRulesPage } from './pages/DetectionRulesPage';
 import { EventsPage } from './pages/EventsPage';
 import { MitreAttackPage } from './pages/MitreAttackPage';
+import { PlaybooksPage } from './pages/PlaybooksPage';
 import { ModulePlaceholder } from './pages/ModulePlaceholder';
 
 export const AppContent: React.FC = () => {
@@ -64,6 +65,9 @@ export const AppContent: React.FC = () => {
               }
               if (activeModule === 'mitre-attack') {
                 return <MitreAttackPage onNavigate={onNavigate} />;
+              }
+              if (activeModule === 'playbooks') {
+                return <PlaybooksPage onNavigate={onNavigate} />;
               }
               return <ModulePlaceholder moduleId={activeModule} />;
             }}

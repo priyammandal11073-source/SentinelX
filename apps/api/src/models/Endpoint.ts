@@ -31,6 +31,8 @@ export interface IEndpoint extends Document {
   last_seen_at: Date;
   is_isolated: boolean;
   is_disabled: boolean;
+  is_investigating?: boolean;
+  tags?: string[];
   created_at: Date;
   updated_at: Date;
 }
@@ -119,6 +121,14 @@ const EndpointSchema = new Schema<IEndpoint>(
       type: Boolean,
       default: false,
       required: true,
+    },
+    is_investigating: {
+      type: Boolean,
+      default: false,
+    },
+    tags: {
+      type: [String],
+      default: [],
     },
   },
   {
