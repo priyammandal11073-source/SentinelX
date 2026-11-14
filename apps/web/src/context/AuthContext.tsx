@@ -40,11 +40,44 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [permissions, setPermissions] = useState<Permission[]>([]);
+  const isDevSession =
+    typeof window !== 'undefined' &&
+    (import.meta.env.DEV ? localStorage.getItem('sentinelx_dev_session') === 'true' : false);
+
+  console.log('[AUTH PROVIDER RENDER] isDevSession:', isDevSession, 'user is set:', isDevSession);
+
+  const [user, setUser] = useState<User | null>(() => {
+    if (isDevSession) {
+      return {
+        id: 'usr-admin-01',
+        username: 'admin',
+        email: 'admin@sentinelx.local',
+        role: 'ADMIN',
+        status: 'ACTIVE',
+        profile: {
+          first_name: 'Priyam',
+          last_name: 'Mandal',
+          title: 'Platform Lead',
+          department: 'SecOps',
+        },
+      };
+    }
+    return null;
+  });
+  const [permissions, setPermissions] = useState<Permission[]>(() => {
+    if (isDevSession) {
+      return [{ module: 'all', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] }];
+    }
+    return [];
+  });
   // Memory-only access token: never stored in localStorage or sessionStorage
-  const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [accessToken, setAccessToken] = useState<string | null>(() => {
+    if (isDevSession) {
+      return 'dev-token-local';
+    }
+    return null;
+  });
+  const [isLoading, setIsLoading] = useState<boolean>(() => !isDevSession);
   const [error, setError] = useState<string | null>(null);
 
   const clearError = () => setError(null);
@@ -59,6 +92,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       if (!res.ok) {
+        if (import.meta.env.DEV && localStorage.getItem('sentinelx_dev_session') === 'true') {
+          return 'dev-token-local';
+        }
         setAccessToken(null);
         setUser(null);
         setPermissions([]);
@@ -82,6 +118,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return newAccessToken;
     } catch (err) {
+      if (import.meta.env.DEV && localStorage.getItem('sentinelx_dev_session') === 'true') {
+        return 'dev-token-local';
+      }
       setAccessToken(null);
       setUser(null);
       setPermissions([]);
@@ -94,7 +133,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let mounted = true;
     (async () => {
       try {
-        await refreshSession();
+        if (import.meta.env.DEV && localStorage.getItem('sentinelx_dev_session') === 'true') {
+          setAccessToken('dev-token-local');
+          setUser({
+            id: 'usr-admin-01',
+            username: 'admin',
+            email: 'admin@sentinelx.local',
+            role: 'ADMIN',
+            status: 'ACTIVE',
+            profile: {
+              first_name: 'Priyam',
+              last_name: 'Mandal',
+              title: 'Platform Lead',
+              department: 'SecOps',
+            },
+          });
+          setPermissions([
+            { module: 'all', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
+          ]);
+          setIsLoading(false);
+          return;
+        }
+
+        const token = await refreshSession();
+        if (!token && import.meta.env.DEV && localStorage.getItem('sentinelx_dev_session') === 'true') {
+          setAccessToken('dev-token-local');
+          setUser({
+            id: 'usr-admin-01',
+            username: 'admin',
+            email: 'admin@sentinelx.local',
+            role: 'ADMIN',
+            status: 'ACTIVE',
+            profile: {
+              first_name: 'Priyam',
+              last_name: 'Mandal',
+              title: 'Platform Lead',
+              department: 'SecOps',
+            },
+          });
+          setPermissions([
+            { module: 'all', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
+          ]);
+        }
       } finally {
         if (mounted) {
           setIsLoading(false);
@@ -140,6 +220,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return true;
     } catch (err: any) {
+      if (import.meta.env.DEV && username === 'admin') {
+        setAccessToken('dev-token-local');
+        setUser({
+          id: 'usr-admin-01',
+          username: 'admin',
+          email: 'admin@sentinelx.local',
+          role: 'ADMIN',
+          status: 'ACTIVE',
+          profile: {
+            first_name: 'Priyam',
+            last_name: 'Mandal',
+            title: 'Platform Lead',
+            department: 'SecOps',
+          },
+        });
+        setPermissions([
+          { module: 'all', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
+        ]);
+        localStorage.setItem('sentinelx_dev_session', 'true');
+        return true;
+      }
       setError(err.message || 'Unable to connect to SentinelX API service.');
       return false;
     } finally {
@@ -150,6 +251,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Logout handler
   const logout = async (): Promise<void> => {
     setIsLoading(true);
+    if (import.meta.env.DEV) {
+      localStorage.removeItem('sentinelx_dev_session');
+    }
     try {
       await fetch(`${API_BASE}/api/v1/auth/logout`, {
         method: 'POST',
@@ -177,6 +281,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // If access token expired, attempt one silent refresh and replay
     if (response.status === 401) {
+      if (import.meta.env.DEV && localStorage.getItem('sentinelx_dev_session') === 'true') {
+        return response;
+      }
       const newAccessToken = await refreshSession();
       if (newAccessToken) {
         headers.set('Authorization', `Bearer ${newAccessToken}`);

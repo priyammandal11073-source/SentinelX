@@ -84,7 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       className={cn(
-        'relative flex flex-col glass-sidebar shadow-glass-prominent transition-[width] duration-standard ease-enter select-none z-20',
+        'relative flex flex-col glass-sidebar shadow-glass-prominent transition-[width] duration-standard ease-enter select-none z-20 will-change-[width]',
         collapsed ? 'w-16' : 'w-64'
       )}
       aria-label="Primary Navigation"
@@ -100,9 +100,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             onClick={onToggleCollapse}
             className={cn(
-              'group flex h-8 w-8 items-center justify-center rounded-lg transition-colors select-none',
+              'group flex h-8 w-8 items-center justify-center rounded-lg select-none',
               'text-muted-foreground hover:text-foreground hover:bg-surface-elevated',
-              'border border-border active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+              'border border-border transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]',
+              'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
             )}
             title="Expand sidebar (Ctrl+B)"
             aria-label="Expand sidebar"
@@ -132,9 +133,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               onClick={onToggleCollapse}
               className={cn(
-                'group flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors select-none',
+                'group flex h-7 w-7 shrink-0 items-center justify-center rounded-lg select-none',
                 'text-muted-foreground hover:text-foreground hover:bg-surface-elevated',
-                'border border-transparent hover:border-border active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+                'border border-transparent hover:border-border transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]',
+                'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
               )}
               title="Collapse sidebar (Ctrl+B)"
               aria-label="Collapse sidebar"
@@ -167,7 +169,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={() => onSelectModule(item.id)}
                   title={collapsed ? item.label : undefined}
                   className={cn(
-                    'group relative flex w-full h-9 items-center gap-2.5 px-2.5 text-xs transition-colors text-left select-none rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-[0.98]',
+                    'group relative flex w-full h-9 items-center gap-2.5 px-2.5 text-xs text-left select-none rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+                    'transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]',
                     collapsed ? 'justify-center' : '',
                     isActive
                       ? 'font-medium text-foreground'

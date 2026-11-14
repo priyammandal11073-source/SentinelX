@@ -5,47 +5,28 @@ import { TopBar } from './TopBar';
 import { CommandPalette } from '../glass/CommandPalette';
 import { NotificationPanel } from '../glass/NotificationPanel';
 import { pageVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
+import { useTheme } from '../../context/ThemeContext';
+import { useRouter } from '../../context/RouterContext';
 
 interface AppShellProps {
   children: (activeModule: string, onNavigate: (moduleId: string) => void) => React.ReactNode;
+  initialModule?: string;
 }
 
-export const AppShell: React.FC<AppShellProps> = ({ children }) => {
-  const [activeModule, setActiveModule] = useState<string>('dashboard');
+export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'dashboard' }) => {
+  const [activeModule, setActiveModule] = useState<string>(initialModule);
   const [collapsed, setCollapsed] = useState<boolean>(false);
   const isReducedMotion = useReducedMotionPreference();
   const accessiblePageVariants = getAccessibleVariants(pageVariants, isReducedMotion);
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('sentinelx_theme') as 'dark' | 'light' | null;
-      if (saved) return saved;
-      return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    }
-    return 'dark';
-  });
+  const { theme, toggleTheme } = useTheme();
+  const { navigate } = useRouter();
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false);
 
-  const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-    localStorage.setItem('sentinelx_theme', nextTheme);
-    const root = document.documentElement;
-    if (nextTheme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+  const handleNavigate = (moduleId: string) => {
+    setActiveModule(moduleId);
+    navigate(`/${moduleId}`);
   };
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-  }, [theme]);
 
   // Global Ctrl+K / Cmd+K (search) and Ctrl+B / Cmd+B (sidebar) shortcut listener
   useEffect(() => {
@@ -81,7 +62,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       {/* Primary Collapsible Sidebar */}
       <Sidebar
         activeModule={activeModule}
-        onSelectModule={setActiveModule}
+        onSelectModule={handleNavigate}
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed(!collapsed)}
       />
@@ -109,7 +90,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               exit="exit"
               className="min-h-full max-w-[1536px] mx-auto w-full"
             >
-              {children(activeModule, setActiveModule)}
+              {children(activeModule, handleNavigate)}
             </motion.div>
           </AnimatePresence>
         </main>

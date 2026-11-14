@@ -58,7 +58,7 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
         ref={ref}
         disabled={disabled || loading}
         className={cn(
-          'relative inline-flex items-center justify-center select-none transition-colors duration-fast active:scale-[0.98]',
+          'relative inline-flex items-center justify-center select-none transition-[transform,background-color,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
           'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',
           VARIANT_STYLES[variant],

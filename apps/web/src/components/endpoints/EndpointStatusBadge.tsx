@@ -1,5 +1,6 @@
 import React from 'react';
 import { EndpointStatus } from '../../types/endpoint';
+import { LivePulse } from '../common/LivePulse';
 import { cn } from '../../lib/utils';
 
 interface EndpointStatusBadgeProps {
@@ -58,7 +59,13 @@ export const EndpointStatusBadge: React.FC<EndpointStatusBadgeProps> = ({
         className
       )}
     >
-      <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', current.dot)} />
+      {norm === 'ONLINE' ? (
+        <LivePulse color="emerald" size="xs" />
+      ) : norm === 'REVOKED' ? (
+        <LivePulse color="red" size="xs" />
+      ) : (
+        <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', current.dot)} />
+      )}
       {current.label}
     </span>
   );

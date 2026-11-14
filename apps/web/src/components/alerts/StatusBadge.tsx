@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertStatus } from '../../types/alert';
+import { LivePulse } from '../common/LivePulse';
 import { cn } from '../../lib/utils';
 
 interface StatusBadgeProps {
@@ -68,7 +69,13 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
         className
       )}
     >
-      <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', current.dot)} />
+      {norm === 'NEW' ? (
+        <LivePulse color="blue" size="xs" />
+      ) : norm === 'ESCALATED' ? (
+        <LivePulse color="red" size="xs" />
+      ) : (
+        <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', current.dot)} />
+      )}
       {current.label}
     </span>
   );

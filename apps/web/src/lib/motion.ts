@@ -91,27 +91,27 @@ export const modalBackdropVariants: Variants = {
     opacity: 1,
     transition: {
       duration: DURATION.fast,
-      ease: 'easeOut',
+      ease: EASING.enter,
     },
   },
   exit: {
     opacity: 0,
     transition: {
-      duration: DURATION.fast,
-      ease: 'easeIn',
+      duration: 0.14,
+      ease: EASING.exit,
     },
   },
 };
 
 /**
  * Modal dialog container
- * Scales from 0.97 to 1 with small vertical translation
+ * Scales from 0.98 to 1 with small vertical translation
  */
 export const modalDialogVariants: Variants = {
   initial: {
     opacity: 0,
-    scale: 0.97,
-    y: 8,
+    scale: 0.98,
+    y: 6,
   },
   animate: {
     opacity: 1,
@@ -124,10 +124,10 @@ export const modalDialogVariants: Variants = {
   },
   exit: {
     opacity: 0,
-    scale: 0.97,
-    y: 6,
+    scale: 0.985,
+    y: 3,
     transition: {
-      duration: DURATION.fast,
+      duration: 0.12,
       ease: EASING.exit,
     },
   },
@@ -135,28 +135,29 @@ export const modalDialogVariants: Variants = {
 
 /**
  * Command palette spotlight modal
+ * Emil Kowalski / Raycast rule: high-frequency keyboard tool, ultra-low latency
  */
 export const commandPaletteVariants: Variants = {
   initial: {
     opacity: 0,
-    scale: 0.98,
-    y: -8,
+    scale: 0.995,
+    y: -2,
   },
   animate: {
     opacity: 1,
     scale: 1,
     y: 0,
     transition: {
-      duration: DURATION.fast,
+      duration: 0.08,
       ease: EASING.snappy,
     },
   },
   exit: {
     opacity: 0,
-    scale: 0.98,
-    y: -6,
+    scale: 0.995,
+    y: -2,
     transition: {
-      duration: 0.14,
+      duration: 0.06,
       ease: EASING.exit,
     },
   },
@@ -169,8 +170,8 @@ export const commandPaletteVariants: Variants = {
 export const dropdownVariants: Variants = {
   initial: {
     opacity: 0,
-    scale: 0.95,
-    y: -4,
+    scale: 0.975,
+    y: -2,
   },
   animate: {
     opacity: 1,
@@ -183,8 +184,8 @@ export const dropdownVariants: Variants = {
   },
   exit: {
     opacity: 0,
-    scale: 0.95,
-    y: -4,
+    scale: 0.975,
+    y: -2,
     transition: {
       duration: 0.12,
       ease: EASING.exit,

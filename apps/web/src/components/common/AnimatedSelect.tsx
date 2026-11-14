@@ -19,6 +19,7 @@ export interface AnimatedSelectProps {
   className?: string;
   menuClassName?: string;
   size?: 'sm' | 'md';
+  align?: 'left' | 'right';
   disabled?: boolean;
   'aria-label'?: string;
 }
@@ -31,6 +32,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
   className,
   menuClassName,
   size = 'sm',
+  align = 'left',
   disabled = false,
   'aria-label': ariaLabel,
 }) => {
@@ -82,8 +84,9 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
         aria-expanded={isOpen}
         aria-label={ariaLabel || placeholder}
         className={cn(
-          'relative flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-elevated text-foreground font-medium transition-[border-color,background-color] duration-fast',
-          'hover:border-border/80 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-[0.98]',
+          'relative flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-elevated text-foreground font-medium',
+          'transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+          'hover:border-border/80 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-[0.97]',
           size === 'sm' ? 'h-8 px-2.5 text-xs' : 'h-9 px-3 text-sm',
           disabled && 'opacity-50 cursor-not-allowed',
           className
@@ -118,9 +121,10 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
             initial="initial"
             animate="animate"
             exit="exit"
-            style={{ transformOrigin: 'top left' }}
+            style={{ transformOrigin: align === 'right' ? 'top right' : 'top left' }}
             className={cn(
-              'absolute left-0 mt-1.5 min-w-[160px] max-w-[280px] max-h-64 overflow-y-auto z-50 p-1 rounded-xl',
+              'absolute mt-1.5 min-w-[160px] max-w-[280px] max-h-64 overflow-y-auto z-50 p-1 rounded-xl',
+              align === 'right' ? 'right-0' : 'left-0',
               'border border-glass-border-highlight glass-prominent shadow-2xl glass-specular',
               menuClassName
             )}
@@ -137,7 +141,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                   aria-selected={isSelected}
                   onClick={() => handleSelect(option.value)}
                   className={cn(
-                    'relative w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-normal text-left transition-colors cursor-pointer active:scale-[0.99]',
+                    'relative w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-normal text-left transition-[background-color,color,transform] duration-100 ease-out cursor-pointer active:scale-[0.98]',
                     isSelected
                       ? 'bg-primary/15 text-primary font-medium'
                       : 'text-foreground hover:bg-surface-elevated hover:text-foreground'

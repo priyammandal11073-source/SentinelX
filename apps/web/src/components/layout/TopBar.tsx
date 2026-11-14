@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { NAV_ITEMS, NAV_SECTIONS } from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
+import { useRouter } from '../../context/RouterContext';
 import { dropdownVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
@@ -32,6 +33,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   isNotificationsOpen,
 }) => {
   const { user, logout } = useAuth();
+  const { navigate } = useRouter();
   const currentSection = NAV_SECTIONS.find((s) => s.items.some((i) => i.id === activeModule));
   const currentItem =
     currentSection?.items.find((i) => i.id === activeModule) ||
@@ -80,9 +82,10 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           onClick={onOpenSearch}
           className={cn(
-            'group relative flex w-full h-9 items-center justify-between gap-3 px-3 rounded-lg text-xs font-normal transition-colors select-none cursor-pointer',
+            'group relative flex w-full h-9 items-center justify-between gap-3 px-3 rounded-lg text-xs font-normal select-none cursor-pointer',
             'bg-surface-elevated text-muted-foreground hover:text-foreground border border-border hover:border-border/80',
-            'active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+            'transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985]',
+            'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
           )}
           title="Open Command Palette (Ctrl+K)"
           aria-label="Open Command Palette"
@@ -116,9 +119,10 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           onClick={onToggleTheme}
           className={cn(
-            'group flex h-8 w-8 items-center justify-center rounded-lg transition-colors select-none',
+            'group flex h-8 w-8 items-center justify-center rounded-lg select-none',
             'text-muted-foreground hover:text-foreground bg-surface hover:bg-surface-elevated border border-border',
-            'active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+            'transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]',
+            'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
           )}
           title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
           aria-label="Toggle theme"
@@ -154,11 +158,12 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           onClick={onToggleNotifications}
           className={cn(
-            'group relative flex h-8 w-8 items-center justify-center rounded-lg transition-colors select-none',
+            'group relative flex h-8 w-8 items-center justify-center rounded-lg select-none',
             isNotificationsOpen
               ? 'bg-surface-elevated border-border text-foreground'
               : 'text-muted-foreground hover:text-foreground bg-surface hover:bg-surface-elevated border border-border',
-            'active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+            'transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]',
+            'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
           )}
           title="Security Notifications"
           aria-label="Security Notifications"
@@ -173,9 +178,10 @@ export const TopBar: React.FC<TopBarProps> = ({
             type="button"
             onClick={() => setIsUserMenuOpen((prev) => !prev)}
             className={cn(
-              'flex items-center gap-2 pl-2 pr-2 py-1 rounded-lg select-none border transition-colors cursor-pointer',
+              'flex items-center gap-2 pl-2 pr-2 py-1 rounded-lg select-none border cursor-pointer',
               'border-border bg-surface hover:bg-surface-elevated hover:border-border/80',
-              'active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+              'transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]',
+              'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
             )}
             title="Analyst profile and account controls"
             aria-expanded={isUserMenuOpen}
@@ -271,9 +277,10 @@ export const TopBar: React.FC<TopBarProps> = ({
                 {/* Sign out */}
                 <div className="pt-1 border-t border-border/80">
                   <button
-                    onClick={() => {
+                    onClick={async () => {
                       setIsUserMenuOpen(false);
-                      logout();
+                      await logout();
+                      navigate('/');
                     }}
                     className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-severity-critical hover:bg-severity-critical/15 transition-colors text-left font-medium active:scale-[0.98]"
                   >

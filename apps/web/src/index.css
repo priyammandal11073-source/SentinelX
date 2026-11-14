@@ -781,6 +781,65 @@ html.tab-inactive *,
   .transition-all {
     transition-property: transform, opacity, box-shadow, border-color, background-color, color !important;
   }
+
+  /* --- SentinelX Motion Graphics & Telemetry Keyframes --- */
+  @keyframes dashFlow {
+    from {
+      stroke-dashoffset: 48;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes radarSweep {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes pulseRadarRing {
+    0% {
+      r: 30;
+      opacity: 0.8;
+      stroke-width: 2;
+    }
+    50% {
+      opacity: 0.3;
+    }
+    100% {
+      r: 140;
+      opacity: 0;
+      stroke-width: 0.5;
+    }
+  }
+
+  @keyframes pipelinePulse {
+    0%, 100% {
+      opacity: 0.3;
+      transform: scale(0.96);
+    }
+    50% {
+      opacity: 0.9;
+      transform: scale(1.04);
+    }
+  }
+
+  .animate-flow {
+    animation: dashFlow 2.4s linear infinite;
+  }
+
+  .animate-flow-fast {
+    animation: dashFlow 1.4s linear infinite;
+  }
+
+  .animate-radar-sweep {
+    transform-origin: 400px 230px;
+    animation: radarSweep 14s linear infinite;
+  }
 }
 
 /* Accessibility Fallbacks: WCAG 2.3.3 Compliant Reduced Motion */

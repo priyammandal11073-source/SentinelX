@@ -598,8 +598,12 @@ export const IncidentsPage: React.FC = () => {
                   const users = inc.affected_users || [];
 
                   return (
-                    <tr
+                    <motion.tr
                       key={inc.incident_id}
+                      layout="position"
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => setSelectedIncidentId(inc.incident_id)}
                       className="cursor-pointer transition-colors hover:bg-surface-elevated group"
                     >
@@ -692,7 +696,7 @@ export const IncidentsPage: React.FC = () => {
                           Investigate
                         </button>
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })}
               </tbody>

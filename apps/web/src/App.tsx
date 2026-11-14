@@ -1,9 +1,14 @@
 import React from 'react';
+import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import { ToastProvider } from './components/toast/ToastContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { RouterProvider, useRouter } from './context/RouterContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AppShell } from './components/layout/AppShell';
+import { LandingPage } from './pages/LandingPage';
+import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { AlertsPage } from './pages/AlertsPage';
 import { IncidentsPage } from './pages/IncidentsPage';
@@ -11,11 +16,26 @@ import { EndpointsPage } from './pages/EndpointsPage';
 import { ModulePlaceholder } from './pages/ModulePlaceholder';
 
 export const AppContent: React.FC = () => {
+  const { path } = useRouter();
+
+  // 1. Root route: Public-facing Landing Page
+  if (path === '/' || path === '') {
+    return <LandingPage />;
+  }
+
+  // 2. Login route: Public Analyst Authentication
+  if (path === '/login') {
+    return <LoginPage />;
+  }
+
+  // 3. Authenticated routes: /dashboard, /alerts, /incidents, /endpoints, etc.
+  const activePath = path.replace(/^\//, '') || 'dashboard';
+
   return (
     <ProtectedRoute>
       <SocketProvider>
         <ToastProvider>
-          <AppShell>
+          <AppShell initialModule={activePath}>
             {(activeModule, onNavigate) => {
               if (activeModule === 'dashboard') {
                 return <DashboardPage onNavigate={onNavigate} />;
@@ -40,9 +60,15 @@ export const AppContent: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <AuthProvider>
+          <RouterProvider>
+            <AppContent />
+          </RouterProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </MotionConfig>
   );
 };
 
