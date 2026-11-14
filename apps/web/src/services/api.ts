@@ -41,6 +41,14 @@ import {
   IRelationshipGraph,
   IForensicReport,
 } from '../types/forensics';
+import {
+  IResponsePlaybook,
+  CreatePlaybookPayload,
+  IPlaybookExecution,
+  RequestExecutionPayload,
+  PlaybookFilterParams,
+  ExecutionFilterParams,
+} from '../types/playbook';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -1579,6 +1587,275 @@ export async function getForensicReport(
   const body = await res.json();
   return body.data;
 }
+
+// ---------------------------------------------------------------------------
+// Security Playbooks & Automated Response API
+// ---------------------------------------------------------------------------
+
+export async function getPlaybooks(
+  authFetch: Fetcher,
+  params: PlaybookFilterParams = {}
+): Promise<{
+  playbooks: IResponsePlaybook[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}> {
+  try {
+    const query = new URLSearchParams();
+    if (params.search) query.set('search', params.search);
+    if (params.category) query.set('category', params.category);
+    if (params.severity) query.set('severity', params.severity);
+    if (params.enabled !== undefined) query.set('enabled', String(params.enabled));
+    if (params.page) query.set('page', String(params.page));
+    if (params.limit) query.set('limit', String(params.limit));
+
+    const res = await authFetch(`${API_BASE}/api/v1/playbooks?${query.toString()}`);
+    if (res.ok) {
+      const body = await res.json();
+      return {
+        playbooks: body.data || [],
+        total: body.pagination?.total || 0,
+        page: body.pagination?.page || 1,
+        limit: body.pagination?.limit || 20,
+        total_pages: body.pagination?.total_pages || 1,
+      };
+    }
+  } catch (_e) {
+    // Fall through to offline demo fallback
+  }
+
+  return {
+    playbooks: [],
+    total: 0,
+    page: 1,
+    limit: 20,
+    total_pages: 1,
+  };
+}
+
+export async function getPlaybook(
+  authFetch: Fetcher,
+  id: string
+): Promise<IResponsePlaybook> {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${id}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch playbook');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function createPlaybook(
+  authFetch: Fetcher,
+  payload: CreatePlaybookPayload
+): Promise<IResponsePlaybook> {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to create playbook');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updatePlaybook(
+  authFetch: Fetcher,
+  id: string,
+  payload: Partial<CreatePlaybookPayload> & { change_summary?: string }
+): Promise<IResponsePlaybook> {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update playbook');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function togglePlaybookEnabled(
+  authFetch: Fetcher,
+  id: string,
+  enabled: boolean
+): Promise<IResponsePlaybook> {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update playbook status');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function deletePlaybook(
+  authFetch: Fetcher,
+  id: string
+): Promise<{ message: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${id}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to delete playbook');
+  }
+  const body = await res.json();
+  return body;
+}
+
+export async function requestPlaybookExecution(
+  authFetch: Fetcher,
+  playbookId: string,
+  payload: RequestExecutionPayload
+): Promise<IPlaybookExecution> {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${playbookId}/execute`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to trigger playbook execution');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getPlaybookExecutions(
+  authFetch: Fetcher,
+  params: ExecutionFilterParams = {}
+): Promise<{
+  executions: IPlaybookExecution[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}> {
+  try {
+    const query = new URLSearchParams();
+    if (params.status) query.set('status', params.status);
+    if (params.playbook_id) query.set('playbook_id', params.playbook_id);
+    if (params.target_id) query.set('target_id', params.target_id);
+    if (params.target_type) query.set('target_type', params.target_type);
+    if (params.page) query.set('page', String(params.page));
+    if (params.limit) query.set('limit', String(params.limit));
+
+    const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions?${query.toString()}`);
+    if (res.ok) {
+      const body = await res.json();
+      return {
+        executions: body.data || [],
+        total: body.pagination?.total || 0,
+        page: body.pagination?.page || 1,
+        limit: body.pagination?.limit || 20,
+        total_pages: body.pagination?.total_pages || 1,
+      };
+    }
+  } catch (_e) {
+    // Fall through
+  }
+
+  return {
+    executions: [],
+    total: 0,
+    page: 1,
+    limit: 20,
+    total_pages: 1,
+  };
+}
+
+export async function getPendingApprovals(
+  authFetch: Fetcher
+): Promise<IPlaybookExecution[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/pending`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch pending approvals');
+  }
+  const body = await res.json();
+  return body.data || [];
+}
+
+export async function getPlaybookExecution(
+  authFetch: Fetcher,
+  executionId: string
+): Promise<IPlaybookExecution> {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${executionId}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch execution details');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function approvePlaybookExecution(
+  authFetch: Fetcher,
+  executionId: string,
+  rationale: string
+): Promise<IPlaybookExecution> {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${executionId}/approve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rationale }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to approve playbook execution');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function rejectPlaybookExecution(
+  authFetch: Fetcher,
+  executionId: string,
+  rationale: string
+): Promise<IPlaybookExecution> {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${executionId}/reject`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rationale }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to reject playbook execution');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function cancelPlaybookExecution(
+  authFetch: Fetcher,
+  executionId: string,
+  reason: string
+): Promise<IPlaybookExecution> {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${executionId}/cancel`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to cancel playbook execution');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
 
 
 

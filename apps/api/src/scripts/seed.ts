@@ -53,6 +53,7 @@ export const INITIAL_ROLES: RoleDefinition[] = [
       { module: 'settings', actions: ['READ'] },
       { module: 'audit', actions: ['READ'] },
       { module: 'dashboard', actions: ['READ'] },
+      { module: 'playbooks', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
     ],
   },
   {
@@ -70,6 +71,7 @@ export const INITIAL_ROLES: RoleDefinition[] = [
       { module: 'iocs', actions: ['CREATE', 'READ', 'UPDATE'] },
       { module: 'reports', actions: ['READ'] },
       { module: 'dashboard', actions: ['READ'] },
+      { module: 'playbooks', actions: ['READ', 'UPDATE', 'EXECUTE'] },
     ],
   },
   {
@@ -87,6 +89,7 @@ export const INITIAL_ROLES: RoleDefinition[] = [
       { module: 'iocs', actions: ['READ'] },
       { module: 'reports', actions: ['READ'] },
       { module: 'dashboard', actions: ['READ'] },
+      { module: 'playbooks', actions: ['READ', 'EXECUTE'] },
     ],
   },
 ];

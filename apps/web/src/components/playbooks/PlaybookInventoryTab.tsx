@@ -1,0 +1,344 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { motion } from 'motion/react';
+import {
+  Search,
+  Plus,
+  Play,
+  Edit2,
+  Trash2,
+  ShieldAlert,
+  CheckCircle2,
+  RefreshCw,
+  Workflow,
+  Layers,
+} from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../toast/ToastContext';
+import {
+  getPlaybooks,
+  togglePlaybookEnabled,
+  deletePlaybook,
+} from '../../services/api';
+import {
+  IResponsePlaybook,
+  PlaybookCategory,
+  PlaybookSeverity,
+  PlaybookFilterParams,
+} from '../../types/playbook';
+
+interface PlaybookInventoryTabProps {
+  onTriggerPlaybook: (playbook: IResponsePlaybook) => void;
+  onEditPlaybook: (playbook: IResponsePlaybook) => void;
+  onCreatePlaybook: () => void;
+  refreshKey?: number;
+}
+
+export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
+  onTriggerPlaybook,
+  onEditPlaybook,
+  onCreatePlaybook,
+  refreshKey,
+}) => {
+  const { authFetch } = useAuth();
+  const { toast } = useToast();
+
+  const [playbooks, setPlaybooks] = useState<IResponsePlaybook[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
+  const [severityFilter, setSeverityFilter] = useState<string>('ALL');
+
+  const fetchPlaybooksList = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const params: PlaybookFilterParams = {};
+      if (categoryFilter !== 'ALL') {
+        params.category = categoryFilter as PlaybookCategory;
+      }
+      if (severityFilter !== 'ALL') {
+        params.severity = severityFilter as PlaybookSeverity;
+      }
+      const res = await getPlaybooks(authFetch, params);
+      setPlaybooks(res.playbooks || []);
+    } catch (err: any) {
+      console.warn('Failed to load playbooks:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [authFetch, categoryFilter, severityFilter]);
+
+  useEffect(() => {
+    fetchPlaybooksList();
+  }, [fetchPlaybooksList, refreshKey]);
+
+  const handleToggleEnabled = async (pb: IResponsePlaybook, currentEnabled: boolean) => {
+    try {
+      const updated = await togglePlaybookEnabled(authFetch, pb.playbook_id, !currentEnabled);
+      setPlaybooks((prev) =>
+        prev.map((item) => (item.playbook_id === pb.playbook_id ? updated : item))
+      );
+      toast.info(`Playbook "${pb.name}" ${!currentEnabled ? 'enabled' : 'disabled'}.`);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to toggle playbook status');
+    }
+  };
+
+  const handleDelete = async (pb: IResponsePlaybook) => {
+    if (!window.confirm(`Are you sure you want to delete playbook "${pb.name}"?`)) return;
+    try {
+      await deletePlaybook(authFetch, pb.playbook_id);
+      setPlaybooks((prev) => prev.filter((item) => item.playbook_id !== pb.playbook_id));
+      toast.success(`Playbook "${pb.name}" deleted.`);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to delete playbook');
+    }
+  };
+
+  const getSeverityBadgeClass = (sev: string) => {
+    switch (sev) {
+      case 'CRITICAL':
+        return 'bg-red-500/15 text-red-500 dark:text-red-400 border-red-500/30';
+      case 'HIGH':
+        return 'bg-orange-500/15 text-orange-500 dark:text-orange-400 border-orange-500/30';
+      case 'MEDIUM':
+        return 'bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-yellow-500/30';
+      case 'LOW':
+        return 'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-500/30';
+      default:
+        return 'bg-slate-500/15 text-slate-500 dark:text-slate-400 border-slate-500/30';
+    }
+  };
+
+  const filtered = playbooks.filter((pb) => {
+    if (!searchTerm) return true;
+    const term = searchTerm.toLowerCase();
+    return (
+      pb.name.toLowerCase().includes(term) ||
+      pb.playbook_id.toLowerCase().includes(term) ||
+      pb.description.toLowerCase().includes(term) ||
+      pb.category.toLowerCase().includes(term)
+    );
+  });
+
+  return (
+    <div className="space-y-4">
+      {/* Control / Filter Bar */}
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 bg-card p-3 rounded-xl border border-border shadow-sm">
+        <div className="relative flex-1 w-full md:max-w-md">
+          <Search className="h-3.5 w-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Search playbooks by title, ID, or action..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full h-9 pl-9 pr-3 bg-background border border-border rounded-lg text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          {/* Category Filter */}
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="h-9 px-3 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+          >
+            <option value="ALL">All Categories</option>
+            <option value="CONTAINMENT">Containment</option>
+            <option value="INVESTIGATION">Investigation</option>
+            <option value="REMEDIATION">Remediation</option>
+            <option value="NOTIFICATION">Notification</option>
+            <option value="INCIDENT_TRIAGE">Incident Triage</option>
+            <option value="CUSTOM">Custom</option>
+          </select>
+
+          {/* Severity Filter */}
+          <select
+            value={severityFilter}
+            onChange={(e) => setSeverityFilter(e.target.value)}
+            className="h-9 px-3 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+          >
+            <option value="ALL">All Severities</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+            <option value="INFORMATIONAL">Informational</option>
+          </select>
+
+          <button
+            onClick={fetchPlaybooksList}
+            disabled={isLoading}
+            className="h-9 px-2.5 bg-card hover:bg-muted text-muted-foreground hover:text-foreground rounded-lg border border-border transition-colors shadow-sm"
+            title="Refresh playbooks"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+          </button>
+
+          <button
+            onClick={onCreatePlaybook}
+            className="h-9 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all shadow-sm active:scale-[0.98]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>New Playbook</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Grid of Playbooks */}
+      {filtered.length === 0 ? (
+        <div className="p-12 text-center rounded-xl border border-border bg-card shadow-sm">
+          <div className="w-12 h-12 rounded-full bg-primary/10 text-primary border border-primary/20 mx-auto flex items-center justify-center mb-3">
+            <Workflow className="w-6 h-6" />
+          </div>
+          <h4 className="text-sm font-bold text-foreground mb-1">No Response Playbooks Found</h4>
+          <p className="text-xs text-muted-foreground max-w-sm mx-auto mb-4">
+            Create allowlisted automated response playbooks for containment, endpoint investigation, and SOC triage.
+          </p>
+          <button
+            onClick={onCreatePlaybook}
+            className="h-9 px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-lg inline-flex items-center gap-1.5 shadow-sm active:scale-[0.98]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Create First Playbook</span>
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filtered.map((pb) => {
+            const hasSensitiveAction = pb.is_sensitive || pb.actions?.some((a) => a.requires_approval);
+            const isEnabled = pb.enabled !== false;
+
+            return (
+              <motion.div
+                key={pb.playbook_id}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`p-4 rounded-xl border flex flex-col justify-between transition-all bg-card shadow-sm hover:shadow-md ${
+                  isEnabled
+                    ? 'border-border hover:border-primary/40'
+                    : 'border-border/60 opacity-65'
+                }`}
+              >
+                {/* Card Top */}
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-[11px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20">
+                          {pb.playbook_id}
+                        </span>
+                        <span className="font-mono text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                          v{pb.version}
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-bold text-foreground tracking-tight">{pb.name}</h3>
+                    </div>
+
+                    {/* Enabled Toggle Switch */}
+                    <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                      <input
+                        type="checkbox"
+                        checked={isEnabled}
+                        onChange={() => handleToggleEnabled(pb, isEnabled)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-8 h-4 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
+                    </label>
+                  </div>
+
+                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                    {pb.description}
+                  </p>
+
+                  {/* Pills */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border font-semibold">
+                      {pb.category}
+                    </span>
+                    <span
+                      className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded border font-semibold ${getSeverityBadgeClass(
+                        pb.severity
+                      )}`}
+                    >
+                      {pb.severity}
+                    </span>
+                    {hasSensitiveAction ? (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1">
+                        <ShieldAlert className="w-3 h-3" />
+                        Requires Approval
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3" />
+                        Autonomous Safe
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Actions Timeline Preview */}
+                  <div className="pt-2 border-t border-border space-y-1.5">
+                    <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
+                      <Layers className="w-3 h-3" /> Sequence ({pb.actions?.length || 0} Steps)
+                    </span>
+                    <div className="space-y-1">
+                      {pb.actions?.slice(0, 3).map((act, idx) => (
+                        <div
+                          key={act.action_id || idx}
+                          className="flex items-center justify-between text-[11px] py-1 px-2 rounded bg-muted/40 border border-border/60"
+                        >
+                          <div className="flex items-center gap-1.5 font-mono text-foreground">
+                            <span className="text-muted-foreground text-[10px]">{idx + 1}.</span>
+                            <span className="truncate max-w-[160px]">{act.action_type}</span>
+                          </div>
+                          {act.requires_approval && (
+                            <span className="text-[9px] text-amber-500 dark:text-amber-400 font-semibold">
+                              Approval
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                      {(pb.actions?.length || 0) > 3 && (
+                        <span className="text-[10px] text-muted-foreground pl-1 block">
+                          +{pb.actions.length - 3} more actions...
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card Bottom / Actions */}
+                <div className="flex items-center justify-between pt-4 mt-4 border-t border-border">
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => onEditPlaybook(pb)}
+                      className="p-1.5 text-muted-foreground hover:text-foreground rounded hover:bg-muted transition-colors"
+                      title="Edit playbook"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(pb)}
+                      className="p-1.5 text-muted-foreground hover:text-red-500 rounded hover:bg-red-500/10 transition-colors"
+                      title="Delete playbook"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <button
+                    disabled={!isEnabled}
+                    onClick={() => onTriggerPlaybook(pb)}
+                    className="h-8 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1.5 shadow-sm transition-all"
+                  >
+                    <Play className="w-3 h-3 fill-current" />
+                    <span>Run Playbook</span>
+                  </button>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
