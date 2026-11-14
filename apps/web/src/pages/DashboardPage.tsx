@@ -267,7 +267,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200">
+    <div className="m-0 md:-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-3 sm:p-4 md:p-6 text-foreground relative flex flex-col space-y-5 sm:space-y-6 md:space-y-8 pb-24 md:pb-16 overflow-x-hidden transition-colors duration-200">
       {/* Real-time 3D Detection Core & Constellation Network Ambient Backdrop */}
       <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
 

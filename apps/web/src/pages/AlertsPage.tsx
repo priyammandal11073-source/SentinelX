@@ -11,6 +11,7 @@ import {
   ArrowUpDown,
   CheckCircle2,
   X,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { IAlert, AlertSeverity, AlertStatus, IAnalyst, AlertFilterParams } from '../types/alert';
 import { getAlerts, getAnalysts, updateAlertStatus } from '../services/api';
@@ -62,6 +63,7 @@ export const AlertsPage: React.FC = () => {
   const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d' | 'ALL'>('ALL');
   const [assignedTo, setAssignedTo] = useState<string>('ALL');
   const [mitreFilter, setMitreFilter] = useState<string>('');
+  const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
 
   // Sorting
   const [sortBy, setSortBy] = useState<'created_at' | 'severity' | 'status'>('created_at');
@@ -276,7 +278,7 @@ export const AlertsPage: React.FC = () => {
     mitreFilter.trim();
 
   return (
-    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200">
+    <div className="m-0 md:-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-3 sm:p-4 md:p-6 text-foreground relative flex flex-col space-y-4 sm:space-y-6 md:space-y-8 pb-24 md:pb-16 overflow-x-hidden transition-colors duration-200">
       {/* Real-time 3D Detection Core Ambient Backdrop */}
       <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
 
@@ -376,14 +378,201 @@ export const AlertsPage: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Filter and Search Bar */}
+      {/* Filter and Search Bar - Mobile View */}
+      <div className="md:hidden space-y-3 relative z-20">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-[#A6AFBF] pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search alerts..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="h-10 w-full rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-black/40 pl-9 pr-8 text-xs text-[#181A20] dark:text-[#F4F5F8] placeholder:text-[#A6AFBF] font-mono focus:outline-none focus:border-[#E52D20] dark:focus:border-[#F04444]"
+            />
+            {searchInput && (
+              <button
+                onClick={() => setSearchInput('')}
+                className="absolute right-2.5 top-2.5 text-[#A6AFBF] hover:text-foreground p-1 cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+          <button
+            onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
+            className={cn(
+              'h-10 min-w-[44px] px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-mono font-medium transition-colors cursor-pointer select-none',
+              mobileFilterOpen || hasActiveFilters
+                ? 'border-[#E52D20] dark:border-[#F04444] bg-[#FFF0ED] dark:bg-[#F04444]/10 text-[#E52D20] dark:text-[#F04444]'
+                : 'border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-zinc-900/80 text-[#181A20] dark:text-[#F4F5F8]'
+            )}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            <span>Filter</span>
+            {hasActiveFilters && (
+              <span className="w-2 h-2 rounded-full bg-[#E52D20] dark:bg-[#F04444]" />
+            )}
+          </button>
+        </div>
+
+        {/* Collapsible Mobile Filter Sheet */}
+        <AnimatePresence>
+          {mobileFilterOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="soc-card p-4 space-y-3.5 overflow-hidden"
+            >
+              <div>
+                <span className="text-[11px] font-mono text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider block mb-1.5 font-semibold">
+                  Severity
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => {
+                    const isSel = selectedSeverity === sev;
+                    return (
+                      <button
+                        key={sev}
+                        onClick={() => {
+                          setSelectedSeverity(sev);
+                          setPage(1);
+                        }}
+                        className={cn(
+                          'h-8 px-2.5 rounded-lg text-xs font-mono font-medium border transition-colors cursor-pointer',
+                          isSel
+                            ? 'border-[#E52D20] dark:border-[#F04444] bg-[#E52D20] dark:bg-[#F04444] text-white font-semibold'
+                            : 'border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-zinc-900/80 text-[#4A5160] dark:text-[#D4DAE8]'
+                        )}
+                      >
+                        {sev === 'ALL' ? 'All' : sev}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <span className="text-[11px] font-mono text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider block mb-1.5 font-semibold">
+                  Time Range
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['24h', '7d', '30d', 'ALL'] as const).map((range) => {
+                    const isSel = timeRange === range;
+                    return (
+                      <button
+                        key={range}
+                        onClick={() => {
+                          setTimeRange(range);
+                          setPage(1);
+                        }}
+                        className={cn(
+                          'h-8 px-3 rounded-lg text-xs font-mono font-medium border transition-colors cursor-pointer',
+                          isSel
+                            ? 'border-[#E52D20] dark:border-[#F04444] bg-[#E52D20] dark:bg-[#F04444] text-white font-semibold'
+                            : 'border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-zinc-900/80 text-[#4A5160] dark:text-[#D4DAE8]'
+                        )}
+                      >
+                        {range === '24h' ? '24h' : range === '7d' ? '7d' : range === '30d' ? '30d' : 'All'}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="text-[11px] font-mono text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider block mb-1 font-semibold">
+                    Status
+                  </label>
+                  <AnimatedSelect
+                    value={selectedStatus}
+                    onChange={(val) => {
+                      setSelectedStatus(val as any);
+                      setPage(1);
+                    }}
+                    options={[
+                      { value: 'ALL', label: 'All statuses' },
+                      { value: 'NEW', label: 'New' },
+                      { value: 'ACKNOWLEDGED', label: 'Acknowledged' },
+                      { value: 'UNDER_INVESTIGATION', label: 'Under investigation' },
+                      { value: 'CONFIRMED_TRUE_POSITIVE', label: 'Confirmed true positive' },
+                      { value: 'CLOSED_FALSE_POSITIVE', label: 'Closed (false positive)' },
+                      { value: 'RESOLVED', label: 'Resolved' },
+                      { value: 'ESCALATED', label: 'Escalated' },
+                    ]}
+                    aria-label="Filter alerts by status"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-mono text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider block mb-1 font-semibold">
+                    Analyst
+                  </label>
+                  <AnimatedSelect
+                    value={assignedTo}
+                    onChange={(val) => {
+                      setAssignedTo(val);
+                      setPage(1);
+                    }}
+                    options={[
+                      { value: 'ALL', label: 'All assignees' },
+                      { value: 'unassigned', label: 'Unassigned' },
+                      ...analysts.map((an) => ({ value: an.username, label: an.username })),
+                    ]}
+                    aria-label="Filter alerts by analyst"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-mono text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider block mb-1 font-semibold">
+                  MITRE Technique
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. T1003.001"
+                  value={mitreFilter}
+                  onChange={(e) => {
+                    setMitreFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="h-9 w-full rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-black/40 px-2.5 text-xs text-[#181A20] dark:text-[#F4F5F8] placeholder:text-[#A6AFBF] font-mono focus:outline-none focus:border-[#E52D20] dark:focus:border-[#F04444]"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-[#E4E2DC] dark:border-white/[0.06]">
+                {hasActiveFilters ? (
+                  <button
+                    onClick={handleResetFilters}
+                    className="text-xs text-[#E52D20] dark:text-[#F04444] font-mono font-medium hover:underline cursor-pointer"
+                  >
+                    Clear all filters
+                  </button>
+                ) : (
+                  <div />
+                )}
+                <button
+                  onClick={() => setMobileFilterOpen(false)}
+                  className="h-8 px-4 rounded-lg bg-[#E52D20] dark:bg-[#F04444] text-white text-xs font-mono font-medium shadow-xs cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Filter and Search Bar - Desktop View */}
       <motion.div
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.05 }}
         variants={sectionVariants}
         custom={0.06}
-        className="soc-card relative z-20 p-5 space-y-4"
+        className="hidden md:block soc-card relative z-20 p-5 space-y-4"
       >
         {/* Row 1: Search & Time Window */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
@@ -645,8 +834,9 @@ export const AlertsPage: React.FC = () => {
 
         {/* Alert Table Rows */}
         {!isLoading && !error && alerts.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#E4E2DC] dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.02] text-xs font-mono font-semibold text-[#4A5160] dark:text-[#A6AFBF]">
                   <th
@@ -819,6 +1009,99 @@ export const AlertsPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+
+          {/* Mobile Card List View */}
+          <div className="md:hidden divide-y divide-[#E4E2DC] dark:divide-white/[0.06]">
+            {alerts.map((al) => {
+              const isNewRecent = al.alert_id === recentNewAlertId;
+              const hostname = al.trigger_summary?.hostname || al.endpoint_details?.hostname || 'Unknown Host';
+              const username = al.trigger_summary?.user_name || al.endpoint_details?.user_name || null;
+              const mitreTags = al.mitre_mappings || [];
+              const assigneeName = typeof al.assigned_to === 'object' && al.assigned_to ? al.assigned_to.username : al.assigned_to;
+
+              return (
+                <div
+                  key={al.alert_id}
+                  onClick={() => setSelectedAlertId(al.alert_id)}
+                  className={cn(
+                    'p-3.5 space-y-2.5 transition-colors cursor-pointer active:bg-black/[0.03] dark:active:bg-white/[0.03]',
+                    isNewRecent && 'bg-red-500/[0.06] dark:bg-red-500/[0.12]'
+                  )}
+                >
+                  {/* Row 1: Badges & Timestamp */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <SeverityBadge severity={al.severity} size="sm" />
+                      <StatusBadge status={al.status} size="sm" />
+                    </div>
+                    <span className="text-[11px] font-mono text-[#646C7B] dark:text-[#A6AFBF] tabular-nums">
+                      {new Date(al.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+
+                  {/* Row 2: Title & Alert ID */}
+                  <div>
+                    <h4 className="text-sm font-semibold text-[#181A20] dark:text-[#F4F5F8] line-clamp-2">
+                      {al.title}
+                    </h4>
+                    <span className="text-[11px] font-mono text-muted-foreground">
+                      {al.alert_id} &bull; {al.rule_id}
+                    </span>
+                  </div>
+
+                  {/* Row 3: Host / User / Assignee / MITRE */}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4A5160] dark:text-[#D4DAE8] font-mono">
+                    <div className="flex items-center gap-1">
+                      <Server className="h-3 w-3 text-[#A6AFBF]" />
+                      <span>{hostname}</span>
+                    </div>
+                    {username && (
+                      <div className="flex items-center gap-1">
+                        <UserIcon className="h-3 w-3 text-[#A6AFBF]" />
+                        <span>{username}</span>
+                      </div>
+                    )}
+                    {assigneeName ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-[#E52D20] dark:text-[#F04444]">
+                        <UserIcon className="h-2.5 w-2.5" />
+                        {assigneeName}
+                      </span>
+                    ) : null}
+                    {mitreTags.length > 0 && (
+                      <span className="inline-flex items-center rounded bg-[#FFF0ED] dark:bg-white/[0.04] border border-[#E52D20]/20 dark:border-white/10 px-1.5 py-0.5 text-[10px] text-[#E52D20] dark:text-[#F04444] font-medium">
+                        {mitreTags[0].technique_id}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Row 4: Action Buttons (Touch friendly min 44px) */}
+                  <div className="flex items-center justify-end gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
+                    {al.status === 'NEW' && (
+                      <motion.button
+                        whileTap={{ scale: 0.95 }}
+                        onClick={(e) => handleQuickAcknowledge(e, al)}
+                        disabled={quickAcknowledgingId === al.alert_id}
+                        className="min-h-[44px] px-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-medium transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                      >
+                        {quickAcknowledgingId === al.alert_id ? (
+                          <span className="inline-block h-3 w-3 animate-spin rounded-full border border-current border-t-transparent" />
+                        ) : null}
+                        <span>{quickAcknowledgingId === al.alert_id ? 'Acknowledging...' : 'Acknowledge'}</span>
+                      </motion.button>
+                    )}
+                    <motion.button
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => setSelectedAlertId(al.alert_id)}
+                      className="min-h-[44px] px-4 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] inline-flex items-center justify-center cursor-pointer shadow-xs"
+                    >
+                      Investigate
+                    </motion.button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
         )}
 
         {/* Pagination Controls */}
@@ -836,7 +1119,7 @@ export const AlertsPage: React.FC = () => {
                 whileTap={page <= 1 ? {} : { scale: 0.95 }}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] disabled:opacity-30 hover:bg-white dark:hover:bg-white/[0.08] transition-colors cursor-pointer shadow-xs"
+                className="group h-10 sm:h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] disabled:opacity-30 hover:bg-white dark:hover:bg-white/[0.08] transition-colors cursor-pointer shadow-xs select-none"
               >
                 <ChevronLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
                 <span>Prev</span>
@@ -851,7 +1134,7 @@ export const AlertsPage: React.FC = () => {
                 whileTap={page >= totalPages ? {} : { scale: 0.95 }}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] disabled:opacity-30 hover:bg-white dark:hover:bg-white/[0.08] transition-colors cursor-pointer shadow-xs"
+                className="group h-10 sm:h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] disabled:opacity-30 hover:bg-white dark:hover:bg-white/[0.08] transition-colors cursor-pointer shadow-xs select-none"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />

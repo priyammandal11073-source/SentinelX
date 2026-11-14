@@ -107,7 +107,7 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
       initial="initial"
       animate="animate"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-2 sm:p-4 overflow-y-auto"
       onClick={onClose}
     >
       <motion.div
@@ -115,7 +115,7 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
         initial="initial"
         animate="animate"
         exit="exit"
-        className="relative w-full max-w-2xl rounded-2xl border border-glass-border-highlight glass-prominent p-6 shadow-2xl glass-specular"
+        className="relative w-full max-w-2xl rounded-2xl border border-glass-border-highlight glass-prominent p-4 sm:p-6 shadow-2xl glass-specular max-h-[96vh] sm:max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

@@ -87,7 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       animate={{ width: collapsed ? 64 : 256 }}
       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
       className={cn(
-        'relative flex flex-col select-none z-20 shrink-0 overflow-hidden',
+        'relative hidden md:flex flex-col select-none z-20 shrink-0 overflow-hidden',
         'bg-[#F7F6F2]/80 dark:bg-[#08090D]/80 backdrop-blur-2xl',
         'border-r border-[#E4E2DC] dark:border-[#292E3A]',
         'shadow-[1px_0_20px_rgba(0,0,0,0.03)] dark:shadow-[1px_0_28px_rgba(0,0,0,0.5)]',

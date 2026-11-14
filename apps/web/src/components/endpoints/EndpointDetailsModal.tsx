@@ -172,7 +172,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
           initial="initial"
           animate="animate"
           exit="exit"
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 p-2 sm:p-4 md:p-6 backdrop-blur-md"
           onClick={onClose}
         >
           <motion.div
@@ -181,11 +181,11 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
             initial="initial"
             animate="animate"
             exit="exit"
-            className="relative flex h-[90vh] w-full max-w-6xl flex-col rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden"
+            className="relative flex h-[96vh] sm:h-[90vh] w-full max-w-6xl flex-col rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
         {/* MODAL HEADER */}
-        <div className="flex items-center justify-between border-b border-border bg-surface-elevated/40 px-6 py-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border bg-surface-elevated/40 px-4 sm:px-6 py-3 sm:py-4 gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-elevated text-primary border border-border">
               <Server className="h-5 w-5" />

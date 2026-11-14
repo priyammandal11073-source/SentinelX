@@ -8,9 +8,11 @@ import {
   LogOut,
   ChevronDown,
   Camera,
+  Shield,
 } from 'lucide-react';
 import { NAV_ITEMS, NAV_SECTIONS } from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
+import { useSocket } from '../../context/SocketContext';
 import { useRouter } from '../../context/RouterContext';
 import { dropdownVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 import { cn } from '../../lib/utils';
@@ -37,6 +39,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   isScrolled = false,
 }) => {
   const { user, logout } = useAuth();
+  const { isConnected } = useSocket();
   const { navigate } = useRouter();
   const currentSection = NAV_SECTIONS.find((s) => s.items.some((i) => i.id === activeModule));
   const currentItem =
@@ -71,12 +74,78 @@ export const TopBar: React.FC<TopBarProps> = ({
   return (
     <header
       className={cn(
-        'flex h-14 items-center justify-between px-4 sm:px-6 z-20 select-none gap-4 transition-all duration-200',
+        'flex h-14 items-center justify-between px-3 sm:px-6 z-20 select-none gap-4 transition-all duration-200',
         isScrolled
           ? 'bg-[#F7F6F2]/90 dark:bg-[#08090D]/90 backdrop-blur-2xl border-b border-[#E4E2DC] dark:border-[#292E3A] shadow-xs'
           : 'bg-[#F7F6F2]/50 dark:bg-[#08090D]/50 backdrop-blur-md border-b border-transparent'
       )}
     >
+      {/* Mobile Top Bar (< md / Small Breakpoints) */}
+      <div className="flex md:hidden items-center justify-between w-full h-14 pt-safe gap-2">
+        {/* Left: SentinelX Emblem + Active Page Title */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-[#E52D20]/10 dark:bg-[#F04444]/15 border border-[#E52D20]/30 dark:border-[#F04444]/40 flex items-center justify-center shrink-0">
+            <Shield className="w-4 h-4 text-[#E52D20] dark:text-[#F04444]" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-[#181A20] dark:text-[#F4F5F8] truncate leading-tight">
+              {currentItem?.label || 'Overview'}
+            </div>
+            <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#646C7B] dark:text-[#A6AFBF]">
+              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-red-500')} />
+              <span>{isConnected ? 'Socket.IO Live' : 'Reconnecting...'}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Quick Search (44x44px) + Theme Toggle (44x44px) + Notifications (44x44px) */}
+        <div className="flex items-center gap-0.5 shrink-0">
+          {onOpenSearch && (
+            <motion.button
+              whileTap={isReduced ? {} : { scale: 0.92 }}
+              onClick={onOpenSearch}
+              className="w-11 h-11 flex items-center justify-center rounded-xl text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#181A20] dark:hover:text-[#F4F5F8] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+              aria-label="Open Command Palette Search"
+              title="Search (Ctrl+K)"
+            >
+              <Search className="w-4 h-4" />
+            </motion.button>
+          )}
+
+          <motion.button
+            whileTap={isReduced ? {} : { scale: 0.92 }}
+            onClick={onToggleTheme}
+            className="w-11 h-11 flex items-center justify-center rounded-xl text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#181A20] dark:hover:text-[#F4F5F8] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
+            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4 text-amber-400" />
+            ) : (
+              <Moon className="w-4 h-4 text-[#20232B]" />
+            )}
+          </motion.button>
+
+          {onToggleNotifications && (
+            <motion.button
+              whileTap={isReduced ? {} : { scale: 0.92 }}
+              onClick={onToggleNotifications}
+              className={cn(
+                'relative w-11 h-11 flex items-center justify-center rounded-xl text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#181A20] dark:hover:text-[#F4F5F8] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer',
+                isNotificationsOpen && 'bg-[#F0EFEA] dark:bg-[#171B25] text-[#20232B] dark:text-[#F4F5F8]'
+              )}
+              aria-label="Security Notifications"
+              title="Notifications"
+            >
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-[#FF4545]" />
+            </motion.button>
+          )}
+        </div>
+      </div>
+
+      {/* Desktop Top Bar (md:flex / 768px+ - 100% Unchanged Layout) */}
+      <div className="hidden md:flex flex-1 items-center justify-between gap-4 w-full">
       {/* 1. View Context & Breadcrumb */}
       <div className="flex items-center gap-2 shrink-0">
         <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-medium font-mono">
@@ -386,6 +455,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <LogOut className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
           <span className="hidden sm:inline font-mono font-medium text-xs tracking-tight">Logout</span>
         </motion.button>
+      </div>
       </div>
 
       {/* Profile Photo Upload / Customization Dialog */}

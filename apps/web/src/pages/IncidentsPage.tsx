@@ -15,6 +15,7 @@ import {
   X,
   Clock,
   AlertTriangle,
+  SlidersHorizontal,
 } from 'lucide-react';
 import {
   IIncident,
@@ -119,6 +120,7 @@ export const IncidentsPage: React.FC = () => {
   const [selectedPriority, setSelectedPriority] = useState<IncidentPriority | 'ALL'>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<IncidentStatus | 'ALL'>('ALL');
   const [assignedTo, setAssignedTo] = useState<string>('ALL');
+  const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
 
   // Sorting
   const [sortBy, setSortBy] = useState<'created_at' | 'severity' | 'priority' | 'status'>('created_at');
@@ -251,7 +253,7 @@ export const IncidentsPage: React.FC = () => {
   const containedCount = incidents.filter((i) => i.status === 'CONTAINED').length;
 
   return (
-    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200">
+    <div className="m-0 md:-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-3 sm:p-4 md:p-6 text-foreground relative flex flex-col space-y-4 sm:space-y-6 md:space-y-8 pb-24 md:pb-16 overflow-x-hidden transition-colors duration-200">
       <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
 
       {/* Top Header */}
@@ -325,7 +327,7 @@ export const IncidentsPage: React.FC = () => {
         viewport={{ once: true, amount: 0.05 }}
         variants={sectionVariants}
         custom={0.04}
-        className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4"
       >
         {/* Metric 1: Total Incidents */}
         <motion.div
@@ -501,14 +503,184 @@ export const IncidentsPage: React.FC = () => {
         </motion.div>
       </motion.div>
 
-      {/* Filter and Search Bar */}
+      {/* Mobile Filter Bar */}
+      <div className="md:hidden space-y-3 relative z-20">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-[#646C7B] dark:text-[#A6AFBF] pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search incidents..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="h-10 w-full rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 pl-9 pr-8 text-xs text-[#20232B] dark:text-[#F4F5F8] placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:outline-none focus:border-[#E52D20] dark:focus:border-[#F04444] font-mono"
+            />
+            {searchInput && (
+              <button
+                onClick={() => setSearchInput('')}
+                className="absolute right-2.5 top-2.5 text-[#646C7B] dark:text-[#A6AFBF] p-1 cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+          <button
+            onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
+            className={cn(
+              'h-10 min-w-[44px] px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-mono font-medium transition-colors cursor-pointer select-none',
+              mobileFilterOpen || hasActiveFilters
+                ? 'border-[#E52D20] dark:border-[#F04444] bg-[#FFF0ED] dark:bg-[#F04444]/10 text-[#E52D20] dark:text-[#F04444]'
+                : 'border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 text-[#20232B] dark:text-[#F4F5F8]'
+            )}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            <span>Filter</span>
+            {hasActiveFilters && (
+              <span className="w-2 h-2 rounded-full bg-[#E52D20] dark:bg-[#F04444]" />
+            )}
+          </button>
+        </div>
+
+        {/* Collapsible Mobile Filter Sheet */}
+        <AnimatePresence>
+          {mobileFilterOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="soc-card p-4 space-y-3.5 overflow-hidden"
+            >
+              <div>
+                <span className="text-[11px] font-mono text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider block mb-1.5 font-semibold">
+                  Severity
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => {
+                    const isSel = selectedSeverity === sev;
+                    return (
+                      <button
+                        key={sev}
+                        onClick={() => {
+                          setSelectedSeverity(sev);
+                          setPage(1);
+                        }}
+                        className={cn(
+                          'h-8 px-2.5 rounded-lg text-xs font-mono font-medium border transition-colors cursor-pointer',
+                          isSel
+                            ? 'border-[#E52D20] dark:border-[#F04444] bg-[#E52D20] dark:bg-[#F04444] text-white font-semibold'
+                            : 'border-[#E4E2DC] dark:border-[#292E3A] bg-white/70 dark:bg-[#08090D]/70 text-[#4A5160] dark:text-[#A6AFBF]'
+                        )}
+                      >
+                        {sev === 'ALL' ? 'All' : sev}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <span className="text-[11px] font-mono text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider block mb-1.5 font-semibold">
+                  Priority
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['ALL', 'P1', 'P2', 'P3', 'P4'] as const).map((prio) => {
+                    const isSel = selectedPriority === prio;
+                    return (
+                      <button
+                        key={prio}
+                        onClick={() => {
+                          setSelectedPriority(prio as any);
+                          setPage(1);
+                        }}
+                        className={cn(
+                          'h-8 px-3 rounded-lg text-xs font-mono font-medium border transition-colors cursor-pointer',
+                          isSel
+                            ? 'border-[#E52D20] dark:border-[#F04444] bg-[#E52D20] dark:bg-[#F04444] text-white font-semibold'
+                            : 'border-[#E4E2DC] dark:border-[#292E3A] bg-white/70 dark:bg-[#08090D]/70 text-[#4A5160] dark:text-[#A6AFBF]'
+                        )}
+                      >
+                        {prio === 'ALL' ? 'All' : prio}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="text-[11px] font-mono text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider block mb-1 font-semibold">
+                    Status
+                  </label>
+                  <AnimatedSelect
+                    value={selectedStatus}
+                    onChange={(val) => {
+                      setSelectedStatus(val as any);
+                      setPage(1);
+                    }}
+                    options={[
+                      { value: 'ALL', label: 'All statuses' },
+                      { value: 'NEW', label: 'New' },
+                      { value: 'OPEN', label: 'Open' },
+                      { value: 'INVESTIGATING', label: 'Investigating' },
+                      { value: 'CONTAINED', label: 'Contained' },
+                      { value: 'RESOLVED', label: 'Resolved' },
+                      { value: 'CLOSED', label: 'Closed' },
+                    ]}
+                    aria-label="Filter incidents by status"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-mono text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider block mb-1 font-semibold">
+                    Assignee
+                  </label>
+                  <AnimatedSelect
+                    value={assignedTo}
+                    onChange={(val) => {
+                      setAssignedTo(val);
+                      setPage(1);
+                    }}
+                    options={[
+                      { value: 'ALL', label: 'All assignees' },
+                      { value: 'unassigned', label: 'Unassigned' },
+                      ...analysts.map((a) => ({ value: a._id, label: a.username })),
+                    ]}
+                    aria-label="Filter incidents by assignee"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-[#E4E2DC] dark:border-[#292E3A]">
+                {hasActiveFilters ? (
+                  <button
+                    onClick={handleResetFilters}
+                    className="text-xs text-[#E52D20] dark:text-[#F04444] font-mono font-medium hover:underline cursor-pointer"
+                  >
+                    Clear all filters
+                  </button>
+                ) : (
+                  <div />
+                )}
+                <button
+                  onClick={() => setMobileFilterOpen(false)}
+                  className="h-8 px-4 rounded-lg bg-[#E52D20] dark:bg-[#F04444] text-white text-xs font-mono font-medium shadow-xs cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Filter and Search Bar - Desktop */}
       <motion.div
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.05 }}
         variants={sectionVariants}
         custom={0.08}
-        className="soc-card relative z-20 p-5 space-y-4"
+        className="hidden md:block soc-card relative z-20 p-5 space-y-4"
       >
         {/* Row 1: Search */}
         <div className="relative">
@@ -742,8 +914,9 @@ export const IncidentsPage: React.FC = () => {
 
         {/* Incidents Table Rows */}
         {!isLoading && !error && incidents.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA]/60 dark:bg-[#171B25]/60 text-xs font-semibold text-[#4A5160] dark:text-[#D4DAE8]">
                   <th
@@ -906,6 +1079,84 @@ export const IncidentsPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+
+          {/* Mobile Incident Cards List */}
+          <div className="md:hidden divide-y divide-[#E4E2DC] dark:divide-[#292E3A]">
+            {incidents.map((inc) => {
+              const assigneeName =
+                typeof inc.assigned_to === 'object' && inc.assigned_to
+                  ? inc.assigned_to.username
+                  : inc.assigned_to || null;
+              const endpoints = inc.affected_endpoints || [];
+              const users = inc.affected_users || [];
+
+              return (
+                <div
+                  key={inc.incident_id}
+                  onClick={() => setSelectedIncidentId(inc.incident_id)}
+                  className="p-3.5 space-y-2.5 transition-colors cursor-pointer active:bg-black/[0.03] dark:active:bg-white/[0.03]"
+                >
+                  {/* Row 1: Badges & Timestamp */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <IncidentPriorityBadge priority={inc.priority} />
+                      <IncidentSeverityBadge severity={inc.severity} />
+                      <IncidentStatusBadge status={inc.status} />
+                    </div>
+                    <span className="text-[11px] font-mono text-[#646C7B] dark:text-[#A6AFBF] tabular-nums">
+                      {new Date(inc.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+
+                  {/* Row 2: Incident ID & Title */}
+                  <div>
+                    <h4 className="text-sm font-semibold text-[#20232B] dark:text-[#F4F5F8] line-clamp-2">
+                      {inc.title}
+                    </h4>
+                    <span className="text-[11px] font-mono text-muted-foreground">
+                      {inc.incident_id} &bull; {inc.classification}
+                    </span>
+                  </div>
+
+                  {/* Row 3: Affected Assets & Linked Alerts & Assignee */}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4A5160] dark:text-[#A6AFBF] font-mono">
+                    <span className="inline-flex items-center gap-1 text-[11px] rounded bg-[#F0EFEA] dark:bg-[#171B25] px-1.5 py-0.5 border border-[#E4E2DC] dark:border-[#292E3A] text-[#20232B] dark:text-[#F4F5F8]">
+                      <Layers className="h-3 w-3 text-[#E52D20] dark:text-[#F04444]" />
+                      {inc.alert_ids?.length ?? 0} alerts
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <Server className="h-3 w-3 text-[#646C7B] dark:text-[#A6AFBF]" />
+                      <span>{endpoints.length > 0 ? endpoints[0].hostname : 'No host'}</span>
+                    </div>
+                    {users.length > 0 && (
+                      <div className="flex items-center gap-1">
+                        <UserIcon className="h-3 w-3 text-[#646C7B] dark:text-[#A6AFBF]" />
+                        <span>{users[0]}</span>
+                      </div>
+                    )}
+                    {assigneeName ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-[#E52D20] dark:text-[#F04444] font-medium">
+                        <UserIcon className="h-2.5 w-2.5" />
+                        {assigneeName}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {/* Row 4: Action Button */}
+                  <div className="flex items-center justify-end gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
+                    <motion.button
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => setSelectedIncidentId(inc.incident_id)}
+                      className="min-h-[44px] px-4 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-mono font-medium text-[#20232B] dark:text-[#F4F5F8] inline-flex items-center justify-center cursor-pointer shadow-xs"
+                    >
+                      Investigate
+                    </motion.button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
         )}
 
         {/* Pagination Controls */}
@@ -923,7 +1174,7 @@ export const IncidentsPage: React.FC = () => {
                 whileTap={page <= 1 ? {} : { scale: 0.95 }}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
+                className="group h-10 sm:h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer select-none"
               >
                 <ChevronLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
                 <span>Prev</span>
@@ -938,7 +1189,7 @@ export const IncidentsPage: React.FC = () => {
                 whileTap={page >= totalPages ? {} : { scale: 0.95 }}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
+                className="group h-10 sm:h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer select-none"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />

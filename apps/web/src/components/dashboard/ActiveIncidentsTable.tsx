@@ -186,8 +186,8 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
         </div>
       </div>
 
-      {/* Incidents Table (Full Width) */}
-      <div className="overflow-x-auto">
+      {/* Desktop Incidents Table (md:+ / Preserved 100%) */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left text-xs font-mono border-collapse min-w-[700px]">
           <thead>
             <tr className="border-b border-border/60 dark:border-white/[0.06] text-muted-foreground uppercase text-[10px] tracking-wider">
@@ -293,6 +293,98 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
             })}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile Incidents Card List (< md / Small Screens) */}
+      <div className="md:hidden space-y-3">
+        {filteredIncidents.length === 0 ? (
+          <div className="text-center py-6 text-xs text-muted-foreground font-mono">
+            No active incidents matching selected filter.
+          </div>
+        ) : (
+          filteredIncidents.map((inc) => {
+            const assignedName =
+              typeof inc.assigned_to === 'object' && inc.assigned_to
+                ? (inc.assigned_to as any).full_name ||
+                  (inc.assigned_to.profile
+                    ? `${inc.assigned_to.profile.first_name || ''} ${inc.assigned_to.profile.last_name || ''}`.trim() || inc.assigned_to.username
+                    : inc.assigned_to.username)
+                : typeof inc.assigned_to === 'string'
+                ? inc.assigned_to
+                : 'Unassigned';
+
+            const initial = assignedName.charAt(0).toUpperCase();
+
+            return (
+              <div
+                key={inc._id || inc.incident_id}
+                className="p-3.5 rounded-xl border border-border/70 dark:border-white/10 bg-surface-elevated/40 dark:bg-white/[0.02] space-y-2.5"
+              >
+                {/* Header: ID + Priority + Status */}
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="font-mono font-bold text-xs text-foreground">
+                    {inc.incident_id}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={cn(
+                        'px-2 py-0.5 rounded-md border text-[10px] font-mono',
+                        getPriorityBadge(inc.priority || 'P2')
+                      )}
+                    >
+                      {inc.priority || 'P2'}
+                    </span>
+                    <span
+                      className={cn(
+                        'px-2 py-0.5 rounded-md border text-[10px] font-mono font-medium',
+                        getStatusBadge(inc.status)
+                      )}
+                    >
+                      {inc.status}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Title */}
+                <div className="text-xs font-sans font-medium text-foreground leading-snug">
+                  {inc.title}
+                </div>
+
+                {/* Hostname info if available */}
+                {inc.affected_endpoints && inc.affected_endpoints.length > 0 && (
+                  <div className="text-[11px] font-mono text-muted-foreground truncate">
+                    Host: {inc.affected_endpoints.map((ep: any) => typeof ep === 'object' ? ep.hostname : ep).join(', ')}
+                  </div>
+                )}
+
+                {/* Footer: Assigned + Updated + Action button (min 44px touch target) */}
+                <div className="pt-2 border-t border-border/50 dark:border-white/[0.05] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="w-5 h-5 rounded-md bg-surface-elevated dark:bg-white/10 text-[10px] font-bold flex items-center justify-center text-foreground border border-border/80 dark:border-white/10 shrink-0">
+                      {initial}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground font-sans truncate">
+                      {assignedName}
+                    </span>
+                    <span className="text-muted-foreground/40 text-[10px]">•</span>
+                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                      {formatRelativeTime(inc.updated_at || inc.created_at)}
+                    </span>
+                  </div>
+
+                  <motion.button
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => onInvestigateIncident?.(inc)}
+                    className="min-h-[44px] px-3.5 rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] active:bg-surface-elevated text-xs font-mono font-medium text-foreground flex items-center gap-1 cursor-pointer shrink-0"
+                  >
+                    <span>Investigate</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
+                  </motion.button>
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
     </div>
   );

@@ -293,7 +293,7 @@ export const EndpointsPage: React.FC = () => {
   };
 
   return (
-    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200">
+    <div className="m-0 md:-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-3 sm:p-4 md:p-6 text-foreground relative flex flex-col space-y-4 sm:space-y-6 md:space-y-8 pb-24 md:pb-16 overflow-x-hidden transition-colors duration-200">
       <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
 
       {/* PAGE HEADER */}
@@ -496,7 +496,8 @@ export const EndpointsPage: React.FC = () => {
         custom={0.12}
         className="soc-card relative z-10 p-0 overflow-hidden shadow-xs"
       >
-        <table className="w-full text-left text-xs border-collapse">
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA]/60 dark:bg-[#171B25]/60 text-xs font-semibold text-[#4A5160] dark:text-[#D4DAE8]">
               <th className="px-5 py-3 font-mono">
@@ -764,6 +765,125 @@ export const EndpointsPage: React.FC = () => {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile Endpoint Cards List */}
+      <div className="md:hidden divide-y divide-[#E4E2DC] dark:divide-[#292E3A]">
+        {isLoading ? (
+          <div className="py-12 text-center text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+            <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-[#E52D20] dark:text-[#F04444]" />
+            Loading endpoint assets...
+          </div>
+        ) : endpoints.length === 0 ? (
+          <div className="py-12 text-center text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+            <Server className="h-8 w-8 mx-auto mb-2 text-[#646C7B] dark:text-[#A6AFBF] opacity-50" />
+            No endpoints found matching filters.
+          </div>
+        ) : (
+          endpoints.map((ep) => {
+            const primaryIface =
+              ep.network_interfaces && ep.network_interfaces.length > 0
+                ? ep.network_interfaces[0]
+                : null;
+            const ipStr =
+              primaryIface?.ipv4 && primaryIface.ipv4.length > 0
+                ? primaryIface.ipv4[0]
+                : 'Unavailable';
+
+            return (
+              <div
+                key={ep._id || ep.endpoint_id}
+                onClick={() => setSelectedEndpointId(ep.endpoint_id)}
+                className="p-3.5 space-y-2.5 transition-colors cursor-pointer active:bg-black/[0.03] dark:active:bg-white/[0.03]"
+              >
+                {/* Row 1: Status & Hostname & OS */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <EndpointStatusBadge status={ep.computed_status} />
+                    <span className="font-semibold text-sm text-[#20232B] dark:text-[#F4F5F8]">
+                      {ep.hostname}
+                    </span>
+                  </div>
+                  <span className="capitalize text-[11px] font-mono font-medium px-2 py-0.5 rounded-md border border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA] dark:bg-[#171B25] text-[#20232B] dark:text-[#F4F5F8]">
+                    {ep.os_family}
+                  </span>
+                </div>
+
+                {/* Row 2: IP, Endpoint ID, Agent version */}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+                  <span className="text-[#20232B] dark:text-[#F4F5F8] font-medium">{ipStr}</span>
+                  <span>&bull;</span>
+                  <span>{ep.endpoint_id}</span>
+                  <span>&bull;</span>
+                  <span>{ep.active_agent ? `v${ep.active_agent.version}` : 'No Agent'}</span>
+                </div>
+
+                {/* Row 3: CPU/RAM & Alerts */}
+                <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                  <div className="flex items-center gap-3 text-[#646C7B] dark:text-[#A6AFBF]">
+                    {ep.active_agent?.health ? (
+                      <>
+                        <span>CPU: {(ep.active_agent.health.cpu_usage_pct ?? 0).toFixed(0)}%</span>
+                        <span>RAM: {(ep.active_agent.health.ram_usage_mb ?? 0).toFixed(0)}MB</span>
+                      </>
+                    ) : (
+                      <span>Metrics N/A</span>
+                    )}
+                  </div>
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-mono font-medium border select-none',
+                      (ep.alert_count ?? 0) > 0
+                        ? 'border-red-500/30 bg-red-500/10 text-[#E52D20] dark:text-[#FF4545]'
+                        : 'border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA] dark:bg-[#171B25] text-[#646C7B] dark:text-[#A6AFBF]'
+                    )}
+                  >
+                    {ep.alert_count ?? 0} alerts
+                  </span>
+                </div>
+
+                {/* Row 4: Last seen & Actions */}
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E4E2DC]/60 dark:border-[#292E3A]/60" onClick={(e) => e.stopPropagation()}>
+                  <span className="text-[11px] font-mono text-[#646C7B] dark:text-[#A6AFBF]">
+                    {ep.last_seen_at ? new Date(ep.last_seen_at).toLocaleDateString() : 'Unknown'}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => setSelectedEndpointId(ep.endpoint_id)}
+                      className="min-h-[44px] px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 text-xs font-mono font-medium text-[#20232B] dark:text-[#F4F5F8] inline-flex items-center justify-center cursor-pointer shadow-xs"
+                    >
+                      Details
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (actionMenuOpenId === ep.endpoint_id) {
+                          setActionMenuOpenId(null);
+                        } else {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const spaceBelow = window.innerHeight - rect.bottom;
+                          const menuHeight = canManageEndpoints ? 160 : 50;
+                          const openUpward = spaceBelow < menuHeight && rect.top > menuHeight;
+                          setActionMenuCoords({
+                            top: openUpward ? rect.top - 6 : rect.bottom + 6,
+                            right: window.innerWidth - rect.right,
+                            openUpward,
+                          });
+                          setActionMenuOpenId(ep.endpoint_id);
+                        }
+                      }}
+                      className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 flex items-center justify-center text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#20232B] dark:hover:text-[#F4F5F8] cursor-pointer shadow-xs"
+                      title="More actions"
+                    >
+                      <MoreVertical className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
       </motion.div>
 
       {/* PAGINATION BAR */}
@@ -805,7 +925,7 @@ export const EndpointsPage: React.FC = () => {
               whileTap={page <= 1 ? {} : { scale: 0.95 }}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || isLoading}
-              className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
+              className="group h-10 sm:h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer select-none"
             >
               <ChevronLeft className="h-4 w-4 transition-transform duration-150 group-hover:-translate-x-0.5" />
               <span>Prev</span>
@@ -818,7 +938,7 @@ export const EndpointsPage: React.FC = () => {
               whileTap={page >= totalPages ? {} : { scale: 0.95 }}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || isLoading}
-              className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
+              className="group h-10 sm:h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer select-none"
             >
               <span>Next</span>
               <ChevronRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />

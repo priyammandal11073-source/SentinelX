@@ -161,7 +161,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
       initial="initial"
       animate="animate"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-2 sm:p-4 md:p-6 overflow-y-auto"
       onClick={onClose}
     >
       <motion.div
@@ -169,7 +169,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
         initial="initial"
         animate="animate"
         exit="exit"
-        className="relative flex flex-col w-full max-w-4xl max-h-[90vh] rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden"
+        className="relative flex flex-col w-full max-w-4xl max-h-[96vh] sm:max-h-[90vh] rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Loading state */}

@@ -225,7 +225,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
       initial="initial"
       animate="animate"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-2 sm:p-4 md:p-6 overflow-y-auto"
       onClick={onClose}
     >
       <motion.div
@@ -233,11 +233,11 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
         initial="initial"
         animate="animate"
         exit="exit"
-        className="relative w-full max-w-5xl rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden my-auto max-h-[92vh] flex flex-col"
+        className="relative w-full max-w-5xl rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden my-auto max-h-[96vh] sm:max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border bg-surface-elevated/40 px-6 py-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border bg-surface-elevated/40 px-4 sm:px-6 py-3 sm:py-4">
           <div className="flex items-center gap-3">
             <div className="rounded-lg p-2 bg-surface-elevated text-severity-critical border border-border shrink-0">
               <ShieldAlert className="h-5 w-5" />
