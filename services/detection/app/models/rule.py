@@ -9,7 +9,7 @@ def get_utc_now() -> datetime:
 
 RuleSeverity = Literal['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL']
 RuleStatus = Literal['ENABLED', 'DISABLED', 'TESTING']
-RuleType = Literal['SINGLE_EVENT', 'THRESHOLD_WINDOW', 'SEQUENCE']
+RuleType = Literal['SINGLE_EVENT', 'THRESHOLD_WINDOW', 'SEQUENCE', 'CROSS_ENDPOINT', 'MULTI_EVENT']
 
 
 class MitreTechnique(BaseModel):
@@ -21,6 +21,8 @@ class MitreTechnique(BaseModel):
 class DetectionLogic(BaseModel):
     # Declarative condition tree or direct key-value map
     query_conditions: Union[Dict[str, Any], List[Any]] = Field(default_factory=dict)
+    # Optional list of exception conditions that prevent an alert if matched
+    exceptions: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
     window_seconds: Optional[int] = 60
     threshold_count: Optional[int] = 1
     group_by_fields: Optional[List[str]] = Field(default_factory=lambda: ["user.name", "host.hostname"])
@@ -56,6 +58,10 @@ class DetectionRuleModel(BaseModel):
     suppression_window_sec: int = Field(default=300, ge=0, le=86400)
     author: str = "SentinelX Detection Engineering"
     version: int = 1
+    version_history: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
+    execution_stats: Optional[Dict[str, Any]] = Field(
+        default_factory=lambda: {"last_triggered_at": None, "trigger_count": 0}
+    )
     created_at: datetime = Field(default_factory=get_utc_now)
     updated_at: datetime = Field(default_factory=get_utc_now)
 
@@ -79,6 +85,30 @@ class RuleCreateRequest(BaseModel):
     author: Optional[str] = "SentinelX Detection Engineering"
 
 
+class RuleUpdateRequest(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    severity: Optional[RuleSeverity] = None
+    status: Optional[RuleStatus] = None
+    rule_type: Optional[RuleType] = None
+    confidence: Optional[int] = Field(default=None, ge=0, le=100)
+    detection_logic: Optional[DetectionLogic] = None
+    mitre_techniques: Optional[List[MitreTechnique]] = None
+    suppression_window_sec: Optional[int] = Field(default=None, ge=0, le=86400)
+
+
 class RuleToggleRequest(BaseModel):
     status: RuleStatus
 
+
+class RuleTestRequest(BaseModel):
+    rule: Union[DetectionRuleModel, RuleCreateRequest, Dict[str, Any]]
+    sample_event: Dict[str, Any]
+
+
+class RuleTestResponse(BaseModel):
+    matched: bool
+    rule_id: str
+    matched_conditions: List[str] = Field(default_factory=list)
+    excluded_by: Optional[str] = None
+    details: Dict[str, Any] = Field(default_factory=dict)

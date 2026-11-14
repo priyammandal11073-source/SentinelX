@@ -8,7 +8,10 @@ from app.engine.evaluator import SafeEvaluator
 from app.models.rule import (
     DetectionRuleModel,
     RuleCreateRequest,
+    RuleUpdateRequest,
     RuleToggleRequest,
+    RuleTestRequest,
+    RuleTestResponse,
     RuleSeverity,
     RuleStatus,
     RuleType
@@ -192,4 +195,47 @@ async def toggle_rule(rule_id: str, payload: RuleToggleRequest):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Rule with rule_id '{rule_id}' not found"
     )
+
+
+@router.post(
+    "/api/v1/rules/test",
+    response_model=RuleTestResponse,
+    summary="Safely evaluate a rule against a sample event without generating production alerts"
+)
+async def test_rule_endpoint(payload: RuleTestRequest):
+    engine = get_engine()
+    rule_data = payload.rule
+    try:
+        if isinstance(rule_data, dict):
+            if "rule_id" not in rule_data:
+                rule_data["rule_id"] = "TEST-RULE-001"
+            if "name" not in rule_data:
+                rule_data["name"] = "Test Rule"
+            if "description" not in rule_data:
+                rule_data["description"] = "Test evaluation"
+            if "severity" not in rule_data:
+                rule_data["severity"] = "MEDIUM"
+            if "detection_logic" not in rule_data:
+                rule_data["detection_logic"] = {"query_conditions": {}}
+            rule_obj = DetectionRuleModel(**rule_data)
+        elif isinstance(rule_data, DetectionRuleModel):
+            rule_obj = rule_data
+        else:
+            rule_dict = rule_data.model_dump()
+            rule_obj = DetectionRuleModel(**rule_dict)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid rule model definition: {str(e)}"
+        )
+
+    result = engine.test_rule(rule_obj, payload.sample_event)
+    return RuleTestResponse(
+        matched=result["matched"],
+        rule_id=result["rule_id"],
+        matched_conditions=result.get("matched_conditions", []),
+        excluded_by=result.get("excluded_by"),
+        details=result.get("details", {})
+    )
+
 

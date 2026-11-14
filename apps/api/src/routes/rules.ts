@@ -3,7 +3,10 @@ import {
   listRulesHandler,
   getRuleHandler,
   createRuleHandler,
+  updateRuleHandler,
+  restoreRuleVersionHandler,
   toggleRuleHandler,
+  testRuleHandler,
   getActiveRulesInternalHandler,
 } from '../controllers/ruleController.js';
 import { authenticate, authorizeRoles } from '../middleware/auth.js';
@@ -16,7 +19,9 @@ ruleRouter.get('/internal/active', requireInternalServiceKey, getActiveRulesInte
 
 // Public authenticated API routes
 ruleRouter.get('/', authenticate, listRulesHandler);
+ruleRouter.post('/test', authenticate, testRuleHandler);
 ruleRouter.get('/:id', authenticate, getRuleHandler);
 ruleRouter.post('/', authenticate, authorizeRoles('ADMIN', 'SOC_MANAGER'), createRuleHandler);
+ruleRouter.put('/:id', authenticate, authorizeRoles('ADMIN', 'SOC_MANAGER'), updateRuleHandler);
+ruleRouter.post('/:id/restore-version', authenticate, authorizeRoles('ADMIN', 'SOC_MANAGER'), restoreRuleVersionHandler);
 ruleRouter.patch('/:id/toggle', authenticate, authorizeRoles('ADMIN', 'SOC_MANAGER'), toggleRuleHandler);
-
