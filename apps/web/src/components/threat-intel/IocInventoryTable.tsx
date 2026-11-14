@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Search,
   ChevronLeft,
@@ -20,6 +21,9 @@ import {
   getStatusBadge,
   getClassificationColor,
 } from './ThreatIntelUtils';
+import { AnimatedSelect } from '../common/AnimatedSelect';
+import { AnimatedCounter } from '../common';
+import { useReducedMotionPreference } from '../../lib/motion';
 
 interface IocInventoryTableProps {
   indicators: IThreatIndicator[];
@@ -40,6 +44,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
   indicators,
   total,
   page,
+  limit,
   totalPages,
   isLoading,
   filters,
@@ -49,6 +54,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
   onDeleteIndicator,
   onOpenAddModal,
 }) => {
+  const isReduced = useReducedMotionPreference();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const indicatorList = Array.isArray(indicators) ? indicators : [];
 
@@ -58,6 +64,42 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
+
+  const typeOptions = [
+    { value: '', label: 'All Types' },
+    { value: 'ipv4', label: 'IPv4' },
+    { value: 'ipv6', label: 'IPv6' },
+    { value: 'domain', label: 'Domain' },
+    { value: 'url', label: 'URL' },
+    { value: 'sha256', label: 'SHA-256' },
+    { value: 'md5', label: 'MD5' },
+    { value: 'sha1', label: 'SHA-1' },
+    { value: 'filename', label: 'Filename' },
+  ];
+
+  const severityOptions = [
+    { value: '', label: 'All Severities' },
+    { value: 'critical', label: 'Critical' },
+    { value: 'high', label: 'High' },
+    { value: 'medium', label: 'Medium' },
+    { value: 'low', label: 'Low' },
+    { value: 'info', label: 'Info' },
+  ];
+
+  const statusOptions = [
+    { value: '', label: 'All Statuses' },
+    { value: 'active', label: 'Active' },
+    { value: 'expired', label: 'Expired' },
+    { value: 'revoked', label: 'Revoked' },
+    { value: 'false_positive', label: 'False Positive' },
+  ];
+
+  const limitOptions = [
+    { value: '10', label: '10 per page' },
+    { value: '20', label: '20 per page' },
+    { value: '50', label: '50 per page' },
+    { value: '100', label: '100 per page' },
+  ];
 
   return (
     <div className="space-y-4">
@@ -72,90 +114,53 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
               value={filters.search || ''}
               onChange={(e) => onFilterChange({ search: e.target.value, page: 1 })}
               placeholder="Filter by indicator, tag, or note..."
-              className="w-full h-9 rounded-lg border border-border bg-background/80 pl-8 pr-3 text-xs font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-inner"
+              className="w-full h-9 rounded-xl border border-border/80 bg-background/80 pl-8 pr-3 text-xs font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-inner"
             />
           </div>
 
           {/* Type Filter */}
-          <select
+          <AnimatedSelect
             value={filters.type || ''}
-            onChange={(e) => onFilterChange({ type: e.target.value || undefined, page: 1 })}
-            className="h-9 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="">All Types</option>
-            <option value="ipv4">IPv4</option>
-            <option value="ipv6">IPv6</option>
-            <option value="domain">Domain</option>
-            <option value="url">URL</option>
-            <option value="sha256">SHA-256</option>
-            <option value="md5">MD5</option>
-            <option value="sha1">SHA-1</option>
-            <option value="filename">Filename</option>
-          </select>
+            onChange={(val) => onFilterChange({ type: val || undefined, page: 1 })}
+            options={typeOptions}
+            placeholder="All Types"
+            aria-label="Filter by indicator type"
+          />
 
           {/* Severity Filter */}
-          <select
+          <AnimatedSelect
             value={filters.severity || ''}
-            onChange={(e) => onFilterChange({ severity: e.target.value || undefined, page: 1 })}
-            className="h-9 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="">All Severities</option>
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-            <option value="info">Info</option>
-          </select>
+            onChange={(val) => onFilterChange({ severity: val || undefined, page: 1 })}
+            options={severityOptions}
+            placeholder="All Severities"
+            aria-label="Filter by severity"
+          />
 
           {/* Status Filter */}
-          <select
+          <AnimatedSelect
             value={filters.status || ''}
-            onChange={(e) => onFilterChange({ status: e.target.value || undefined, page: 1 })}
-            className="h-9 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="">All Statuses</option>
-            <option value="active">Active</option>
-            <option value="expired">Expired</option>
-            <option value="revoked">Revoked</option>
-            <option value="false_positive">False Positive</option>
-          </select>
-
-          {/* Classification Filter */}
-          <select
-            value={filters.classification || ''}
-            onChange={(e) => onFilterChange({ classification: e.target.value || undefined, page: 1 })}
-            className="h-9 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="">All Classifications</option>
-            <option value="malware">Malware</option>
-            <option value="c2">C2</option>
-            <option value="phishing">Phishing</option>
-            <option value="scanner">Scanner</option>
-            <option value="ransomware">Ransomware</option>
-            <option value="suspicious">Suspicious</option>
-            <option value="other">Other</option>
-          </select>
+            onChange={(val) => onFilterChange({ status: val || undefined, page: 1 })}
+            options={statusOptions}
+            placeholder="All Statuses"
+            aria-label="Filter by status"
+          />
         </div>
 
         <div className="flex items-center gap-2 self-end lg:self-center">
-          <button
-            onClick={() => onFilterChange({ search: '', type: undefined, severity: undefined, status: undefined, classification: undefined, page: 1 })}
-            className="h-9 px-3 rounded-lg border border-border bg-background hover:bg-muted text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Reset Filters
-          </button>
-          <button
+          <motion.button
+            whileHover={isReduced ? {} : { scale: 1.03 }}
+            whileTap={isReduced ? {} : { scale: 0.97 }}
             onClick={onOpenAddModal}
-            className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm active:scale-[0.98]"
+            className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add IOC</span>
-          </button>
+          </motion.button>
         </div>
       </div>
 
-      {/* Main Content: Desktop Table + Mobile Card View */}
-      <div className="rounded-xl border border-border bg-card/60 backdrop-blur-md overflow-hidden shadow-sm">
+      {/* Main Content: Desktop Table + Mobile Card View in SOC Glass Card */}
+      <div className="soc-card rounded-xl overflow-hidden border border-[#E4E2DC] dark:border-white/10 shadow-xs">
         {/* Loading Spinner */}
         {isLoading ? (
           <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
@@ -168,20 +173,22 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
             <p className="text-xs max-w-sm mx-auto">
               No IOCs match your current search criteria. Try modifying your filters or add a new indicator.
             </p>
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03 }}
+              whileTap={isReduced ? {} : { scale: 0.97 }}
               onClick={onOpenAddModal}
-              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/15 text-primary border border-primary/30 text-xs font-semibold hover:bg-primary/25 transition-colors"
+              className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary/15 text-primary border border-primary/30 text-xs font-semibold hover:bg-primary/25 transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Create First Indicator</span>
-            </button>
+            </motion.button>
           </div>
         ) : (
           <>
             {/* Desktop Table View (Hidden on mobile) */}
             <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-border bg-muted/40 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="border-b border-[#E4E2DC] dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.02] text-[11px] font-semibold text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
                   <tr>
                     <th className="py-3 px-4">Indicator</th>
                     <th className="py-3 px-3">Type</th>
@@ -195,21 +202,25 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60 font-mono">
+                <tbody className="divide-y divide-[#E4E2DC]/60 dark:divide-white/[0.04] font-mono">
                   {indicatorList.map((ioc) => (
-                    <tr
+                    <motion.tr
                       key={ioc._id}
+                      layout="position"
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => onSelectIndicator(ioc)}
-                      className="hover:bg-muted/30 cursor-pointer transition-colors group"
+                      className="hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors group"
                     >
                       <td className="py-3 px-4 font-semibold text-foreground max-w-[240px]">
                         <div className="flex items-center gap-2">
-                          <span className="truncate" title={ioc.value}>
+                          <span className="truncate group-hover:text-primary transition-colors" title={ioc.value}>
                             {ioc.value}
                           </span>
                           <button
                             onClick={(e) => handleCopy(e, ioc.value, ioc._id)}
-                            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground transition-opacity p-0.5"
+                            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground transition-opacity p-0.5 cursor-pointer"
                             title="Copy observable"
                           >
                             {copiedId === ioc._id ? (
@@ -283,7 +294,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                               e.stopPropagation();
                               onSelectIndicator(ioc);
                             }}
-                            className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                            className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                             title="View Dossier"
                           >
                             <Eye className="h-3.5 w-3.5" />
@@ -293,14 +304,14 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                               e.stopPropagation();
                               onDeleteIndicator(ioc._id, ioc.value);
                             }}
-                            className="p-1 rounded hover:bg-red-500/15 text-muted-foreground hover:text-red-400 transition-colors"
+                            className="p-1 rounded-md hover:bg-red-500/15 text-muted-foreground hover:text-red-400 transition-colors cursor-pointer"
                             title="Delete IOC"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </td>
-                    </tr>
+                    </motion.tr>
                   ))}
                 </tbody>
               </table>
@@ -309,8 +320,9 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
             {/* Mobile Card List View (Strict zero horizontal overflow) */}
             <div className="block md:hidden divide-y divide-border/60">
               {indicatorList.map((ioc) => (
-                <div
+                <motion.div
                   key={ioc._id}
+                  whileHover={isReduced ? {} : { y: -2 }}
                   onClick={() => onSelectIndicator(ioc)}
                   className="p-3.5 space-y-2.5 active:bg-muted/40 transition-colors cursor-pointer"
                 >
@@ -349,39 +361,54 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                       {ioc.lastSeen ? new Date(ioc.lastSeen).toLocaleDateString() : 'Never'}
                     </span>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </>
         )}
 
         {/* Pagination Bar */}
-        <div className="p-3.5 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground font-mono">
-          <div>
-            Showing <strong className="text-foreground">{indicatorList.length}</strong> of{' '}
-            <strong className="text-foreground">{total}</strong> total indicators
+        <div className="p-3.5 border-t border-[#E4E2DC] dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground font-mono">
+          <div className="flex items-center gap-3">
+            <div>
+              Showing <strong className="text-foreground">{indicatorList.length}</strong> of{' '}
+              <strong className="text-foreground"><AnimatedCounter value={total} /></strong> total indicators
+            </div>
+            <div className="hidden sm:block">
+              <AnimatedSelect
+                value={String(limit)}
+                onChange={(val) => onFilterChange({ limit: Number(val), page: 1 })}
+                options={limitOptions}
+                menuClassName="min-w-[110px]"
+                aria-label="Rows per page"
+              />
+            </div>
           </div>
 
-          <div className="flex items-center gap-1">
-            <button
+          <div className="flex items-center gap-1.5">
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.05 }}
+              whileTap={isReduced ? {} : { scale: 0.95 }}
               onClick={() => onPageChange(page - 1)}
               disabled={page <= 1}
-              className="h-8 px-2.5 rounded-lg border border-border bg-background hover:bg-muted disabled:opacity-40 text-foreground transition-colors flex items-center gap-1"
+              className="h-8 px-2.5 rounded-lg border border-border bg-background hover:bg-muted disabled:opacity-40 text-foreground transition-colors flex items-center gap-1 cursor-pointer"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               <span>Prev</span>
-            </button>
+            </motion.button>
             <span className="px-3 py-1 font-semibold text-foreground">
               {page} / {Math.max(1, totalPages)}
             </span>
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.05 }}
+              whileTap={isReduced ? {} : { scale: 0.95 }}
               onClick={() => onPageChange(page + 1)}
               disabled={page >= totalPages}
-              className="h-8 px-2.5 rounded-lg border border-border bg-background hover:bg-muted disabled:opacity-40 text-foreground transition-colors flex items-center gap-1"
+              className="h-8 px-2.5 rounded-lg border border-border bg-background hover:bg-muted disabled:opacity-40 text-foreground transition-colors flex items-center gap-1 cursor-pointer"
             >
               <span>Next</span>
               <ChevronRight className="h-3.5 w-3.5" />
-            </button>
+            </motion.button>
           </div>
         </div>
       </div>

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Rss,
   Upload,
   CheckCircle2,
   RefreshCw,
+  FileCode,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getThreatFeeds, importThreatFeed } from '../../services/api';
@@ -13,6 +15,9 @@ import {
   IndicatorClassification,
   IndicatorSeverity,
 } from '../../types/threatIntel';
+import { AnimatedSelect } from '../common/AnimatedSelect';
+import { AnimatedCounter } from '../common';
+import { useReducedMotionPreference } from '../../lib/motion';
 
 interface ThreatFeedsTabProps {
   onImportComplete: () => void;
@@ -20,6 +25,7 @@ interface ThreatFeedsTabProps {
 
 export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete }) => {
   const { authFetch } = useAuth();
+  const isReduced = useReducedMotionPreference();
   const [feeds, setFeeds] = useState<IThreatFeed[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -117,47 +123,79 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
     }
   };
 
+  const formatOptions = [
+    { value: 'csv', label: 'CSV (Comma-Separated)' },
+    { value: 'json', label: 'JSON Array' },
+    { value: 'stix', label: 'STIX 2.1 Bundle' },
+  ];
+
+  const classificationOptions = [
+    { value: 'malware', label: 'Malware' },
+    { value: 'c2', label: 'Command & Control (C2)' },
+    { value: 'phishing', label: 'Phishing' },
+    { value: 'ransomware', label: 'Ransomware' },
+    { value: 'scanner', label: 'Scanner / Recon' },
+    { value: 'suspicious', label: 'Suspicious' },
+  ];
+
+  const severityOptions = [
+    { value: 'critical', label: 'Critical' },
+    { value: 'high', label: 'High' },
+    { value: 'medium', label: 'Medium' },
+    { value: 'low', label: 'Low' },
+    { value: 'info', label: 'Info' },
+  ];
+
   return (
     <div className="space-y-6">
       {/* Offline-First Feed Importer */}
-      <div className="rounded-xl border border-border bg-card/60 backdrop-blur-md p-5 shadow-sm space-y-4">
+      <div className="soc-card rounded-xl border border-[#E4E2DC] dark:border-white/10 p-5 sm:p-6 shadow-xs space-y-4 select-none">
         <div>
           <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-            <Upload className="h-4 w-4 text-primary" />
+            <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-primary/10 text-primary border border-primary/20">
+              <Upload className="h-3.5 w-3.5" />
+            </span>
             Offline-First Local Threat Feed Importer
           </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-xs text-muted-foreground mt-1">
             Ingest threat observables directly from local CSV, JSON arrays, or STIX 2.1 bundles with automatic deduplication.
           </p>
         </div>
 
-        {importResult && (
-          <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-950/20 text-xs space-y-2">
-            <div className="flex items-center gap-2 text-emerald-400 font-bold">
-              <CheckCircle2 className="h-4 w-4" />
-              <span>Import Run Completed Successfully</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px] pt-1">
-              <div className="p-2 rounded bg-background/50 border border-border">
-                Added: <strong className="text-emerald-400">{importResult.added}</strong>
+        <AnimatePresence>
+          {importResult && (
+            <motion.div
+              initial={isReduced ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={isReduced ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.99 }}
+              className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-950/20 text-xs space-y-2"
+            >
+              <div className="flex items-center gap-2 text-emerald-400 font-bold">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Import Run Completed Successfully</span>
               </div>
-              <div className="p-2 rounded bg-background/50 border border-border">
-                Updated: <strong className="text-primary">{importResult.updated}</strong>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px] pt-1">
+                <div className="p-2 rounded-lg bg-surface-elevated/70 border border-border">
+                  Added: <strong className="text-emerald-400"><AnimatedCounter value={importResult.added} /></strong>
+                </div>
+                <div className="p-2 rounded-lg bg-surface-elevated/70 border border-border">
+                  Updated: <strong className="text-primary"><AnimatedCounter value={importResult.updated} /></strong>
+                </div>
+                <div className="p-2 rounded-lg bg-surface-elevated/70 border border-border">
+                  Skipped: <strong className="text-muted-foreground"><AnimatedCounter value={importResult.skipped} /></strong>
+                </div>
+                <div className="p-2 rounded-lg bg-surface-elevated/70 border border-border">
+                  Errors: <strong className="text-red-400"><AnimatedCounter value={importResult.errors} /></strong>
+                </div>
               </div>
-              <div className="p-2 rounded bg-background/50 border border-border">
-                Skipped: <strong className="text-muted-foreground">{importResult.skipped}</strong>
-              </div>
-              <div className="p-2 rounded bg-background/50 border border-border">
-                Errors: <strong className="text-red-400">{importResult.errors}</strong>
-              </div>
-            </div>
-            {importResult.errorSamples && importResult.errorSamples.length > 0 && (
-              <div className="text-[11px] text-red-400 font-mono">
-                Samples: {importResult.errorSamples.slice(0, 3).join('; ')}
-              </div>
-            )}
-          </div>
-        )}
+              {importResult.errorSamples && importResult.errorSamples.length > 0 && (
+                <div className="text-[11px] text-red-400 font-mono">
+                  Samples: {importResult.errorSamples.slice(0, 3).join('; ')}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <form onSubmit={handleImportSubmit} className="space-y-4 text-xs font-mono">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -169,21 +207,18 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
                 value={feedName}
                 onChange={(e) => setFeedName(e.target.value)}
                 placeholder="e.g. CISA-AA24-Known-Exploited-Vulnerabilities"
-                className="w-full h-9 rounded-lg border border-border bg-background px-3 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
+                className="w-full h-9 rounded-xl border border-border bg-background px-3 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono shadow-inner"
               />
             </div>
 
             <div className="space-y-1.5">
               <label className="font-sans font-semibold text-foreground">Data Format</label>
-              <select
+              <AnimatedSelect
                 value={format}
-                onChange={(e) => setFormat(e.target.value as any)}
-                className="w-full h-9 rounded-lg border border-border bg-background px-2.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-sans"
-              >
-                <option value="csv">CSV (Comma-Separated)</option>
-                <option value="json">JSON Array</option>
-                <option value="stix">STIX 2.1 Bundle</option>
-              </select>
+                onChange={(val) => setFormat(val as any)}
+                options={formatOptions}
+                aria-label="Feed format"
+              />
             </div>
           </div>
 
@@ -194,44 +229,34 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
               value={feedDescription}
               onChange={(e) => setFeedDescription(e.target.value)}
               placeholder="e.g. Critical Ransomware and APT C2 IP/Domain feed from local incident triage"
-              className="w-full h-9 rounded-lg border border-border bg-background px-3 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono"
+              className="w-full h-9 rounded-xl border border-border bg-background px-3 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono shadow-inner"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
               <label className="font-sans font-semibold text-foreground">Default Classification</label>
-              <select
+              <AnimatedSelect
                 value={defaultClassification}
-                onChange={(e) => setDefaultClassification(e.target.value as any)}
-                className="w-full h-9 rounded-lg border border-border bg-background px-2.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-sans"
-              >
-                <option value="malware">Malware</option>
-                <option value="c2">Command & Control (C2)</option>
-                <option value="phishing">Phishing</option>
-                <option value="ransomware">Ransomware</option>
-                <option value="scanner">Scanner / Recon</option>
-                <option value="suspicious">Suspicious</option>
-              </select>
+                onChange={(val) => setDefaultClassification(val as any)}
+                options={classificationOptions}
+                aria-label="Default classification"
+              />
             </div>
 
             <div className="space-y-1.5">
               <label className="font-sans font-semibold text-foreground">Default Severity</label>
-              <select
+              <AnimatedSelect
                 value={defaultSeverity}
-                onChange={(e) => setDefaultSeverity(e.target.value as any)}
-                className="w-full h-9 rounded-lg border border-border bg-background px-2.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-sans"
-              >
-                <option value="critical">Critical</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-              </select>
+                onChange={(val) => setDefaultSeverity(val as any)}
+                options={severityOptions}
+                aria-label="Default severity"
+              />
             </div>
 
             <div className="space-y-1.5">
               <label className="font-sans font-semibold text-foreground">
-                Default Confidence: {defaultConfidence}%
+                Default Confidence ({defaultConfidence}%)
               </label>
               <input
                 type="range"
@@ -244,27 +269,32 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
             </div>
           </div>
 
-          {/* File Upload or Raw Paste */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="font-sans font-semibold text-foreground">
-                Upload File or Paste Payload Content
-              </label>
-              <label className="cursor-pointer inline-flex items-center gap-1.5 text-xs text-primary hover:underline">
-                <Upload className="h-3.5 w-3.5" />
-                <span>Browse File (.csv, .json, .stix)</span>
-                <input
-                  type="file"
-                  accept=".csv,.json,.stix"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-              </label>
+          {/* File Upload Option */}
+          <div className="space-y-1.5">
+            <label className="font-sans font-semibold text-foreground">Upload Local Feed File</label>
+            <div className="flex items-center gap-3">
+              <input
+                type="file"
+                accept=".csv,.json,.stix,.txt"
+                onChange={handleFileUpload}
+                className="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-surface-elevated file:text-foreground hover:file:bg-surface cursor-pointer"
+              />
+              <span className="text-muted-foreground text-[11px] font-sans">
+                (Auto-detects format from .csv, .json, or .stix)
+              </span>
             </div>
+          </div>
 
+          {/* Raw Payload Textarea */}
+          <div className="space-y-1.5">
+            <label className="font-sans font-semibold text-foreground flex items-center justify-between">
+              <span>Feed Data Payload *</span>
+              <span className="text-muted-foreground font-normal text-[11px]">
+                {rawPayload.length} bytes loaded
+              </span>
+            </label>
             <textarea
-              rows={5}
-              required
+              rows={6}
               value={rawPayload}
               onChange={(e) => setRawPayload(e.target.value)}
               placeholder={
@@ -274,15 +304,17 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
                   ? '[{"type":"domain","value":"evil-beacon.ru","classification":"c2","severity":"critical"}]'
                   : '{"type":"bundle","objects":[{"type":"indicator","pattern":"[ipv4-addr:value = \'198.51.100.99\']"}]}'
               }
-              className="w-full rounded-lg border border-border bg-background p-3 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono shadow-inner"
+              className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono shadow-inner"
             />
           </div>
 
           <div className="flex justify-end">
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03 }}
+              whileTap={isReduced ? {} : { scale: 0.97 }}
               type="submit"
               disabled={isImporting || !rawPayload.trim() || !feedName.trim()}
-              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs flex items-center gap-2 transition-colors disabled:opacity-50 shadow-sm active:scale-[0.98]"
+              className="h-9 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs flex items-center gap-2 transition-colors disabled:opacity-50 shadow-sm cursor-pointer"
             >
               {isImporting ? (
                 <>
@@ -295,27 +327,31 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
                   <span>Execute Feed Ingestion</span>
                 </>
               )}
-            </button>
+            </motion.button>
           </div>
         </form>
       </div>
 
       {/* Configured Feeds Inventory & History */}
-      <div className="rounded-xl border border-border bg-card/60 backdrop-blur-md overflow-hidden shadow-sm">
-        <div className="p-4 border-b border-border bg-muted/30 flex items-center justify-between">
+      <div className="soc-card rounded-xl border border-[#E4E2DC] dark:border-white/10 overflow-hidden shadow-xs">
+        <div className="p-4 border-b border-[#E4E2DC] dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.02] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Rss className="h-4 w-4 text-primary" />
+            <span className="w-6 h-6 rounded-lg flex items-center justify-center bg-blue-500/10 text-blue-500 border border-blue-500/20">
+              <Rss className="h-3 w-3" />
+            </span>
             <h4 className="text-xs font-bold font-sans uppercase tracking-wider text-foreground">
-              Configured Threat Feeds ({feeds.length})
+              Configured Threat Feeds (<AnimatedCounter value={feeds.length} />)
             </h4>
           </div>
-          <button
+          <motion.button
+            whileHover={isReduced ? {} : { scale: 1.05 }}
+            whileTap={isReduced ? {} : { scale: 0.95 }}
             onClick={loadFeeds}
-            className="p-1.5 rounded-lg border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+            className="p-1.5 rounded-lg border border-border bg-surface-elevated hover:bg-surface text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             title="Refresh Feeds"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
+            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin text-primary' : ''}`} />
+          </motion.button>
         </div>
 
         {feeds.length === 0 ? (
@@ -323,13 +359,22 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
             No local threat feeds imported yet. Ingest your first feed above.
           </div>
         ) : (
-          <div className="divide-y divide-border/60 font-mono text-xs">
-            {feeds.map((feed) => (
-              <div key={feed._id} className="p-4 space-y-3 hover:bg-muted/20 transition-colors">
+          <div className="divide-y divide-[#E4E2DC]/60 dark:divide-white/[0.04] font-mono text-xs">
+            {feeds.map((feed, idx) => (
+              <motion.div
+                key={feed._id}
+                initial={isReduced ? { opacity: 1 } : { opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, delay: idx * 0.03, ease: [0.16, 1, 0.3, 1] }}
+                className="p-4 space-y-3 hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] transition-colors"
+              >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-foreground text-sm font-sans">{feed.name}</span>
+                      <span className="font-bold text-foreground text-sm font-sans flex items-center gap-1.5">
+                        <FileCode className="h-4 w-4 text-muted-foreground" />
+                        {feed.name}
+                      </span>
                       <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-primary/10 text-primary border border-primary/20">
                         {feed.format}
                       </span>
@@ -344,14 +389,14 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
 
                   <div className="text-right sm:self-center">
                     <span className="text-foreground font-bold text-sm">
-                      {feed.totalIndicators.toLocaleString()}
+                      <AnimatedCounter value={feed.totalIndicators} />
                     </span>{' '}
                     <span className="text-muted-foreground text-[11px]">IOCs active</span>
                   </div>
                 </div>
 
                 {/* Import stats */}
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground pt-1 border-t border-border/40">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground pt-1 border-t border-[#E4E2DC]/40 dark:border-white/[0.04]">
                   <span>
                     Last Ingested:{' '}
                     <strong className="text-foreground">
@@ -366,7 +411,7 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
                   )}
                   <span>Runs recorded: {feed.importHistory?.length || 0}</span>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         )}
