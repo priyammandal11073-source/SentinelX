@@ -15,7 +15,9 @@ import {
   X,
   Clock,
   AlertTriangle,
+  Cpu,
 } from 'lucide-react';
+import { InvestigationWorkspaceModal } from '../components/forensics/InvestigationWorkspaceModal';
 import {
   IIncident,
   IncidentSeverity,
@@ -126,6 +128,7 @@ export const IncidentsPage: React.FC = () => {
 
   // Modals
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
+  const [forensicsIncidentId, setForensicsIncidentId] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
   const [analysts, setAnalysts] = useState<IAnalyst[]>([]);
 
@@ -888,17 +891,33 @@ export const IncidentsPage: React.FC = () => {
 
                       {/* Action */}
                       <td className="px-5 py-3.5 whitespace-nowrap text-right">
-                        <motion.button
-                          whileHover={isReduced ? {} : { scale: 1.04, x: 2 }}
-                          whileTap={isReduced ? {} : { scale: 0.95 }}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedIncidentId(inc.incident_id);
-                          }}
-                          className="h-7 px-3 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] transition-colors shadow-xs cursor-pointer"
-                        >
-                          Investigate
-                        </motion.button>
+                        <div className="flex items-center justify-end gap-1.5">
+                          <motion.button
+                            whileHover={isReduced ? {} : { scale: 1.04, y: -1 }}
+                            whileTap={isReduced ? {} : { scale: 0.95 }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setForensicsIncidentId(inc.incident_id);
+                            }}
+                            className="h-7 px-2.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 text-xs font-semibold text-primary transition-colors shadow-xs cursor-pointer flex items-center gap-1"
+                            title="Open Digital Forensics Workspace"
+                          >
+                            <Cpu className="h-3 w-3" />
+                            <span>Forensics</span>
+                          </motion.button>
+
+                          <motion.button
+                            whileHover={isReduced ? {} : { scale: 1.04, x: 2 }}
+                            whileTap={isReduced ? {} : { scale: 0.95 }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedIncidentId(inc.incident_id);
+                            }}
+                            className="h-7 px-3 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] transition-colors shadow-xs cursor-pointer"
+                          >
+                            Details
+                          </motion.button>
+                        </div>
                       </td>
                     </motion.tr>
                   );
@@ -959,6 +978,16 @@ export const IncidentsPage: React.FC = () => {
                 prev.map((i) => (i.incident_id === updated.incident_id ? updated : i))
               );
             }}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Digital Forensics Workspace Modal */}
+      <AnimatePresence>
+        {forensicsIncidentId && (
+          <InvestigationWorkspaceModal
+            incidentId={forensicsIncidentId}
+            onClose={() => setForensicsIncidentId(null)}
           />
         )}
       </AnimatePresence>

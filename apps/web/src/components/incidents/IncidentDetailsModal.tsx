@@ -17,7 +17,9 @@ import {
   UserCheck,
   FileText,
   Activity,
+  Cpu,
 } from 'lucide-react';
+import { InvestigationWorkspaceModal } from '../forensics/InvestigationWorkspaceModal';
 import { IIncident, IncidentStatus } from '../../types/incident';
 import { IAlert, IAnalyst } from '../../types/alert';
 import { IncidentSeverityBadge } from './IncidentSeverityBadge';
@@ -85,6 +87,8 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
 
   // Modal for adding alerts
   const [showAssociateModal, setShowAssociateModal] = useState<boolean>(false);
+  // Stage 15: Digital Forensics Investigation Modal
+  const [showForensicsModal, setShowForensicsModal] = useState<boolean>(false);
 
   // Load details
   const loadIncident = useCallback(async () => {
@@ -262,6 +266,15 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowForensicsModal(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-all shadow-sm"
+              title="Launch Unified Forensics Workspace"
+            >
+              <Cpu className="h-3.5 w-3.5" />
+              <span>Forensic Workspace</span>
+            </button>
+
             <button
               onClick={onClose}
               className="h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
@@ -882,6 +895,17 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
               setIncident(updated);
               loadIncident();
               if (onIncidentUpdated) onIncidentUpdated(updated);
+            }}
+          />
+        )}
+
+        {/* Digital Forensics Workspace Modal */}
+        {showForensicsModal && (
+          <InvestigationWorkspaceModal
+            incidentId={incident?.incident_id || incidentId}
+            onClose={() => {
+              setShowForensicsModal(false);
+              loadIncident();
             }}
           />
         )}
