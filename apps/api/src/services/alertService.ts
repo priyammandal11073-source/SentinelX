@@ -4,6 +4,7 @@ import { User } from '../models/User.js';
 import { ApiError } from '../utils/errors.js';
 import { recordAudit } from './auditService.js';
 import { broadcastNewAlert, broadcastAlertStatus } from './socketService.js';
+import { enrichAlertWithThreatIntel } from './threatIntelService.js';
 
 export interface ListAlertsFilter {
   search?: string;
@@ -320,6 +321,12 @@ export async function createInternalAlert(payload: any) {
     mitre_mappings: payload.mitre_mappings || [],
     suppression_fingerprint: payload.suppression_fingerprint,
   });
+
+  try {
+    await enrichAlertWithThreatIntel(alert);
+  } catch {
+    // Non-blocking threat intel enrichment
+  }
 
   await alert.save();
 

@@ -13,6 +13,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { AlertsPage } from './pages/AlertsPage';
 import { IncidentsPage } from './pages/IncidentsPage';
 import { EndpointsPage } from './pages/EndpointsPage';
+import { ThreatIntelPage } from './pages/ThreatIntelPage';
 import { ModulePlaceholder } from './pages/ModulePlaceholder';
 
 export const AppContent: React.FC = () => {
@@ -48,6 +49,9 @@ export const AppContent: React.FC = () => {
               }
               if (activeModule === 'endpoints') {
                 return <EndpointsPage />;
+              }
+              if (activeModule === 'threat-intel') {
+                return <ThreatIntelPage onNavigate={onNavigate} />;
               }
               return <ModulePlaceholder moduleId={activeModule} />;
             }}

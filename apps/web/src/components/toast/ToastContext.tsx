@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, AlertTriangle, Info, AlertOctagon, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -119,12 +119,15 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [dismissToast]
   );
 
-  const toast = {
-    success: (message: string, title?: string) => addToast('success', message, title),
-    error: (message: string, title?: string) => addToast('error', message, title, 5000),
-    warning: (message: string, title?: string) => addToast('warning', message, title),
-    info: (message: string, title?: string) => addToast('info', message, title),
-  };
+  const toast = useMemo(
+    () => ({
+      success: (message: string, title?: string) => addToast('success', message, title),
+      error: (message: string, title?: string) => addToast('error', message, title, 5000),
+      warning: (message: string, title?: string) => addToast('warning', message, title),
+      info: (message: string, title?: string) => addToast('info', message, title),
+    }),
+    [addToast]
+  );
 
   const handleMouseEnter = () => {
     isHoveredRef.current = true;

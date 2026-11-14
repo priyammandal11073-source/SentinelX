@@ -1,3 +1,5 @@
+import type { IThreatIntelMatch } from './threatIntel';
+
 export type AlertSeverity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFORMATIONAL';
 
 export type AlertStatus =
@@ -67,6 +69,7 @@ export interface IAlert {
   mitre_mappings: IMitreMapping[];
   assigned_to?: IAnalyst | string;
   incident_id?: string;
+  threat_intel_matches?: IThreatIntelMatch[];
   triage_history: ITriageEntry[];
   suppression_fingerprint: string;
   created_at: string;
