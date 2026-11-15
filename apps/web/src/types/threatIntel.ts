@@ -145,3 +145,21 @@ export interface ImportFeedPayload {
   defaultSeverity?: IndicatorSeverity;
   defaultConfidence?: number;
 }
+
+export interface IThreatIntelMatchLog {
+  _id: string;
+  indicator_id: string;
+  indicator_value: string;
+  indicator_type: IndicatorType;
+  classification: IndicatorClassification;
+  severity: IndicatorSeverity;
+  confidence: number;
+  target_type: 'event' | 'alert';
+  target_id: string;
+  matched_observable: string;
+  source: string;
+  tags: string[];
+  endpoint_hostname?: string;
+  matched_at: string;
+  created_at: string;
+}

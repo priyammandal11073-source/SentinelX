@@ -1,3 +1,4 @@
+import path from 'path';
 import { Types } from 'mongoose';
 import {
   ThreatIndicator,
@@ -9,10 +10,76 @@ import {
   IThreatIntelMatch,
 } from '../models/ThreatIndicator.js';
 import { ThreatFeed, IThreatFeed, FeedFormat } from '../models/ThreatFeed.js';
+import { ThreatIntelMatchLog, IThreatIntelMatchLog } from '../models/ThreatIntelMatchLog.js';
 import { Alert } from '../models/Alert.js';
 import { SecurityEvent } from '../models/SecurityEvent.js';
 import { getSocketServer } from './socketService.js';
 import { ApiError } from '../utils/errors.js';
+
+/**
+ * Canonicalizes an IPv6 address per RFC 5952:
+ * - Strips outer brackets
+ * - Lowercases hexadecimal digits
+ * - Removes leading zeros in 16-bit fields
+ * - Compresses the longest run of >= 2 consecutive 16-bit zero fields into '::'
+ */
+export function canonicalizeIPv6(ip: string): string {
+  if (!ip || typeof ip !== 'string') return '';
+  const clean = ip.trim().replace(/^\[|\]$/g, '').toLowerCase();
+  if (!clean.includes(':') || !/^[0-9a-f:]+$/.test(clean)) return '';
+
+  const parts = clean.split('::');
+  if (parts.length > 2) return ''; // Invalid multiple '::'
+
+  let hextets: string[];
+  if (parts.length === 2) {
+    const left = parts[0] ? parts[0].split(':') : [];
+    const right = parts[1] ? parts[1].split(':') : [];
+    const missing = 8 - (left.length + right.length);
+    if (missing < 1) return '';
+    const middle = new Array(missing).fill('0');
+    hextets = [...left, ...middle, ...right];
+  } else {
+    hextets = clean.split(':');
+  }
+
+  if (hextets.length !== 8) return '';
+  for (const h of hextets) {
+    if (!/^[0-9a-f]{1,4}$/.test(h)) return '';
+  }
+
+  // Parse each hextet to eliminate leading zeros
+  const numbers = hextets.map((h) => parseInt(h, 16));
+  const normalizedHextets = numbers.map((n) => n.toString(16));
+
+  // Find longest run of consecutive 0s (must be >= 2 per RFC 5952)
+  let bestStart = -1;
+  let bestLen = 0;
+  let curStart = -1;
+  let curLen = 0;
+
+  for (let i = 0; i < 8; i++) {
+    if (normalizedHextets[i] === '0') {
+      if (curStart === -1) curStart = i;
+      curLen++;
+      if (curLen > bestLen) {
+        bestStart = curStart;
+        bestLen = curLen;
+      }
+    } else {
+      curStart = -1;
+      curLen = 0;
+    }
+  }
+
+  if (bestLen >= 2) {
+    const leftPart = normalizedHextets.slice(0, bestStart).join(':');
+    const rightPart = normalizedHextets.slice(bestStart + bestLen).join(':');
+    return `${leftPart}::${rightPart}`;
+  }
+
+  return normalizedHextets.join(':');
+}
 
 /**
  * Checks if an IPv4 or IPv6 address is in a private, loopback, or link-local range.
@@ -22,9 +89,10 @@ export function isPrivateOrLoopbackIP(ip: string): boolean {
   const trimmed = ip.trim();
 
   // IPv6 loopback & private ranges
-  if (trimmed === '::1' || trimmed === '0:0:0:0:0:0:0:1') return true;
-  if (/^fe80:/i.test(trimmed)) return true; // Link-local
-  if (/^fc00:|^fd00:/i.test(trimmed)) return true; // Unique local
+  const canonicalIpv6 = canonicalizeIPv6(trimmed);
+  if (canonicalIpv6 === '::1' || canonicalIpv6 === '::' || trimmed === '::1' || trimmed === '0:0:0:0:0:0:0:1') return true;
+  if (/^fe80:/i.test(canonicalIpv6) || /^fe80:/i.test(trimmed)) return true; // Link-local
+  if (/^fc00:|^fd00:/i.test(canonicalIpv6) || /^fc00:|^fd00:/i.test(trimmed)) return true; // Unique local
 
   // IPv4 checks
   const ipv4Match = trimmed.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
@@ -53,20 +121,32 @@ export function isPrivateOrLoopbackIP(ip: string): boolean {
  * Normalizes an indicator value according to its observable type.
  */
 export function normalizeIndicator(type: IndicatorType, value: string): string {
-  if (!value) return '';
+  if (!value || typeof value !== 'string') return '';
   const trimmed = value.trim();
+  if (!trimmed) return '';
 
   switch (type) {
-    case 'ipv4':
-      return trimmed;
-    case 'ipv6':
-      return trimmed.toLowerCase();
+    case 'ipv4': {
+      const parts = trimmed.split('.');
+      if (parts.length !== 4) return '';
+      for (const p of parts) {
+        if (!/^\d{1,3}$/.test(p)) return '';
+        const n = Number(p);
+        if (n < 0 || n > 255) return '';
+      }
+      return parts.map(Number).join('.');
+    }
+    case 'ipv6': {
+      const canonical = canonicalizeIPv6(trimmed);
+      return canonical || trimmed.toLowerCase().replace(/^\[|\]$/g, '');
+    }
     case 'domain': {
       let d = trimmed.toLowerCase();
       // Remove protocol if prepended
       d = d.replace(/^https?:\/\//i, '');
       // Strip path, query, port
       d = d.split('/')[0].split(':')[0].trim();
+      d = d.replace(/\.+$/, '');
       return d;
     }
     case 'url': {
@@ -78,14 +158,23 @@ export function normalizeIndicator(type: IndicatorType, value: string): string {
       }
       return u;
     }
-    case 'md5':
-    case 'sha1':
-    case 'sha256':
-      return trimmed.toLowerCase();
+    case 'md5': {
+      const lower = trimmed.toLowerCase();
+      return /^[a-f0-9]{32}$/.test(lower) ? lower : '';
+    }
+    case 'sha1': {
+      const lower = trimmed.toLowerCase();
+      return /^[a-f0-9]{40}$/.test(lower) ? lower : '';
+    }
+    case 'sha256': {
+      const lower = trimmed.toLowerCase();
+      return /^[a-f0-9]{64}$/.test(lower) ? lower : '';
+    }
     case 'filename': {
-      // Extract basename and lowercase
-      const parts = trimmed.split(/[\\/]/);
-      return parts[parts.length - 1].toLowerCase();
+      // Extract basename and lowercase, safe from traversal attacks
+      const normalizedPath = trimmed.replace(/\\/g, '/');
+      const base = path.posix.basename(normalizedPath);
+      return base.toLowerCase();
     }
     default:
       return trimmed.toLowerCase();
@@ -159,12 +248,22 @@ export function extractObservablesFromEvent(event: any): {
     }
   };
 
+  const addIp = (val?: string | null) => {
+    if (!val || typeof val !== 'string') return;
+    const clean = val.trim();
+    if (!clean) return;
+    const detected = detectIndicatorType(clean);
+    if (detected === 'ipv4' || detected === 'ipv6') {
+      add(detected, clean);
+    }
+  };
+
   // Host IPs
-  if (event.host?.ip) add('ipv4', event.host.ip);
+  if (event.host?.ip) addIp(event.host.ip);
 
   // Network observables
-  if (event.network?.source_ip) add('ipv4', event.network.source_ip);
-  if (event.network?.destination_ip) add('ipv4', event.network.destination_ip);
+  if (event.network?.source_ip) addIp(event.network.source_ip);
+  if (event.network?.destination_ip) addIp(event.network.destination_ip);
   if (event.network?.destination_domain) add('domain', event.network.destination_domain);
   if (event.network?.url) add('url', event.network.url);
 
@@ -185,8 +284,8 @@ export function extractObservablesFromEvent(event: any): {
     for (const [k, v] of Object.entries(obj)) {
       if (typeof v === 'string') {
         const lowerKey = k.toLowerCase();
-        if (lowerKey.includes('ip') && /^(?:\d{1,3}\.){3}\d{1,3}$/.test(v)) {
-          add('ipv4', v);
+        if (lowerKey.includes('ip')) {
+          addIp(v);
         } else if (lowerKey.includes('hash') || lowerKey.includes('sha256')) {
           if (v.length === 64) add('sha256', v);
           if (v.length === 40) add('sha1', v);
@@ -262,28 +361,58 @@ export async function matchObservables(
 }
 
 /**
- * Enriches a security event with matched threat intelligence and persists if changed.
+ * Enriches a security event with matched threat intelligence and persists match history.
  */
 export async function enrichEventWithThreatIntel(event: any): Promise<IThreatIntelMatch[]> {
   const observables = extractObservablesFromEvent(event);
   const matches = await matchObservables(observables);
 
   if (matches.length > 0) {
-    event.threat_intel_matches = matches;
+    const existingIds = new Set((event.threat_intel_matches || []).map((m: any) => m.indicatorId));
+    const uniqueNewMatches = matches.filter((m) => !existingIds.has(m.indicatorId));
 
-    // Broadcast real-time IOC match event via Socket.IO
-    try {
-      const io = getSocketServer();
-      if (io) {
-        io.emit('threat-intel:match', {
-          targetType: 'event',
-          targetId: event.event_uuid || event._id,
-          matches,
-          timestamp: new Date().toISOString(),
-        });
+    if (uniqueNewMatches.length > 0) {
+      event.threat_intel_matches = [...(event.threat_intel_matches || []), ...uniqueNewMatches];
+
+      const targetId = event.event_uuid || (event._id ? event._id.toString() : 'unknown');
+      const hostname = event.host?.hostname || (event.endpoint_id ? event.endpoint_id.toString() : undefined);
+
+      // Asynchronously log to ThreatIntelMatchLog
+      try {
+        const logRecords = uniqueNewMatches.map((m) => ({
+          indicator_id: new Types.ObjectId(m.indicatorId),
+          indicator_value: m.value,
+          indicator_type: m.type,
+          classification: m.classification,
+          severity: m.severity,
+          confidence: m.confidence,
+          target_type: 'event' as const,
+          target_id: String(targetId),
+          matched_observable: m.value,
+          source: m.source,
+          tags: m.tags || [],
+          endpoint_hostname: hostname,
+          matched_at: m.matchedAt || new Date(),
+        }));
+        await ThreatIntelMatchLog.insertMany(logRecords, { ordered: false });
+      } catch {
+        // Non-blocking log persistence
       }
-    } catch {
-      // Non-blocking
+
+      // Broadcast real-time IOC match event via Socket.IO
+      try {
+        const io = getSocketServer();
+        if (io) {
+          io.emit('threat-intel:match', {
+            targetType: 'event',
+            targetId,
+            matches: uniqueNewMatches,
+            timestamp: new Date().toISOString(),
+          });
+        }
+      } catch {
+        // Non-blocking
+      }
     }
   }
 
@@ -313,18 +442,33 @@ export async function enrichAlertWithThreatIntel(alert: any): Promise<IThreatInt
     }
   };
 
+  const addIp = (val?: string | null) => {
+    if (!val || typeof val !== 'string') return;
+    const clean = val.trim();
+    if (!clean) return;
+    const detected = detectIndicatorType(clean);
+    if (detected === 'ipv4' || detected === 'ipv6') {
+      add(detected, clean);
+    }
+  };
+
   // Inspect trigger summary
-  if (alert.trigger_summary?.source_ip) add('ipv4', alert.trigger_summary.source_ip);
+  if (alert.trigger_summary?.source_ip) addIp(alert.trigger_summary.source_ip);
+  if (alert.trigger_summary?.destination_ip) addIp(alert.trigger_summary.destination_ip);
   if (alert.trigger_summary?.process_name) add('filename', alert.trigger_summary.process_name);
+  if (alert.trigger_summary?.domain) add('domain', alert.trigger_summary.domain);
 
   // Inspect evidence data
   if (Array.isArray(alert.evidence)) {
     for (const item of alert.evidence) {
       if (item.data) {
-        if (item.data.source_ip) add('ipv4', item.data.source_ip);
-        if (item.data.destination_ip) add('ipv4', item.data.destination_ip);
+        if (item.data.source_ip) addIp(item.data.source_ip);
+        if (item.data.destination_ip) addIp(item.data.destination_ip);
         if (item.data.hash_sha256) add('sha256', item.data.hash_sha256);
+        if (item.data.hash_sha1) add('sha1', item.data.hash_sha1);
+        if (item.data.hash_md5) add('md5', item.data.hash_md5);
         if (item.data.process_name) add('filename', item.data.process_name);
+        if (item.data.file_name) add('filename', item.data.file_name);
         if (item.data.domain) add('domain', item.data.domain);
         if (item.data.url) add('url', item.data.url);
       }
@@ -334,30 +478,60 @@ export async function enrichAlertWithThreatIntel(alert: any): Promise<IThreatInt
   const matches = await matchObservables(observables);
 
   if (matches.length > 0) {
-    alert.threat_intel_matches = matches;
+    const existingIds = new Set((alert.threat_intel_matches || []).map((m: any) => m.indicatorId));
+    const uniqueNewMatches = matches.filter((m) => !existingIds.has(m.indicatorId));
 
-    // Save alert with attached threat intelligence
-    if (typeof alert.save === 'function') {
-      await alert.save();
-    } else if (alert._id) {
-      await Alert.findByIdAndUpdate(alert._id, {
-        $set: { threat_intel_matches: matches },
-      });
-    }
+    if (uniqueNewMatches.length > 0) {
+      const combined = [...(alert.threat_intel_matches || []), ...uniqueNewMatches];
+      alert.threat_intel_matches = combined;
 
-    // Broadcast socket event
-    try {
-      const io = getSocketServer();
-      if (io) {
-        io.emit('threat-intel:match', {
-          targetType: 'alert',
-          targetId: alert.alert_id || alert._id,
-          matches,
-          timestamp: new Date().toISOString(),
+      // Save alert with attached threat intelligence
+      if (typeof alert.save === 'function') {
+        await alert.save();
+      } else if (alert._id) {
+        await Alert.findByIdAndUpdate(alert._id, {
+          $set: { threat_intel_matches: combined },
         });
       }
-    } catch {
-      // Non-blocking
+
+      const alertIdentifier = alert.alert_id || (alert._id ? alert._id.toString() : 'unknown');
+
+      // Asynchronously log to ThreatIntelMatchLog
+      try {
+        const logRecords = uniqueNewMatches.map((m) => ({
+          indicator_id: new Types.ObjectId(m.indicatorId),
+          indicator_value: m.value,
+          indicator_type: m.type,
+          classification: m.classification,
+          severity: m.severity,
+          confidence: m.confidence,
+          target_type: 'alert' as const,
+          target_id: String(alertIdentifier),
+          matched_observable: m.value,
+          source: m.source,
+          tags: m.tags || [],
+          endpoint_hostname: alert.trigger_summary?.hostname || undefined,
+          matched_at: m.matchedAt || new Date(),
+        }));
+        await ThreatIntelMatchLog.insertMany(logRecords, { ordered: false });
+      } catch {
+        // Non-blocking log persistence
+      }
+
+      // Broadcast socket event
+      try {
+        const io = getSocketServer();
+        if (io) {
+          io.emit('threat-intel:match', {
+            targetType: 'alert',
+            targetId: alertIdentifier,
+            matches: uniqueNewMatches,
+            timestamp: new Date().toISOString(),
+          });
+        }
+      } catch {
+        // Non-blocking
+      }
     }
   }
 
@@ -527,15 +701,20 @@ export function parseStixFeed(raw: string | Record<string, any>): Partial<IThrea
     // Pattern matching STIX 2.1 indicator patterns
     // e.g. [ipv4-addr:value = '198.51.100.1']
     const ipv4Match = pattern.match(/ipv4-addr:value\s*=\s*['"]([^'"]+)['"]/i);
+    const ipv6Match = pattern.match(/ipv6-addr:value\s*=\s*['"]([^'"]+)['"]/i);
     const domainMatch = pattern.match(/domain-name:value\s*=\s*['"]([^'"]+)['"]/i);
     const urlMatch = pattern.match(/url:value\s*=\s*['"]([^'"]+)['"]/i);
     const sha256Match = pattern.match(/file:hashes\.(?:'SHA-256'|"SHA-256"|SHA256)\s*=\s*['"]([^'"]+)['"]/i);
+    const sha1Match = pattern.match(/file:hashes\.(?:'SHA-1'|"SHA-1"|SHA1)\s*=\s*['"]([^'"]+)['"]/i);
     const md5Match = pattern.match(/file:hashes\.(?:'MD5'|"MD5"|MD5)\s*=\s*['"]([^'"]+)['"]/i);
     const fileMatch = pattern.match(/file:name\s*=\s*['"]([^'"]+)['"]/i);
 
     if (ipv4Match) {
       extractedType = 'ipv4';
       extractedValue = ipv4Match[1];
+    } else if (ipv6Match) {
+      extractedType = 'ipv6';
+      extractedValue = ipv6Match[1];
     } else if (domainMatch) {
       extractedType = 'domain';
       extractedValue = domainMatch[1];
@@ -545,6 +724,9 @@ export function parseStixFeed(raw: string | Record<string, any>): Partial<IThrea
     } else if (sha256Match) {
       extractedType = 'sha256';
       extractedValue = sha256Match[1];
+    } else if (sha1Match) {
+      extractedType = 'sha1';
+      extractedValue = sha1Match[1];
     } else if (md5Match) {
       extractedType = 'md5';
       extractedValue = md5Match[1];
@@ -803,4 +985,183 @@ export async function getThreatIntelOverview(): Promise<{
     bySeverity,
     recentMatches,
   };
+}
+
+/**
+ * Automatically syncs expired indicators by updating status from 'active' to 'expired'
+ * when expiresAt has passed.
+ */
+export async function syncExpiredIndicators(): Promise<number> {
+  const now = new Date();
+  const res = await ThreatIndicator.updateMany(
+    {
+      status: 'active',
+      expiresAt: { $ne: null, $lte: now },
+    },
+    {
+      $set: { status: 'expired' },
+    }
+  );
+  return res.modifiedCount;
+}
+
+/**
+ * Exports threat indicators in CSV or JSON format according to filter query.
+ */
+export async function exportIndicators(
+  query: Record<string, any>,
+  format: 'csv' | 'json' = 'json'
+): Promise<{
+  data: string;
+  contentType: string;
+  filename: string;
+}> {
+  const indicators = await ThreatIndicator.find(query).sort({ createdAt: -1 }).lean();
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+
+  if (format === 'csv') {
+    const headers = [
+      'id',
+      'type',
+      'value',
+      'normalizedValue',
+      'classification',
+      'severity',
+      'confidence',
+      'status',
+      'source',
+      'tags',
+      'mitreTechniques',
+      'matchCount',
+      'expiresAt',
+      'createdAt',
+    ];
+
+    const escapeCsv = (val: any) => {
+      if (val === null || val === undefined) return '';
+      const str = String(val);
+      if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    const rows = indicators.map((ind) => [
+      ind._id.toString(),
+      ind.type,
+      escapeCsv(ind.value),
+      escapeCsv(ind.normalizedValue),
+      ind.classification,
+      ind.severity,
+      ind.confidence,
+      ind.status,
+      escapeCsv(ind.source),
+      escapeCsv((ind.tags || []).join(';')),
+      escapeCsv((ind.mitreTechniques || []).join(';')),
+      ind.matchCount || 0,
+      ind.expiresAt ? ind.expiresAt.toISOString() : '',
+      ind.createdAt ? ind.createdAt.toISOString() : '',
+    ]);
+
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    return {
+      data: csvContent,
+      contentType: 'text/csv',
+      filename: `sentinelx_iocs_${timestamp}.csv`,
+    };
+  }
+
+  // JSON format
+  const jsonContent = JSON.stringify(indicators, null, 2);
+  return {
+    data: jsonContent,
+    contentType: 'application/json',
+    filename: `sentinelx_iocs_${timestamp}.json`,
+  };
+}
+
+export interface ListEnrichmentsParams {
+  page?: number;
+  limit?: number;
+  target_type?: 'event' | 'alert';
+  indicator_type?: IndicatorType;
+  severity?: IndicatorSeverity;
+  search?: string;
+}
+
+/**
+ * Retrieves paginated threat intelligence enrichment match history.
+ */
+export async function listEnrichmentHistory(params: ListEnrichmentsParams = {}) {
+  const page = Math.max(1, Number(params.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(params.limit) || 25));
+  const skip = (page - 1) * limit;
+
+  const query: Record<string, any> = {};
+
+  if (params.target_type) {
+    query.target_type = params.target_type;
+  }
+  if (params.indicator_type) {
+    query.indicator_type = params.indicator_type;
+  }
+  if (params.severity) {
+    query.severity = params.severity;
+  }
+  if (params.search && params.search.trim()) {
+    const term = params.search.trim();
+    const regex = new RegExp(term, 'i');
+    query.$or = [
+      { indicator_value: regex },
+      { target_id: regex },
+      { matched_observable: regex },
+      { endpoint_hostname: regex },
+    ];
+  }
+
+  const [matches, total] = await Promise.all([
+    ThreatIntelMatchLog.find(query).sort({ matched_at: -1 }).skip(skip).limit(limit).lean(),
+    ThreatIntelMatchLog.countDocuments(query),
+  ]);
+
+  return {
+    matches,
+    pagination: {
+      page,
+      limit,
+      total,
+      pages: Math.ceil(total / limit) || 1,
+    },
+  };
+}
+
+/**
+ * Bulk deletes indicators by an array of ObjectIds.
+ */
+export async function bulkDeleteIndicators(ids: string[]): Promise<number> {
+  if (!Array.isArray(ids) || ids.length === 0) return 0;
+  const validIds = ids.filter((id) => Types.ObjectId.isValid(id)).map((id) => new Types.ObjectId(id));
+  if (validIds.length === 0) return 0;
+
+  const res = await ThreatIndicator.deleteMany({ _id: { $in: validIds } });
+  return res.deletedCount || 0;
+}
+
+/**
+ * Bulk updates indicator status by an array of ObjectIds.
+ */
+export async function bulkUpdateIndicatorsStatus(
+  ids: string[],
+  status: IndicatorStatus,
+  updatedBy: string
+): Promise<number> {
+  if (!Array.isArray(ids) || ids.length === 0) return 0;
+  const validIds = ids.filter((id) => Types.ObjectId.isValid(id)).map((id) => new Types.ObjectId(id));
+  if (validIds.length === 0) return 0;
+
+  const res = await ThreatIndicator.updateMany(
+    { _id: { $in: validIds } },
+    { $set: { status, updatedBy, updatedAt: new Date() } }
+  );
+  return res.modifiedCount || 0;
 }

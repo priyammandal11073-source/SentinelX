@@ -1141,6 +1141,88 @@ export async function importThreatFeed(
   return body.data;
 }
 
+export async function exportIndicators(
+  authFetch: Fetcher,
+  format: 'csv' | 'json',
+  params: ThreatIntelFilterParams = {}
+): Promise<Blob> {
+  const query = new URLSearchParams({ format });
+  if (params.search) query.set('search', params.search);
+  if (params.type) query.set('type', params.type);
+  if (params.classification) query.set('classification', params.classification);
+  if (params.severity) query.set('severity', params.severity);
+  if (params.status) query.set('status', params.status);
+
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/export?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to export indicators');
+  }
+  return await res.blob();
+}
+
+export async function bulkDeleteIndicators(
+  authFetch: Fetcher,
+  ids: string[]
+): Promise<{ deletedCount: number }> {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/bulk-delete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to bulk delete indicators');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function bulkUpdateIndicatorsStatus(
+  authFetch: Fetcher,
+  ids: string[],
+  status: string
+): Promise<{ modifiedCount: number }> {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/bulk-status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids, status }),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update indicators status');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getEnrichmentHistory(
+  authFetch: Fetcher,
+  params: {
+    page?: number;
+    limit?: number;
+    target_type?: 'event' | 'alert';
+    search?: string;
+  } = {}
+): Promise<{
+  matches: any[];
+  pagination: { page: number; limit: number; total: number; pages: number };
+}> {
+  const query = new URLSearchParams();
+  if (params.page) query.set('page', params.page.toString());
+  if (params.limit) query.set('limit', params.limit.toString());
+  if (params.target_type) query.set('target_type', params.target_type);
+  if (params.search) query.set('search', params.search);
+
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/enrichments?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch enrichment history');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
 // ==================== STAGE 14: DETECTION RULES ====================
 
 export async function getDetectionRules(
