@@ -25,6 +25,8 @@ import { InvestigationEvidence } from './InvestigationEvidence.js';
 import { InvestigationFinding } from './InvestigationFinding.js';
 import { ResponsePlaybook } from './ResponsePlaybook.js';
 import { PlaybookExecution } from './PlaybookExecution.js';
+import { GeneratedReport } from './GeneratedReport.js';
+import { ComplianceMapping } from './ComplianceMapping.js';
 
 // Re-export all models and associated interfaces/types
 export * from './Role.js';
@@ -47,6 +49,8 @@ export * from './InvestigationEvidence.js';
 export * from './InvestigationFinding.js';
 export * from './ResponsePlaybook.js';
 export * from './PlaybookExecution.js';
+export * from './GeneratedReport.js';
+export * from './ComplianceMapping.js';
 
 /**
  * Explicit registry hook to guarantee all models are initialized and registered.
@@ -74,6 +78,8 @@ export function registerAllModels(): void {
     InvestigationFinding,
     ResponsePlaybook,
     PlaybookExecution,
+    GeneratedReport,
+    ComplianceMapping,
   ];
   return;
 }

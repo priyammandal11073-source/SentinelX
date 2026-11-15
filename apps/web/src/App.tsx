@@ -18,6 +18,7 @@ import { DetectionRulesPage } from './pages/DetectionRulesPage';
 import { EventsPage } from './pages/EventsPage';
 import { MitreAttackPage } from './pages/MitreAttackPage';
 import { PlaybooksPage } from './pages/PlaybooksPage';
+import { ReportsCompliancePage } from './pages/ReportsCompliancePage';
 import { ModulePlaceholder } from './pages/ModulePlaceholder';
 
 export const AppContent: React.FC = () => {
@@ -68,6 +69,9 @@ export const AppContent: React.FC = () => {
               }
               if (activeModule === 'playbooks') {
                 return <PlaybooksPage onNavigate={onNavigate} />;
+              }
+              if (activeModule === 'reports') {
+                return <ReportsCompliancePage onNavigate={onNavigate} />;
               }
               return <ModulePlaceholder moduleId={activeModule} />;
             }}

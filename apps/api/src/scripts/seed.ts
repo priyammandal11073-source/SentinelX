@@ -3,6 +3,7 @@ import { Role, RoleName, IPermission } from '../models/Role.js';
 import { User } from '../models/User.js';
 import { SystemSetting } from '../models/SystemSetting.js';
 import { recordAudit } from '../services/auditService.js';
+import { seedComplianceBaselines } from '../services/complianceBaseline.js';
 import { hashPassword, validatePasswordStrength } from '../utils/password.js';
 import { env } from '../config/env.js';
 
@@ -29,10 +30,12 @@ export const INITIAL_ROLES: RoleDefinition[] = [
       { module: 'agents', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'iocs', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'reports', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
+      { module: 'compliance', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'users', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'settings', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'audit', actions: ['READ'] },
       { module: 'dashboard', actions: ['READ'] },
+      { module: 'playbooks', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
     ],
   },
   {
@@ -49,6 +52,7 @@ export const INITIAL_ROLES: RoleDefinition[] = [
       { module: 'agents', actions: ['READ', 'UPDATE'] },
       { module: 'iocs', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE'] },
       { module: 'reports', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
+      { module: 'compliance', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'users', actions: ['READ'] },
       { module: 'settings', actions: ['READ'] },
       { module: 'audit', actions: ['READ'] },
@@ -69,7 +73,8 @@ export const INITIAL_ROLES: RoleDefinition[] = [
       { module: 'endpoints', actions: ['READ'] },
       { module: 'agents', actions: ['READ'] },
       { module: 'iocs', actions: ['CREATE', 'READ', 'UPDATE'] },
-      { module: 'reports', actions: ['READ'] },
+      { module: 'reports', actions: ['CREATE', 'READ', 'EXECUTE'] },
+      { module: 'compliance', actions: ['READ'] },
       { module: 'dashboard', actions: ['READ'] },
       { module: 'playbooks', actions: ['READ', 'UPDATE', 'EXECUTE'] },
     ],
@@ -87,7 +92,8 @@ export const INITIAL_ROLES: RoleDefinition[] = [
       { module: 'endpoints', actions: ['READ'] },
       { module: 'agents', actions: ['READ'] },
       { module: 'iocs', actions: ['READ'] },
-      { module: 'reports', actions: ['READ'] },
+      { module: 'reports', actions: ['CREATE', 'READ', 'EXECUTE'] },
+      { module: 'compliance', actions: ['READ'] },
       { module: 'dashboard', actions: ['READ'] },
       { module: 'playbooks', actions: ['READ', 'EXECUTE'] },
     ],
@@ -232,7 +238,11 @@ export async function runSeed(
   }
   console.log(`[Seed] Seeded ${INITIAL_SETTINGS.length} system settings.`);
 
-  // 4. Record Audit Log
+  // 4. Seed Baseline Compliance Controls (NIST CSF, CIS, ISO 27001)
+  const complianceSeeded = await seedComplianceBaselines();
+  console.log(`[Seed] Seeded ${complianceSeeded} new baseline compliance mappings.`);
+
+  // 5. Record Audit Log
   await recordAudit({
     actor: {
       username: 'SYSTEM_SEEDER',
@@ -246,6 +256,7 @@ export async function runSeed(
     metadata: {
       roles_count: INITIAL_ROLES.length,
       settings_count: INITIAL_SETTINGS.length,
+      compliance_controls_seeded: complianceSeeded,
       admin_account_created: adminCreated,
     },
   });
