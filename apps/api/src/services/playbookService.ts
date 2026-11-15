@@ -518,6 +518,20 @@ export async function approveExecution(
     throw ApiError.badRequest('Mandatory approval rationale is required');
   }
 
+  // Four-Eyes Principle / Separation of Duties:
+  // Requesters cannot approve their own execution requests unless they hold explicit ADMIN privileges
+  if (
+    execution.requested_by?.user_id &&
+    actor.user_id &&
+    execution.requested_by.user_id.toString() === actor.user_id.toString() &&
+    actor.role !== 'ADMIN'
+  ) {
+    throw ApiError.forbidden(
+      'Separation of duties violation: Requesters cannot approve their own playbook execution requests',
+      'SELF_APPROVAL_PROHIBITED'
+    );
+  }
+
   execution.status = 'APPROVED';
   execution.approval.status = 'APPROVED';
   execution.approval.approver = {

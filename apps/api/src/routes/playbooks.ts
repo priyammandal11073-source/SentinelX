@@ -14,7 +14,7 @@ import {
   rejectExecutionHandler,
   cancelExecutionHandler,
 } from '../controllers/playbookController.js';
-import { authenticate, authorizePermission } from '../middleware/auth.js';
+import { authenticate, authorizePermission, authorizeRoles } from '../middleware/auth.js';
 
 export const playbookRouter = Router();
 
@@ -39,12 +39,12 @@ playbookRouter.get(
 );
 playbookRouter.post(
   '/executions/:executionId/approve',
-  authorizePermission('playbooks', 'UPDATE'),
+  authorizeRoles('ADMIN', 'SOC_MANAGER'),
   approveExecutionHandler
 );
 playbookRouter.post(
   '/executions/:executionId/reject',
-  authorizePermission('playbooks', 'UPDATE'),
+  authorizeRoles('ADMIN', 'SOC_MANAGER'),
   rejectExecutionHandler
 );
 playbookRouter.post(

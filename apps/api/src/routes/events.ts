@@ -3,7 +3,7 @@ import { ingestEventsHandler, queryEventsHandler } from '../controllers/ingestio
 import { executeHuntHandler } from '../controllers/huntingController.js';
 import { authenticateAgent } from '../middleware/agentAuth.js';
 import { agentRateLimiter } from '../middleware/rateLimiter.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, authorizePermission } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -11,8 +11,8 @@ const router = Router();
 router.post('/ingest', authenticateAgent, agentRateLimiter(100, 60000, 5), ingestEventsHandler);
 
 // Analyst security event exploration & threat hunting
-router.get('/', authenticate, queryEventsHandler);
-router.post('/hunt', authenticate, executeHuntHandler);
+router.get('/', authenticate, authorizePermission('events', 'READ'), queryEventsHandler);
+router.post('/hunt', authenticate, authorizePermission('events', 'READ'), executeHuntHandler);
 
 export { router as eventRouter };
 

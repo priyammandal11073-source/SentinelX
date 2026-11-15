@@ -28,6 +28,10 @@ export function errorHandler(
     statusCode = 503;
     errorCode = 'DATABASE_UNAVAILABLE';
     message = 'Security operations database is currently connecting or unavailable. Please retry in a moment.';
+  } else if (err.name === 'CastError') {
+    statusCode = 400;
+    errorCode = 'INVALID_RESOURCE_ID';
+    message = 'Invalid resource identifier format.';
   } else if (statusCode >= 500 && process.env.NODE_ENV === 'production') {
     message = 'An internal server error occurred. Please contact the administrator.';
   }

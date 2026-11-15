@@ -43,6 +43,16 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
       return next(ApiError.unauthorized('User role is unassigned or invalid', 'AUTH_REQUIRED'));
     }
 
+    // Invalidate access tokens issued prior to a password reset / revocation event
+    if (user.security?.password_changed_at) {
+      const passwordChangedAtSec = Math.floor(user.security.password_changed_at.getTime() / 1000);
+      if (decoded.iat < passwordChangedAtSec) {
+        return next(
+          ApiError.unauthorized('Password recently changed. Please authenticate again.', 'TOKEN_REVOKED')
+        );
+      }
+    }
+
     // Attach strongly-typed user context
     req.user = {
       id: user._id.toString(),

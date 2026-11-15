@@ -107,9 +107,25 @@ export async function registerAgent(
   context: { ipAddress: string; userAgent?: string }
 ) {
   const tokenHash = hashToken(input.enrollment_token);
-  const tokenDoc = await EnrollmentToken.findOne({ token_hash: tokenHash });
+  const now = new Date();
 
-  if (!tokenDoc || tokenDoc.is_used || tokenDoc.expires_at < new Date()) {
+  // Atomically claim the enrollment token to guarantee single-use and prevent TOCTOU race conditions
+  const tokenDoc = await EnrollmentToken.findOneAndUpdate(
+    {
+      token_hash: tokenHash,
+      is_used: false,
+      expires_at: { $gt: now },
+    },
+    {
+      $set: {
+        is_used: true,
+        used_at: now,
+      },
+    },
+    { new: true }
+  );
+
+  if (!tokenDoc) {
     await recordAudit({
       actor: {
         username: input.hostname || 'UNREGISTERED_AGENT',
@@ -123,11 +139,7 @@ export async function registerAgent(
       },
       status: 'FAILURE',
       metadata: {
-        reason: !tokenDoc
-          ? 'TOKEN_NOT_FOUND'
-          : tokenDoc.is_used
-          ? 'TOKEN_ALREADY_USED'
-          : 'TOKEN_EXPIRED',
+        reason: 'TOKEN_INVALID_EXPIRED_OR_ALREADY_USED',
       },
     });
 
@@ -222,8 +234,6 @@ export async function registerAgent(
   await logSource.save();
 
   // Consume enrollment token (single-use)
-  tokenDoc.is_used = true;
-  tokenDoc.used_at = new Date();
   tokenDoc.used_by_agent_id = agent._id;
   tokenDoc.used_by_endpoint_id = endpoint._id;
   await tokenDoc.save();

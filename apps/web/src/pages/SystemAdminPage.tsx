@@ -3,7 +3,6 @@ import { motion } from 'motion/react';
 import {
   Users,
   Shield,
-  Sliders,
   Server,
   Terminal,
   RefreshCw,
@@ -24,9 +23,6 @@ import {
   createAdminRole,
   updateAdminRole,
   deleteAdminRole,
-  getAdminSettings,
-  updateAdminSettings,
-  executeRetentionCleanup,
   getSystemHealth,
   listAuditLogs,
 } from '../services/api';
@@ -35,9 +31,7 @@ import {
   AdminUser,
   AdminRole,
   PermissionCatalogItem,
-  AdminSystemSetting,
   SystemHealthData,
-  RetentionSummaryData,
   AuditLogEntry,
   PaginationMeta,
 } from '../types/admin';
@@ -47,8 +41,6 @@ import { CreateEditUserModal } from '../components/admin/CreateEditUserModal';
 import { ResetPasswordModal } from '../components/admin/ResetPasswordModal';
 import { RolesPermissionsTab } from '../components/admin/RolesPermissionsTab';
 import { CreateEditRoleModal } from '../components/admin/CreateEditRoleModal';
-import { SystemSettingsRetentionTab } from '../components/admin/SystemSettingsRetentionTab';
-import { RetentionPurgeModal } from '../components/admin/RetentionPurgeModal';
 import { SystemHealthTab } from '../components/admin/SystemHealthTab';
 import { AuditLogExplorerTab } from '../components/admin/AuditLogExplorerTab';
 import { AuditMetadataDrawer } from '../components/admin/AuditMetadataDrawer';
@@ -87,8 +79,8 @@ export const SystemAdminPage: React.FC = () => {
     return () => scrollContainer.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Active Tab: 'users' | 'roles' | 'settings' | 'health' | 'audit'
-  const [activeTab, setActiveTab] = useState<'users' | 'roles' | 'settings' | 'health' | 'audit'>('users');
+  // Active Tab: 'users' | 'roles' | 'health' | 'audit'
+  const [activeTab, setActiveTab] = useState<'users' | 'roles' | 'health' | 'audit'>('users');
 
   // Data States
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -100,7 +92,6 @@ export const SystemAdminPage: React.FC = () => {
   const [roles, setRoles] = useState<AdminRole[]>([]);
   const [permissionCatalog, setPermissionCatalog] = useState<PermissionCatalogItem[]>([]);
 
-  const [settings, setSettings] = useState<AdminSystemSetting[]>([]);
   const [health, setHealth] = useState<SystemHealthData | null>(null);
 
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
@@ -112,7 +103,6 @@ export const SystemAdminPage: React.FC = () => {
   // Loading States
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
   const [isLoadingRoles, setIsLoadingRoles] = useState(false);
-  const [isLoadingSettings, setIsLoadingSettings] = useState(false);
   const [isLoadingHealth, setIsLoadingHealth] = useState(false);
   const [isLoadingAudit, setIsLoadingAudit] = useState(false);
 
@@ -125,10 +115,6 @@ export const SystemAdminPage: React.FC = () => {
 
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
   const [selectedRoleForEdit, setSelectedRoleForEdit] = useState<AdminRole | null>(null);
-
-  const [retentionSummary, setRetentionSummary] = useState<RetentionSummaryData | null>(null);
-  const [isRetentionModalOpen, setIsRetentionModalOpen] = useState(false);
-  const [isRetentionLoading, setIsRetentionLoading] = useState(false);
 
   const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLogEntry | null>(null);
 
@@ -172,20 +158,7 @@ export const SystemAdminPage: React.FC = () => {
     }
   }, [authFetch, toast]);
 
-  // 3. Fetch Settings
-  const fetchSettings = useCallback(async () => {
-    try {
-      setIsLoadingSettings(true);
-      const data = await getAdminSettings(authFetch);
-      setSettings(data);
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to load system settings', 'Settings Error');
-    } finally {
-      setIsLoadingSettings(false);
-    }
-  }, [authFetch, toast]);
-
-  // 4. Fetch Health
+  // 3. Fetch Health
   const fetchHealth = useCallback(async () => {
     try {
       setIsLoadingHealth(true);
@@ -198,7 +171,7 @@ export const SystemAdminPage: React.FC = () => {
     }
   }, [authFetch, toast]);
 
-  // 5. Fetch Audit Logs
+  // 4. Fetch Audit Logs
   const fetchAuditLogs = useCallback(
     async (page = 1) => {
       try {
@@ -225,7 +198,6 @@ export const SystemAdminPage: React.FC = () => {
   useEffect(() => {
     fetchUsers(1);
     fetchRolesAndCatalog();
-    fetchSettings();
     fetchHealth();
     fetchAuditLogs(1);
   }, []);
@@ -237,28 +209,26 @@ export const SystemAdminPage: React.FC = () => {
       toast.success('User details updated successfully', 'User Updated');
     } else {
       await createAdminUser(authFetch, data);
-      toast.success('User account created and credentials provisioned', 'User Created');
+      toast.success('New user account provisioned successfully', 'User Created');
     }
     fetchUsers(userPagination.page);
-    fetchRolesAndCatalog(); // Refresh user counts on roles
-    fetchHealth();
   };
 
-  const handleResetPassword = async (newPassword: string) => {
+  const handleResetPassword = async (newPass: string) => {
     if (!selectedUserForReset) return;
-    await resetAdminUserPassword(authFetch, selectedUserForReset._id, newPassword);
-    toast.success(`Password for @${selectedUserForReset.username} has been reset`, 'Password Reset');
+    await resetAdminUserPassword(authFetch, selectedUserForReset._id, newPass);
+    toast.success('User password reset and account unlocked', 'Password Reset');
     fetchUsers(userPagination.page);
   };
 
-  const handleToggleUserStatus = async (user: AdminUser) => {
-    const nextStatus = user.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+  const handleToggleUserStatus = async (targetUser: AdminUser) => {
+    const newStatus = targetUser.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
     try {
-      await updateAdminUser(authFetch, user._id, { status: nextStatus });
-      toast.success(`Account @${user.username} is now ${nextStatus}`, 'Status Updated');
+      await updateAdminUser(authFetch, targetUser._id, { status: newStatus });
+      toast.success(`User status changed to ${newStatus}`, 'Status Updated');
       fetchUsers(userPagination.page);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to change user status', 'Action Prohibited');
+      toast.error(err.message || 'Failed to update user status', 'Update Error');
     }
   };
 
@@ -266,63 +236,18 @@ export const SystemAdminPage: React.FC = () => {
   const handleSaveRole = async (data: any) => {
     if (selectedRoleForEdit) {
       await updateAdminRole(authFetch, selectedRoleForEdit._id, data);
-      toast.success(`Role '${data.display_name}' updated successfully`, 'Role Updated');
+      toast.success('Role permissions updated successfully', 'Role Updated');
     } else {
       await createAdminRole(authFetch, data);
-      toast.success(`Role '${data.display_name}' created successfully`, 'Role Created');
+      toast.success('Custom role created successfully', 'Role Created');
     }
     fetchRolesAndCatalog();
   };
 
   const handleDeleteRole = async (role: AdminRole) => {
-    try {
-      await deleteAdminRole(authFetch, role._id);
-      toast.success(`Role '${role.display_name}' deleted`, 'Role Deleted');
-      fetchRolesAndCatalog();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to delete role', 'Deletion Conflict');
-      throw err;
-    }
-  };
-
-  // Handlers for Settings & Retention
-  const handleSaveSettings = async (updates: Array<{ key: string; value: any }>) => {
-    try {
-      const updated = await updateAdminSettings(authFetch, updates);
-      setSettings(updated);
-      toast.success('System configuration parameters saved and active', 'Settings Updated');
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to update system settings', 'Save Error');
-      throw err;
-    }
-  };
-
-  const handleRunRetentionDryRun = async () => {
-    try {
-      setIsRetentionLoading(true);
-      const summary = await executeRetentionCleanup(authFetch, { dryRun: true });
-      setRetentionSummary(summary);
-      setIsRetentionModalOpen(true);
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to run retention analysis', 'Retention Error');
-    } finally {
-      setIsRetentionLoading(false);
-    }
-  };
-
-  const handleConfirmLiveRetention = async () => {
-    try {
-      setIsRetentionLoading(true);
-      await executeRetentionCleanup(authFetch, { dryRun: false });
-      toast.success('Data retention cleanup executed successfully', 'Purge Complete');
-      fetchHealth(); // Update collection counts
-      fetchAuditLogs(1); // Log recorded
-    } catch (err: any) {
-      toast.error(err.message || 'Retention purge failed', 'Purge Error');
-      throw err;
-    } finally {
-      setIsRetentionLoading(false);
-    }
+    await deleteAdminRole(authFetch, role._id);
+    toast.success('Role deleted successfully', 'Role Removed');
+    fetchRolesAndCatalog();
   };
 
   const sectionVariants = {
@@ -334,8 +259,8 @@ export const SystemAdminPage: React.FC = () => {
     }),
   };
 
-  const activeUsersCount = users.filter((u) => u.status === 'ACTIVE').length;
   const totalUsersCount = userPagination.total || users.length;
+  const activeUsersCount = users.filter((u) => u.status === 'ACTIVE').length;
   const totalRolesCount = roles.length;
   const auditEntriesCount = auditPagination.total || auditLogs.length;
 
@@ -357,17 +282,17 @@ export const SystemAdminPage: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <Sliders className="h-5 w-5" />
+                <Users className="h-5 w-5" />
               </div>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                System Administration & Governance
+                Platform Administration
               </h1>
               <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                Stage 18
+                Governance
               </span>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              User provisioning, RBAC matrix governance, global configuration, data retention lifecycle, and audit telemetry.
+              User account lifecycle, RBAC access governance, platform health diagnostics, and immutable security audit logs.
             </p>
           </div>
 
@@ -376,12 +301,11 @@ export const SystemAdminPage: React.FC = () => {
               onClick={() => {
                 fetchUsers(userPagination.page);
                 fetchRolesAndCatalog();
-                fetchSettings();
                 fetchHealth();
                 fetchAuditLogs(auditPagination.page);
               }}
               className="h-9 px-3.5 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
-              title="Refresh All Administration Data"
+              title="Refresh Administration Data"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Refresh</span>
@@ -510,23 +434,6 @@ export const SystemAdminPage: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setActiveTab('settings')}
-              className={`pb-3 px-4 relative flex items-center gap-2 transition-colors whitespace-nowrap ${
-                activeTab === 'settings' ? 'text-primary font-bold' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <Sliders className="h-4 w-4" />
-              <span>System Configuration & Retention</span>
-              {activeTab === 'settings' && (
-                <motion.div
-                  layoutId="activeAdminTabIndicator"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                />
-              )}
-            </button>
-
-            <button
               onClick={() => setActiveTab('health')}
               className={`pb-3 px-4 relative flex items-center gap-2 transition-colors whitespace-nowrap ${
                 activeTab === 'health' ? 'text-primary font-bold' : 'text-muted-foreground hover:text-foreground'
@@ -550,7 +457,10 @@ export const SystemAdminPage: React.FC = () => {
               }`}
             >
               <Terminal className="h-4 w-4" />
-              <span>Audit Log Explorer</span>
+              <span>Security Audit Explorer</span>
+              <span className="ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
+                {auditEntriesCount}
+              </span>
               {activeTab === 'audit' && (
                 <motion.div
                   layoutId="activeAdminTabIndicator"
@@ -562,18 +472,15 @@ export const SystemAdminPage: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* Tab Content Display */}
-        <div className="pt-2">
+        {/* Tab Content Panes */}
+        <div className="relative">
           {activeTab === 'users' && (
             <UserDirectoryTab
               users={users}
               roles={roles}
               pagination={userPagination}
               searchQuery={userSearch}
-              setSearchQuery={(q) => {
-                setUserSearch(q);
-                // Trigger debounced or quick search
-              }}
+              setSearchQuery={setUserSearch}
               statusFilter={userStatusFilter}
               setStatusFilter={setUserStatusFilter}
               roleFilter={userRoleFilter}
@@ -583,11 +490,11 @@ export const SystemAdminPage: React.FC = () => {
                 setSelectedUserForEdit(null);
                 setIsUserModalOpen(true);
               }}
-              onOpenEdit={(u) => {
+              onOpenEdit={(u: AdminUser) => {
                 setSelectedUserForEdit(u);
                 setIsUserModalOpen(true);
               }}
-              onOpenResetPassword={(u) => {
+              onOpenResetPassword={(u: AdminUser) => {
                 setSelectedUserForReset(u);
                 setIsResetPasswordModalOpen(true);
               }}
@@ -604,21 +511,12 @@ export const SystemAdminPage: React.FC = () => {
                 setSelectedRoleForEdit(null);
                 setIsRoleModalOpen(true);
               }}
-              onOpenEdit={(r) => {
+              onOpenEdit={(r: AdminRole) => {
                 setSelectedRoleForEdit(r);
                 setIsRoleModalOpen(true);
               }}
               onDeleteRole={handleDeleteRole}
               isLoading={isLoadingRoles}
-            />
-          )}
-
-          {activeTab === 'settings' && (
-            <SystemSettingsRetentionTab
-              settings={settings}
-              onSaveSettings={handleSaveSettings}
-              onRunRetentionDryRun={handleRunRetentionDryRun}
-              isLoading={isLoadingSettings || isRetentionLoading}
             />
           )}
 
@@ -672,20 +570,13 @@ export const SystemAdminPage: React.FC = () => {
         catalog={permissionCatalog}
       />
 
-      <RetentionPurgeModal
-        isOpen={isRetentionModalOpen}
-        onClose={() => setIsRetentionModalOpen(false)}
-        summary={retentionSummary}
-        onConfirmLivePurge={handleConfirmLiveRetention}
-        isLoading={isRetentionLoading}
-      />
-
       <AuditMetadataDrawer
         isOpen={!!selectedAuditLog}
-        onClose={() => setSelectedAuditLog(null)}
         log={selectedAuditLog}
+        onClose={() => setSelectedAuditLog(null)}
       />
     </div>
   );
 };
+
 export default SystemAdminPage;
