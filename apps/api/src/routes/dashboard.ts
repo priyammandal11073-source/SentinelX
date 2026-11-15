@@ -5,13 +5,13 @@ import {
   getTopEndpointsHandler,
   getRecentActivityHandler,
 } from '../controllers/dashboardController.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, authorizePermission } from '../middleware/auth.js';
 
 export const dashboardRouter = Router();
 
-// All dashboard endpoints require authentication
-dashboardRouter.get('/metrics', authenticate, getDashboardMetricsHandler);
-dashboardRouter.get('/trends', authenticate, getAlertTrendsHandler);
-dashboardRouter.get('/top-endpoints', authenticate, getTopEndpointsHandler);
-dashboardRouter.get('/recent-activity', authenticate, getRecentActivityHandler);
+// All dashboard endpoints require authentication & dashboard READ permission
+dashboardRouter.get('/metrics', authenticate, authorizePermission('dashboard', 'READ'), getDashboardMetricsHandler);
+dashboardRouter.get('/trends', authenticate, authorizePermission('dashboard', 'READ'), getAlertTrendsHandler);
+dashboardRouter.get('/top-endpoints', authenticate, authorizePermission('dashboard', 'READ'), getTopEndpointsHandler);
+dashboardRouter.get('/recent-activity', authenticate, authorizePermission('dashboard', 'READ'), getRecentActivityHandler);
 

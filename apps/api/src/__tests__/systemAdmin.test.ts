@@ -3,6 +3,8 @@ import request from 'supertest';
 import express from 'express';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose, { Types } from 'mongoose';
+import fs from 'fs';
+import path from 'path';
 
 import {
   registerAllModels,
@@ -14,9 +16,12 @@ import {
   InvestigationEvidence,
   AuditLog,
   SystemSetting,
+  GeneratedReport,
 } from '../models/index.js';
 import { generateAccessToken } from '../utils/token.js';
 import { hashPassword } from '../utils/password.js';
+import { decryptSettingValue, isEncryptedValue } from '../utils/crypto.js';
+import { REPORT_STORAGE_DIR } from '../services/reportingService.js';
 import { adminRouter } from '../routes/admin.js';
 import { errorHandler } from '../middleware/errorHandler.js';
 
@@ -403,10 +408,11 @@ describe('Stage 18: System Administration Backend Integration', () => {
 
       expect(res.status).toBe(200);
 
-      // Verify the sensitive key in DB was NOT overwritten with mask
+      // Verify the sensitive key in DB was NOT overwritten with mask and remains encrypted at rest
       const inDb = await SystemSetting.findOne({ key: 'detection_api_key' });
       expect(inDb?.value).not.toBe('••••••••••••');
-      expect(inDb?.value).toBe('sk_live_sentinelx_detection_internal_key');
+      expect(isEncryptedValue(inDb?.value)).toBe(true);
+      expect(decryptSettingValue(inDb?.value as string)).toBe('sk_live_sentinelx_detection_internal_key');
 
       const timeoutInDb = await SystemSetting.findOne({ key: 'session_timeout_minutes' });
       expect(timeoutInDb?.value).toBe(45);
@@ -545,6 +551,200 @@ describe('Stage 18: System Administration Backend Integration', () => {
       // Incident-linked and forensic evidence events PRESERVED
       const preservedAfter = await SecurityEvent.findById(preservedIncidentEvent._id);
       expect(preservedAfter).not.toBeNull();
+    });
+
+    it('handles generated report retention: dry-run, successful cleanup, missing files, invalid paths and protected records', async () => {
+      const oldDate = new Date(Date.now() - 45 * 86400000); // 45 days old (retention default is 30 days)
+
+      const reportStorageDir = REPORT_STORAGE_DIR;
+      if (!fs.existsSync(reportStorageDir)) {
+        fs.mkdirSync(reportStorageDir, { recursive: true });
+      }
+
+      // 1. Expired purgeable report with physical files on disk
+      const purgeablePdfFile = path.join(reportStorageDir, 'purgeable-rep-1.pdf');
+      const purgeableCsvFile = path.join(reportStorageDir, 'purgeable-rep-1.csv');
+      fs.writeFileSync(purgeablePdfFile, 'dummy pdf content');
+      fs.writeFileSync(purgeableCsvFile, 'dummy csv content');
+
+      await GeneratedReport.create({
+        report_id: 'REP-PURGEABLE-001',
+        report_type: 'SOC_OVERVIEW',
+        title: 'Old Purgeable Executive Summary',
+        parameters: { time_window: '30d', start_date: oldDate, end_date: oldDate },
+        summary_metrics: { total_alerts: 10 },
+        data_preview: {},
+        generated_by: { username: 'admin', role: 'ADMIN' },
+        generated_at: oldDate,
+        created_at: oldDate,
+        status: 'COMPLETED',
+        is_archived: false,
+        exports: {
+          pdf: { file_name: 'summary.pdf', file_size: 100, storage_token: 'purgeable-rep-1.pdf', sha256_hash: 'hash1' },
+          csv: { file_name: 'summary.csv', file_size: 50, storage_token: 'purgeable-rep-1.csv', sha256_hash: 'hash2' },
+        },
+      });
+
+      // 2. Expired report with missing physical file on disk (must not throw or halt DB purge)
+      await GeneratedReport.create({
+        report_id: 'REP-MISSING-FILE-002',
+        report_type: 'DETECTION_COVERAGE',
+        title: 'Old Report With Missing File',
+        parameters: { time_window: '30d', start_date: oldDate, end_date: oldDate },
+        summary_metrics: {},
+        data_preview: {},
+        generated_by: { username: 'admin', role: 'ADMIN' },
+        generated_at: oldDate,
+        created_at: oldDate,
+        status: 'COMPLETED',
+        is_archived: false,
+        exports: {
+          pdf: { file_name: 'missing.pdf', file_size: 100, storage_token: 'non-existent-token.pdf', sha256_hash: 'hash3' },
+        },
+      });
+
+      // 3. Expired report with directory traversal attempt in storage_token (must be sanitized safely)
+      await GeneratedReport.create({
+        report_id: 'REP-TRAVERSAL-003',
+        report_type: 'INCIDENT_REPORT',
+        title: 'Old Report Path Traversal Attack Test',
+        parameters: { time_window: '30d', start_date: oldDate, end_date: oldDate },
+        summary_metrics: {},
+        data_preview: {},
+        generated_by: { username: 'admin', role: 'ADMIN' },
+        generated_at: oldDate,
+        created_at: oldDate,
+        status: 'FAILED',
+        is_archived: false,
+        exports: {
+          json: { file_name: 'traversal.json', file_size: 100, storage_token: '../../../../secret.txt', sha256_hash: 'hash4' },
+        },
+      });
+
+      // 4. Protected: Explicitly archived report (is_archived = true)
+      await GeneratedReport.create({
+        report_id: 'REP-ARCHIVED-004',
+        report_type: 'AUDIT_REPORT',
+        title: 'Archived Compliance Record',
+        parameters: { time_window: '30d', start_date: oldDate, end_date: oldDate },
+        summary_metrics: {},
+        data_preview: {},
+        generated_by: { username: 'admin', role: 'ADMIN' },
+        generated_at: oldDate,
+        created_at: oldDate,
+        status: 'COMPLETED',
+        is_archived: true,
+        exports: {
+          pdf: { file_name: 'archived.pdf', file_size: 100, storage_token: 'archived-token.pdf', sha256_hash: 'hash5' },
+        },
+      });
+
+      // 5. Protected: Report associated with an ACTIVE incident
+      const activeInc = await Incident.create({
+        incident_id: 'INC-ACTIVE-FOR-REPORT',
+        title: 'Active High Priority Breach',
+        description: 'Test active incident for report protection',
+        severity: 'CRITICAL',
+        priority: 'P1',
+        status: 'INVESTIGATING',
+        classification: 'SECURITY_INCIDENT',
+        created_by: adminUser._id,
+      });
+
+      await GeneratedReport.create({
+        report_id: 'REP-ACTIVE-INCIDENT-005',
+        report_type: 'INCIDENT_REPORT',
+        title: 'Active Incident Report',
+        parameters: { time_window: '30d', start_date: oldDate, end_date: oldDate, filters: { incident_id: activeInc.incident_id } },
+        summary_metrics: {},
+        data_preview: {},
+        generated_by: { username: 'admin', role: 'ADMIN' },
+        generated_at: oldDate,
+        created_at: oldDate,
+        status: 'COMPLETED',
+        is_archived: false,
+        exports: {
+          pdf: { file_name: 'incident.pdf', file_size: 100, storage_token: 'active-inc-token.pdf', sha256_hash: 'hash6' },
+        },
+      });
+
+      // 6. Protected: Report referenced by forensic investigation evidence
+      const evidenceLinkedReport = await GeneratedReport.create({
+        report_id: 'REP-EVIDENCE-LINKED-006',
+        report_type: 'SOC_OVERVIEW',
+        title: 'Forensic Evidence Linked Report',
+        parameters: { time_window: '30d', start_date: oldDate, end_date: oldDate },
+        summary_metrics: {},
+        data_preview: {},
+        generated_by: { username: 'admin', role: 'ADMIN' },
+        generated_at: oldDate,
+        created_at: oldDate,
+        status: 'COMPLETED',
+        is_archived: false,
+        exports: {
+          pdf: { file_name: 'evidence.pdf', file_size: 100, storage_token: 'evidence-doc-token.pdf', sha256_hash: 'hash7' },
+        },
+      });
+
+      await InvestigationEvidence.create({
+        evidence_id: 'EVD-REP-REF-01',
+        incident_id: new Types.ObjectId(),
+        title: 'Executive Report Court Exhibit',
+        evidence_type: 'file',
+        collected_at: oldDate,
+        collected_by: 'admin',
+        file_size: 2048,
+        sha256_hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        source_record_ref: evidenceLinkedReport.report_id,
+        verification_status: 'verified',
+      });
+
+      // --- PHASE A: DRY RUN ---
+      const dryRunRes = await request(app)
+        .post('/api/v1/admin/retention/execute')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ dryRun: true, targets: ['generated_reports'] });
+
+      expect(dryRunRes.status).toBe(200);
+      expect(dryRunRes.body.data.dryRun).toBe(true);
+      expect(dryRunRes.body.data.targets.generated_reports.eligible).toBe(3);
+      expect(dryRunRes.body.data.targets.generated_reports.purged).toBe(0);
+
+      // Verify files and records still exist after dry-run
+      expect(fs.existsSync(purgeablePdfFile)).toBe(true);
+      expect(fs.existsSync(purgeableCsvFile)).toBe(true);
+      const rep1Before = await GeneratedReport.findOne({ report_id: 'REP-PURGEABLE-001' });
+      expect(rep1Before).not.toBeNull();
+
+      // --- PHASE B: LIVE PURGE EXECUTION ---
+      const liveRes = await request(app)
+        .post('/api/v1/admin/retention/execute')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ dryRun: false, targets: ['generated_reports'] });
+
+      expect(liveRes.status).toBe(200);
+      expect(liveRes.body.data.dryRun).toBe(false);
+      expect(liveRes.body.data.targets.generated_reports.eligible).toBe(3);
+      expect(liveRes.body.data.targets.generated_reports.purged).toBe(3);
+
+      // Verify physical files deleted for eligible report
+      expect(fs.existsSync(purgeablePdfFile)).toBe(false);
+      expect(fs.existsSync(purgeableCsvFile)).toBe(false);
+
+      // Verify eligible DB records deleted
+      expect(await GeneratedReport.findOne({ report_id: 'REP-PURGEABLE-001' })).toBeNull();
+      expect(await GeneratedReport.findOne({ report_id: 'REP-MISSING-FILE-002' })).toBeNull();
+      expect(await GeneratedReport.findOne({ report_id: 'REP-TRAVERSAL-003' })).toBeNull();
+
+      // Verify PROTECTED records are completely preserved
+      const archivedAfter = await GeneratedReport.findOne({ report_id: 'REP-ARCHIVED-004' });
+      expect(archivedAfter).not.toBeNull();
+
+      const incidentLinkedAfter = await GeneratedReport.findOne({ report_id: 'REP-ACTIVE-INCIDENT-005' });
+      expect(incidentLinkedAfter).not.toBeNull();
+
+      const evidenceLinkedAfter = await GeneratedReport.findOne({ report_id: 'REP-EVIDENCE-LINKED-006' });
+      expect(evidenceLinkedAfter).not.toBeNull();
     });
   });
 

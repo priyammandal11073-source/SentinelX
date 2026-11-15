@@ -6,15 +6,15 @@ import {
   updateSavedQueryHandler,
   deleteSavedQueryHandler,
 } from '../controllers/huntingController.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, authorizePermission } from '../middleware/auth.js';
 
 export const huntingRouter = Router();
 
 // Threat Hunt execution endpoint
-huntingRouter.post('/search', authenticate, executeHuntHandler);
+huntingRouter.post('/search', authenticate, authorizePermission('events', 'READ'), executeHuntHandler);
 
-// Saved Hunt Queries CRUD
-huntingRouter.get('/saved', authenticate, listSavedQueriesHandler);
-huntingRouter.post('/saved', authenticate, createSavedQueryHandler);
-huntingRouter.put('/saved/:id', authenticate, updateSavedQueryHandler);
-huntingRouter.delete('/saved/:id', authenticate, deleteSavedQueryHandler);
+// Saved Hunt Queries CRUD (Requires events:READ permission and checks query ownership)
+huntingRouter.get('/saved', authenticate, authorizePermission('events', 'READ'), listSavedQueriesHandler);
+huntingRouter.post('/saved', authenticate, authorizePermission('events', 'READ'), createSavedQueryHandler);
+huntingRouter.put('/saved/:id', authenticate, authorizePermission('events', 'READ'), updateSavedQueryHandler);
+huntingRouter.delete('/saved/:id', authenticate, authorizePermission('events', 'READ'), deleteSavedQueryHandler);

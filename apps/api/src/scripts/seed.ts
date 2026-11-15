@@ -5,6 +5,7 @@ import { SystemSetting } from '../models/SystemSetting.js';
 import { recordAudit } from '../services/auditService.js';
 import { seedComplianceBaselines } from '../services/complianceBaseline.js';
 import { hashPassword, validatePasswordStrength } from '../utils/password.js';
+import { encryptSettingValue } from '../utils/crypto.js';
 import { env } from '../config/env.js';
 
 interface RoleDefinition {
@@ -295,11 +296,12 @@ export async function runSeed(
 
   // 3. Seed Default System Settings
   for (const setting of INITIAL_SETTINGS) {
+    const storedValue = setting.is_sensitive ? encryptSettingValue(String(setting.value)) : setting.value;
     await SystemSetting.findOneAndUpdate(
       { key: setting.key },
       {
         $set: {
-          value: setting.value,
+          value: storedValue,
           value_type: setting.value_type,
           category: setting.category,
           description: setting.description,

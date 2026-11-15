@@ -397,21 +397,23 @@ export async function querySecurityEvents(filter: {
 }) {
   const query: Record<string, any> = {};
 
-  if (filter.hostname) {
-    query['host.hostname'] = filter.hostname;
+  if (filter.hostname && typeof filter.hostname === 'string') {
+    query['host.hostname'] = filter.hostname.trim();
   }
-  if (filter.event_code) {
+  if (filter.event_code && typeof filter.event_code === 'number' && !isNaN(filter.event_code)) {
     query['event.code'] = filter.event_code;
   }
-  if (filter.user_name) {
-    query['user.name'] = filter.user_name;
+  if (filter.user_name && typeof filter.user_name === 'string') {
+    query['user.name'] = filter.user_name.trim();
   }
-  if (filter.severity) {
+  if (filter.severity && typeof filter.severity === 'string') {
     query['event.severity'] = filter.severity;
   }
 
+  const safeLimit = Math.min(200, Math.max(1, Number(filter.limit) || 50));
+
   return SecurityEvent.find(query)
     .sort({ '@timestamp': -1 })
-    .limit(filter.limit || 50);
+    .limit(safeLimit);
 }
 

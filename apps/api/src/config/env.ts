@@ -46,6 +46,9 @@ const envSchema = z.object({
   // Cookie & Session Security
   COOKIE_SECRET: z.string().min(16, 'COOKIE_SECRET must be at least 16 characters').default('sentinelx_cookie_secret_dev_key_16_chars!'),
 
+  // Symmetric Data Encryption at Rest (AES-256-GCM)
+  SETTINGS_ENCRYPTION_KEY: z.string().min(32, 'SETTINGS_ENCRYPTION_KEY must be at least 32 characters').default('sentinelx_settings_encryption_key_32_bytes_min!'),
+
   // Argon2id Hashing Parameters
   ARGON2_MEMORY_COST: z.string().default('65536').transform((val) => parseInt(val, 10)), // 64 MB
   ARGON2_TIME_COST: z.string().default('3').transform((val) => parseInt(val, 10)), // 3 iterations

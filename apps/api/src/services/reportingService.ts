@@ -34,9 +34,10 @@ import { recordAudit } from './auditService.js';
 import { ApiError } from '../utils/errors.js';
 
 // Resolve local storage directory
-const STORAGE_DIR = typeof __dirname !== 'undefined'
+export const REPORT_STORAGE_DIR = typeof __dirname !== 'undefined'
   ? path.resolve(__dirname, '../../storage/reports')
   : path.resolve(process.cwd(), 'storage/reports');
+const STORAGE_DIR = REPORT_STORAGE_DIR;
 
 function ensureStorageDir(): void {
   if (!fs.existsSync(STORAGE_DIR)) {

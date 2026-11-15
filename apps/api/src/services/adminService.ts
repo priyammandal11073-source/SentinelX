@@ -11,12 +11,17 @@ import { Agent } from '../models/Agent.js';
 import { ResponsePlaybook } from '../models/ResponsePlaybook.js';
 import { PlaybookExecution } from '../models/PlaybookExecution.js';
 import { InvestigationEvidence } from '../models/InvestigationEvidence.js';
+import { GeneratedReport } from '../models/GeneratedReport.js';
+import { RefreshToken } from '../models/RefreshToken.js';
 import { recordAudit } from './auditService.js';
 import { hashPassword, validatePasswordStrength } from '../utils/password.js';
+import { encryptSettingValue, decryptSettingValue, isEncryptedValue } from '../utils/crypto.js';
 import { ApiError } from '../utils/errors.js';
 import { env } from '../config/env.js';
 import fs from 'fs';
 import path from 'path';
+
+import { REPORT_STORAGE_DIR } from './reportingService.js';
 
 export interface AuditActorContext {
   user_id?: Types.ObjectId | string | null;
@@ -75,7 +80,7 @@ export interface SettingUpdateItem {
 
 export interface RetentionExecutionOptions {
   dryRun?: boolean;
-  targets?: ('security_events' | 'audit_logs' | 'playbook_executions')[];
+  targets?: ('security_events' | 'audit_logs' | 'playbook_executions' | 'generated_reports')[];
 }
 
 export interface ListAuditLogsParams {
@@ -99,6 +104,7 @@ const PERMISSION_CATALOG = [
   { module: 'agents', description: 'Endpoint telemetry agent lifecycle and enrollment tokens' },
   { module: 'iocs', description: 'Threat intelligence indicators, feeds and lookup matching' },
   { module: 'reports', description: 'Executive, compliance and audit report generation' },
+  { module: 'compliance', description: 'Regulatory frameworks, control mappings, evidence linking and audits' },
   { module: 'users', description: 'User account creation, directory access and status management' },
   { module: 'settings', description: 'System configuration, retention policies and parameter tuning' },
   { module: 'audit', description: 'Administrative and security audit trail exploration' },
@@ -124,6 +130,38 @@ const DEFAULT_SYSTEM_SETTINGS: Array<{
     is_sensitive: false,
   },
   {
+    key: 'system_platform_title',
+    value: 'SentinelX SOC Platform',
+    value_type: 'STRING',
+    category: 'GENERAL',
+    description: 'Instance title displayed across headers and browser tabs.',
+    is_sensitive: false,
+  },
+  {
+    key: 'system_default_timezone',
+    value: 'UTC',
+    value_type: 'STRING',
+    category: 'GENERAL',
+    description: 'Standard timezone used for timestamp normalization and scheduled jobs.',
+    is_sensitive: false,
+  },
+  {
+    key: 'system_datetime_format',
+    value: 'YYYY-MM-DD HH:mm:ss',
+    value_type: 'STRING',
+    category: 'GENERAL',
+    description: 'Default date and timestamp presentation format across logs and incident timelines.',
+    is_sensitive: false,
+  },
+  {
+    key: 'system_default_landing_page',
+    value: 'dashboard',
+    value_type: 'STRING',
+    category: 'GENERAL',
+    description: 'Default module presented to analysts upon initial session authentication.',
+    is_sensitive: false,
+  },
+  {
     key: 'system_banner_message',
     value: 'UNAUTHORIZED ACCESS PROHIBITED - All activities are monitored and logged.',
     value_type: 'STRING',
@@ -137,6 +175,30 @@ const DEFAULT_SYSTEM_SETTINGS: Array<{
     value_type: 'NUMBER',
     category: 'SECURITY',
     description: 'Inactivity timeout duration before requiring analyst re-authentication (minutes).',
+    is_sensitive: false,
+  },
+  {
+    key: 'password_min_length',
+    value: 8,
+    value_type: 'NUMBER',
+    category: 'SECURITY',
+    description: 'Minimum character length required for user account passwords.',
+    is_sensitive: false,
+  },
+  {
+    key: 'max_failed_logins',
+    value: 5,
+    value_type: 'NUMBER',
+    category: 'SECURITY',
+    description: 'Maximum consecutive failed login attempts before temporary account lockout.',
+    is_sensitive: false,
+  },
+  {
+    key: 'lockout_duration_minutes',
+    value: 30,
+    value_type: 'NUMBER',
+    category: 'SECURITY',
+    description: 'Duration in minutes an account remains locked after exceeding failed attempts.',
     is_sensitive: false,
   },
   {
@@ -188,11 +250,35 @@ const DEFAULT_SYSTEM_SETTINGS: Array<{
     is_sensitive: false,
   },
   {
+    key: 'agent_heartbeat_interval_sec',
+    value: 30,
+    value_type: 'NUMBER',
+    category: 'AGENT',
+    description: 'Target telemetry cadence interval for enrolled Windows agent heartbeats (seconds).',
+    is_sensitive: false,
+  },
+  {
+    key: 'agent_require_tls',
+    value: false,
+    value_type: 'BOOLEAN',
+    category: 'AGENT',
+    description: 'Mandate strict TLS certificate verification on all remote endpoint agent connections.',
+    is_sensitive: false,
+  },
+  {
     key: 'rate_limit_per_agent',
     value: 100,
     value_type: 'NUMBER',
     category: 'INGESTION',
     description: 'Maximum event batches permitted per minute per agent key.',
+    is_sensitive: false,
+  },
+  {
+    key: 'ingestion_max_batch_size',
+    value: 500,
+    value_type: 'NUMBER',
+    category: 'INGESTION',
+    description: 'Maximum number of security events accepted in a single ingestion batch payload.',
     is_sensitive: false,
   },
   {
@@ -204,12 +290,52 @@ const DEFAULT_SYSTEM_SETTINGS: Array<{
     is_sensitive: false,
   },
   {
+    key: 'detection_max_workers',
+    value: 4,
+    value_type: 'NUMBER',
+    category: 'DETECTION',
+    description: 'Maximum parallel rule evaluation workers in the detection pipeline.',
+    is_sensitive: false,
+  },
+  {
+    key: 'alert_auto_suppress_duplicates',
+    value: true,
+    value_type: 'BOOLEAN',
+    category: 'DETECTION',
+    description: 'Automatically suppress and group duplicate identical alerts within detection window.',
+    is_sensitive: false,
+  },
+  {
     key: 'detection_api_key',
     value: 'sk_live_sentinelx_detection_internal_key',
     value_type: 'STRING',
     category: 'DETECTION',
     description: 'Internal shared authentication key for detection service pipeline communications.',
     is_sensitive: true,
+  },
+  {
+    key: 'notifications_enabled',
+    value: true,
+    value_type: 'BOOLEAN',
+    category: 'NOTIFICATION',
+    description: 'Enable real-time in-app alert toast notifications.',
+    is_sensitive: false,
+  },
+  {
+    key: 'notifications_min_severity',
+    value: 'HIGH',
+    value_type: 'STRING',
+    category: 'NOTIFICATION',
+    description: 'Minimum severity threshold required to trigger audio and banner notifications.',
+    is_sensitive: false,
+  },
+  {
+    key: 'notifications_sound_enabled',
+    value: true,
+    value_type: 'BOOLEAN',
+    category: 'NOTIFICATION',
+    description: 'Play subtle auditory alert chime when critical incidents are detected.',
+    is_sensitive: false,
   },
 ];
 
@@ -220,15 +346,20 @@ export async function ensureDefaultSettings(): Promise<void> {
   for (const def of DEFAULT_SYSTEM_SETTINGS) {
     const exists = await SystemSetting.findOne({ key: def.key });
     if (!exists) {
+      const storedValue = def.is_sensitive ? encryptSettingValue(String(def.value)) : def.value;
       await SystemSetting.create({
         key: def.key,
-        value: def.value,
+        value: storedValue,
         value_type: def.value_type,
         category: def.category,
         description: def.description,
         is_sensitive: def.is_sensitive,
         updated_at: new Date(),
       });
+    } else if (exists.is_sensitive && typeof exists.value === 'string' && !isEncryptedValue(exists.value)) {
+      // Migrate legacy plaintext sensitive settings to AES-256-GCM encryption at rest
+      exists.value = encryptSettingValue(exists.value);
+      await exists.save();
     }
   }
 }
@@ -380,10 +511,13 @@ export async function updateUser(userId: string, data: UpdateUserData, actor: Au
     throw ApiError.badRequest('Invalid user ID format');
   }
 
-  const user = await User.findById(userId).populate<{ role_id: IRole }>('role_id');
-  if (!user) {
-    throw ApiError.notFound('User not found');
-  }
+  // Acquire serialization lock to protect concurrent last-admin evaluation
+  const release = await adminMutationMutex.acquire();
+  try {
+    const user = await User.findById(userId).populate<{ role_id: IRole }>('role_id');
+    if (!user) {
+      throw ApiError.notFound('User not found');
+    }
 
   const targetRole = user.role_id as IRole;
   const isTargetAdmin = targetRole && targetRole.name === 'ADMIN';
@@ -453,6 +587,9 @@ export async function updateUser(userId: string, data: UpdateUserData, actor: Au
 
   await user.save();
 
+  // Invalidate all existing refresh tokens for this user upon password reset
+  await RefreshToken.updateMany({ user_id: user._id, is_revoked: false }, { is_revoked: true });
+
   const afterSnapshot = {
     profile: { ...user.profile },
     status: user.status,
@@ -486,6 +623,9 @@ export async function updateUser(userId: string, data: UpdateUserData, actor: Au
     .lean();
 
   return updatedRecord;
+  } finally {
+    release();
+  }
 }
 
 export async function resetUserPassword(userId: string, newPassword: string, actor: AuditActorContext) {
@@ -514,6 +654,9 @@ export async function resetUserPassword(userId: string, newPassword: string, act
   }
 
   await user.save();
+
+  // Invalidate all existing refresh tokens for this user upon password reset
+  await RefreshToken.updateMany({ user_id: user._id, is_revoked: false }, { is_revoked: true });
 
   await recordAudit({
     actor: {
@@ -785,6 +928,36 @@ export async function deleteRole(roleId: string, actor: AuditActorContext) {
 
 const SENSITIVE_MASK = '••••••••••••';
 
+/**
+ * In-process async serialization lock to guarantee race-condition-free evaluation
+ * of last-active-administrator protection under high-concurrency requests.
+ */
+class AsyncMutex {
+  private queue: Array<() => void> = [];
+  private locked = false;
+
+  async acquire(): Promise<() => void> {
+    return new Promise((resolve) => {
+      const run = () => {
+        this.locked = true;
+        resolve(() => {
+          this.locked = false;
+          const next = this.queue.shift();
+          if (next) next();
+        });
+      };
+
+      if (!this.locked) {
+        run();
+      } else {
+        this.queue.push(run);
+      }
+    });
+  }
+}
+
+const adminMutationMutex = new AsyncMutex();
+
 export async function getSettings(): Promise<ISettingResponseItem[]> {
   await ensureDefaultSettings();
 
@@ -844,7 +1017,9 @@ export async function updateSettings(
     auditDeltaBefore[setting.key] = setting.is_sensitive ? SENSITIVE_MASK : setting.value;
     auditDeltaAfter[setting.key] = setting.is_sensitive ? SENSITIVE_MASK : parsedVal;
 
-    setting.value = parsedVal;
+    // Encrypt sensitive secrets with AES-256-GCM before database write
+    const storedVal = setting.is_sensitive ? encryptSettingValue(String(parsedVal)) : parsedVal;
+    setting.value = storedVal;
     setting.updated_by = actor.user_id ? new Types.ObjectId(actor.user_id) : null;
     setting.updated_at = new Date();
     await setting.save();
@@ -875,9 +1050,21 @@ export async function updateSettings(
   return getSettings();
 }
 
+/**
+ * Retrieves the raw decrypted value of a system setting for internal services.
+ */
+export async function getDecryptedSetting(key: string): Promise<unknown> {
+  const setting = await SystemSetting.findOne({ key });
+  if (!setting) return null;
+  if (setting.is_sensitive && typeof setting.value === 'string' && isEncryptedValue(setting.value)) {
+    return decryptSettingValue(setting.value);
+  }
+  return setting.value;
+}
+
 export async function executeRetention(options: RetentionExecutionOptions, actor: AuditActorContext) {
   const dryRun = options.dryRun !== false; // Defaults to dryRun=true for safety
-  const targets = options.targets || ['security_events', 'audit_logs', 'playbook_executions'];
+  const targets = options.targets || ['security_events', 'audit_logs', 'playbook_executions', 'generated_reports'];
 
   await ensureDefaultSettings();
 
@@ -890,19 +1077,26 @@ export async function executeRetention(options: RetentionExecutionOptions, actor
   const eventRetentionDays = getSettingVal('retention_days', 14);
   const auditRetentionDays = getSettingVal('retention_days_audit', 90);
   const playbookRetentionDays = getSettingVal('retention_days_playbooks', 60);
+  const reportRetentionDays = getSettingVal('retention_days_reports', 30);
 
   const now = Date.now();
   const eventCutoff = new Date(now - eventRetentionDays * 86400000);
   const auditCutoff = new Date(now - auditRetentionDays * 86400000);
   const playbookCutoff = new Date(now - playbookRetentionDays * 86400000);
+  const reportCutoff = new Date(now - reportRetentionDays * 86400000);
 
   // 1. Gather Preserved Event IDs from Active Incidents and Forensic Evidence
   const activeIncidents = await Incident.find({
     status: { $ne: 'CLOSED' },
-  }).select('alert_ids');
+  }).select('alert_ids incident_id');
 
+  const activeIncidentStrings = new Set<string>();
   const activeAlertIds = new Set<string>();
   for (const inc of activeIncidents) {
+    activeIncidentStrings.add(inc._id.toString());
+    if ((inc as any).incident_id) {
+      activeIncidentStrings.add((inc as any).incident_id);
+    }
     if (Array.isArray(inc.alert_ids)) {
       inc.alert_ids.forEach((id) => activeAlertIds.add(id));
     }
@@ -924,10 +1118,15 @@ export async function executeRetention(options: RetentionExecutionOptions, actor
   }
 
   // Forensic evidence records must NEVER be purged, and their source references preserved
-  const evidences = await InvestigationEvidence.find().select('source_record_ref');
+  const evidenceReportRefs = new Set<string>();
+  const evidences = await InvestigationEvidence.find().select('source_record_ref storage_ref');
   for (const ev of evidences) {
     if (ev.source_record_ref) {
       preservedEventIds.add(ev.source_record_ref);
+      evidenceReportRefs.add(ev.source_record_ref);
+    }
+    if (ev.storage_ref) {
+      evidenceReportRefs.add(ev.storage_ref);
     }
   }
 
@@ -968,10 +1167,16 @@ export async function executeRetention(options: RetentionExecutionOptions, actor
     };
   }
 
-  // Target: audit_logs
+  // Target: audit_logs (with evidentiary and active incident safeguards)
   if (targets.includes('audit_logs')) {
-    const auditQuery = {
+    const activeIncidentIdStrs = activeIncidents.map((i) => i._id.toString());
+    const auditQuery: Record<string, any> = {
       timestamp: { $lt: auditCutoff },
+      'target_resource.collection_name': { $nin: ['investigation_evidence'] },
+      $or: [
+        { 'target_resource.collection_name': { $ne: 'incidents' } },
+        { 'target_resource.resource_id': { $nin: activeIncidentIdStrs } },
+      ],
     };
 
     const eligibleCount = await AuditLog.countDocuments(auditQuery);
@@ -1008,6 +1213,86 @@ export async function executeRetention(options: RetentionExecutionOptions, actor
       eligible: eligibleCount,
       purged: purgedCount,
       cutoff: playbookCutoff.toISOString(),
+    };
+  }
+
+  // Target: generated_reports
+  if (targets.includes('generated_reports')) {
+    // Select completed/failed reports older than retention cutoff that are not explicitly archived
+    const baseReportQuery = {
+      created_at: { $lt: reportCutoff },
+      status: { $in: ['COMPLETED', 'FAILED'] },
+      is_archived: { $ne: true },
+    };
+
+    const candidates = await GeneratedReport.find(baseReportQuery);
+
+    // Filter out reports linked to active incidents or forensic evidence
+    const eligibleReports = candidates.filter((rep) => {
+      // 1. Preserve reports generated for or filtered by active incidents
+      const incIdParam = (rep.parameters as any)?.incident_id || (rep.parameters?.filters && (rep.parameters.filters as any).incident_id);
+      if (incIdParam && activeIncidentStrings.has(String(incIdParam))) {
+        return false;
+      }
+
+      // 2. Preserve reports referenced directly or by export file token in forensic evidence
+      if (evidenceReportRefs.has(rep.report_id)) {
+        return false;
+      }
+      if (rep.exports?.pdf?.storage_token && evidenceReportRefs.has(rep.exports.pdf.storage_token)) {
+        return false;
+      }
+      if (rep.exports?.csv?.storage_token && evidenceReportRefs.has(rep.exports.csv.storage_token)) {
+        return false;
+      }
+      if (rep.exports?.json?.storage_token && evidenceReportRefs.has(rep.exports.json.storage_token)) {
+        return false;
+      }
+
+      return true;
+    });
+
+    const eligibleCount = eligibleReports.length;
+    let purgedCount = 0;
+
+    if (!dryRun && eligibleCount > 0) {
+      const resolvedStorageDir = path.resolve(REPORT_STORAGE_DIR);
+
+      for (const report of eligibleReports) {
+        // Collect export tokens
+        const tokens = [
+          report.exports?.pdf?.storage_token,
+          report.exports?.csv?.storage_token,
+          report.exports?.json?.storage_token,
+        ].filter(Boolean) as string[];
+
+        // Safely unlink export files from disk
+        for (const token of tokens) {
+          try {
+            // Defend against path traversal: sanitize token to base name and ensure it is strictly within storage dir
+            const sanitized = path.basename(token);
+            const targetFilePath = path.resolve(resolvedStorageDir, sanitized);
+
+            if (targetFilePath.startsWith(resolvedStorageDir) && targetFilePath !== resolvedStorageDir) {
+              if (fs.existsSync(targetFilePath)) {
+                fs.unlinkSync(targetFilePath);
+              }
+            }
+          } catch {
+            // Handle missing files or filesystem quirks gracefully without halting DB purge
+          }
+        }
+
+        // Remove the database record
+        await GeneratedReport.deleteOne({ _id: report._id });
+        purgedCount++;
+      }
+    }
+
+    results.generated_reports = {
+      eligible: eligibleCount,
+      purged: purgedCount,
+      cutoff: reportCutoff.toISOString(),
     };
   }
 

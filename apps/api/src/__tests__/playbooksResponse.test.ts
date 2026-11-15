@@ -473,10 +473,10 @@ describe('Stage 16: Action Execution & Honest Unsupported Handling', () => {
       updated_by: 'admin',
     });
 
-    // Request
+    // Request (Analyst requests, requiring SOC Manager dual authorization approval)
     const reqRes = await request(app)
       .post(`/api/v1/playbooks/${pb.playbook_id}/execute`)
-      .set('Authorization', `Bearer ${managerToken}`)
+      .set('Authorization', `Bearer ${analystToken}`)
       .send({
         target: { endpoint_id: testEndpointId },
         execution_reason: 'Active credential exfiltration confirmed.',

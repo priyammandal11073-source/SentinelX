@@ -7,6 +7,8 @@ import { connectDatabase, disconnectDatabase } from './config/database.js';
 import './models/index.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { securityHeaders } from './middleware/securityHeaders.js';
+import { mongoSanitize } from './middleware/mongoSanitize.js';
 import { healthRouter } from './routes/health.js';
 import { authRouter } from './routes/auth.js';
 import { agentRouter } from './routes/agents.js';
@@ -30,6 +32,12 @@ import { startStaleAgentSweeper, stopStaleAgentSweeper } from './services/agentS
 
 const app = express();
 
+// Disable Express fingerprinting header
+app.disable('x-powered-by');
+
+// Security response headers & NoSQL injection mitigation
+app.use(securityHeaders);
+
 // Global middleware
 app.use(
   cors({
@@ -48,6 +56,7 @@ app.use(
 app.use(cookieParser(env.COOKIE_SECRET));
 // 2MB payload ceiling for high-throughput batch ingestion
 app.use(express.json({ limit: '2mb' }));
+app.use(mongoSanitize);
 app.use(requestLogger);
 
 // API Routes
