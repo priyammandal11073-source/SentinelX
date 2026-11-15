@@ -216,7 +216,7 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
                 Threat Intelligence
               </h1>
               <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                Stage 13
+                Stage 20
               </span>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -382,6 +382,10 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
                   onSelectIndicator={(indicator) => setSelectedIndicatorId(indicator._id)}
                   onDeleteIndicator={handleDeleteIndicator}
                   onOpenAddModal={() => handleOpenAddModal()}
+                  onRefresh={() => {
+                    fetchIndicators();
+                    fetchOverview();
+                  }}
                 />
               )}
 

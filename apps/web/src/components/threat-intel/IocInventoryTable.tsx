@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Search,
   ChevronLeft,
@@ -10,7 +10,17 @@ import {
   Eye,
   RefreshCw,
   Plus,
+  Download,
+  CheckSquare,
+  Square,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../toast/ToastContext';
+import {
+  exportIndicators,
+  bulkDeleteIndicators,
+  bulkUpdateIndicatorsStatus,
+} from '../../services/api';
 import {
   IThreatIndicator,
   ThreatIntelFilterParams,
@@ -38,6 +48,7 @@ interface IocInventoryTableProps {
   onSelectIndicator: (indicator: IThreatIndicator) => void;
   onDeleteIndicator: (id: string, value: string) => void;
   onOpenAddModal: () => void;
+  onRefresh?: () => void;
 }
 
 export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
@@ -53,10 +64,86 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
   onSelectIndicator,
   onDeleteIndicator,
   onOpenAddModal,
+  onRefresh,
 }) => {
+  const { authFetch } = useAuth();
+  const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isBulkActing, setIsBulkActing] = useState(false);
+
   const indicatorList = Array.isArray(indicators) ? indicators : [];
+  const isAllSelected =
+    indicatorList.length > 0 && indicatorList.every((ioc) => selectedIds.includes(ioc._id));
+
+  const handleSelectAll = () => {
+    if (isAllSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(indicatorList.map((ioc) => ioc._id));
+    }
+  };
+
+  const handleToggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleExport = async (format: 'csv' | 'json') => {
+    setIsExporting(true);
+    try {
+      const blob = await exportIndicators(authFetch, format, filters);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sentinelx-iocs-${new Date().toISOString().slice(0, 10)}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success(`Exported threat indicators as ${format.toUpperCase()}`);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to export threat indicators');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    if (!window.confirm(`Permanently remove ${selectedIds.length} selected threat indicator(s)?`)) {
+      return;
+    }
+    setIsBulkActing(true);
+    try {
+      const res = await bulkDeleteIndicators(authFetch, selectedIds);
+      toast.success(`Successfully removed ${res.deletedCount} indicator(s).`);
+      setSelectedIds([]);
+      onRefresh?.();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to bulk delete indicators');
+    } finally {
+      setIsBulkActing(false);
+    }
+  };
+
+  const handleBulkStatus = async (status: string) => {
+    if (selectedIds.length === 0 || !status) return;
+    setIsBulkActing(true);
+    try {
+      const res = await bulkUpdateIndicatorsStatus(authFetch, selectedIds, status);
+      toast.success(`Updated status of ${res.modifiedCount} indicator(s) to ${status}.`);
+      setSelectedIds([]);
+      onRefresh?.();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to update indicators');
+    } finally {
+      setIsBulkActing(false);
+    }
+  };
 
   const handleCopy = (e: React.MouseEvent, text: string, id: string) => {
     e.stopPropagation();
@@ -147,6 +234,26 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
         </div>
 
         <div className="flex items-center gap-2 self-end lg:self-center">
+          <button
+            disabled={isExporting}
+            onClick={() => handleExport('csv')}
+            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+            title="Export CSV"
+          >
+            <Download className={`h-3.5 w-3.5 ${isExporting ? 'animate-bounce' : ''}`} />
+            <span className="hidden sm:inline">Export</span> CSV
+          </button>
+
+          <button
+            disabled={isExporting}
+            onClick={() => handleExport('json')}
+            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+            title="Export JSON"
+          >
+            <Download className={`h-3.5 w-3.5 ${isExporting ? 'animate-bounce' : ''}`} />
+            <span className="hidden sm:inline">Export</span> JSON
+          </button>
+
           <motion.button
             whileHover={isReduced ? {} : { scale: 1.03 }}
             whileTap={isReduced ? {} : { scale: 0.97 }}
@@ -158,6 +265,59 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
           </motion.button>
         </div>
       </div>
+
+      {/* Bulk Operations Toolbar */}
+      <AnimatePresence>
+        {selectedIds.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3 px-4 rounded-xl bg-primary/10 border border-primary/30 text-xs font-mono shadow-sm">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-primary">
+                  {selectedIds.length} indicator(s) selected
+                </span>
+                <button
+                  onClick={() => setSelectedIds([])}
+                  className="text-muted-foreground hover:text-foreground text-[11px] underline ml-2 cursor-pointer"
+                >
+                  Clear Selection
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                <AnimatedSelect
+                  value=""
+                  onChange={(val) => val && handleBulkStatus(val)}
+                  options={[
+                    { value: '', label: 'Change Status...' },
+                    { value: 'active', label: 'Mark Active' },
+                    { value: 'expired', label: 'Mark Expired' },
+                    { value: 'revoked', label: 'Mark Revoked' },
+                    { value: 'false_positive', label: 'Mark False Positive' },
+                  ]}
+                  placeholder="Bulk Status..."
+                  menuClassName="min-w-[160px]"
+                  aria-label="Bulk update indicator status"
+                />
+
+                <button
+                  disabled={isBulkActing}
+                  onClick={handleBulkDelete}
+                  className="h-8 px-3 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+                  title="Bulk Delete Selected Indicators"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Delete Selected ({selectedIds.length})</span>
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Main Content: Desktop Table + Mobile Card View in SOC Glass Card */}
       <div className="soc-card rounded-xl overflow-hidden border border-[#E4E2DC] dark:border-white/10 shadow-xs">
@@ -190,6 +350,19 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
               <table className="w-full text-left text-xs border-collapse">
                 <thead className="border-b border-[#E4E2DC] dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.02] text-[11px] font-semibold text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
                   <tr>
+                    <th className="py-3 px-3 w-8 text-center">
+                      <button
+                        onClick={handleSelectAll}
+                        className="text-muted-foreground hover:text-foreground cursor-pointer p-0.5 inline-flex items-center justify-center"
+                        title={isAllSelected ? 'Deselect All' : 'Select All Visible'}
+                      >
+                        {isAllSelected ? (
+                          <CheckSquare className="h-4 w-4 text-primary" />
+                        ) : (
+                          <Square className="h-4 w-4" />
+                        )}
+                      </button>
+                    </th>
                     <th className="py-3 px-4">Indicator</th>
                     <th className="py-3 px-3">Type</th>
                     <th className="py-3 px-3">Classification</th>
@@ -211,8 +384,23 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => onSelectIndicator(ioc)}
-                      className="hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors group"
+                      className={`hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors group ${
+                        selectedIds.includes(ioc._id) ? 'bg-primary/5 dark:bg-primary/10' : ''
+                      }`}
                     >
+                      <td className="py-3 px-3 text-center" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          onClick={() => handleToggleSelect(ioc._id)}
+                          className="text-muted-foreground hover:text-foreground cursor-pointer p-0.5 inline-flex items-center justify-center"
+                          title="Select indicator"
+                        >
+                          {selectedIds.includes(ioc._id) ? (
+                            <CheckSquare className="h-4 w-4 text-primary" />
+                          ) : (
+                            <Square className="h-4 w-4" />
+                          )}
+                        </button>
+                      </td>
                       <td className="py-3 px-4 font-semibold text-foreground max-w-[240px]">
                         <div className="flex items-center gap-2">
                           <span className="truncate group-hover:text-primary transition-colors" title={ioc.value}>
@@ -327,7 +515,21 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                   className="p-3.5 space-y-2.5 active:bg-muted/40 transition-colors cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleSelect(ioc._id);
+                        }}
+                        className="text-muted-foreground hover:text-foreground cursor-pointer p-0.5 inline-flex items-center justify-center shrink-0"
+                        title="Select indicator"
+                      >
+                        {selectedIds.includes(ioc._id) ? (
+                          <CheckSquare className="h-4 w-4 text-primary" />
+                        ) : (
+                          <Square className="h-4 w-4" />
+                        )}
+                      </button>
                       {getTypeIcon(ioc.type, 'h-3.5 w-3.5 text-primary shrink-0')}
                       <span className="font-mono text-xs font-bold text-foreground truncate">
                         {ioc.value}

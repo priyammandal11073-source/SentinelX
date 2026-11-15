@@ -18,6 +18,11 @@ import {
   lookupSingleIndicator,
   importThreatFeedIndicators,
   getThreatIntelOverview,
+  exportIndicators,
+  listEnrichmentHistory,
+  bulkDeleteIndicators,
+  bulkUpdateIndicatorsStatus,
+  syncExpiredIndicators,
 } from '../services/threatIntelService.js';
 import { recordAudit } from '../services/auditService.js';
 import { ApiError } from '../utils/errors.js';
@@ -532,6 +537,184 @@ export async function getOverviewHandler(
     res.json({
       success: true,
       data: overview,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * Exports threat indicators in CSV or JSON format matching filter query.
+ */
+export async function exportIndicatorsHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const format = (req.query.format as string) === 'csv' ? 'csv' : 'json';
+    const query: Record<string, any> = {};
+
+    if (req.query.search) {
+      const search = (req.query.search as string).trim();
+      const regex = new RegExp(search, 'i');
+      query.$or = [{ value: regex }, { normalizedValue: regex }, { tags: regex }, { source: regex }];
+    }
+    if (req.query.type) query.type = req.query.type;
+    if (req.query.severity) {
+      if (Array.isArray(req.query.severity)) {
+        query.severity = { $in: req.query.severity };
+      } else {
+        query.severity = req.query.severity;
+      }
+    }
+    if (req.query.status) query.status = req.query.status;
+    if (req.query.classification) query.classification = req.query.classification;
+    if (req.query.tag) query.tags = req.query.tag;
+
+    const exported = await exportIndicators(query, format);
+
+    await recordAudit({
+      actor: {
+        user_id: (req as any).user?._id,
+        username: (req as any).user?.username || 'analyst',
+        role: (req as any).user?.role,
+        ip_address: req.ip || '127.0.0.1',
+      },
+      action: 'THREAT_INTEL_IOC_EXPORTED',
+      target_resource: {
+        collection_name: 'threat_indicators',
+        resource_id: 'BULK_EXPORT',
+      },
+      status: 'SUCCESS',
+      metadata: { format },
+    });
+
+    res.setHeader('Content-Type', exported.contentType);
+    res.setHeader('Content-Disposition', `attachment; filename="${exported.filename}"`);
+    res.status(200).send(exported.data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * Bulk deletes threat indicators by array of IDs.
+ */
+export async function bulkDeleteIndicatorsHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const { ids } = req.body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw ApiError.badRequest('An array of indicator IDs is required for bulk deletion');
+    }
+
+    const deletedCount = await bulkDeleteIndicators(ids);
+
+    await recordAudit({
+      actor: {
+        user_id: (req as any).user?._id,
+        username: (req as any).user?.username || 'analyst',
+        role: (req as any).user?.role,
+        ip_address: req.ip || '127.0.0.1',
+      },
+      action: 'THREAT_INTEL_IOC_BULK_DELETED',
+      target_resource: {
+        collection_name: 'threat_indicators',
+        resource_id: 'BULK_DELETE',
+      },
+      status: 'SUCCESS',
+      metadata: { deletedCount, requestedCount: ids.length },
+    });
+
+    res.json({
+      success: true,
+      message: `Successfully deleted ${deletedCount} threat indicator(s)`,
+      data: { deletedCount },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * Bulk updates threat indicator status (e.g. active, expired, revoked, false_positive).
+ */
+export async function bulkUpdateStatusHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const { ids, status } = req.body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw ApiError.badRequest('An array of indicator IDs is required');
+    }
+    const validStatuses: IndicatorStatus[] = ['active', 'expired', 'revoked', 'false_positive'];
+    if (!status || !validStatuses.includes(status)) {
+      throw ApiError.badRequest(`Invalid status: must be one of [${validStatuses.join(', ')}]`);
+    }
+
+    const username = (req as any).user?.username || 'analyst';
+    const modifiedCount = await bulkUpdateIndicatorsStatus(ids, status, username);
+
+    await recordAudit({
+      actor: {
+        user_id: (req as any).user?._id,
+        username,
+        role: (req as any).user?.role,
+        ip_address: req.ip || '127.0.0.1',
+      },
+      action: 'THREAT_INTEL_IOC_BULK_UPDATED',
+      target_resource: {
+        collection_name: 'threat_indicators',
+        resource_id: 'BULK_STATUS_UPDATE',
+      },
+      status: 'SUCCESS',
+      metadata: { newStatus: status, modifiedCount },
+    });
+
+    res.json({
+      success: true,
+      message: `Successfully updated ${modifiedCount} threat indicator(s) to '${status}'`,
+      data: { modifiedCount, status },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * Retrieves paginated telemetry enrichment match logs.
+ */
+export async function listEnrichmentsHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 25;
+    const target_type = req.query.target_type as 'event' | 'alert' | undefined;
+    const indicator_type = req.query.indicator_type as IndicatorType | undefined;
+    const severity = req.query.severity as IndicatorSeverity | undefined;
+    const search = req.query.search as string | undefined;
+
+    const result = await listEnrichmentHistory({
+      page,
+      limit,
+      target_type,
+      indicator_type,
+      severity,
+      search,
+    });
+
+    res.json({
+      success: true,
+      data: result,
     });
   } catch (err) {
     next(err);

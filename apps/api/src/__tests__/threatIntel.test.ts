@@ -10,12 +10,14 @@ import { SecurityEvent } from '../models/SecurityEvent.js';
 import { User } from '../models/User.js';
 import { Role } from '../models/Role.js';
 import { AuditLog } from '../models/AuditLog.js';
+import { ThreatIntelMatchLog } from '../models/ThreatIntelMatchLog.js';
 import { generateAccessToken } from '../utils/token.js';
 import { runSeed } from '../scripts/seed.js';
 import {
   normalizeIndicator,
   detectIndicatorType,
   isPrivateOrLoopbackIP,
+  canonicalizeIPv6,
   extractObservablesFromEvent,
   enrichEventWithThreatIntel,
   enrichAlertWithThreatIntel,
@@ -23,6 +25,10 @@ import {
   parseJsonFeed,
   parseStixFeed,
   importThreatFeedIndicators,
+  syncExpiredIndicators,
+  exportIndicators,
+  bulkDeleteIndicators,
+  bulkUpdateIndicatorsStatus,
 } from '../services/threatIntelService.js';
 
 let mongoServer: MongoMemoryServer;
@@ -99,9 +105,28 @@ describe('Threat Intelligence — Unit & Service Tests', () => {
       expect(normalizeIndicator('md5', 'D41D8CD98F00B204E9800998ECF8427E')).toBe('d41d8cd98f00b204e9800998ecf8427e');
     });
 
-    it('should extract filename basename and lowercase it', () => {
+    it('should extract filename basename and lowercase it while preventing path traversal', () => {
       expect(normalizeIndicator('filename', 'C:\\Windows\\System32\\MimiKatz.EXE')).toBe('mimikatz.exe');
       expect(normalizeIndicator('filename', '/usr/bin/Netcat')).toBe('netcat');
+      expect(normalizeIndicator('filename', '../../../../etc/shadow')).toBe('shadow');
+      expect(normalizeIndicator('filename', '..\\..\\malicious_tool.bat')).toBe('malicious_tool.bat');
+    });
+
+    it('should correctly normalize and detect sha1, ipv6, and url indicators with canonicalization', () => {
+      const sha1 = 'A9993E364706816ABA3E25717850C26C9CD0D89D';
+      expect(normalizeIndicator('sha1', sha1)).toBe(sha1.toLowerCase());
+      expect(detectIndicatorType(sha1)).toBe('sha1');
+
+      // Canonical IPv6 per RFC 5952
+      expect(canonicalizeIPv6('2001:0db8:85a3:0000:0000:8a2e:0370:7334')).toBe('2001:db8:85a3::8a2e:370:7334');
+      expect(canonicalizeIPv6('[2001:db8::1]')).toBe('2001:db8::1');
+      expect(canonicalizeIPv6('0:0:0:0:0:0:0:1')).toBe('::1');
+      expect(canonicalizeIPv6('::1')).toBe('::1');
+      expect(normalizeIndicator('ipv6', '[2001:0DB8::0001]')).toBe('2001:db8::1');
+      expect(detectIndicatorType('2001:db8::1')).toBe('ipv6');
+
+      expect(normalizeIndicator('url', 'HTTPS://Evil-C2.com/payload.exe')).toBe('https://Evil-C2.com/payload.exe');
+      expect(detectIndicatorType('https://attacker.com/revshell.sh')).toBe('url');
     });
 
     it('should correctly identify private and loopback IPs', () => {
@@ -201,6 +226,30 @@ describe('Threat Intelligence — Unit & Service Tests', () => {
       expect(parsed[0].value).toBe('198.51.100.77');
       expect(parsed[1].type).toBe('domain');
       expect(parsed[1].value).toBe('apt29-dropzone.org');
+
+      // STIX IPv6 and SHA1
+      const stixBundleAdvanced = {
+        type: 'bundle',
+        id: 'bundle--2',
+        objects: [
+          {
+            type: 'indicator',
+            id: 'indicator--3',
+            pattern: "[ipv6-addr:value = '2001:db8::1']",
+            labels: ['c2', 'high'],
+          },
+          {
+            type: 'indicator',
+            id: 'indicator--4',
+            pattern: "[file:hashes.'SHA-1' = 'a9993e364706816aba3e25717850c26c9cd0d89d']",
+            labels: ['malware'],
+          },
+        ],
+      };
+      const parsedAdv = parseStixFeed(stixBundleAdvanced);
+      expect(parsedAdv).toHaveLength(2);
+      expect(parsedAdv[0].type).toBe('ipv6');
+      expect(parsedAdv[1].type).toBe('sha1');
     });
 
     it('should import threat feed and deduplicate by (type, normalizedValue)', async () => {
@@ -310,6 +359,46 @@ describe('Threat Intelligence — Unit & Service Tests', () => {
 
       const matches = await enrichEventWithThreatIntel(event);
       expect(matches).toHaveLength(0);
+    });
+
+    it('should prevent duplicate matches on re-enrichment and log to ThreatIntelMatchLog', async () => {
+      const event = {
+        event_uuid: 'ev-test-dedup-01',
+        network: { destination_ip: '198.51.100.44' },
+      };
+
+      const firstMatches = await enrichEventWithThreatIntel(event);
+      expect(firstMatches).toHaveLength(1);
+      expect((event as any).threat_intel_matches).toHaveLength(1);
+
+      // Re-running enrichment on same event
+      const secondMatches = await enrichEventWithThreatIntel(event);
+      expect(secondMatches).toHaveLength(1);
+      expect((event as any).threat_intel_matches).toHaveLength(1); // Still exactly 1 match attached
+
+      // Verify persistent match log in ThreatIntelMatchLog
+      const log = await ThreatIntelMatchLog.findOne({ target_id: 'ev-test-dedup-01' });
+      expect(log).not.toBeNull();
+      expect(log?.indicator_value).toBe('198.51.100.44');
+      expect(log?.target_type).toBe('event');
+    });
+
+    it('should transition expired indicators to expired status via syncExpiredIndicators', async () => {
+      const past = new Date(Date.now() - 3600000); // 1 hour ago
+      const expiredIoc = await ThreatIndicator.create({
+        type: 'domain',
+        value: 'auto-expired.com',
+        normalizedValue: 'auto-expired.com',
+        status: 'active',
+        expiresAt: past,
+        createdBy: 'admin',
+      });
+
+      const modifiedCount = await syncExpiredIndicators();
+      expect(modifiedCount).toBeGreaterThanOrEqual(1);
+
+      const refreshed = await ThreatIndicator.findById(expiredIoc._id);
+      expect(refreshed?.status).toBe('expired');
     });
   });
 });
@@ -457,5 +546,102 @@ describe('Threat Intelligence — REST APIs & RBAC', () => {
       'target_resource.resource_id': testIocId,
     });
     expect(audit).not.toBeNull();
+  });
+
+  it('GET /api/v1/threat-intel/indicators/export should export indicators in CSV format', async () => {
+    const res = await request(app)
+      .get('/api/v1/threat-intel/indicators/export?format=csv')
+      .set('Authorization', `Bearer ${analystToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('text/csv');
+    expect(res.headers['content-disposition']).toContain('attachment');
+    expect(res.text).toContain('id,type,value,normalizedValue');
+  });
+
+  it('GET /api/v1/threat-intel/indicators/export should export indicators in JSON format', async () => {
+    const res = await request(app)
+      .get('/api/v1/threat-intel/indicators/export?format=json')
+      .set('Authorization', `Bearer ${analystToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('application/json');
+    const parsed = JSON.parse(res.text);
+    expect(Array.isArray(parsed)).toBe(true);
+    expect(parsed.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('PATCH /api/v1/threat-intel/indicators/bulk-status should allow updating multiple IOC statuses', async () => {
+    const iocA = await ThreatIndicator.create({
+      type: 'ipv4',
+      value: '203.0.113.10',
+      normalizedValue: '203.0.113.10',
+      status: 'active',
+      createdBy: 'admin',
+    });
+    const iocB = await ThreatIndicator.create({
+      type: 'ipv4',
+      value: '203.0.113.11',
+      normalizedValue: '203.0.113.11',
+      status: 'active',
+      createdBy: 'admin',
+    });
+
+    const res = await request(app)
+      .patch('/api/v1/threat-intel/indicators/bulk-status')
+      .set('Authorization', `Bearer ${responderToken}`)
+      .send({
+        ids: [iocA._id.toString(), iocB._id.toString()],
+        status: 'false_positive',
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.modifiedCount).toBe(2);
+
+    const checkA = await ThreatIndicator.findById(iocA._id);
+    expect(checkA?.status).toBe('false_positive');
+  });
+
+  it('POST /api/v1/threat-intel/indicators/bulk-delete should enforce RBAC and delete multiple IOCs', async () => {
+    const iocToDelete = await ThreatIndicator.create({
+      type: 'domain',
+      value: 'bulk-delete-test.net',
+      normalizedValue: 'bulk-delete-test.net',
+      status: 'active',
+      createdBy: 'admin',
+    });
+
+    // Security analyst should be denied (lacks DELETE permission)
+    const denyRes = await request(app)
+      .post('/api/v1/threat-intel/indicators/bulk-delete')
+      .set('Authorization', `Bearer ${analystToken}`)
+      .send({ ids: [iocToDelete._id.toString()] });
+
+    expect(denyRes.status).toBe(403);
+
+    // Admin should succeed
+    const okRes = await request(app)
+      .post('/api/v1/threat-intel/indicators/bulk-delete')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ ids: [iocToDelete._id.toString()] });
+
+    expect(okRes.status).toBe(200);
+    expect(okRes.body.success).toBe(true);
+    expect(okRes.body.data.deletedCount).toBe(1);
+
+    const check = await ThreatIndicator.findById(iocToDelete._id);
+    expect(check).toBeNull();
+  });
+
+  it('GET /api/v1/threat-intel/enrichments should list persistent match history logs', async () => {
+    const res = await request(app)
+      .get('/api/v1/threat-intel/enrichments?page=1&limit=10')
+      .set('Authorization', `Bearer ${analystToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(Array.isArray(res.body.data.matches)).toBe(true);
+    expect(res.body.data.pagination).toBeDefined();
   });
 });
