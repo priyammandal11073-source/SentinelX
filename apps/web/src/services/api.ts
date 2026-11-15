@@ -49,6 +49,14 @@ import {
   PlaybookFilterParams,
   ExecutionFilterParams,
 } from '../types/playbook';
+import {
+  ReportType,
+  TimeWindow,
+  IGeneratedReport,
+  IReportPreview,
+  IComplianceControl,
+  IComplianceMatrixResponse,
+} from '../types/reporting';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -1851,6 +1859,160 @@ export async function cancelPlaybookExecution(
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to cancel playbook execution');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+// ============================================================================
+// STAGE 17: REPORTING & COMPLIANCE SERVICE METHODS
+// ============================================================================
+
+export async function previewReport(
+  authFetch: Fetcher,
+  payload: {
+    report_type: ReportType;
+    time_window?: TimeWindow;
+    custom_start?: string;
+    custom_end?: string;
+    filters?: Record<string, any>;
+  }
+): Promise<IReportPreview> {
+  const res = await authFetch(`${API_BASE}/api/v1/reports/preview`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to preview report');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function generateReport(
+  authFetch: Fetcher,
+  payload: {
+    report_type: ReportType;
+    time_window?: TimeWindow;
+    custom_start?: string;
+    custom_end?: string;
+    filters?: Record<string, any>;
+  }
+): Promise<IGeneratedReport> {
+  const res = await authFetch(`${API_BASE}/api/v1/reports/generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to generate report');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getReports(
+  authFetch: Fetcher,
+  params: { report_type?: string; limit?: number; skip?: number } = {}
+): Promise<{ reports: IGeneratedReport[]; total: number }> {
+  const query = new URLSearchParams();
+  if (params.report_type) query.set('report_type', params.report_type);
+  if (params.limit) query.set('limit', String(params.limit));
+  if (params.skip) query.set('skip', String(params.skip));
+
+  const res = await authFetch(`${API_BASE}/api/v1/reports?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch reports');
+  }
+  const body = await res.json();
+  return {
+    reports: body.data || [],
+    total: body.meta?.total || 0,
+  };
+}
+
+export async function getReportById(authFetch: Fetcher, id: string): Promise<IGeneratedReport> {
+  const res = await authFetch(`${API_BASE}/api/v1/reports/${id}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to retrieve report');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function downloadReportFile(
+  authFetch: Fetcher,
+  id: string,
+  format: 'pdf' | 'csv' | 'json'
+): Promise<{ blob: Blob; fileName: string; sha256: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/reports/${id}/download/${format}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || `Failed to download ${format.toUpperCase()} report`);
+  }
+
+  const sha256 = res.headers.get('X-Report-SHA256') || '';
+  const contentDisp = res.headers.get('Content-Disposition') || '';
+  let fileName = `${id}.${format}`;
+  const match = contentDisp.match(/filename="?([^"]+)"?/);
+  if (match && match[1]) {
+    fileName = match[1];
+  }
+
+  const blob = await res.blob();
+  return { blob, fileName, sha256 };
+}
+
+export async function deleteReport(authFetch: Fetcher, id: string): Promise<void> {
+  const res = await authFetch(`${API_BASE}/api/v1/reports/${id}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to delete report');
+  }
+}
+
+export async function getComplianceMatrix(
+  authFetch: Fetcher,
+  params: { framework?: string; status?: string } = {}
+): Promise<IComplianceMatrixResponse> {
+  const query = new URLSearchParams();
+  if (params.framework) query.set('framework', params.framework);
+  if (params.status) query.set('status', params.status);
+
+  const res = await authFetch(`${API_BASE}/api/v1/compliance/matrix?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to fetch compliance matrix');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updateComplianceControl(
+  authFetch: Fetcher,
+  controlId: string,
+  payload: {
+    framework: string;
+    coverage_status?: string;
+    rationale?: string;
+    linked_rule_ids?: string[];
+  }
+): Promise<IComplianceControl> {
+  const res = await authFetch(`${API_BASE}/api/v1/compliance/controls/${controlId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || 'Failed to update compliance control');
   }
   const body = await res.json();
   return body.data;

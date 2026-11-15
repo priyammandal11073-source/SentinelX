@@ -252,6 +252,8 @@ agent_buffer.db-shm
 .sentinelx/
 .mongo_data/
 scratch_screenshots/
+apps/api/storage/
+storage/
 
 
 
