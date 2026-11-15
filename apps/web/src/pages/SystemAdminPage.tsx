@@ -53,7 +53,11 @@ import { SystemHealthTab } from '../components/admin/SystemHealthTab';
 import { AuditLogExplorerTab } from '../components/admin/AuditLogExplorerTab';
 import { AuditMetadataDrawer } from '../components/admin/AuditMetadataDrawer';
 
-export const SystemAdminPage: React.FC = () => {
+export interface SystemAdminPageProps {
+  initialTab?: 'users' | 'roles' | 'settings' | 'health' | 'audit';
+}
+
+export const SystemAdminPage: React.FC<SystemAdminPageProps> = ({ initialTab = 'users' }) => {
   const { authFetch } = useAuth();
   const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
@@ -88,7 +92,13 @@ export const SystemAdminPage: React.FC = () => {
   }, []);
 
   // Active Tab: 'users' | 'roles' | 'settings' | 'health' | 'audit'
-  const [activeTab, setActiveTab] = useState<'users' | 'roles' | 'settings' | 'health' | 'audit'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'roles' | 'settings' | 'health' | 'audit'>(initialTab);
+
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
 
   // Data States
   const [users, setUsers] = useState<AdminUser[]>([]);
