@@ -42,6 +42,16 @@ import {
   IForensicReport,
 } from '../types/forensics';
 import {
+  AdminUser,
+  AdminRole,
+  PermissionCatalogItem,
+  AdminSystemSetting,
+  SystemHealthData,
+  RetentionSummaryData,
+  AuditLogEntry,
+  PaginationMeta,
+} from '../types/admin';
+import {
   IResponsePlaybook,
   CreatePlaybookPayload,
   IPlaybookExecution,
@@ -2018,6 +2028,264 @@ export async function updateComplianceControl(
   return body.data;
 }
 
+// --------------------------------------------------------------------------
+// System Administration (Stage 18)
+// --------------------------------------------------------------------------
+
+export async function listAdminUsers(
+  authFetch: Fetcher,
+  params: { page?: number; limit?: number; search?: string; role_id?: string; status?: string } = {}
+): Promise<{ users: AdminUser[]; pagination: PaginationMeta }> {
+  const query = new URLSearchParams();
+  if (params.page) query.set('page', String(params.page));
+  if (params.limit) query.set('limit', String(params.limit));
+  if (params.search) query.set('search', params.search);
+  if (params.role_id) query.set('role_id', params.role_id);
+  if (params.status) query.set('status', params.status);
+
+  const res = await authFetch(`${API_BASE}/api/v1/admin/users?${query.toString()}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to list users');
+  }
+  const body = await res.json();
+  return { users: body.data, pagination: body.pagination };
+}
+
+export async function createAdminUser(
+  authFetch: Fetcher,
+  payload: {
+    username: string;
+    email: string;
+    password: string;
+    first_name: string;
+    last_name: string;
+    role_id: string;
+    status?: string;
+    title?: string;
+    department?: string;
+  }
+): Promise<AdminUser> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/users`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to create user');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updateAdminUser(
+  authFetch: Fetcher,
+  userId: string,
+  payload: {
+    first_name?: string;
+    last_name?: string;
+    title?: string;
+    department?: string;
+    role_id?: string;
+    status?: string;
+  }
+): Promise<AdminUser> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/users/${userId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to update user');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function resetAdminUserPassword(
+  authFetch: Fetcher,
+  userId: string,
+  password: string
+): Promise<{ success: boolean; message: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/users/${userId}/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to reset password');
+  }
+  return res.json();
+}
+
+export async function listAdminRoles(authFetch: Fetcher): Promise<AdminRole[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/roles`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to list roles');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getPermissionCatalog(authFetch: Fetcher): Promise<PermissionCatalogItem[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/permissions`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to retrieve permissions');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function createAdminRole(
+  authFetch: Fetcher,
+  payload: {
+    name: string;
+    display_name: string;
+    description: string;
+    permissions: Array<{ module: string; actions: string[] }>;
+  }
+): Promise<AdminRole> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/roles`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to create role');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updateAdminRole(
+  authFetch: Fetcher,
+  roleId: string,
+  payload: {
+    display_name?: string;
+    description?: string;
+    permissions?: Array<{ module: string; actions: string[] }>;
+  }
+): Promise<AdminRole> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/roles/${roleId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to update role');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function deleteAdminRole(
+  authFetch: Fetcher,
+  roleId: string
+): Promise<{ success: boolean; message: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/roles/${roleId}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to delete role');
+  }
+  return res.json();
+}
+
+export async function getAdminSettings(authFetch: Fetcher): Promise<AdminSystemSetting[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/settings`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to get system settings');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updateAdminSettings(
+  authFetch: Fetcher,
+  updates: Array<{ key: string; value: any }>
+): Promise<AdminSystemSetting[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/settings`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ settings: updates }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to update system settings');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function executeRetentionCleanup(
+  authFetch: Fetcher,
+  payload: { dryRun?: boolean; targets?: string[] }
+): Promise<RetentionSummaryData> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/retention/execute`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to execute retention cleanup');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getSystemHealth(authFetch: Fetcher): Promise<SystemHealthData> {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/system-health`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to get system health');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function listAuditLogs(
+  authFetch: Fetcher,
+  params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    actor?: string;
+    action?: string;
+    resource?: string;
+    status?: string;
+    start_date?: string;
+    end_date?: string;
+  } = {}
+): Promise<{ logs: AuditLogEntry[]; pagination: PaginationMeta }> {
+  const query = new URLSearchParams();
+  if (params.page) query.set('page', String(params.page));
+  if (params.limit) query.set('limit', String(params.limit));
+  if (params.search) query.set('search', params.search);
+  if (params.actor) query.set('actor', params.actor);
+  if (params.action) query.set('action', params.action);
+  if (params.resource) query.set('resource', params.resource);
+  if (params.status) query.set('status', params.status);
+  if (params.start_date) query.set('start_date', params.start_date);
+  if (params.end_date) query.set('end_date', params.end_date);
+
+  const res = await authFetch(`${API_BASE}/api/v1/admin/audit-logs?${query.toString()}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to list audit logs');
+  }
+  const body = await res.json();
+  return { logs: body.data, pagination: body.pagination };
+}
 
 
 

@@ -19,6 +19,7 @@ import { EventsPage } from './pages/EventsPage';
 import { MitreAttackPage } from './pages/MitreAttackPage';
 import { PlaybooksPage } from './pages/PlaybooksPage';
 import { ReportsCompliancePage } from './pages/ReportsCompliancePage';
+import { SystemAdminPage } from './pages/SystemAdminPage';
 import { ModulePlaceholder } from './pages/ModulePlaceholder';
 
 export const AppContent: React.FC = () => {
@@ -72,6 +73,9 @@ export const AppContent: React.FC = () => {
               }
               if (activeModule === 'reports') {
                 return <ReportsCompliancePage onNavigate={onNavigate} />;
+              }
+              if (activeModule === 'admin' || activeModule === 'settings') {
+                return <SystemAdminPage />;
               }
               return <ModulePlaceholder moduleId={activeModule} />;
             }}
