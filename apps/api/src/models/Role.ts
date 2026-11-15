@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 
-export type RoleName = 'ADMIN' | 'SOC_MANAGER' | 'INCIDENT_RESPONDER' | 'SECURITY_ANALYST';
+export type BuiltInRoleName = 'ADMIN' | 'SOC_MANAGER' | 'INCIDENT_RESPONDER' | 'SECURITY_ANALYST';
+export type RoleName = BuiltInRoleName | string;
 export type ActionType = 'CREATE' | 'READ' | 'UPDATE' | 'DELETE' | 'EXECUTE';
 
 export interface IPermission {
@@ -41,9 +42,10 @@ const RoleSchema = new Schema<IRole>(
   {
     name: {
       type: String,
-      enum: ['ADMIN', 'SOC_MANAGER', 'INCIDENT_RESPONDER', 'SECURITY_ANALYST'],
       required: true,
       unique: true,
+      trim: true,
+      uppercase: true,
       index: true,
     },
     display_name: {

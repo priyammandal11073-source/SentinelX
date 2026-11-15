@@ -244,6 +244,8 @@ env/
 
 # Backups & Local Data
 backups/
+storage/
+reports/
 *.archive
 agent_buffer.db
 agent_buffer.db-wal
