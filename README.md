@@ -32,22 +32,24 @@ The primary objective of SentinelX is to demonstrate practical Blue Team, detect
 
 ---
 
-## 3. Key Planned Capabilities
+## 3. Platform Capabilities & Implementation Status
 
 | Capability | Status | Description |
 |---|:---:|---|
-| **Security Event Collection** | Planned | Native endpoint agent collecting Windows Security Event Log channels via Win32 APIs, equipped with local SQLite buffering and retry backoff. |
-| **Endpoint & Agent Management** | Planned | Cryptographic agent enrollment handshakes, periodic health heartbeats, status tracking (Online/Offline/Degraded), and agent credential revocation. |
-| **Event Normalization & Storage** | Planned | Ingestion gateway validating payloads against strict schemas, normalizing platform logs into common structures, and storing events in MongoDB with automated TTL retention. |
-| **Rule-Based Threat Detection** | Planned | Declarative YAML/JSON detection rules, single-event pattern matching, sliding-window threshold evaluation (e.g., failed logon bursts), and MITRE ATT&CK tagging. |
-| **Alert Management & Triage** | Planned | Centralized alert queue with severity ratings, status lifecycles (`NEW`, `UNDER_INVESTIGATION`, `TRUE_POSITIVE`, `FALSE_POSITIVE`, `CLOSED`), and analyst assignment. |
-| **Incident Investigation & Response** | Planned | Structured incident case tracking, linking multiple correlated alerts, evidence logging, containment checklists, and remediation tracking. |
-| **Threat Intelligence & IOC Management** | Planned | Structured indicator repository (IPv4/IPv6, Domains, URLs, Hashes), real-time $O(1)$ memory matching during event processing, and retrospective historical event queries. |
-| **MITRE ATT&CK Mapping** | Planned | Interactive matrix visualizing detection rule coverage and historical alert distribution across enterprise adversarial tactics and techniques. |
-| **Investigation Timeline** | Planned | Chronological reconstruction tool compiling alerts, system events, analyst notes, and response actions into an interactive visual timeline. |
-| **Real-Time SOC Dashboard** | Planned | Live metrics view powered by Socket.IO, displaying ingestion velocity, active alert counters, agent health, and incoming alert feeds. |
-| **Security Analytics & Reporting** | Planned | Operational metrics tracking (MTTD, MTTR, false-positive ratios) and exportable Post-Incident Review (PIR) reports in Markdown/HTML/PDF formats. |
-| **Audit Logging & Governance** | Planned | Immutable audit trail capturing every administrative, analyst, and system action for compliance and verification. |
+| **Security Event Collection** | **Implemented** | Native endpoint agent collecting Windows Security Event Log channels via Win32 APIs, equipped with local SQLite buffering and retry backoff. |
+| **Endpoint & Agent Management** | **Implemented** | Cryptographic agent enrollment handshakes, periodic health heartbeats, status tracking (Online/Offline/Degraded), and agent credential revocation. |
+| **Log Sources Workspace** | **Implemented** | Operational inventory of telemetry feeds, channel subscriptions, agent health, and 1-click enrollment wizard. |
+| **Event Normalization & Storage** | **Implemented** | Ingestion gateway validating payloads against strict Zod schemas, normalizing platform logs into Common Event Schema, and storing events in MongoDB with automated TTL retention. |
+| **Rule-Based Threat Detection** | **Implemented** | Declarative YAML/JSON detection rules, single-event pattern matching, sliding-window threshold evaluation (e.g., failed logon bursts), and MITRE ATT&CK tagging. |
+| **Alert Management & Triage** | **Implemented** | Centralized alert queue with severity ratings, status lifecycles (`NEW`, `UNDER_INVESTIGATION`, `TRUE_POSITIVE`, `FALSE_POSITIVE`, `CLOSED`), and analyst assignment. |
+| **Incident Investigation & Response** | **Implemented** | Structured incident case tracking, linking multiple correlated alerts, evidence logging, containment checklists, and remediation tracking. |
+| **Threat Intelligence & IOC Management** | **Implemented** | Structured indicator repository (IPv4/IPv6, Domains, URLs, Hashes), real-time $O(1)$ memory matching during event processing, and retrospective historical event queries. |
+| **MITRE ATT&CK Matrix** | **Implemented** | Interactive matrix visualizing detection rule coverage and historical alert distribution across enterprise adversarial tactics and techniques. |
+| **Unified Investigation Timeline** | **Implemented** | Chronological reconstruction tool compiling alerts, system events, analyst notes, and response actions into an interactive visual timeline. |
+| **Real-Time SOC Dashboard** | **Implemented** | Live metrics view powered by Socket.IO, displaying ingestion velocity, active alert counters, agent health, and incoming alert feeds. |
+| **Security Analytics & Compliance** | **Implemented** | Operational metrics tracking (MTTD, MTTR, false-positive ratios), compliance control mappings (NIST CSF, CIS, ISO 27001), and exportable reports. |
+| **Audit Logging & Governance** | **Implemented** | Immutable audit trail capturing every administrative, analyst, and system action for compliance and verification. |
+| **Deployment & Release Engineering** | **Implemented** | Production-ready multi-container Docker Compose deployment, Nginx reverse proxy, automated backup/restore, health diagnostics, and release checklist. |
 
 ---
 
@@ -314,52 +316,67 @@ Complete design specifications are available in [`docs/ui-ux/DESIGN_SYSTEM.md`](
 
 ---
 
-## 12. Local Development & Workspace Architecture
+## 12. Turnkey Deployment & Quickstart
 
-SentinelX is organized as a unified monorepo managed via npm workspaces and Python virtual environments:
+SentinelX provides production-ready Docker Compose orchestration and native developer workflows.
 
-| Path | Technology | Responsibility | Status |
-|---|---|---|:---:|
-| `apps/web/` | React 18, Vite, TypeScript, Tailwind CSS | SOC Analyst UI, Navigation Shell, Dashboard | **Scaffolded** |
-| `apps/api/` | Node.js, Express, TypeScript, Mongoose | Ingestion Gateway, Management API, Health Probes | **Scaffolded** |
-| `services/detection/` | Python 3.11+, FastAPI, Pydantic | Threat Detection & Correlation Engine | **Scaffolded** |
-| `docker-compose.db.yml` | MongoDB 7.0 Community | Containerized Event Store (WiredTiger 0.5 GB, Auth) | **Configured** |
-| `agents/windows/` | Python 3.11+, pywin32, SQLite | Endpoint Telemetry Collector | *Reserved* |
-
-For complete prerequisites, environment variable templates, and local execution guides, refer to:
-**[`docs/development/LOCAL_SETUP.md`](docs/development/LOCAL_SETUP.md)**
-
-### Quick Verification
-
+### Fast-Track Deployment (Docker Compose)
 ```bash
-# Install Node workspace dependencies
-npm install
+# 1. Clone repository
+git clone https://github.com/priyammandal11073-source/SentinelX.git
+cd SentinelX
 
-# Typecheck Web and API packages
-npm run typecheck
+# 2. Configure environment
+cp .env.example .env
 
-# Build Web and API packages
-npm run build
+# 3. Build images and start all services
+docker compose up -d --build
+
+# 4. Seed initial database and indexes (first run only)
+docker compose exec sentinelx-api npm run db:seed
+docker compose exec sentinelx-api npm run db:indexes
+
+# 5. Access the Platform
+# Web Portal:       http://localhost
+# Core REST API:    http://localhost:3000/api/v1
+# Detection Engine: http://localhost:8000
+# Initial Login:    admin@sentinelx.local / AdminP@ssw0rd2026!
 ```
+
+### Complete Deployment Documentation
+- **[`docs/deployment/INSTALLATION.md`](docs/deployment/INSTALLATION.md):** Comprehensive setup guide for Docker Compose, Linux, and Windows 11.
+- **[`docs/deployment/CONFIGURATION.md`](docs/deployment/CONFIGURATION.md):** Environment variables, secret generation, AES-256-GCM encryption, and OAuth settings.
+- **[`docs/deployment/BACKUP_AND_RESTORE.md`](docs/deployment/BACKUP_AND_RESTORE.md):** MongoDB volume persistence, backup scripts, and disaster recovery procedures.
+- **[`docs/deployment/TROUBLESHOOTING.md`](docs/deployment/TROUBLESHOOTING.md):** Diagnostic checklist, port resolution, log inspection, and recovery runbooks.
+- **[`docs/deployment/RELEASE_CHECKLIST.md`](docs/deployment/RELEASE_CHECKLIST.md):** Quality gates, automated testing verification, and rollback protocols.
 
 ---
 
-## 13. Project Status
+## 13. Project Status & Release Milestones
 
-- **Current Stage:** Stage 1 — Application Scaffolding & Foundation (Completed).
-- **Next Stage:** Stage 2 — Authentication, Authorization & Event Ingestion Gateway.
-- **Status Dashboard:**
-
-| Module / Milestone | Specification | Implementation |
-|---|:---:|:---:|
-| Project Architecture & SRS | Completed | N/A |
-| Database & API Contracts | Completed | N/A |
-| UI/UX Design System | Completed | N/A |
-| Monorepo & Application Scaffolding | Completed | Completed |
-| Core Ingestion & Agent | Completed | Pending |
-| Python Detection Service | Completed | Scaffolded |
-| React SOC Interface & Shell | Completed | Scaffolded |
-| Threat Intelligence & Incidents | Completed | Pending |
+- **Current Release:** **v1.0.0 — General Availability (GA)**
+- **Completed Stages:** All 21 Architectural Stages Completed:
+  1. Application Scaffolding & Monorepo Foundation
+  2. Data Modeling & Database Architecture
+  3. Authentication, Authorization & RBAC
+  4. Security Event Ingestion Gateway
+  5. Windows Endpoint Monitoring Agent
+  6. Detection Rule Engine (YAML/JSON & Sigma)
+  7. Alert Management & Triage Workflow
+  8. Incident Case Management & Containment
+  9. Threat Intelligence & IOC Management
+  10. MITRE ATT&CK Matrix & Coverage Visualization
+  11. Real-Time SOC Dashboard & Live Analytics
+  12. Security Investigation Timelines & Case Notes
+  13. Security Analytics, Reporting & Compliance
+  14. Audit Logging & Platform Governance
+  15. System Administration & Role Management
+  16. High-Throughput Event Ingestion Optimization
+  17. Advanced Correlation & Anomaly Detection
+  18. Forensic Investigation & Evidence Locker
+  19. Automated Response Playbooks & Orchestration
+  20. Threat Intelligence Feeds & Retrospective Hunting
+  21. Deployment & Release Engineering (Docker Compose, Health Probes, Backup Automation)
 
 ---
 
