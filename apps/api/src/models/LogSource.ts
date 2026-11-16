@@ -10,6 +10,8 @@ export interface ILogSourceFilterRules {
 
 export interface ILogSource extends Document {
   source_id: string;
+  name?: string;
+  description?: string;
   agent_id: Types.ObjectId;
   provider: string;
   channel: string;
@@ -54,6 +56,16 @@ const LogSourceSchema = new Schema<ILogSource>(
       unique: true,
       trim: true,
       index: true,
+    },
+    name: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    description: {
+      type: String,
+      trim: true,
+      default: '',
     },
     agent_id: {
       type: Schema.Types.ObjectId,

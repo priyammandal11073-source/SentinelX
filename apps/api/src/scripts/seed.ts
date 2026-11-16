@@ -7,6 +7,7 @@ import { seedComplianceBaselines } from '../services/complianceBaseline.js';
 import { hashPassword, validatePasswordStrength } from '../utils/password.js';
 import { encryptSettingValue } from '../utils/crypto.js';
 import { env } from '../config/env.js';
+import { initializeIndexes } from './initIndexes.js';
 
 interface RoleDefinition {
   name: RoleName;
@@ -318,7 +319,10 @@ export async function runSeed(
   const complianceSeeded = await seedComplianceBaselines();
   console.log(`[Seed] Seeded ${complianceSeeded} new baseline compliance mappings.`);
 
-  // 5. Record Audit Log
+  // 5. Build and Synchronize All Schema Indexes
+  await initializeIndexes();
+
+  // 6. Record Audit Log
   await recordAudit({
     actor: {
       username: 'SYSTEM_SEEDER',

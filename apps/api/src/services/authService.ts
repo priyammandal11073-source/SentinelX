@@ -127,6 +127,9 @@ export class AuthService {
     }
 
     // 5. Verify password via Argon2id
+    if (!user.password_hash) {
+      throw ApiError.unauthorized('This account was created via OAuth. Please sign in with your connected identity provider.', 'INVALID_CREDENTIALS');
+    }
     const isPasswordValid = await verifyPassword(user.password_hash, password);
 
     if (!isPasswordValid) {

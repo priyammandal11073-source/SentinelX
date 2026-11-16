@@ -9,6 +9,12 @@ authRouter.post('/login', AuthController.login);
 authRouter.post('/refresh', AuthController.refresh);
 authRouter.post('/logout', AuthController.logout);
 
+// OAuth 2.0 / OIDC authentication routes
+authRouter.get('/oauth/providers', AuthController.getOAuthProviders);
+authRouter.get('/oauth/:provider', AuthController.initiateOAuth);
+authRouter.get('/oauth/:provider/callback', AuthController.handleOAuthCallbackGet);
+authRouter.post('/oauth/:provider/callback', AuthController.handleOAuthCallbackPost);
+
 // Authenticated session route
 authRouter.get('/me', authenticate, AuthController.me);
 

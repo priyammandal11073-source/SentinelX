@@ -41,7 +41,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SentinelX Detection Service",
     description="Rule evaluation, correlation, and anomaly detection engine for SentinelX SOC platform",
-    version="0.1.0",
+    version="1.0.0",
     lifespan=lifespan,
 )
 
