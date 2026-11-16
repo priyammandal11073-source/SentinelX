@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   X,
   Play,
@@ -12,6 +13,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { testDetectionRule } from '../../services/api';
 import { IDetectionRule, IRuleTestResult } from '../../types/detection';
+import { modalBackdropVariants, modalDialogVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 
 interface RuleTestModalProps {
   rule: IDetectionRule | null;
@@ -88,6 +90,7 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
 }) => {
   const { authFetch } = useAuth();
   const { toast } = useToast();
+  const isReduced = useReducedMotionPreference();
 
   const [sampleEventJson, setSampleEventJson] = useState<string>(
     JSON.stringify(PRESET_EVENTS[0].event, null, 2)
@@ -133,8 +136,22 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-3xl bg-card border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-foreground">
+    <motion.div
+      variants={getAccessibleVariants(modalBackdropVariants, isReduced)}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      onClick={onClose}
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <motion.div
+        variants={getAccessibleVariants(modalDialogVariants, isReduced)}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-3xl bg-card border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-foreground"
+      >
         {/* Header */}
         <div className="p-6 border-b border-border bg-muted/40 flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -258,25 +275,29 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
             Rule engine evaluates nested conditions & regex bounds safely.
           </span>
           <div className="flex items-center space-x-3">
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03 }}
+              whileTap={isReduced ? {} : { scale: 0.96 }}
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition"
+              className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition cursor-pointer"
             >
               Close
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
               type="button"
               onClick={handleRunTest}
               disabled={isExecuting}
-              className="inline-flex items-center space-x-2 px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white dark:text-black text-xs font-bold transition shadow-sm disabled:opacity-50"
+              className="inline-flex items-center space-x-2 px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white dark:text-black text-xs font-bold transition shadow-sm disabled:opacity-50 cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>{isExecuting ? 'Evaluating...' : 'Run Dry-Run Test'}</span>
-            </button>
+            </motion.button>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'motion/react';
 import { Cpu, Zap, ShieldCheck, Layers } from 'lucide-react';
 import { useReducedMotionPreference } from '../../lib/motion';
+import { AegisCharacter } from '../character';
 
 interface EngineSpec {
   metric: string;
@@ -222,6 +223,19 @@ export const DetectionCoreSection: React.FC = () => {
 
             {/* Structured Technical Highlights */}
             <div className="space-y-3 pt-2 text-xs font-mono">
+              <div className="flex items-center gap-3 p-3 rounded-lg border border-primary/25 bg-primary/[0.04] backdrop-blur-md">
+                <div className="w-9 h-9 shrink-0 relative flex items-center justify-center">
+                  <AegisCharacter variant="badge" showRings={false} showTelemetry={false} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-foreground font-semibold">AEGIS DIGITAL GUARDIAN</span>
+                    <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">ARMED</span>
+                  </div>
+                  <div className="text-[10px] text-muted-foreground truncate">Real-time AST surveillance &amp; threat containment</div>
+                </div>
+              </div>
+
               <div className="flex items-center gap-3 p-3 rounded-lg border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md">
                 <Zap className="h-4 w-4 text-primary shrink-0" />
                 <div className="flex-1">

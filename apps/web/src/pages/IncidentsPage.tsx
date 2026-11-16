@@ -302,9 +302,10 @@ export const IncidentsPage: React.FC = () => {
               toast.info('Incidents queue refreshed');
             }}
             disabled={isLoading}
-            className="group h-9 px-4 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] transition-colors disabled:opacity-50 flex items-center gap-2 shadow-xs cursor-pointer"
+            className="group relative overflow-hidden h-9 px-4 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] transition-colors disabled:opacity-50 flex items-center gap-2 shadow-xs cursor-pointer"
             title="Refresh incidents"
           >
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
             <RefreshCw className={cn('h-3.5 w-3.5 text-[#646C7B] dark:text-[#A6AFBF] transition-transform duration-500 group-hover:rotate-180', isLoading && 'animate-spin')} />
             <span className="transition-transform duration-150 group-hover:translate-x-0.5">Refresh</span>
           </motion.button>
@@ -313,8 +314,9 @@ export const IncidentsPage: React.FC = () => {
             whileHover={isReduced ? {} : { scale: 1.04, y: -1 }}
             whileTap={isReduced ? {} : { scale: 0.95, y: 1 }}
             onClick={() => setShowCreateModal(true)}
-            className="group h-9 px-4 rounded-xl bg-[#E52D20] hover:bg-[#d4271a] dark:bg-[#F04444] dark:hover:bg-[#e03838] text-white text-xs font-medium shadow-md shadow-[#E52D20]/20 dark:shadow-[#F04444]/25 transition-colors flex items-center gap-2 cursor-pointer"
+            className="group relative overflow-hidden h-9 px-4 rounded-xl bg-[#E52D20] hover:bg-[#d4271a] dark:bg-[#F04444] dark:hover:bg-[#e03838] text-white text-xs font-medium shadow-md shadow-[#E52D20]/20 dark:shadow-[#F04444]/25 transition-colors flex items-center gap-2 cursor-pointer"
           >
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
             <PlusCircle className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
             <span className="transition-transform duration-150 group-hover:translate-x-0.5">Declare incident</span>
           </motion.button>
@@ -899,11 +901,12 @@ export const IncidentsPage: React.FC = () => {
                               e.stopPropagation();
                               setForensicsIncidentId(inc.incident_id);
                             }}
-                            className="h-7 px-2.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 text-xs font-semibold text-primary transition-colors shadow-xs cursor-pointer flex items-center gap-1"
+                            className="group relative overflow-hidden h-7 px-2.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 text-xs font-semibold text-primary transition-colors shadow-xs cursor-pointer flex items-center gap-1"
                             title="Open Digital Forensics Workspace"
                           >
-                            <Cpu className="h-3 w-3" />
-                            <span>Forensics</span>
+                            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                            <Cpu className="h-3 w-3 relative z-10 transition-transform duration-200 group-hover:scale-110" />
+                            <span className="relative z-10">Forensics</span>
                           </motion.button>
 
                           <motion.button
@@ -913,9 +916,10 @@ export const IncidentsPage: React.FC = () => {
                               e.stopPropagation();
                               setSelectedIncidentId(inc.incident_id);
                             }}
-                            className="h-7 px-3 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] transition-colors shadow-xs cursor-pointer"
+                            className="group relative overflow-hidden h-7 px-3 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] transition-colors shadow-xs cursor-pointer"
                           >
-                            Details
+                            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                            <span className="relative z-10">Details</span>
                           </motion.button>
                         </div>
                       </td>
@@ -942,10 +946,11 @@ export const IncidentsPage: React.FC = () => {
                 whileTap={page <= 1 ? {} : { scale: 0.95 }}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
+                className="group relative overflow-hidden h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
               >
+                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
                 <ChevronLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
-                <span>Prev</span>
+                <span className="relative z-10">Prev</span>
               </motion.button>
 
               <span className="px-2 font-mono text-xs text-[#20232B] dark:text-[#F4F5F8] font-medium">
@@ -957,9 +962,10 @@ export const IncidentsPage: React.FC = () => {
                 whileTap={page >= totalPages ? {} : { scale: 0.95 }}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
+                className="group relative overflow-hidden h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
               >
-                <span>Next</span>
+                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                <span className="relative z-10">Next</span>
                 <ChevronRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
               </motion.button>
             </div>

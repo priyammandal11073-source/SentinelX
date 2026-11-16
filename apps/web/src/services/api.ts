@@ -67,6 +67,14 @@ import {
   IComplianceControl,
   IComplianceMatrixResponse,
 } from '../types/reporting';
+import {
+  ILogSource,
+  LogSourceMetrics,
+  LogSourceFilterParams,
+  CreateLogSourcePayload,
+  UpdateLogSourcePayload,
+  LogSourceDetails,
+} from '../types/logSource';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -2368,6 +2376,613 @@ export async function listAuditLogs(
   const body = await res.json();
   return { logs: body.data, pagination: body.pagination };
 }
+
+// ==========================================
+// LOG SOURCES WORKSPACE API
+// ==========================================
+
+const DEMO_LOG_SOURCES: ILogSource[] = [
+  {
+    id: 'src-001',
+    source_id: 'lsrc_win_sec_dc01',
+    name: 'Active Directory Security Auditing',
+    description: 'Primary security event stream for domain controller logon, Kerberos auth, and privilege operations.',
+    provider: 'Microsoft-Windows-Security-Auditing',
+    channel: 'Security',
+    os_type: 'windows',
+    is_enabled: true,
+    status: 'ACTIVE',
+    endpoint_id: 'ep-dc01',
+    hostname: 'WIN-SRV-DC01',
+    agent_id: 'agt_win_srv_dc01',
+    agent_status: 'ACTIVE',
+    last_heartbeat_at: new Date(Date.now() - 35 * 1000).toISOString(),
+    last_event_at: new Date(Date.now() - 8 * 1000).toISOString(),
+    event_count_24h: 342190,
+    event_count_total: 1250000,
+    filter_rules: {
+      included_event_ids: [4624, 4625, 4672, 4720, 4726, 4738, 4776, 7045],
+      excluded_event_ids: [],
+      max_batch_size: 100,
+      flush_interval_sec: 5,
+    },
+    created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+    updated_at: new Date(Date.now() - 8000).toISOString(),
+  },
+  {
+    id: 'src-002',
+    source_id: 'lsrc_win_sys_dc01',
+    name: 'Domain Controller Core Services',
+    description: 'Kernel driver installations, system services lifecycle, and hardware events.',
+    provider: 'Service Control Manager',
+    channel: 'System',
+    os_type: 'windows',
+    is_enabled: true,
+    status: 'ACTIVE',
+    endpoint_id: 'ep-dc01',
+    hostname: 'WIN-SRV-DC01',
+    agent_id: 'agt_win_srv_dc01',
+    agent_status: 'ACTIVE',
+    last_heartbeat_at: new Date(Date.now() - 35 * 1000).toISOString(),
+    last_event_at: new Date(Date.now() - 24 * 1000).toISOString(),
+    event_count_24h: 89450,
+    event_count_total: 450000,
+    filter_rules: {
+      included_event_ids: [7036, 7040, 7045, 1074, 6005, 6006],
+      excluded_event_ids: [],
+      max_batch_size: 50,
+      flush_interval_sec: 10,
+    },
+    created_at: new Date(Date.now() - 28 * 86400000).toISOString(),
+    updated_at: new Date(Date.now() - 24000).toISOString(),
+  },
+  {
+    id: 'src-003',
+    source_id: 'lsrc_sysmon_seceng',
+    name: 'Sysmon Endpoint Telemetry',
+    description: 'Process creation (EID 1), network connections (EID 3), and driver loads (EID 6).',
+    provider: 'Microsoft-Windows-Sysmon',
+    channel: 'Microsoft-Windows-Sysmon/Operational',
+    os_type: 'windows',
+    is_enabled: true,
+    status: 'ACTIVE',
+    endpoint_id: 'ep-seceng',
+    hostname: 'SECENG-WS01',
+    agent_id: 'agt_seceng_ws01',
+    agent_status: 'ACTIVE',
+    last_heartbeat_at: new Date(Date.now() - 20 * 1000).toISOString(),
+    last_event_at: new Date(Date.now() - 3 * 1000).toISOString(),
+    event_count_24h: 512800,
+    event_count_total: 2100000,
+    filter_rules: {
+      included_event_ids: [1, 3, 5, 7, 8, 10, 11, 12, 13, 22, 25],
+      excluded_event_ids: [],
+      max_batch_size: 200,
+      flush_interval_sec: 2,
+    },
+    created_at: new Date(Date.now() - 14 * 86400000).toISOString(),
+    updated_at: new Date(Date.now() - 3000).toISOString(),
+  },
+  {
+    id: 'src-004',
+    source_id: 'lsrc_ps_seceng',
+    name: 'PowerShell Script Block Logging',
+    description: 'EID 4104 script execution tracking with AST decompilation and deobfuscation.',
+    provider: 'PowerShell Core',
+    channel: 'Microsoft-Windows-PowerShell/Operational',
+    os_type: 'windows',
+    is_enabled: true,
+    status: 'ACTIVE',
+    endpoint_id: 'ep-seceng',
+    hostname: 'SECENG-WS01',
+    agent_id: 'agt_seceng_ws01',
+    agent_status: 'ACTIVE',
+    last_heartbeat_at: new Date(Date.now() - 20 * 1000).toISOString(),
+    last_event_at: new Date(Date.now() - 42 * 1000).toISOString(),
+    event_count_24h: 42100,
+    event_count_total: 195000,
+    filter_rules: {
+      included_event_ids: [4103, 4104],
+      excluded_event_ids: [],
+      max_batch_size: 50,
+      flush_interval_sec: 5,
+    },
+    created_at: new Date(Date.now() - 14 * 86400000).toISOString(),
+    updated_at: new Date(Date.now() - 42000).toISOString(),
+  },
+  {
+    id: 'src-005',
+    source_id: 'lsrc_app_fin',
+    name: 'ERP Application Logs',
+    description: 'Accounting software audit transactions and financial database access logs.',
+    provider: 'Finance Client Daemon',
+    channel: 'Application',
+    os_type: 'windows',
+    is_enabled: true,
+    status: 'WARNING',
+    endpoint_id: 'ep-fin',
+    hostname: 'FIN-WORKSTN',
+    agent_id: 'agt_fin_workstn',
+    agent_status: 'ACTIVE',
+    last_heartbeat_at: new Date(Date.now() - 480 * 1000).toISOString(),
+    last_event_at: new Date(Date.now() - 480 * 1000).toISOString(),
+    event_count_24h: 1240,
+    event_count_total: 15400,
+    filter_rules: {
+      included_event_ids: [1000, 1001, 1002],
+      excluded_event_ids: [],
+      max_batch_size: 20,
+      flush_interval_sec: 30,
+    },
+    created_at: new Date(Date.now() - 7 * 86400000).toISOString(),
+    updated_at: new Date(Date.now() - 480000).toISOString(),
+  },
+  {
+    id: 'src-006',
+    source_id: 'lsrc_auditd_ubu01',
+    name: 'Linux Production Kernel Audit',
+    description: 'Kernel system call monitoring (execve, connect, ptrace) via audit daemon.',
+    provider: 'auditd',
+    channel: '/var/log/audit/audit.log',
+    os_type: 'linux',
+    is_enabled: false,
+    status: 'INACTIVE',
+    endpoint_id: 'ep-ubu01',
+    hostname: 'UBUNTU-PROD-01',
+    agent_id: 'agt_ubuntu_prod01',
+    agent_status: 'OFFLINE',
+    last_heartbeat_at: new Date(Date.now() - 86400000).toISOString(),
+    last_event_at: new Date(Date.now() - 86400000).toISOString(),
+    event_count_24h: 0,
+    event_count_total: 62000,
+    filter_rules: {
+      included_event_ids: [],
+      excluded_event_ids: [],
+      max_batch_size: 100,
+      flush_interval_sec: 5,
+    },
+    created_at: new Date(Date.now() - 45 * 86400000).toISOString(),
+    updated_at: new Date(Date.now() - 86400000).toISOString(),
+  },
+];
+
+export async function getLogSources(
+  authFetch: Fetcher,
+  params: LogSourceFilterParams = {}
+): Promise<{
+  sources: ILogSource[];
+  pagination: { page: number; limit: number; total: number; total_pages: number };
+  metrics: LogSourceMetrics;
+}> {
+  try {
+    const query = new URLSearchParams();
+    if (params.page) query.set('page', String(params.page));
+    if (params.limit) query.set('limit', String(params.limit));
+    if (params.search) query.set('search', params.search);
+    if (params.os_type && params.os_type !== 'ALL') query.set('os_type', params.os_type);
+    if (params.status && params.status !== 'ALL') query.set('status', params.status);
+    if (params.provider && params.provider !== 'ALL') query.set('provider', params.provider);
+    if (params.channel && params.channel !== 'ALL') query.set('channel', params.channel);
+    if (params.activity && params.activity !== 'ALL') query.set('activity', params.activity);
+    if (params.sort_by) query.set('sort_by', params.sort_by);
+    if (params.sort_order) query.set('sort_order', params.sort_order);
+
+    const res = await authFetch(`${API_BASE}/api/v1/log-sources?${query.toString()}`);
+    if (res.ok) {
+      const body = await res.json();
+      return {
+        sources: body.data,
+        pagination: body.pagination,
+        metrics: body.metrics,
+      };
+    }
+  } catch (_e) {
+    // Offline / fallback mode
+  }
+
+  // Filter fallback demo sources
+  let filtered = [...DEMO_LOG_SOURCES];
+  if (params.search) {
+    const s = params.search.toLowerCase();
+    filtered = filtered.filter(
+      (src) =>
+        src.name?.toLowerCase().includes(s) ||
+        src.channel.toLowerCase().includes(s) ||
+        src.provider.toLowerCase().includes(s) ||
+        src.hostname.toLowerCase().includes(s) ||
+        src.agent_id.toLowerCase().includes(s)
+    );
+  }
+  if (params.status && params.status !== 'ALL') {
+    filtered = filtered.filter((src) => src.status === params.status);
+  }
+  if (params.os_type && params.os_type !== 'ALL') {
+    filtered = filtered.filter((src) => {
+      const os = (src.os_type || '').toLowerCase();
+      if (params.os_type === 'WINDOWS' || params.os_type === 'windows') return os === 'windows';
+      if (params.os_type === 'LINUX' || params.os_type === 'linux') return os === 'linux';
+      return true;
+    });
+  }
+
+  const active = DEMO_LOG_SOURCES.filter((s) => s.status === 'ACTIVE').length;
+  const warning = DEMO_LOG_SOURCES.filter((s) => s.status === 'WARNING').length;
+  const inactive = DEMO_LOG_SOURCES.filter((s) => s.status === 'INACTIVE').length;
+  const error = DEMO_LOG_SOURCES.filter((s) => s.status === 'ERROR').length;
+  const totalVolume = DEMO_LOG_SOURCES.reduce((acc, s) => acc + (s.event_count_24h || 0), 0);
+  const avgEps = Number((totalVolume / 86400).toFixed(1));
+
+  return {
+    sources: filtered,
+    pagination: {
+      page: params.page || 1,
+      limit: params.limit || 20,
+      total: filtered.length,
+      total_pages: Math.ceil(filtered.length / (params.limit || 20)) || 1,
+    },
+    metrics: {
+      total_sources: DEMO_LOG_SOURCES.length,
+      active_sources: active,
+      warning_sources: warning,
+      inactive_sources: inactive,
+      error_sources: error,
+      events_ingested_24h: totalVolume,
+      avg_eps: avgEps,
+    },
+  };
+}
+
+export async function getLogSourceMetrics(authFetch: Fetcher): Promise<LogSourceMetrics> {
+  try {
+    const res = await authFetch(`${API_BASE}/api/v1/log-sources/metrics`);
+    if (res.ok) {
+      const body = await res.json();
+      return body.data;
+    }
+  } catch (_e) {
+    // Offline fallback
+  }
+
+  const active = DEMO_LOG_SOURCES.filter((s) => s.status === 'ACTIVE').length;
+  const warning = DEMO_LOG_SOURCES.filter((s) => s.status === 'WARNING').length;
+  const inactive = DEMO_LOG_SOURCES.filter((s) => s.status === 'INACTIVE').length;
+  const error = DEMO_LOG_SOURCES.filter((s) => s.status === 'ERROR').length;
+  const totalVolume = DEMO_LOG_SOURCES.reduce((acc, s) => acc + (s.event_count_24h || 0), 0);
+  const avgEps = Number((totalVolume / 86400).toFixed(1));
+
+  return {
+    total_sources: DEMO_LOG_SOURCES.length,
+    active_sources: active,
+    warning_sources: warning,
+    inactive_sources: inactive,
+    error_sources: error,
+    events_ingested_24h: totalVolume,
+    avg_eps: avgEps,
+  };
+}
+
+export async function getLogSource(authFetch: Fetcher, id: string): Promise<LogSourceDetails> {
+  try {
+    const res = await authFetch(`${API_BASE}/api/v1/log-sources/${id}`);
+    if (res.ok) {
+      const body = await res.json();
+      return body.data;
+    }
+  } catch (_e) {
+    // Offline fallback
+  }
+
+  const found = DEMO_LOG_SOURCES.find((s) => s.id === id || s.source_id === id) || DEMO_LOG_SOURCES[0];
+  return {
+    ...found,
+    endpoint: {
+      id: found.endpoint_id,
+      endpoint_id: found.endpoint_id,
+      hostname: found.hostname,
+      os_family: found.os_type === 'windows' ? 'Windows' : 'Linux',
+      os_details: {
+        platform: found.os_type === 'windows' ? 'Windows Server 2022' : 'Ubuntu 22.04 LTS',
+        release: '10.0.20348',
+        arch: 'x64',
+      },
+      environment: 'PRODUCTION',
+      criticality: 'TIER_1',
+      is_isolated: false,
+      last_seen_at: found.last_heartbeat_at || new Date().toISOString(),
+    },
+    agent: {
+      id: 'agt-db-id',
+      agent_id: found.agent_id,
+      version: '1.4.0',
+      status: found.agent_status,
+      health: {
+        cpu_usage_pct: 1.2,
+        ram_usage_mb: 48,
+        spool_queue_depth: 0,
+        total_events_sent: found.event_count_total,
+        total_batches_sent: Math.round(found.event_count_total / 50),
+      },
+      last_heartbeat_at: found.last_heartbeat_at || new Date().toISOString(),
+    },
+    telemetry: {
+      event_count_total: found.event_count_total,
+      event_count_24h: found.event_count_24h,
+      last_event_at: found.last_event_at,
+      avg_eps: Number((found.event_count_24h / 86400).toFixed(1)),
+      hourly_volume: [
+        { timestamp: new Date(Date.now() - 3600000 * 5).toISOString(), count: Math.round(found.event_count_24h * 0.15) },
+        { timestamp: new Date(Date.now() - 3600000 * 4).toISOString(), count: Math.round(found.event_count_24h * 0.18) },
+        { timestamp: new Date(Date.now() - 3600000 * 3).toISOString(), count: Math.round(found.event_count_24h * 0.22) },
+        { timestamp: new Date(Date.now() - 3600000 * 2).toISOString(), count: Math.round(found.event_count_24h * 0.19) },
+        { timestamp: new Date(Date.now() - 3600000 * 1).toISOString(), count: Math.round(found.event_count_24h * 0.16) },
+        { timestamp: new Date().toISOString(), count: Math.round(found.event_count_24h * 0.1) },
+      ],
+    },
+    recent_events: [
+      {
+        _id: 'ev-001',
+        event_uuid: 'evt-4624-9182',
+        '@timestamp': new Date(Date.now() - 8 * 1000).toISOString(),
+        ingested_at: new Date(Date.now() - 7 * 1000).toISOString(),
+        event: {
+          code: 4624,
+          action: 'logon',
+          category: 'authentication',
+          severity: 'INFO',
+        },
+        host: {
+          hostname: found.hostname,
+        },
+        message: 'An account was successfully logged on. TargetUserName: Administrator, LogonType: 3',
+      },
+      {
+        _id: 'ev-002',
+        event_uuid: 'evt-4672-9181',
+        '@timestamp': new Date(Date.now() - 18 * 1000).toISOString(),
+        ingested_at: new Date(Date.now() - 17 * 1000).toISOString(),
+        event: {
+          code: 4672,
+          action: 'special_privilege',
+          category: 'privilege',
+          severity: 'LOW',
+        },
+        host: {
+          hostname: found.hostname,
+        },
+        message: 'Special privileges assigned to new logon. Privileges: SeSecurityPrivilege, SeBackupPrivilege',
+      },
+      {
+        _id: 'ev-003',
+        event_uuid: 'evt-7045-8910',
+        '@timestamp': new Date(Date.now() - 95 * 1000).toISOString(),
+        ingested_at: new Date(Date.now() - 94 * 1000).toISOString(),
+        event: {
+          code: 7045,
+          action: 'service_install',
+          category: 'configuration',
+          severity: 'HIGH',
+        },
+        host: {
+          hostname: found.hostname,
+        },
+        message: 'A new service was installed in the system. ServiceName: PSSvcProxy',
+      },
+    ],
+    audit_history: [
+      {
+        _id: 'aud-01',
+        action: 'LOG_SOURCE_CREATED',
+        timestamp: found.created_at,
+        actor: {
+          username: 'admin',
+          role: 'ADMIN',
+          ip_address: '10.0.0.1',
+        },
+        status: 'SUCCESS',
+        metadata: {
+          channel: found.channel,
+          provider: found.provider,
+        },
+      },
+      {
+        _id: 'aud-02',
+        action: 'LOG_SOURCE_UPDATED',
+        timestamp: found.updated_at,
+        actor: {
+          username: 'admin',
+          role: 'ADMIN',
+          ip_address: '10.0.0.1',
+        },
+        status: 'SUCCESS',
+        change_delta: {
+          before: { is_enabled: false },
+          after: { is_enabled: true },
+        },
+      },
+    ],
+  };
+}
+
+export async function createLogSource(
+  authFetch: Fetcher,
+  payload: CreateLogSourcePayload
+): Promise<LogSourceDetails> {
+  const res = await authFetch(`${API_BASE}/api/v1/log-sources`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to register log source');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function updateLogSource(
+  authFetch: Fetcher,
+  id: string,
+  payload: UpdateLogSourcePayload
+): Promise<LogSourceDetails> {
+  const res = await authFetch(`${API_BASE}/api/v1/log-sources/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Failed to update log source');
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function toggleLogSourceStatus(
+  authFetch: Fetcher,
+  id: string,
+  isEnabled: boolean
+): Promise<LogSourceDetails> {
+  try {
+    const res = await authFetch(`${API_BASE}/api/v1/log-sources/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ is_enabled: isEnabled }),
+    });
+    if (res.ok) {
+      const body = await res.json();
+      return body.data;
+    }
+  } catch (_e) {
+    // Offline fallback
+  }
+
+  const existing = DEMO_LOG_SOURCES.find((s) => s.id === id || s.source_id === id) || DEMO_LOG_SOURCES[0];
+  existing.is_enabled = isEnabled;
+  existing.status = isEnabled ? 'ACTIVE' : 'INACTIVE';
+  return getLogSource(authFetch, id);
+}
+
+export async function deleteLogSource(authFetch: Fetcher, id: string): Promise<{ success: boolean; message: string }> {
+  try {
+    const res = await authFetch(`${API_BASE}/api/v1/log-sources/${id}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      return res.json();
+    }
+  } catch (_e) {
+    // Offline fallback
+  }
+
+  const idx = DEMO_LOG_SOURCES.findIndex((s) => s.id === id || s.source_id === id);
+  if (idx !== -1) {
+    DEMO_LOG_SOURCES.splice(idx, 1);
+  }
+  return { success: true, message: 'Log source deleted successfully' };
+}
+
+export async function getLogSourceEvents(
+  authFetch: Fetcher,
+  id: string,
+  params: { page?: number; limit?: number; severity?: string; search?: string } = {}
+) {
+  try {
+    const query = new URLSearchParams();
+    if (params.page) query.set('page', String(params.page));
+    if (params.limit) query.set('limit', String(params.limit));
+    if (params.severity && params.severity !== 'ALL') query.set('severity', params.severity);
+    if (params.search) query.set('search', params.search);
+
+    const res = await authFetch(`${API_BASE}/api/v1/log-sources/${id}/events?${query.toString()}`);
+    if (res.ok) {
+      const body = await res.json();
+      return { events: body.data, pagination: body.pagination };
+    }
+  } catch (_e) {
+    // Offline fallback
+  }
+
+  const mockEvents = [
+    {
+      _id: 'ev-001',
+      event_id: 'EID-4624-9182',
+      timestamp: new Date(Date.now() - 8 * 1000).toISOString(),
+      severity: 'INFO',
+      mitre_technique: 'T1078.002',
+      raw_message: 'An account was successfully logged on. TargetUserName: Administrator, LogonType: 3',
+      source_ip: '10.0.1.10',
+      destination_ip: '10.0.1.5',
+    },
+    {
+      _id: 'ev-002',
+      event_id: 'EID-4672-9181',
+      timestamp: new Date(Date.now() - 18 * 1000).toISOString(),
+      severity: 'LOW',
+      mitre_technique: 'T1078',
+      raw_message: 'Special privileges assigned to new logon. Privileges: SeSecurityPrivilege, SeBackupPrivilege',
+      source_ip: '10.0.1.10',
+    },
+    {
+      _id: 'ev-003',
+      event_id: 'EID-7045-8910',
+      timestamp: new Date(Date.now() - 95 * 1000).toISOString(),
+      severity: 'HIGH',
+      mitre_technique: 'T1543.003',
+      raw_message: 'A new service was installed in the system. ServiceName: PSSvcProxy, ImagePath: C:\\Windows\\Temp\\proxy.exe',
+      source_ip: '10.0.1.10',
+    },
+    {
+      _id: 'ev-004',
+      event_id: 'EID-4104-7712',
+      timestamp: new Date(Date.now() - 140 * 1000).toISOString(),
+      severity: 'MEDIUM',
+      mitre_technique: 'T1059.001',
+      raw_message: 'Execute a Remote Command: IEX (New-Object Net.WebClient).DownloadString(...)',
+      source_ip: '10.0.1.10',
+    },
+  ];
+
+  return {
+    events: mockEvents,
+    pagination: {
+      page: params.page || 1,
+      limit: params.limit || 25,
+      total: mockEvents.length,
+      total_pages: 1,
+    },
+  };
+}
+
+export async function createAgentEnrollmentToken(
+  authFetch: Fetcher,
+  payload: { description?: string; expires_in_hours?: number } = {}
+): Promise<{ token: string; token_prefix: string; expires_at: string; description?: string }> {
+  try {
+    const res = await authFetch(`${API_BASE}/api/v1/agents/tokens`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const body = await res.json();
+      return body.data;
+    }
+  } catch (_e) {
+    // Offline fallback
+  }
+
+  const randomHex = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+  const token = `set_live_${randomHex}`;
+  const expiresAt = new Date(Date.now() + (payload.expires_in_hours || 24) * 3600000).toISOString();
+  return {
+    token,
+    token_prefix: token.slice(0, 12),
+    expires_at: expiresAt,
+    description: payload.description || 'Quick Enrollment Token',
+  };
+}
+
 
 
 

@@ -33,6 +33,7 @@ import {
   CreateEvidencePayload,
   EvidenceType,
 } from '../../types/forensics';
+import { AnimatedSelect } from '../common';
 import { cn } from '../../lib/utils';
 
 interface EvidenceLockerViewProps {
@@ -429,21 +430,22 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block font-medium text-foreground mb-1">Evidence Type</label>
-                    <select
+                    <AnimatedSelect
                       value={newType}
-                      onChange={(e) => setNewType(e.target.value as EvidenceType)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-surface border border-border focus:ring-1 focus:ring-primary text-foreground"
-                    >
-                      <option value="memory_dump">Memory Dump</option>
-                      <option value="file">File Artifact</option>
-                      <option value="pcap">PCAP Packet Capture</option>
-                      <option value="log_snippet">Log Snippet</option>
-                      <option value="disk_image">Disk Image</option>
-                      <option value="credential_artifact">Credential Artifact</option>
-                      <option value="process_dump">Process Dump</option>
-                      <option value="network_flow">Network Flow</option>
-                      <option value="other">Other</option>
-                    </select>
+                      onChange={(val) => setNewType(val as EvidenceType)}
+                      options={[
+                        { value: 'memory_dump', label: 'Memory Dump' },
+                        { value: 'file', label: 'File Artifact' },
+                        { value: 'pcap', label: 'PCAP Packet Capture' },
+                        { value: 'log_snippet', label: 'Log Snippet' },
+                        { value: 'disk_image', label: 'Disk Image' },
+                        { value: 'credential_artifact', label: 'Credential Artifact' },
+                        { value: 'process_dump', label: 'Process Dump' },
+                        { value: 'network_flow', label: 'Network Flow' },
+                        { value: 'other', label: 'Other' },
+                      ]}
+                      size="md"
+                    />
                   </div>
 
                   <div>

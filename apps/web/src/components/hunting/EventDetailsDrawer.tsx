@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   X,
   Copy,
@@ -11,6 +12,7 @@ import {
   Cpu,
 } from 'lucide-react';
 import { ISecurityEvent } from '../../types/detection';
+import { drawerBackdropVariants, drawerPanelVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 
 interface EventDetailsDrawerProps {
   event: ISecurityEvent | null;
@@ -23,6 +25,7 @@ export const EventDetailsDrawer: React.FC<EventDetailsDrawerProps> = ({
   onClose,
   onPivotField,
 }) => {
+  const isReduced = useReducedMotionPreference();
   const [copied, setCopied] = useState(false);
 
   if (!event) return null;
@@ -34,8 +37,22 @@ export const EventDetailsDrawer: React.FC<EventDetailsDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm flex justify-end animate-fadeIn">
-      <div className="w-full max-w-2xl bg-card border-l border-border h-full flex flex-col shadow-2xl text-foreground">
+    <motion.div
+      variants={getAccessibleVariants(drawerBackdropVariants, isReduced)}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      onClick={onClose}
+      className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm flex justify-end"
+    >
+      <motion.div
+        variants={getAccessibleVariants(drawerPanelVariants, isReduced)}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-2xl bg-card border-l border-border h-full flex flex-col shadow-2xl text-foreground"
+      >
         {/* Drawer Header */}
         <div className="p-6 border-b border-border bg-muted/40 flex items-start justify-between">
           <div>
@@ -207,7 +224,7 @@ export const EventDetailsDrawer: React.FC<EventDetailsDrawerProps> = ({
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

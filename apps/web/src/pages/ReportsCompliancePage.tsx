@@ -15,6 +15,7 @@ import { useToast } from '../components/toast/ToastContext';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
 import { useReducedMotionPreference } from '../lib/motion';
+import { cn } from '../lib/utils';
 import {
   previewReport,
   generateReport,
@@ -304,30 +305,37 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center">
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
               onClick={() => {
                 fetchReportsHistory();
                 fetchComplianceData();
               }}
               disabled={isReportsLoading || isComplianceLoading}
-              className="h-9 px-3 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
+              className="group relative overflow-hidden h-9 px-3 rounded-lg border border-border bg-card/80 hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
               title="Refresh Reports & Compliance"
             >
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
               <RefreshCw
-                className={`h-3.5 w-3.5 ${
-                  isReportsLoading || isComplianceLoading ? 'animate-spin' : ''
-                }`}
+                className={cn(
+                  "h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180",
+                  (isReportsLoading || isComplianceLoading) && "animate-spin"
+                )}
               />
               <span className="hidden sm:inline">Refresh</span>
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
               onClick={() => setActiveTab('CATALOG')}
-              className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm active:scale-[0.98]"
+              className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <Plus className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
               <span>Compile Dossier</span>
-            </button>
+            </motion.button>
           </div>
         </motion.div>
 
@@ -412,8 +420,8 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
           custom={0.12}
           className="space-y-4"
         >
-          {/* Navigation Tabs Bar with Bottom Spring Line Indicator */}
-          <div className="flex items-center gap-1 border-b border-border text-xs font-semibold relative overflow-x-auto">
+          {/* Navigation Tabs Bar with Segmented Spring Pill Indicator */}
+          <div className="relative inline-flex items-center p-1 rounded-xl border border-border/80 dark:border-white/10 bg-card/70 dark:bg-zinc-900/70 backdrop-blur-sm select-none shadow-xs flex-wrap gap-1">
             {[
               { id: 'CATALOG', label: 'Report Catalog', icon: FileText, count: 8 },
               {
@@ -439,28 +447,34 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
               const isActive = activeTab === tab.id;
 
               return (
-                <button
+                <motion.button
                   key={tab.id}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => setActiveTab(tab.id as TabType)}
-                  className={`pb-3 px-4 relative flex items-center gap-2 transition-colors whitespace-nowrap ${
+                  className={cn(
+                    "relative z-10 rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer select-none whitespace-nowrap",
                     isActive
-                      ? 'text-primary font-bold'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                      ? "text-white font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
                 >
-                  <Icon className="h-4 w-4" />
-                  <span>{tab.label}</span>
-                  <span className="ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
-                    {tab.count}
-                  </span>
                   {isActive && (
                     <motion.div
-                      layoutId="activeReportTabIndicator"
-                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                      layoutId="reports-nav-pill"
+                      className="absolute inset-0 z-[-1] rounded-lg bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                     />
                   )}
-                </button>
+                  <Icon className="h-4 w-4" />
+                  <span>{tab.label}</span>
+                  <span className={cn(
+                    "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full",
+                    isActive ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
+                  )}>
+                    {tab.count}
+                  </span>
+                </motion.button>
               );
             })}
           </div>

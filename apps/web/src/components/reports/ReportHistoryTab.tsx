@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { IGeneratedReport } from '../../types/reporting';
+import { AnimatedSelect } from '../common';
 
 interface ReportHistoryTabProps {
   reports: IGeneratedReport[];
@@ -68,22 +69,24 @@ export const ReportHistoryTab: React.FC<ReportHistoryTabProps> = ({
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <span className="text-xs text-muted-foreground font-medium">Filter Type:</span>
-          <select
+          <span className="text-xs text-muted-foreground font-medium shrink-0">Filter Type:</span>
+          <AnimatedSelect
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="h-9 bg-background border border-border rounded-lg px-3 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="ALL">All Categories ({reports.length})</option>
-            <option value="SOC_OVERVIEW">SOC Overview</option>
-            <option value="ALERT_SUMMARY">Alert Summary</option>
-            <option value="INCIDENT_REPORT">Incident Report</option>
-            <option value="ENDPOINT_HEALTH">Endpoint Health</option>
-            <option value="THREAT_INTELLIGENCE">Threat Intelligence</option>
-            <option value="DETECTION_COVERAGE">Detection Coverage</option>
-            <option value="ANALYST_ACTIVITY">Analyst Activity</option>
-            <option value="AUDIT_REPORT">Audit Report</option>
-          </select>
+            onChange={setTypeFilter}
+            options={[
+              { value: 'ALL', label: `All Categories (${reports.length})` },
+              { value: 'SOC_OVERVIEW', label: 'SOC Overview' },
+              { value: 'ALERT_SUMMARY', label: 'Alert Summary' },
+              { value: 'INCIDENT_REPORT', label: 'Incident Report' },
+              { value: 'ENDPOINT_HEALTH', label: 'Endpoint Health' },
+              { value: 'THREAT_INTELLIGENCE', label: 'Threat Intelligence' },
+              { value: 'DETECTION_COVERAGE', label: 'Detection Coverage' },
+              { value: 'ANALYST_ACTIVITY', label: 'Analyst Activity' },
+              { value: 'AUDIT_REPORT', label: 'Audit Report' },
+            ]}
+            className="w-48"
+            size="md"
+          />
         </div>
       </div>
 

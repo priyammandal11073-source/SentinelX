@@ -26,6 +26,7 @@ import { EventDetailsDrawer } from '../components/hunting/EventDetailsDrawer';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
 import { useReducedMotionPreference } from '../lib/motion';
+import { cn } from '../lib/utils';
 
 interface EventsPageProps {
   onNavigate?: (module: string) => void;
@@ -219,14 +220,21 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center">
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
               onClick={() => runHunt(page)}
-              className="h-9 px-3 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
+              className="group h-9 px-3 rounded-lg border border-border bg-card/80 hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
               title="Refresh results"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isExecuting ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={cn(
+                  "h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180",
+                  isExecuting && "animate-spin"
+                )}
+              />
               <span className="hidden sm:inline">Refresh</span>
-            </button>
+            </motion.button>
           </div>
         </motion.div>
 
@@ -357,10 +365,14 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
                   </thead>
                   <tbody className="divide-y divide-border/60">
                     {events.map((ev, idx) => (
-                      <tr
+                      <motion.tr
                         key={ev._id || idx}
+                        layout="position"
+                        initial={{ opacity: 0, y: 3 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                         onClick={() => setSelectedEvent(ev)}
-                        className="hover:bg-muted/50 cursor-pointer transition"
+                        className="hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors group"
                       >
                         <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground">
                           {new Date(ev['@timestamp']).toLocaleString()}
@@ -371,7 +383,7 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
                           </span>
                         </td>
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-foreground font-mono">
+                          <div className="font-semibold text-foreground font-mono group-hover:text-primary transition-colors">
                             {ev.host?.hostname || 'Unknown'}
                           </div>
                           <div className="text-[11px] text-muted-foreground font-mono">
@@ -397,19 +409,21 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
                           )}
                         </td>
                         <td className="py-3 px-4 text-right">
-                          <button
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedEvent(ev);
                             }}
-                            className="p-1.5 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition"
+                            className="p-1.5 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition cursor-pointer"
                             title="Inspect CES JSON"
                           >
                             <Eye className="w-3.5 h-3.5" />
-                          </button>
+                          </motion.button>
                         </td>
-                      </tr>
+                      </motion.tr>
                     ))}
                   </tbody>
                 </table>
@@ -421,20 +435,24 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
                   Showing page <strong className="text-foreground">{page}</strong> of <strong className="text-foreground">{totalPages}</strong> ({totalEvents} total)
                 </span>
                 <div className="flex items-center space-x-2">
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
                     onClick={() => runHunt(Math.max(1, page - 1))}
                     disabled={page <= 1 || isExecuting}
-                    className="p-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground disabled:opacity-30 transition"
+                    className="p-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground disabled:opacity-30 transition cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
                     onClick={() => runHunt(Math.min(totalPages, page + 1))}
                     disabled={page >= totalPages || isExecuting}
-                    className="p-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground disabled:opacity-30 transition"
+                    className="p-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground disabled:opacity-30 transition cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             </>

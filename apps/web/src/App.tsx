@@ -21,6 +21,7 @@ import { PlaybooksPage } from './pages/PlaybooksPage';
 import { ReportsCompliancePage } from './pages/ReportsCompliancePage';
 import { SystemAdminPage } from './pages/SystemAdminPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { LogSourcesPage } from './pages/LogSourcesPage';
 import { ModulePlaceholder } from './pages/ModulePlaceholder';
 
 export const AppContent: React.FC = () => {
@@ -56,6 +57,9 @@ export const AppContent: React.FC = () => {
               }
               if (activeModule === 'endpoints') {
                 return <EndpointsPage />;
+              }
+              if (activeModule === 'log-sources') {
+                return <LogSourcesPage onNavigate={onNavigate} />;
               }
               if (activeModule === 'threat-intel') {
                 return <ThreatIntelPage onNavigate={onNavigate} />;

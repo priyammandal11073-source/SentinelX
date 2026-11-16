@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import { X, Plus, AlertTriangle, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { createIndicator } from '../../services/api';
@@ -9,6 +10,7 @@ import {
   IndicatorStatus,
   CreateIndicatorPayload,
 } from '../../types/threatIntel';
+import { AnimatedSelect } from '../common';
 
 interface AddIocModalProps {
   isOpen: boolean;
@@ -170,68 +172,72 @@ export const AddIocModal: React.FC<AddIocModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="font-semibold text-foreground">Observable Type</label>
-              <select
+              <AnimatedSelect
                 value={type}
-                onChange={(e) => setType(e.target.value as IndicatorType)}
-                className="w-full h-9 rounded-lg border border-border bg-background px-2.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="ipv4">IPv4 Address</option>
-                <option value="ipv6">IPv6 Address</option>
-                <option value="domain">Domain Name</option>
-                <option value="url">URL</option>
-                <option value="sha256">SHA-256 Hash</option>
-                <option value="sha1">SHA-1 Hash</option>
-                <option value="md5">MD5 Hash</option>
-                <option value="filename">Filename</option>
-              </select>
+                onChange={(val) => setType(val as IndicatorType)}
+                options={[
+                  { value: 'ipv4', label: 'IPv4 Address' },
+                  { value: 'ipv6', label: 'IPv6 Address' },
+                  { value: 'domain', label: 'Domain Name' },
+                  { value: 'url', label: 'URL' },
+                  { value: 'sha256', label: 'SHA-256 Hash' },
+                  { value: 'sha1', label: 'SHA-1 Hash' },
+                  { value: 'md5', label: 'MD5 Hash' },
+                  { value: 'filename', label: 'Filename' },
+                ]}
+                size="md"
+              />
             </div>
 
             <div className="space-y-1.5">
               <label className="font-semibold text-foreground">Classification</label>
-              <select
+              <AnimatedSelect
                 value={classification}
-                onChange={(e) => setClassification(e.target.value as IndicatorClassification)}
-                className="w-full h-9 rounded-lg border border-border bg-background px-2.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="malware">Malware</option>
-                <option value="c2">Command & Control (C2)</option>
-                <option value="phishing">Phishing</option>
-                <option value="ransomware">Ransomware</option>
-                <option value="scanner">Scanner / Exploit</option>
-                <option value="suspicious">Suspicious</option>
-                <option value="other">Other</option>
-              </select>
+                onChange={(val) => setClassification(val as IndicatorClassification)}
+                options={[
+                  { value: 'malware', label: 'Malware' },
+                  { value: 'c2', label: 'Command & Control (C2)' },
+                  { value: 'phishing', label: 'Phishing' },
+                  { value: 'ransomware', label: 'Ransomware' },
+                  { value: 'scanner', label: 'Scanner / Exploit' },
+                  { value: 'suspicious', label: 'Suspicious' },
+                  { value: 'other', label: 'Other' },
+                ]}
+                size="md"
+              />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="font-semibold text-foreground">Severity</label>
-              <select
+              <AnimatedSelect
                 value={severity}
-                onChange={(e) => setSeverity(e.target.value as IndicatorSeverity)}
-                className="w-full h-9 rounded-lg border border-border bg-background px-2.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="critical">Critical</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-                <option value="info">Info</option>
-              </select>
+                onChange={(val) => setSeverity(val as IndicatorSeverity)}
+                options={[
+                  { value: 'critical', label: 'Critical' },
+                  { value: 'high', label: 'High' },
+                  { value: 'medium', label: 'Medium' },
+                  { value: 'low', label: 'Low' },
+                  { value: 'info', label: 'Info' },
+                ]}
+                size="md"
+              />
             </div>
 
             <div className="space-y-1.5">
               <label className="font-semibold text-foreground">Status</label>
-              <select
+              <AnimatedSelect
                 value={status}
-                onChange={(e) => setStatus(e.target.value as IndicatorStatus)}
-                className="w-full h-9 rounded-lg border border-border bg-background px-2.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="active">Active</option>
-                <option value="expired">Expired</option>
-                <option value="revoked">Revoked</option>
-                <option value="false_positive">False Positive</option>
-              </select>
+                onChange={(val) => setStatus(val as IndicatorStatus)}
+                options={[
+                  { value: 'active', label: 'Active' },
+                  { value: 'expired', label: 'Expired' },
+                  { value: 'revoked', label: 'Revoked' },
+                  { value: 'false_positive', label: 'False Positive' },
+                ]}
+                size="md"
+              />
             </div>
           </div>
 
@@ -314,30 +320,36 @@ export const AddIocModal: React.FC<AddIocModalProps> = ({
 
           {/* Footer Actions */}
           <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={onClose}
-              className="h-9 px-4 rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-colors"
+              className="group relative overflow-hidden h-9 px-4 rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
             >
-              Cancel
-            </button>
-            <button
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <span className="relative z-10">Cancel</span>
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.95 }}
               type="submit"
               disabled={isSubmitting}
-              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm active:scale-[0.98]"
+              className="group relative overflow-hidden h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm cursor-pointer"
             >
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
               {isSubmitting ? (
                 <>
-                  <div className="h-3.5 w-3.5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
-                  <span>Saving...</span>
+                  <div className="h-3.5 w-3.5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin relative z-10" />
+                  <span className="relative z-10">Saving...</span>
                 </>
               ) : (
                 <>
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Add Indicator</span>
+                  <Plus className="h-3.5 w-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+                  <span className="relative z-10">Add Indicator</span>
                 </>
               )}
-            </button>
+            </motion.button>
           </div>
         </form>
       </div>

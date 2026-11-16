@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import { X, Shield, Check } from 'lucide-react';
 import { AdminRole, PermissionCatalogItem } from '../../types/admin';
 
@@ -260,7 +261,9 @@ export const CreateEditRoleModal: React.FC<CreateEditRoleModalProps> = ({
                           const isGranted = activeActions.has(action);
                           return (
                             <td key={action} className="py-2 px-2 text-center">
-                              <button
+                              <motion.button
+                                whileHover={role?.is_system_role ? undefined : { scale: 1.15 }}
+                                whileTap={role?.is_system_role ? undefined : { scale: 0.9 }}
                                 type="button"
                                 disabled={role?.is_system_role}
                                 onClick={() => toggleAction(item.module, action)}
@@ -271,23 +274,25 @@ export const CreateEditRoleModal: React.FC<CreateEditRoleModalProps> = ({
                                 } ${role?.is_system_role ? 'cursor-default opacity-80' : 'cursor-pointer'}`}
                               >
                                 {isGranted && <Check className="h-3.5 w-3.5" />}
-                              </button>
+                              </motion.button>
                             </td>
                           );
                         })}
                         {!role?.is_system_role && (
                           <td className="py-2 px-2 text-center">
-                            <button
+                            <motion.button
+                              whileHover={{ scale: 1.05 }}
+                              whileTap={{ scale: 0.95 }}
                               type="button"
                               onClick={() => toggleRowAll(item.module)}
-                              className={`text-[10px] px-1.5 py-0.5 rounded border transition-colors ${
+                              className={`text-[10px] px-1.5 py-0.5 rounded border transition-colors cursor-pointer ${
                                 isRowAll
                                   ? 'bg-muted text-foreground border-border font-bold'
                                   : 'text-muted-foreground border-transparent hover:text-foreground'
                               }`}
                             >
                               {isRowAll ? 'None' : 'All'}
-                            </button>
+                            </motion.button>
                           </td>
                         )}
                       </tr>
@@ -300,21 +305,27 @@ export const CreateEditRoleModal: React.FC<CreateEditRoleModalProps> = ({
 
           {/* Footer Actions */}
           <div className="flex items-center justify-end gap-2 pt-4 border-t border-border mt-4">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground transition-colors"
+              className="group relative overflow-hidden px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
-              Cancel
-            </button>
-            <button
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <span className="relative z-10">Cancel</span>
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.95 }}
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-50"
+              className="group relative overflow-hidden px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
             >
-              {isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Role'}
-            </button>
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <span className="relative z-10">{isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Role'}</span>
+            </motion.button>
           </div>
         </form>
       </div>

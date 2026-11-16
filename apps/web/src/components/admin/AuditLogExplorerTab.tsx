@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import {
   Search,
   CheckCircle2,
@@ -6,9 +7,9 @@ import {
   Eye,
   ChevronLeft,
   ChevronRight,
-  Filter,
 } from 'lucide-react';
 import { AuditLogEntry, PaginationMeta } from '../../types/admin';
+import { AnimatedSelect } from '../common';
 
 interface AuditLogExplorerTabProps {
   logs: AuditLogEntry[];
@@ -66,31 +67,28 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
             />
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <Filter className="h-3.5 w-3.5 text-muted-foreground" />
-            <select
-              value={actionFilter}
-              onChange={(e) => setActionFilter(e.target.value)}
-              className="h-9 px-3 rounded-lg border border-border bg-background text-foreground text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
-            >
-              <option value="">All Actions</option>
-              {COMMON_ACTIONS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </select>
-          </div>
+          <AnimatedSelect
+            value={actionFilter}
+            onChange={setActionFilter}
+            options={[
+              { value: '', label: 'All Actions' },
+              ...COMMON_ACTIONS.map((a) => ({ value: a, label: a })),
+            ]}
+            className="w-40"
+            size="md"
+          />
 
-          <select
+          <AnimatedSelect
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-border bg-background text-foreground text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
-          >
-            <option value="">All Statuses</option>
-            <option value="SUCCESS">Success</option>
-            <option value="FAILURE">Failure</option>
-          </select>
+            onChange={setStatusFilter}
+            options={[
+              { value: '', label: 'All Statuses' },
+              { value: 'SUCCESS', label: 'Success' },
+              { value: 'FAILURE', label: 'Failure' },
+            ]}
+            className="w-36"
+            size="md"
+          />
         </div>
       </div>
 
@@ -129,8 +127,12 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
                 logs.map((log) => {
                   const isSuccess = log.status === 'SUCCESS';
                   return (
-                    <tr
+                    <motion.tr
                       key={log._id}
+                      layout="position"
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => onSelectLog(log)}
                       className="hover:bg-muted/30 transition-colors cursor-pointer group"
                     >
@@ -140,7 +142,7 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
 
                       <td className="py-3 px-4 font-sans font-medium text-foreground">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold">{log.actor.username}</span>
+                          <span className="font-bold group-hover:text-primary transition-colors">{log.actor.username}</span>
                           <span className="text-[10px] text-muted-foreground px-1.5 py-0.2 rounded bg-muted">
                             {log.actor.role || 'SYS'}
                           </span>
@@ -187,17 +189,19 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
                       </td>
 
                       <td className="py-3 px-4 text-right font-sans">
-                        <button
+                        <motion.button
+                          whileHover={{ scale: 1.15 }}
+                          whileTap={{ scale: 0.95 }}
                           onClick={(e) => {
                             e.stopPropagation();
                             onSelectLog(log);
                           }}
-                          className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                          className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                         >
                           <Eye className="h-3.5 w-3.5" />
-                        </button>
+                        </motion.button>
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })
               )}

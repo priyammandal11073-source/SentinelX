@@ -13,6 +13,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { createPlaybook, updatePlaybook } from '../../services/api';
+import { MotionSwitch, AnimatedSelect } from '../common';
 import {
   IResponsePlaybook,
   IPlaybookAction,
@@ -274,66 +275,49 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                 <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Category
                 </label>
-                <select
+                <AnimatedSelect
                   value={category}
-                  onChange={(e) => setCategory(e.target.value as PlaybookCategory)}
-                  className="w-full h-9 px-3 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  {CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setCategory(val as PlaybookCategory)}
+                  options={CATEGORIES.map((cat) => ({ value: cat, label: cat }))}
+                  size="md"
+                />
               </div>
 
               <div className="space-y-1">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Severity Target
                 </label>
-                <select
+                <AnimatedSelect
                   value={severity}
-                  onChange={(e) => setSeverity(e.target.value as PlaybookSeverity)}
-                  className="w-full h-9 px-3 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  {SEVERITIES.map((sev) => (
-                    <option key={sev} value={sev}>
-                      {sev}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setSeverity(val as PlaybookSeverity)}
+                  options={SEVERITIES.map((sev) => ({ value: sev, label: sev }))}
+                  size="md"
+                />
               </div>
 
               <div className="space-y-1">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Trigger Mode
                 </label>
-                <select
+                <AnimatedSelect
                   value={triggerType}
-                  onChange={(e) => setTriggerType(e.target.value as PlaybookTriggerType)}
-                  className="w-full h-9 px-3 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  {TRIGGER_TYPES.map((trig) => (
-                    <option key={trig} value={trig}>
-                      {trig}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setTriggerType(val as PlaybookTriggerType)}
+                  options={TRIGGER_TYPES.map((trig) => ({ value: trig, label: trig }))}
+                  size="md"
+                />
               </div>
 
-              <div className="flex items-center gap-3 pt-6">
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={enabled}
-                    onChange={(e) => setEnabled(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-8 h-4 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
-                  <span className="ml-2.5 text-xs text-foreground font-semibold">
-                    Playbook Enabled
-                  </span>
-                </label>
+              <div className="flex items-center gap-2.5 pt-6">
+                <MotionSwitch
+                  checked={enabled}
+                  onChange={setEnabled}
+                  variant="emerald"
+                  size="sm"
+                  ariaLabel="Playbook Enabled"
+                />
+                <span className="text-xs text-foreground font-semibold">
+                  Playbook Enabled
+                </span>
               </div>
             </div>
 
@@ -456,48 +440,55 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
 
               {/* Add Action Bar */}
               <div className="flex items-center gap-2 pt-2">
-                <select
-                  value={selectedNewAction}
-                  onChange={(e) => setSelectedNewAction(e.target.value as PlaybookActionType)}
-                  className="flex-1 h-9 px-3 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  {ALLOWLISTED_ACTION_TYPES.map((act) => (
-                    <option key={act} value={act}>
-                      {act} {SENSITIVE_ACTION_TYPES.includes(act) ? '(Sensitive - Approval Required)' : ''}
-                    </option>
-                  ))}
-                </select>
-                <button
+                <div className="flex-1">
+                  <AnimatedSelect
+                    value={selectedNewAction}
+                    onChange={(val) => setSelectedNewAction(val as PlaybookActionType)}
+                    options={ALLOWLISTED_ACTION_TYPES.map((act) => ({
+                      value: act,
+                      label: `${act} ${SENSITIVE_ACTION_TYPES.includes(act) ? '(Sensitive - Approval Required)' : ''}`,
+                    }))}
+                    size="md"
+                  />
+                </div>
+                <motion.button
+                  whileHover={{ scale: 1.03, y: -1 }}
+                  whileTap={{ scale: 0.95 }}
                   type="button"
                   onClick={handleAddAction}
-                  className="h-9 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm active:scale-[0.98]"
+                  className="group relative overflow-hidden h-9 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Action</span>
-                </button>
+                  <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                  <Plus className="w-3.5 h-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+                  <span className="relative z-10">Add Action</span>
+                </motion.button>
               </div>
             </div>
 
             {/* Footer / Buttons */}
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
-              <button
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
                 type="button"
                 onClick={onClose}
-                className="h-9 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                className="group relative overflow-hidden h-9 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
-                Cancel
-              </button>
-              <button
+                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                <span className="relative z-10">Cancel</span>
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.95 }}
                 type="submit"
                 disabled={isSubmitting}
-                className="h-9 px-4 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex items-center gap-2 transition-all shadow-sm disabled:opacity-50 active:scale-[0.98]"
+                className="group relative overflow-hidden h-9 px-4 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex items-center gap-2 transition-all shadow-sm disabled:opacity-50 cursor-pointer"
               >
-                {isSubmitting ? (
-                  <span>Saving...</span>
-                ) : (
-                  <span>{isEditing ? 'Update Playbook' : 'Create Playbook'}</span>
-                )}
-              </button>
+                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                <span className="relative z-10">
+                  {isSubmitting ? 'Saving...' : isEditing ? 'Update Playbook' : 'Create Playbook'}
+                </span>
+              </motion.button>
             </div>
           </form>
         </motion.div>
