@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Shield,
   Users,
@@ -67,13 +68,16 @@ export const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({
             Manage granular module privileges, system roles, and assignable access tiers.
           </p>
         </div>
-        <button
+        <motion.button
+          whileHover={{ scale: 1.03, y: -1 }}
+          whileTap={{ scale: 0.95 }}
           onClick={onOpenCreate}
-          className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto active:scale-[0.98]"
+          className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto cursor-pointer"
         >
-          <Plus className="h-3.5 w-3.5" />
-          <span>Create Role</span>
-        </button>
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+          <Plus className="h-3.5 w-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+          <span className="relative z-10">Create Role</span>
+        </motion.button>
       </div>
 
       {/* Role Cards Grid */}

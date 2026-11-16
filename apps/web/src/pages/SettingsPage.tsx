@@ -23,6 +23,7 @@ import { useToast } from '../components/toast/ToastContext';
 import { useTheme } from '../context/ThemeContext';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { useReducedMotionPreference } from '../lib/motion';
+import { cn } from '../lib/utils';
 
 import {
   getAdminSettings,
@@ -31,6 +32,7 @@ import {
 } from '../services/api';
 import { AdminSystemSetting, RetentionSummaryData } from '../types/admin';
 import { RetentionPurgeModal } from '../components/admin/RetentionPurgeModal';
+import { MotionSwitch, AnimatedSelect } from '../components/common';
 
 type SettingsSection =
   | 'general'
@@ -311,28 +313,37 @@ export const SettingsPage: React.FC = () => {
             )}
 
             {hasUnsavedChanges && (
-              <button
+              <motion.button
+                whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+                whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
                 onClick={handleDiscardChanges}
                 disabled={isSaving}
-                className="h-9 px-3.5 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-50"
+                className="group relative overflow-hidden h-9 px-3.5 rounded-lg border border-border bg-card/80 hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                <RotateCcw className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-rotate-90" />
                 <span>Reset</span>
-              </button>
+              </motion.button>
             )}
 
-            <button
+            <motion.button
+              whileHover={isReduced || !hasUnsavedChanges || isSaving || !isAdmin ? {} : { scale: 1.03, y: -1 }}
+              whileTap={isReduced || !hasUnsavedChanges || isSaving || !isAdmin ? {} : { scale: 0.96, y: 1 }}
               onClick={handleSaveSettings}
               disabled={!hasUnsavedChanges || isSaving || !isAdmin}
-              className={`h-9 px-4 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm ${
+              className={cn(
+                "group relative overflow-hidden h-9 px-4 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm",
                 hasUnsavedChanges && isAdmin
-                  ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                  ? 'bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer'
                   : 'bg-muted text-muted-foreground cursor-not-allowed border border-border'
-              }`}
+              )}
             >
-              <Save className="h-3.5 w-3.5" />
+              {hasUnsavedChanges && isAdmin && (
+                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              )}
+              <Save className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110" />
               <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
-            </button>
+            </motion.button>
           </div>
         </div>
 
@@ -355,37 +366,43 @@ export const SettingsPage: React.FC = () => {
               const Icon = cat.icon;
               const isActive = activeSection === cat.id;
               return (
-                <button
+                <motion.button
                   key={cat.id}
+                  whileHover={isReduced ? {} : { x: 2 }}
+                  whileTap={isReduced ? {} : { scale: 0.98 }}
                   onClick={() => setActiveSection(cat.id as SettingsSection)}
-                  className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all relative ${
+                  className={cn(
+                    "group relative overflow-hidden w-full flex items-start gap-3 p-3 rounded-xl text-left transition-colors cursor-pointer select-none",
                     isActive
-                      ? 'bg-primary/10 text-primary font-semibold'
-                      : 'hover:bg-muted/60 text-muted-foreground hover:text-foreground'
-                  }`}
+                      ? "text-primary font-semibold"
+                      : "hover:bg-muted/60 text-muted-foreground hover:text-foreground"
+                  )}
                 >
-                  <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${isActive ? 'text-primary' : ''}`} />
-                  <div className="min-w-0">
-                    <div className="text-xs sm:text-sm leading-tight flex items-center gap-1.5">
-                      <span>{cat.label}</span>
-                      {cat.id === 'appearance' && (
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-muted font-normal text-muted-foreground">
-                          Local
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-muted-foreground/80 mt-0.5 truncate">
-                      {cat.description}
-                    </p>
-                  </div>
+                  <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
                   {isActive && (
                     <motion.div
-                      layoutId="activeSettingsCategoryIndicator"
-                      className="absolute right-0 top-2 bottom-2 w-1 bg-primary rounded-l-full"
-                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                      layoutId="settings-nav-pill"
+                      className="absolute inset-0 z-0 rounded-xl bg-primary/10 border border-primary/25 dark:bg-white/[0.06] dark:border-white/10"
+                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                     />
                   )}
-                </button>
+                  <div className="relative z-10 flex items-start gap-3 w-full">
+                    <Icon className={cn("h-4 w-4 mt-0.5 shrink-0 transition-transform duration-200 group-hover:scale-110", isActive ? "text-primary" : "")} />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs sm:text-sm leading-tight flex items-center gap-1.5">
+                        <span>{cat.label}</span>
+                        {cat.id === 'appearance' && (
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-muted font-normal text-muted-foreground">
+                            Local
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground/80 mt-0.5 truncate">
+                        {cat.description}
+                      </p>
+                    </div>
+                  </div>
+                </motion.button>
               );
             })}
           </nav>
@@ -455,53 +472,56 @@ export const SettingsPage: React.FC = () => {
                         <label className="block text-xs font-semibold text-foreground mb-1.5">
                           Default Timezone
                         </label>
-                        <select
+                        <AnimatedSelect
                           disabled={!isAdmin || isLoading}
                           value={formValues.system_default_timezone ?? 'UTC'}
-                          onChange={(e) => handleSettingChange('system_default_timezone', e.target.value)}
-                          className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
-                        >
-                          <option value="UTC">UTC (Universal Coordinated Time)</option>
-                          <option value="America/New_York">America/New_York (EST/EDT)</option>
-                          <option value="Europe/London">Europe/London (GMT/BST)</option>
-                          <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
-                          <option value="Asia/Tokyo">Asia/Tokyo (JST)</option>
-                          <option value="Australia/Sydney">Australia/Sydney (AEST)</option>
-                        </select>
+                          onChange={(val) => handleSettingChange('system_default_timezone', val)}
+                          options={[
+                            { value: 'UTC', label: 'UTC (Universal Coordinated Time)' },
+                            { value: 'America/New_York', label: 'America/New_York (EST/EDT)' },
+                            { value: 'Europe/London', label: 'Europe/London (GMT/BST)' },
+                            { value: 'Asia/Kolkata', label: 'Asia/Kolkata (IST)' },
+                            { value: 'Asia/Tokyo', label: 'Asia/Tokyo (JST)' },
+                            { value: 'Australia/Sydney', label: 'Australia/Sydney (AEST)' },
+                          ]}
+                          size="md"
+                        />
                       </div>
 
                       <div>
                         <label className="block text-xs font-semibold text-foreground mb-1.5">
                           Datetime Format
                         </label>
-                        <select
+                        <AnimatedSelect
                           disabled={!isAdmin || isLoading}
                           value={formValues.system_datetime_format ?? 'YYYY-MM-DD HH:mm:ss'}
-                          onChange={(e) => handleSettingChange('system_datetime_format', e.target.value)}
-                          className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
-                        >
-                          <option value="YYYY-MM-DD HH:mm:ss">YYYY-MM-DD HH:mm:ss (ISO 8601)</option>
-                          <option value="DD/MM/YYYY HH:mm:ss">DD/MM/YYYY HH:mm:ss</option>
-                          <option value="MM/DD/YYYY hh:mm:ss A">MM/DD/YYYY hh:mm:ss A</option>
-                        </select>
+                          onChange={(val) => handleSettingChange('system_datetime_format', val)}
+                          options={[
+                            { value: 'YYYY-MM-DD HH:mm:ss', label: 'YYYY-MM-DD HH:mm:ss (ISO 8601)' },
+                            { value: 'DD/MM/YYYY HH:mm:ss', label: 'DD/MM/YYYY HH:mm:ss' },
+                            { value: 'MM/DD/YYYY hh:mm:ss A', label: 'MM/DD/YYYY hh:mm:ss A' },
+                          ]}
+                          size="md"
+                        />
                       </div>
 
                       <div>
                         <label className="block text-xs font-semibold text-foreground mb-1.5">
                           Default Landing Module
                         </label>
-                        <select
+                        <AnimatedSelect
                           disabled={!isAdmin || isLoading}
                           value={formValues.system_default_landing_page ?? 'dashboard'}
-                          onChange={(e) => handleSettingChange('system_default_landing_page', e.target.value)}
-                          className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
-                        >
-                          <option value="dashboard">Executive Dashboard</option>
-                          <option value="alerts">Alerts Triage</option>
-                          <option value="incidents">Active Incidents</option>
-                          <option value="events">Telemetry Events</option>
-                          <option value="threat-intel">Threat Intelligence</option>
-                        </select>
+                          onChange={(val) => handleSettingChange('system_default_landing_page', val)}
+                          options={[
+                            { value: 'dashboard', label: 'Executive Dashboard' },
+                            { value: 'alerts', label: 'Alerts Triage' },
+                            { value: 'incidents', label: 'Active Incidents' },
+                            { value: 'events', label: 'Telemetry Events' },
+                            { value: 'threat-intel', label: 'Threat Intelligence' },
+                          ]}
+                          size="md"
+                        />
                       </div>
                     </div>
 
@@ -552,39 +572,45 @@ export const SettingsPage: React.FC = () => {
                         Theme Mode
                       </label>
                       <div className="grid grid-cols-2 gap-4 max-w-md">
-                        <button
+                        <motion.button
+                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
+                          whileTap={isReduced ? {} : { scale: 0.96 }}
                           onClick={() => setTheme('dark')}
-                          className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 ${
+                          className={`group relative overflow-hidden p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 cursor-pointer ${
                             theme === 'dark'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold'
+                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
                               : 'border-border bg-card hover:bg-muted text-muted-foreground'
                           }`}
                         >
-                          <div className="h-5 w-5 rounded-full bg-[#08090D] border border-border flex items-center justify-center text-xs">
+                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                          <div className="h-5 w-5 rounded-full bg-[#08090D] border border-border flex items-center justify-center text-xs shrink-0">
                             🌙
                           </div>
-                          <div>
+                          <div className="relative z-10">
                             <div className="text-xs font-bold text-foreground">Dark Operations</div>
                             <div className="text-[11px] text-muted-foreground">SOC Low-light mode</div>
                           </div>
-                        </button>
+                        </motion.button>
 
-                        <button
+                        <motion.button
+                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
+                          whileTap={isReduced ? {} : { scale: 0.96 }}
                           onClick={() => setTheme('light')}
-                          className={`p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 ${
+                          className={`group relative overflow-hidden p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 cursor-pointer ${
                             theme === 'light'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold'
+                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
                               : 'border-border bg-card hover:bg-muted text-muted-foreground'
                           }`}
                         >
-                          <div className="h-5 w-5 rounded-full bg-[#F7F6F2] border border-border flex items-center justify-center text-xs">
+                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                          <div className="h-5 w-5 rounded-full bg-[#F7F6F2] border border-border flex items-center justify-center text-xs shrink-0">
                             ☀️
                           </div>
-                          <div>
+                          <div className="relative z-10">
                             <div className="text-xs font-bold text-foreground">Light High-Contrast</div>
                             <div className="text-[11px] text-muted-foreground">Bright ambient daylight</div>
                           </div>
-                        </button>
+                        </motion.button>
                       </div>
                     </div>
 
@@ -594,29 +620,39 @@ export const SettingsPage: React.FC = () => {
                         Interface Table Density
                       </label>
                       <div className="grid grid-cols-2 gap-4 max-w-md">
-                        <button
+                        <motion.button
+                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
+                          whileTap={isReduced ? {} : { scale: 0.96 }}
                           onClick={() => handleUpdatePreferences({ density: 'comfortable' })}
-                          className={`p-3 rounded-xl border text-left transition-all ${
+                          className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer ${
                             preferences.density === 'comfortable'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold'
+                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
                               : 'border-border bg-card hover:bg-muted text-muted-foreground'
                           }`}
                         >
-                          <div className="text-xs font-bold text-foreground">Comfortable</div>
-                          <div className="text-[11px] text-muted-foreground">Standard spacing & padding</div>
-                        </button>
+                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                          <div className="relative z-10">
+                            <div className="text-xs font-bold text-foreground">Comfortable</div>
+                            <div className="text-[11px] text-muted-foreground">Standard spacing & padding</div>
+                          </div>
+                        </motion.button>
 
-                        <button
+                        <motion.button
+                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
+                          whileTap={isReduced ? {} : { scale: 0.96 }}
                           onClick={() => handleUpdatePreferences({ density: 'compact' })}
-                          className={`p-3 rounded-xl border text-left transition-all ${
+                          className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer ${
                             preferences.density === 'compact'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold'
+                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
                               : 'border-border bg-card hover:bg-muted text-muted-foreground'
                           }`}
                         >
-                          <div className="text-xs font-bold text-foreground">Compact SOC</div>
-                          <div className="text-[11px] text-muted-foreground">Dense high-throughput view</div>
-                        </button>
+                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                          <div className="relative z-10">
+                            <div className="text-xs font-bold text-foreground">Compact SOC</div>
+                            <div className="text-[11px] text-muted-foreground">Dense high-throughput view</div>
+                          </div>
+                        </motion.button>
                       </div>
                     </div>
 
@@ -626,32 +662,42 @@ export const SettingsPage: React.FC = () => {
                         Motion & Fluid Physics
                       </label>
                       <div className="grid grid-cols-2 gap-4 max-w-md">
-                        <button
+                        <motion.button
+                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
+                          whileTap={isReduced ? {} : { scale: 0.96 }}
                           onClick={() => handleUpdatePreferences({ motionPreference: 'standard' })}
-                          className={`p-3 rounded-xl border text-left transition-all ${
+                          className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer ${
                             preferences.motionPreference === 'standard'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold'
+                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
                               : 'border-border bg-card hover:bg-muted text-muted-foreground'
                           }`}
                         >
-                          <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                            <Sparkles className="h-3.5 w-3.5 text-primary" />
-                            <span>Standard Motion</span>
+                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                          <div className="relative z-10">
+                            <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                              <Sparkles className="h-3.5 w-3.5 text-primary" />
+                              <span>Standard Motion</span>
+                            </div>
+                            <div className="text-[11px] text-muted-foreground">Physics springs & ambient depth</div>
                           </div>
-                          <div className="text-[11px] text-muted-foreground">Physics springs & ambient depth</div>
-                        </button>
+                        </motion.button>
 
-                        <button
+                        <motion.button
+                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
+                          whileTap={isReduced ? {} : { scale: 0.96 }}
                           onClick={() => handleUpdatePreferences({ motionPreference: 'reduced' })}
-                          className={`p-3 rounded-xl border text-left transition-all ${
+                          className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer ${
                             preferences.motionPreference === 'reduced'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold'
+                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
                               : 'border-border bg-card hover:bg-muted text-muted-foreground'
                           }`}
                         >
-                          <div className="text-xs font-bold text-foreground">Reduced Motion</div>
-                          <div className="text-[11px] text-muted-foreground">Instant non-animated transitions</div>
-                        </button>
+                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                          <div className="relative z-10">
+                            <div className="text-xs font-bold text-foreground">Reduced Motion</div>
+                            <div className="text-[11px] text-muted-foreground">Instant non-animated transitions</div>
+                          </div>
+                        </motion.button>
                       </div>
                     </div>
 
@@ -661,11 +707,11 @@ export const SettingsPage: React.FC = () => {
                         <div className="text-xs font-semibold text-foreground">Zebra Row Striping</div>
                         <div className="text-[11px] text-muted-foreground">Alternate background shading on dense telemetry tables</div>
                       </div>
-                      <input
-                        type="checkbox"
+                      <MotionSwitch
                         checked={preferences.tableStriping}
-                        onChange={(e) => handleUpdatePreferences({ tableStriping: e.target.checked })}
-                        className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                        onChange={(checked) => handleUpdatePreferences({ tableStriping: checked })}
+                        ariaLabel="Zebra Row Striping"
+                        size="md"
                       />
                     </div>
                   </div>
@@ -779,12 +825,12 @@ export const SettingsPage: React.FC = () => {
                           Mandate hardware key or TOTP token verification for all privileged roles.
                         </div>
                       </div>
-                      <input
-                        type="checkbox"
+                      <MotionSwitch
                         disabled={!isAdmin || isLoading}
                         checked={Boolean(formValues.mfa_enforced)}
-                        onChange={(e) => handleSettingChange('mfa_enforced', e.target.checked)}
-                        className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer disabled:opacity-60"
+                        onChange={(checked) => handleSettingChange('mfa_enforced', checked)}
+                        ariaLabel="Enforce Multi-Factor Authentication"
+                        size="md"
                       />
                     </div>
                   </div>
@@ -897,12 +943,12 @@ export const SettingsPage: React.FC = () => {
                           Mandate valid TLS/HTTPS certificates on remote network connections (disable plain HTTP).
                         </div>
                       </div>
-                      <input
-                        type="checkbox"
+                      <MotionSwitch
                         disabled={!isAdmin || isLoading}
                         checked={Boolean(formValues.agent_require_tls)}
-                        onChange={(e) => handleSettingChange('agent_require_tls', e.target.checked)}
-                        className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer disabled:opacity-60"
+                        onChange={(checked) => handleSettingChange('agent_require_tls', checked)}
+                        ariaLabel="Enforce Strict TLS Transport"
+                        size="md"
                       />
                     </div>
                   </div>
@@ -978,12 +1024,12 @@ export const SettingsPage: React.FC = () => {
                             Group repeating identical alert triggers into an existing open alert to prevent alert fatigue.
                           </div>
                         </div>
-                        <input
-                          type="checkbox"
+                        <MotionSwitch
                           disabled={!isAdmin || isLoading}
                           checked={Boolean(formValues.alert_auto_suppress_duplicates ?? true)}
-                          onChange={(e) => handleSettingChange('alert_auto_suppress_duplicates', e.target.checked)}
-                          className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer disabled:opacity-60"
+                          onChange={(checked) => handleSettingChange('alert_auto_suppress_duplicates', checked)}
+                          ariaLabel="Automatic Duplicate Alert Suppression"
+                          size="md"
                         />
                       </div>
                     </div>
@@ -1051,14 +1097,17 @@ export const SettingsPage: React.FC = () => {
                     </div>
 
                     {isAdmin && (
-                      <button
+                      <motion.button
+                        whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+                        whileTap={isReduced ? {} : { scale: 0.95 }}
                         onClick={handleRunRetentionDryRun}
                         disabled={isRetentionLoading}
-                        className="h-9 px-3.5 rounded-lg border border-primary/20 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-50"
+                        className="group relative overflow-hidden h-9 px-3.5 rounded-lg border border-primary/20 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
                       >
-                        <Database className="h-3.5 w-3.5" />
+                        <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                        <Database className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-12" />
                         <span>{isRetentionLoading ? 'Analyzing...' : 'Retention Analysis (Dry Run)'}</span>
-                      </button>
+                      </motion.button>
                     )}
                   </div>
 
@@ -1178,11 +1227,11 @@ export const SettingsPage: React.FC = () => {
                           Display toast popups when high or critical security alerts trigger in the SOC.
                         </div>
                       </div>
-                      <input
-                        type="checkbox"
+                      <MotionSwitch
                         checked={Boolean(formValues.notifications_enabled ?? true)}
-                        onChange={(e) => handleSettingChange('notifications_enabled', e.target.checked)}
-                        className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                        onChange={(checked) => handleSettingChange('notifications_enabled', checked)}
+                        ariaLabel="Real-Time In-App Alert Banners"
+                        size="md"
                       />
                     </div>
 
@@ -1190,16 +1239,18 @@ export const SettingsPage: React.FC = () => {
                       <label className="block text-xs font-semibold text-foreground mb-1.5">
                         Minimum Notification Severity
                       </label>
-                      <select
+                      <AnimatedSelect
                         value={formValues.notifications_min_severity ?? 'HIGH'}
-                        onChange={(e) => handleSettingChange('notifications_min_severity', e.target.value)}
-                        className="w-full sm:w-64 h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                      >
-                        <option value="LOW">LOW (All alert events)</option>
-                        <option value="MEDIUM">MEDIUM (Medium, High & Critical)</option>
-                        <option value="HIGH">HIGH (High & Critical only)</option>
-                        <option value="CRITICAL">CRITICAL (Critical severity only)</option>
-                      </select>
+                        onChange={(val) => handleSettingChange('notifications_min_severity', val)}
+                        options={[
+                          { value: 'LOW', label: 'LOW (All alert events)' },
+                          { value: 'MEDIUM', label: 'MEDIUM (Medium, High & Critical)' },
+                          { value: 'HIGH', label: 'HIGH (High & Critical only)' },
+                          { value: 'CRITICAL', label: 'CRITICAL (Critical severity only)' },
+                        ]}
+                        className="w-full sm:w-64"
+                        size="md"
+                      />
                       <span className="text-[11px] text-muted-foreground mt-1 block">
                         Suppresses visual notification banners for lower-priority informational items.
                       </span>
@@ -1221,20 +1272,23 @@ export const SettingsPage: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <button
+                        <motion.button
+                          whileHover={isReduced ? {} : { scale: 1.05 }}
+                          whileTap={isReduced ? {} : { scale: 0.95 }}
                           type="button"
                           onClick={handleTestAudioChime}
-                          className="h-7 px-2.5 rounded-md border border-border bg-muted/60 hover:bg-muted text-[11px] font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+                          className="group relative overflow-hidden h-7 px-2.5 rounded-md border border-border bg-muted/60 hover:bg-muted text-[11px] font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors cursor-pointer"
                         >
-                          <Volume2 className="h-3 w-3" />
+                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                          <Volume2 className="h-3 w-3 transition-transform duration-200 group-hover:scale-110" />
                           <span>Test</span>
-                        </button>
+                        </motion.button>
 
-                        <input
-                          type="checkbox"
+                        <MotionSwitch
                           checked={preferences.soundEnabled}
-                          onChange={(e) => handleUpdatePreferences({ soundEnabled: e.target.checked })}
-                          className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                          onChange={(checked) => handleUpdatePreferences({ soundEnabled: checked })}
+                          ariaLabel="Critical Alert Auditory Chime"
+                          size="md"
                         />
                       </div>
                     </div>
@@ -1272,13 +1326,18 @@ export const SettingsPage: React.FC = () => {
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">
-              <button
+              <motion.button
+                whileHover={isReduced ? {} : { scale: 1.03 }}
+                whileTap={isReduced ? {} : { scale: 0.96 }}
                 onClick={() => setIsSecretKeyModalOpen(false)}
-                className="h-9 px-4 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground"
+                className="group relative overflow-hidden h-9 px-4 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
               >
-                Cancel
-              </button>
-              <button
+                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                <span>Cancel</span>
+              </motion.button>
+              <motion.button
+                whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+                whileTap={isReduced ? {} : { scale: 0.95 }}
                 onClick={() => {
                   if (!newSecretKey.trim()) {
                     toast.error('API key cannot be empty', 'Validation Error');
@@ -1288,10 +1347,11 @@ export const SettingsPage: React.FC = () => {
                   setIsSecretKeyModalOpen(false);
                   toast.success('Updated detection API key staged. Click Save Changes to commit.', 'Key Staged');
                 }}
-                className="h-9 px-4 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold"
+                className="group relative overflow-hidden h-9 px-4 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold cursor-pointer shadow-sm"
               >
-                Stage Key
-              </button>
+                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                <span>Stage Key</span>
+              </motion.button>
             </div>
           </div>
         </div>

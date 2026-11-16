@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import {
   X,
   Save,
@@ -18,6 +19,8 @@ import {
   RuleType,
   IMitreTechnique,
 } from '../../types/detection';
+import { AnimatedSelect } from '../common';
+import { modalBackdropVariants, modalDialogVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 
 interface RuleEditorModalProps {
   ruleToEdit: IDetectionRule | null;
@@ -34,6 +37,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
 }) => {
   const { authFetch } = useAuth();
   const { toast } = useToast();
+  const isReduced = useReducedMotionPreference();
 
   const isEditing = !!ruleToEdit;
 
@@ -192,8 +196,22 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-3xl bg-card border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-foreground">
+    <motion.div
+      variants={getAccessibleVariants(modalBackdropVariants, isReduced)}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      onClick={onClose}
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <motion.div
+        variants={getAccessibleVariants(modalDialogVariants, isReduced)}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-3xl bg-card border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-foreground"
+      >
         {/* Header */}
         <div className="p-6 border-b border-border bg-muted/40 flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -268,43 +286,46 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
           <div className="grid grid-cols-4 gap-4">
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1">Severity</label>
-              <select
+              <AnimatedSelect
                 value={severity}
-                onChange={(e) => setSeverity(e.target.value as RuleSeverity)}
-                className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-foreground text-xs focus:border-primary focus:outline-none"
-              >
-                <option value="CRITICAL">CRITICAL</option>
-                <option value="HIGH">HIGH</option>
-                <option value="MEDIUM">MEDIUM</option>
-                <option value="LOW">LOW</option>
-                <option value="INFORMATIONAL">INFORMATIONAL</option>
-              </select>
+                onChange={(val) => setSeverity(val as RuleSeverity)}
+                options={[
+                  { value: 'CRITICAL', label: 'CRITICAL' },
+                  { value: 'HIGH', label: 'HIGH' },
+                  { value: 'MEDIUM', label: 'MEDIUM' },
+                  { value: 'LOW', label: 'LOW' },
+                  { value: 'INFORMATIONAL', label: 'INFORMATIONAL' },
+                ]}
+                size="md"
+              />
             </div>
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1">Status</label>
-              <select
+              <AnimatedSelect
                 value={status}
-                onChange={(e) => setStatus(e.target.value as RuleStatus)}
-                className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-foreground text-xs focus:border-primary focus:outline-none"
-              >
-                <option value="ENABLED">ENABLED</option>
-                <option value="TESTING">TESTING (Dry-run)</option>
-                <option value="DISABLED">DISABLED</option>
-              </select>
+                onChange={(val) => setStatus(val as RuleStatus)}
+                options={[
+                  { value: 'ENABLED', label: 'ENABLED' },
+                  { value: 'TESTING', label: 'TESTING (Dry-run)' },
+                  { value: 'DISABLED', label: 'DISABLED' },
+                ]}
+                size="md"
+              />
             </div>
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1">Rule Type</label>
-              <select
+              <AnimatedSelect
                 value={ruleType}
-                onChange={(e) => setRuleType(e.target.value as RuleType)}
-                className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-foreground text-xs focus:border-primary focus:outline-none"
-              >
-                <option value="SINGLE_EVENT">SINGLE_EVENT</option>
-                <option value="THRESHOLD_WINDOW">THRESHOLD_WINDOW</option>
-                <option value="CROSS_ENDPOINT">CROSS_ENDPOINT</option>
-                <option value="MULTI_EVENT">MULTI_EVENT</option>
-                <option value="SEQUENCE">SEQUENCE</option>
-              </select>
+                onChange={(val) => setRuleType(val as RuleType)}
+                options={[
+                  { value: 'SINGLE_EVENT', label: 'SINGLE_EVENT' },
+                  { value: 'THRESHOLD_WINDOW', label: 'THRESHOLD_WINDOW' },
+                  { value: 'CROSS_ENDPOINT', label: 'CROSS_ENDPOINT' },
+                  { value: 'MULTI_EVENT', label: 'MULTI_EVENT' },
+                  { value: 'SEQUENCE', label: 'SEQUENCE' },
+                ]}
+                size="md"
+              />
             </div>
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1">Confidence (%)</label>
@@ -479,24 +500,28 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
 
           {/* Footer Actions */}
           <div className="pt-4 border-t border-border flex items-center justify-end space-x-3">
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03 }}
+              whileTap={isReduced ? {} : { scale: 0.96 }}
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition"
+              className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition cursor-pointer"
             >
               Cancel
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center space-x-2 px-5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition shadow-sm disabled:opacity-50"
+              className="inline-flex items-center space-x-2 px-5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition shadow-sm disabled:opacity-50 cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>{isSubmitting ? 'Saving...' : isEditing ? 'Update & Snapshot' : 'Create Rule'}</span>
-            </button>
+            </motion.button>
           </div>
         </form>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

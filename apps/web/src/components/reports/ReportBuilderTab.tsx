@@ -186,43 +186,52 @@ export const ReportBuilderTab: React.FC<ReportBuilderTabProps> = ({
                 { id: '90d', label: 'Last 90 Days' },
                 { id: 'custom', label: 'Custom Range' },
               ].map((opt) => (
-                <button
+                <motion.button
                   key={opt.id}
                   type="button"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => onChangeTimeWindow(opt.id as TimeWindow)}
-                  className={`h-8 px-3 text-xs font-semibold rounded-lg transition-all border ${
+                  className={`group relative overflow-hidden h-8 px-3 text-xs font-semibold rounded-lg transition-all border cursor-pointer ${
                     timeWindow === opt.id
                       ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                       : 'bg-background text-muted-foreground border-border hover:text-foreground hover:bg-muted'
                   }`}
                 >
-                  {opt.label}
-                </button>
+                  <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                  <span className="relative z-10">{opt.label}</span>
+                </motion.button>
               ))}
             </div>
           </div>
 
           {/* Action Buttons */}
           <div className="flex items-center gap-2.5 pt-2 lg:pt-0 self-end lg:self-center">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.95 }}
               type="button"
               onClick={onPreview}
               disabled={isPreviewLoading || isGenerateLoading}
-              className="h-9 px-4 rounded-lg bg-card hover:bg-muted text-foreground text-xs font-semibold border border-border transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50"
+              className="group relative overflow-hidden h-9 px-4 rounded-lg bg-card hover:bg-muted text-foreground text-xs font-semibold border border-border transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
-              <Eye className="w-3.5 h-3.5 text-primary" />
-              {isPreviewLoading ? 'Generating Preview...' : 'Live Preview'}
-            </button>
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <Eye className="w-3.5 h-3.5 text-primary relative z-10" />
+              <span className="relative z-10">{isPreviewLoading ? 'Generating Preview...' : 'Live Preview'}</span>
+            </motion.button>
 
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.95 }}
               type="button"
               onClick={onGenerate}
               disabled={isPreviewLoading || isGenerateLoading}
-              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-all shadow-sm active:scale-[0.98] flex items-center gap-1.5 disabled:opacity-50"
+              className="group relative overflow-hidden h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" />
-              {isGenerateLoading ? 'Compiling Dossier...' : 'Generate & Export'}
-            </button>
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <Download className="w-3.5 h-3.5 relative z-10 transition-transform duration-200 group-hover:translate-y-0.5" />
+              <span className="relative z-10">{isGenerateLoading ? 'Compiling Dossier...' : 'Generate & Export'}</span>
+            </motion.button>
           </div>
         </div>
 

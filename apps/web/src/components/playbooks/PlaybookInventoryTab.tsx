@@ -25,6 +25,7 @@ import {
   PlaybookSeverity,
   PlaybookFilterParams,
 } from '../../types/playbook';
+import { AnimatedSelect } from '../common';
 
 interface PlaybookInventoryTabProps {
   onTriggerPlaybook: (playbook: IResponsePlaybook) => void;
@@ -137,50 +138,60 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
 
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           {/* Category Filter */}
-          <select
+          <AnimatedSelect
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="h-9 px-3 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="ALL">All Categories</option>
-            <option value="CONTAINMENT">Containment</option>
-            <option value="INVESTIGATION">Investigation</option>
-            <option value="REMEDIATION">Remediation</option>
-            <option value="NOTIFICATION">Notification</option>
-            <option value="INCIDENT_TRIAGE">Incident Triage</option>
-            <option value="CUSTOM">Custom</option>
-          </select>
+            onChange={setCategoryFilter}
+            options={[
+              { value: 'ALL', label: 'All Categories' },
+              { value: 'CONTAINMENT', label: 'Containment' },
+              { value: 'INVESTIGATION', label: 'Investigation' },
+              { value: 'REMEDIATION', label: 'Remediation' },
+              { value: 'NOTIFICATION', label: 'Notification' },
+              { value: 'INCIDENT_TRIAGE', label: 'Incident Triage' },
+              { value: 'CUSTOM', label: 'Custom' },
+            ]}
+            className="w-40"
+            size="md"
+          />
 
           {/* Severity Filter */}
-          <select
+          <AnimatedSelect
             value={severityFilter}
-            onChange={(e) => setSeverityFilter(e.target.value)}
-            className="h-9 px-3 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="ALL">All Severities</option>
-            <option value="CRITICAL">Critical</option>
-            <option value="HIGH">High</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="LOW">Low</option>
-            <option value="INFORMATIONAL">Informational</option>
-          </select>
+            onChange={setSeverityFilter}
+            options={[
+              { value: 'ALL', label: 'All Severities' },
+              { value: 'CRITICAL', label: 'Critical' },
+              { value: 'HIGH', label: 'High' },
+              { value: 'MEDIUM', label: 'Medium' },
+              { value: 'LOW', label: 'Low' },
+              { value: 'INFORMATIONAL', label: 'Informational' },
+            ]}
+            className="w-36"
+            size="md"
+          />
 
-          <button
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             onClick={fetchPlaybooksList}
             disabled={isLoading}
-            className="h-9 px-2.5 bg-card hover:bg-muted text-muted-foreground hover:text-foreground rounded-lg border border-border transition-colors shadow-sm"
+            className="group relative overflow-hidden h-9 px-2.5 bg-card hover:bg-muted text-muted-foreground hover:text-foreground rounded-lg border border-border transition-colors shadow-sm cursor-pointer"
             title="Refresh playbooks"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+            <RefreshCw className={`h-3.5 w-3.5 relative z-10 ${isLoading ? 'animate-spin' : ''}`} />
+          </motion.button>
 
-          <button
+          <motion.button
+            whileHover={{ scale: 1.03, y: -1 }}
+            whileTap={{ scale: 0.95 }}
             onClick={onCreatePlaybook}
-            className="h-9 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all shadow-sm active:scale-[0.98]"
+            className="group relative overflow-hidden h-9 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5" />
-            <span>New Playbook</span>
-          </button>
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+            <Plus className="h-3.5 w-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+            <span className="relative z-10">New Playbook</span>
+          </motion.button>
         </div>
       </div>
 
@@ -325,14 +336,17 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                     </button>
                   </div>
 
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.03, y: -1 }}
+                    whileTap={{ scale: 0.95 }}
                     disabled={!isEnabled}
                     onClick={() => onTriggerPlaybook(pb)}
-                    className="h-8 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1.5 shadow-sm transition-all"
+                    className="group relative overflow-hidden h-8 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
                   >
-                    <Play className="w-3 h-3 fill-current" />
-                    <span>Run Playbook</span>
-                  </button>
+                    <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                    <Play className="w-3 h-3 fill-current relative z-10 transition-transform duration-200 group-hover:scale-110" />
+                    <span className="relative z-10">Run Playbook</span>
+                  </motion.button>
                 </div>
               </motion.div>
             );

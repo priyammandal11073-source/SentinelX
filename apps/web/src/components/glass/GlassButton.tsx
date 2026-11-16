@@ -58,9 +58,9 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
         ref={ref}
         disabled={disabled || loading}
         className={cn(
-          'relative inline-flex items-center justify-center select-none transition-[transform,background-color,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]',
+          'group relative inline-flex items-center justify-center select-none overflow-hidden transition-[transform,background-color,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:scale-[0.96] active:translate-y-0.5',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
-          'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',
+          'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed cursor-pointer',
           VARIANT_STYLES[variant],
           SIZE_STYLES[size],
           isPill && 'rounded-lg px-3',
@@ -68,14 +68,18 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
         )}
         {...props}
       >
+        {/* Sliding light sweep effect matching SOC Dashboard */}
+        {!disabled && (
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+        )}
         {loading ? (
           <span className="inline-block h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />
         ) : (
-          icon && iconPosition === 'left' && <span className="shrink-0">{icon}</span>
+          icon && iconPosition === 'left' && <span className="shrink-0 relative z-10">{icon}</span>
         )}
-        {children && <span>{children}</span>}
+        {children && <span className="relative z-10">{children}</span>}
         {!loading && icon && iconPosition === 'right' && (
-          <span className="shrink-0">{icon}</span>
+          <span className="shrink-0 relative z-10">{icon}</span>
         )}
       </button>
     );

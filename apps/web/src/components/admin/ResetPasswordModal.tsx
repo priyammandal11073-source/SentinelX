@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { X, KeyRound, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { AdminUser } from '../../types/admin';
 
@@ -140,21 +141,27 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
 
           {/* Action Buttons */}
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground transition-colors"
+              className="group relative overflow-hidden px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
-              Cancel
-            </button>
-            <button
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <span className="relative z-10">Cancel</span>
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.95 }}
               type="submit"
               disabled={isSubmitting || !isValid}
-              className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-50"
+              className="group relative overflow-hidden px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
             >
-              {isSubmitting ? 'Resetting...' : 'Reset Password'}
-            </button>
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <span className="relative z-10">{isSubmitting ? 'Resetting...' : 'Reset Password'}</span>
+            </motion.button>
           </div>
         </form>
       </div>

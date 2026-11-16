@@ -275,26 +275,35 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                   </button>
 
                   <div className="flex items-center gap-2">
-                    <button
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.96 }}
                       onClick={() => openDecisionModal('CANCEL', item)}
-                      className="h-8 px-3 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors border border-border"
+                      className="group relative overflow-hidden h-8 px-3 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors border border-border cursor-pointer"
                     >
-                      Cancel Execution
-                    </button>
-                    <button
+                      <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                      <span className="relative z-10">Cancel Execution</span>
+                    </motion.button>
+                    <motion.button
+                      whileHover={{ scale: 1.03, y: -1 }}
+                      whileTap={{ scale: 0.95 }}
                       onClick={() => openDecisionModal('REJECT', item)}
-                      className="h-8 px-3.5 text-xs font-semibold text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-lg transition-colors flex items-center gap-1.5"
+                      className="group relative overflow-hidden h-8 px-3.5 text-xs font-semibold text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
                     >
-                      <X className="w-3.5 h-3.5" />
-                      <span>Reject</span>
-                    </button>
-                    <button
+                      <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                      <X className="w-3.5 h-3.5 relative z-10" />
+                      <span className="relative z-10">Reject</span>
+                    </motion.button>
+                    <motion.button
+                      whileHover={{ scale: 1.03, y: -1 }}
+                      whileTap={{ scale: 0.95 }}
                       onClick={() => openDecisionModal('APPROVE', item)}
-                      className="h-8 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-all shadow-sm flex items-center gap-1.5"
+                      className="group relative overflow-hidden h-8 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Check className="w-3.5 h-3.5" />
-                      <span>Approve & Run</span>
-                    </button>
+                      <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                      <Check className="w-3.5 h-3.5 relative z-10" />
+                      <span className="relative z-10">Approve & Run</span>
+                    </motion.button>
                   </div>
                 </div>
               </motion.div>

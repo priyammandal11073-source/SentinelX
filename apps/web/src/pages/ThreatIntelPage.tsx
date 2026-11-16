@@ -32,6 +32,7 @@ import { ThreatFeedsTab } from '../components/threat-intel/ThreatFeedsTab';
 import { RecentEnrichmentsFeed } from '../components/threat-intel/RecentEnrichmentsFeed';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { useReducedMotionPreference } from '../lib/motion';
+import { cn } from '../lib/utils';
 
 interface ThreatIntelPageProps {
   onNavigate?: (module: string) => void;
@@ -225,37 +226,47 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center">
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
               onClick={() => {
                 fetchOverview();
                 if (activeTab === 'inventory') fetchIndicators();
               }}
-              className="h-9 px-3 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
+              className="group relative overflow-hidden h-9 px-3 rounded-lg border border-border bg-card/80 hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
               title="Refresh Intelligence Data"
             >
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
               <RefreshCw
-                className={`h-3.5 w-3.5 ${
-                  isLoadingMetrics || isLoadingIndicators ? 'animate-spin' : ''
-                }`}
+                className={cn(
+                  "h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180",
+                  (isLoadingMetrics || isLoadingIndicators) && "animate-spin"
+                )}
               />
               <span className="hidden sm:inline">Refresh</span>
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
               onClick={() => setActiveTab('feeds')}
-              className="h-9 px-3.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm active:scale-[0.98]"
+              className="group relative overflow-hidden h-9 px-3.5 rounded-lg border border-border bg-card/80 hover:bg-muted text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
             >
-              <Upload className="h-3.5 w-3.5" />
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <Upload className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
               <span>Import Feed</span>
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
               onClick={() => handleOpenAddModal()}
-              className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm active:scale-[0.98]"
+              className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <Plus className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
               <span>Add IOC</span>
-            </button>
+            </motion.button>
           </div>
         </motion.div>
 
@@ -297,63 +308,72 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
           custom={0.18}
           className="space-y-4"
         >
-          <div className="flex items-center gap-1 border-b border-border text-xs font-semibold relative">
-            <button
+          <div className="relative inline-flex items-center p-1 rounded-xl border border-border/80 dark:border-white/10 bg-card/70 dark:bg-zinc-900/70 backdrop-blur-sm select-none shadow-xs flex-wrap gap-1">
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => setActiveTab('inventory')}
-              className={`pb-3 px-4 relative flex items-center gap-2 transition-colors ${
+              className={cn(
+                "relative z-10 rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer select-none",
                 activeTab === 'inventory'
-                  ? 'text-primary font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+                  ? "text-white font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
             >
-              <Layers className="h-4 w-4" />
-              <span>IOC Inventory ({totalIndicators})</span>
               {activeTab === 'inventory' && (
                 <motion.div
-                  layoutId="threat-intel-tab-indicator"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                  transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                  layoutId="threat-intel-tab-pill"
+                  className="absolute inset-0 z-[-1] rounded-lg bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 />
               )}
-            </button>
+              <Layers className="h-4 w-4" />
+              <span>IOC Inventory ({totalIndicators})</span>
+            </motion.button>
 
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => setActiveTab('feeds')}
-              className={`pb-3 px-4 relative flex items-center gap-2 transition-colors ${
+              className={cn(
+                "relative z-10 rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer select-none",
                 activeTab === 'feeds'
-                  ? 'text-primary font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+                  ? "text-white font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
             >
-              <Rss className="h-4 w-4" />
-              <span>Threat Feeds & Local Import ({metrics?.totalFeeds ?? 0})</span>
               {activeTab === 'feeds' && (
                 <motion.div
-                  layoutId="threat-intel-tab-indicator"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                  transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                  layoutId="threat-intel-tab-pill"
+                  className="absolute inset-0 z-[-1] rounded-lg bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 />
               )}
-            </button>
+              <Rss className="h-4 w-4" />
+              <span>Threat Feeds & Local Import ({metrics?.totalFeeds ?? 0})</span>
+            </motion.button>
 
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => setActiveTab('enrichments')}
-              className={`pb-3 px-4 relative flex items-center gap-2 transition-colors ${
+              className={cn(
+                "relative z-10 rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer select-none",
                 activeTab === 'enrichments'
-                  ? 'text-primary font-bold'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+                  ? "text-white font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
             >
-              <Activity className="h-4 w-4" />
-              <span>Recent Enrichments</span>
               {activeTab === 'enrichments' && (
                 <motion.div
-                  layoutId="threat-intel-tab-indicator"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                  transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                  layoutId="threat-intel-tab-pill"
+                  className="absolute inset-0 z-[-1] rounded-lg bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 />
               )}
-            </button>
+              <Activity className="h-4 w-4" />
+              <span>Recent Enrichments</span>
+            </motion.button>
           </div>
 
           {/* Tab Content with Fluid Transition */}

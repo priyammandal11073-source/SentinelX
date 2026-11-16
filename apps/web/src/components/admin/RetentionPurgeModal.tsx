@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { X, Trash2, AlertTriangle, ShieldCheck, Database, Calendar } from 'lucide-react';
 import { RetentionSummaryData } from '../../types/admin';
 
@@ -133,22 +134,28 @@ export const RetentionPurgeModal: React.FC<RetentionPurgeModalProps> = ({
 
           {/* Footer Actions */}
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground transition-colors"
+              className="group relative overflow-hidden px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
-              Cancel
-            </button>
-            <button
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <span className="relative z-10">Cancel</span>
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.95 }}
               type="button"
               onClick={handleExecute}
               disabled={isLoading || confirmationCode !== 'CONFIRM_PURGE'}
-              className="px-4 py-2 rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-40"
+              className="group relative overflow-hidden px-4 py-2 rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-40 cursor-pointer"
             >
-              {isLoading ? 'Purging Records...' : 'Execute Live Purge'}
-            </button>
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <span className="relative z-10">{isLoading ? 'Purging Records...' : 'Execute Live Purge'}</span>
+            </motion.button>
           </div>
         </div>
       </div>

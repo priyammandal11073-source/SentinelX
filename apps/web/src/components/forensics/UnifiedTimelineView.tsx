@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { getUnifiedTimeline } from '../../services/api';
 import { IForensicTimelineEntry, ForensicEntryType } from '../../types/forensics';
+import { AnimatedSelect } from '../common';
 import { cn } from '../../lib/utils';
 
 interface UnifiedTimelineViewProps {
@@ -172,22 +173,24 @@ export const UnifiedTimelineView: React.FC<UnifiedTimelineViewProps> = ({ incide
           </div>
 
           {/* Severity selector */}
-          <select
+          <AnimatedSelect
             value={selectedSeverity}
-            onChange={(e) => {
-              setSelectedSeverity(e.target.value);
+            onChange={(val) => {
+              setSelectedSeverity(val);
               setPage(1);
             }}
-            className="px-2 py-1 text-xs rounded-lg bg-surface/80 border border-border text-foreground focus:outline-none"
+            options={[
+              { value: 'all', label: 'All Severities' },
+              { value: 'CRITICAL', label: 'Critical' },
+              { value: 'HIGH', label: 'High' },
+              { value: 'MEDIUM', label: 'Medium' },
+              { value: 'LOW', label: 'Low' },
+              { value: 'INFORMATIONAL', label: 'Informational' },
+            ]}
+            className="w-36"
+            size="sm"
             aria-label="Filter by Severity"
-          >
-            <option value="all">All Severities</option>
-            <option value="CRITICAL">Critical</option>
-            <option value="HIGH">High</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="LOW">Low</option>
-            <option value="INFORMATIONAL">Informational</option>
-          </select>
+          />
 
           <button
             onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}

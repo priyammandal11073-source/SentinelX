@@ -18,6 +18,7 @@ import {
   ExecutionStatus,
   ExecutionFilterParams,
 } from '../../types/playbook';
+import { AnimatedSelect } from '../common';
 
 interface ExecutionHistoryTabProps {
   onSelectExecution: (execution: IPlaybookExecution) => void;
@@ -155,38 +156,42 @@ export const ExecutionHistoryTab: React.FC<ExecutionHistoryTabProps> = ({
 
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           {/* Status Filter */}
-          <select
+          <AnimatedSelect
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
+            onChange={(val) => {
+              setStatusFilter(val);
               setPage(1);
             }}
-            className="h-9 px-3 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="FAILED">Failed</option>
-            <option value="PENDING_APPROVAL">Pending Approval</option>
-            <option value="APPROVED">Approved</option>
-            <option value="REJECTED">Rejected</option>
-            <option value="CANCELLED">Cancelled</option>
-            <option value="EXPIRED">Expired</option>
-          </select>
+            options={[
+              { value: 'ALL', label: 'All Statuses' },
+              { value: 'COMPLETED', label: 'Completed' },
+              { value: 'FAILED', label: 'Failed' },
+              { value: 'PENDING_APPROVAL', label: 'Pending Approval' },
+              { value: 'APPROVED', label: 'Approved' },
+              { value: 'REJECTED', label: 'Rejected' },
+              { value: 'CANCELLED', label: 'Cancelled' },
+              { value: 'EXPIRED', label: 'Expired' },
+            ]}
+            className="w-40"
+            size="md"
+          />
 
           {/* Target Type Filter */}
-          <select
+          <AnimatedSelect
             value={targetTypeFilter}
-            onChange={(e) => {
-              setTargetTypeFilter(e.target.value);
+            onChange={(val) => {
+              setTargetTypeFilter(val);
               setPage(1);
             }}
-            className="h-9 px-3 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="ALL">All Targets</option>
-            <option value="ENDPOINT">Endpoint</option>
-            <option value="ALERT">Alert</option>
-            <option value="INCIDENT">Incident</option>
-          </select>
+            options={[
+              { value: 'ALL', label: 'All Targets' },
+              { value: 'ENDPOINT', label: 'Endpoint' },
+              { value: 'ALERT', label: 'Alert' },
+              { value: 'INCIDENT', label: 'Incident' },
+            ]}
+            className="w-36"
+            size="md"
+          />
 
           <button
             onClick={fetchExecutions}

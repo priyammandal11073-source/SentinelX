@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   X,
   Shield,
@@ -14,6 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { restoreRuleVersion, deleteDetectionRule } from '../../services/api';
 import { IDetectionRule, IRuleVersionSnapshot } from '../../types/detection';
+import { drawerBackdropVariants, drawerPanelVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 
 interface RuleDetailsDrawerProps {
   rule: IDetectionRule | null;
@@ -34,6 +36,7 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
 }) => {
   const { authFetch } = useAuth();
   const { toast } = useToast();
+  const isReduced = useReducedMotionPreference();
   const [activeTab, setActiveTab] = useState<'overview' | 'conditions' | 'versions' | 'stats'>('overview');
   const [isRestoring, setIsRestoring] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -106,8 +109,22 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm flex justify-end animate-fadeIn">
-      <div className="w-full max-w-2xl bg-card border-l border-border h-full flex flex-col shadow-2xl text-foreground">
+    <motion.div
+      variants={getAccessibleVariants(drawerBackdropVariants, isReduced)}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      onClick={onClose}
+      className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm flex justify-end"
+    >
+      <motion.div
+        variants={getAccessibleVariants(drawerPanelVariants, isReduced)}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-2xl bg-card border-l border-border h-full flex flex-col shadow-2xl text-foreground"
+      >
         {/* Drawer Header */}
         <div className="p-6 border-b border-border bg-muted/40 flex items-start justify-between">
           <div>
@@ -421,7 +438,7 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
             </div>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { NAV_ITEMS } from '../components/layout/Sidebar';
-import { Shield, ArrowRight, Construction } from 'lucide-react';
+import { Shield, ArrowRight } from 'lucide-react';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { useReducedMotionPreference } from '../lib/motion';
+import { AegisCharacter } from '../components/character';
 
 interface ModulePlaceholderProps {
   moduleId: string;
@@ -115,12 +116,13 @@ export const ModulePlaceholder: React.FC<ModulePlaceholderProps> = ({ moduleId }
         transition={{ duration: 0.2, ease: 'easeOut' }}
         className="soc-card relative z-10 p-8 sm:p-10 text-center max-w-2xl mx-auto my-8 space-y-4 select-none hover:border-[#E52D20]/30 dark:hover:border-[#F04444]/30 transition-colors"
       >
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF0ED] dark:bg-[#F04444]/10 border border-[#E52D20]/25 dark:border-[#F04444]/30 text-[#E52D20] dark:text-[#F04444] shadow-xs">
-          <Construction className="h-7 w-7" />
+        <div className="relative mx-auto w-32 h-36 flex items-center justify-center">
+          <div className="absolute w-28 h-28 rounded-full bg-[#F43F5E]/15 blur-2xl pointer-events-none" aria-hidden="true" />
+          <AegisCharacter variant="compact" showRings={true} showTelemetry={false} />
         </div>
 
         <h2 className="text-lg font-bold text-[#181A20] dark:text-[#F4F5F8]">
-          {title} Module Operational Scaffolding
+          AEGIS Digital Guardian — {title} Standby
         </h2>
 
         <p className="text-xs sm:text-sm text-[#4A5160] dark:text-[#D4DAE8] font-mono max-w-md mx-auto leading-relaxed">

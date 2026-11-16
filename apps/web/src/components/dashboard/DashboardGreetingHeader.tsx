@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { Clock, Plus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -59,21 +60,29 @@ export const DashboardGreetingHeader: React.FC<DashboardGreetingHeaderProps> = (
 
       {/* Right: Quick Action Pill Buttons */}
       <div className="flex items-center gap-2.5 shrink-0">
-        <button
+        <motion.button
+          whileHover={{ scale: 1.03, y: -1 }}
+          whileTap={{ scale: 0.95, y: 1 }}
           onClick={onOpenAuditLog}
-          className="h-9 px-4 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-zinc-800/80 hover:bg-white dark:hover:bg-zinc-700 text-xs font-medium text-foreground flex items-center gap-2 transition-all shadow-xs backdrop-blur-md"
+          className="group relative overflow-hidden h-9 px-4 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-zinc-800/80 hover:bg-white dark:hover:bg-zinc-700 text-xs font-medium text-foreground flex items-center gap-2 transition-colors shadow-xs backdrop-blur-md cursor-pointer"
         >
-          <Clock className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+          {/* Subtle sliding light sweep on hover */}
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+          <Clock className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400 transition-transform duration-200 group-hover:rotate-45" />
           <span>Activity Log</span>
-        </button>
+        </motion.button>
 
-        <button
+        <motion.button
+          whileHover={{ scale: 1.03, y: -1 }}
+          whileTap={{ scale: 0.95, y: 1 }}
           onClick={onCreateIncident}
-          className="h-9 px-4 rounded-xl bg-slate-950 text-white dark:bg-sky-500 dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-sky-400 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-md active:scale-[0.98]"
+          className="group relative overflow-hidden h-9 px-4 rounded-xl bg-slate-950 text-white dark:bg-sky-500 dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-sky-400 text-xs font-semibold flex items-center gap-1.5 shadow-md cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
+          {/* Subtle sliding light sweep on hover */}
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+          <Plus className="w-4 h-4 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
           <span>Create Incident</span>
-        </button>
+        </motion.button>
       </div>
     </div>
   );

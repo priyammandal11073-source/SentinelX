@@ -31,6 +31,7 @@ import {
   FindingVerificationStatus,
   IForensicReport,
 } from '../../types/forensics';
+import { AnimatedSelect } from '../common';
 import { cn } from '../../lib/utils';
 
 interface FindingsAndReportViewProps {
@@ -613,37 +614,39 @@ ${f.description}`
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block font-medium text-foreground mb-1">Category</label>
-                    <select
+                    <AnimatedSelect
                       value={category}
-                      onChange={(e) => setCategory(e.target.value as FindingCategory)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-surface border border-border focus:ring-1 focus:ring-primary text-foreground"
-                    >
-                      <option value="root_cause">Root Cause</option>
-                      <option value="initial_access">Initial Access</option>
-                      <option value="execution">Execution</option>
-                      <option value="persistence">Persistence</option>
-                      <option value="privilege_escalation">Privilege Escalation</option>
-                      <option value="defense_evasion">Defense Evasion</option>
-                      <option value="lateral_movement">Lateral Movement</option>
-                      <option value="exfiltration">Exfiltration</option>
-                      <option value="impact">Impact</option>
-                      <option value="remediation">Remediation</option>
-                      <option value="other">Other</option>
-                    </select>
+                      onChange={(val) => setCategory(val as FindingCategory)}
+                      options={[
+                        { value: 'root_cause', label: 'Root Cause' },
+                        { value: 'initial_access', label: 'Initial Access' },
+                        { value: 'execution', label: 'Execution' },
+                        { value: 'persistence', label: 'Persistence' },
+                        { value: 'privilege_escalation', label: 'Privilege Escalation' },
+                        { value: 'defense_evasion', label: 'Defense Evasion' },
+                        { value: 'lateral_movement', label: 'Lateral Movement' },
+                        { value: 'exfiltration', label: 'Exfiltration' },
+                        { value: 'impact', label: 'Impact' },
+                        { value: 'remediation', label: 'Remediation' },
+                        { value: 'other', label: 'Other' },
+                      ]}
+                      size="md"
+                    />
                   </div>
 
                   <div>
                     <label className="block font-medium text-foreground mb-1">Confidence</label>
-                    <select
+                    <AnimatedSelect
                       value={confidence}
-                      onChange={(e) => setConfidence(e.target.value as FindingConfidence)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-surface border border-border focus:ring-1 focus:ring-primary text-foreground"
-                    >
-                      <option value="confirmed">Confirmed</option>
-                      <option value="high">High</option>
-                      <option value="medium">Medium</option>
-                      <option value="low">Low</option>
-                    </select>
+                      onChange={(val) => setConfidence(val as FindingConfidence)}
+                      options={[
+                        { value: 'confirmed', label: 'Confirmed' },
+                        { value: 'high', label: 'High' },
+                        { value: 'medium', label: 'Medium' },
+                        { value: 'low', label: 'Low' },
+                      ]}
+                      size="md"
+                    />
                   </div>
                 </div>
 

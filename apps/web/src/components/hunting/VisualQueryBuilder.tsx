@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Plus,
   Trash2,
@@ -9,6 +10,9 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { IHuntCondition, IStructuredHuntQuery, HuntOperator } from '../../types/detection';
+import { useReducedMotionPreference } from '../../lib/motion';
+import { AnimatedSelect } from '../common';
+import { cn } from '../../lib/utils';
 
 interface VisualQueryBuilderProps {
   query: IStructuredHuntQuery;
@@ -62,6 +66,8 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
   onOpenSavedQueries,
   isExecuting,
 }) => {
+  const isReduced = useReducedMotionPreference();
+
   const handleGroupOperatorChange = (op: 'AND' | 'OR') => {
     onChange({ ...query, group_operator: op });
   };
@@ -105,160 +111,202 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
       {/* Top Controls: Logic Group & Time Range & Saved Queries */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center space-x-3">
-          <div className="flex items-center rounded-xl bg-muted/60 p-1 border border-border">
-            <button
+          <div className="relative flex items-center rounded-xl bg-muted/60 p-1 border border-border">
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.95 }}
               type="button"
               onClick={() => handleGroupOperatorChange('AND')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+              className={cn(
+                "relative z-10 px-3 py-1 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer select-none",
                 query.group_operator === 'AND'
-                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  ? 'text-white'
                   : 'text-muted-foreground hover:text-foreground'
-              }`}
+              )}
             >
+              {query.group_operator === 'AND' && (
+                <motion.div
+                  layoutId="hunt-operator-pill"
+                  className="absolute inset-0 z-[-1] rounded-lg bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                />
+              )}
               AND (Match All)
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.95 }}
               type="button"
               onClick={() => handleGroupOperatorChange('OR')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+              className={cn(
+                "relative z-10 px-3 py-1 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer select-none",
                 query.group_operator === 'OR'
-                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  ? 'text-white'
                   : 'text-muted-foreground hover:text-foreground'
-              }`}
+              )}
             >
+              {query.group_operator === 'OR' && (
+                <motion.div
+                  layoutId="hunt-operator-pill"
+                  className="absolute inset-0 z-[-1] rounded-lg bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                />
+              )}
               OR (Match Any)
-            </button>
+            </motion.button>
           </div>
 
-          <div className="flex items-center space-x-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center space-x-1.5 text-xs text-muted-foreground font-mono">
             <Clock className="w-3.5 h-3.5" />
-            <select
+            <AnimatedSelect
               value={query.time_range || '24h'}
-              onChange={(e) => handleTimeRangeChange(e.target.value)}
-              className="px-2.5 py-1 rounded-lg bg-muted/60 border border-border text-xs text-foreground focus:outline-none"
-            >
-              <option value="15m">Last 15 minutes</option>
-              <option value="1h">Last 1 hour</option>
-              <option value="24h">Last 24 hours</option>
-              <option value="7d">Last 7 days</option>
-              <option value="30d">Last 30 days</option>
-            </select>
+              onChange={handleTimeRangeChange}
+              options={[
+                { value: '15m', label: 'Last 15 minutes' },
+                { value: '1h', label: 'Last 1 hour' },
+                { value: '24h', label: 'Last 24 hours' },
+                { value: '7d', label: 'Last 7 days' },
+                { value: '30d', label: 'Last 30 days' },
+              ]}
+              className="w-36 font-sans"
+              size="sm"
+            />
           </div>
         </div>
 
         <div className="flex items-center space-x-2">
-          <button
+          <motion.button
+            whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+            whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
             type="button"
             onClick={onOpenSavedQueries}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition"
+            className="group relative overflow-hidden inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer"
           >
-            <Bookmark className="w-3.5 h-3.5 text-amber-500" />
-            <span>Saved Hunts</span>
-          </button>
-          <button
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+            <Bookmark className="w-3.5 h-3.5 text-amber-500 relative z-10 transition-transform duration-200 group-hover:scale-110" />
+            <span className="relative z-10">Saved Hunts</span>
+          </motion.button>
+          <motion.button
+            whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+            whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
             type="button"
             onClick={onOpenSaveModal}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition"
+            className="group relative overflow-hidden inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
-            <span>Save Query</span>
-          </button>
-          <button
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-primary relative z-10 transition-transform duration-200 group-hover:rotate-45" />
+            <span className="relative z-10">Save Query</span>
+          </motion.button>
+          <motion.button
+            whileHover={isReduced ? {} : { scale: 1.05 }}
+            whileTap={isReduced ? {} : { scale: 0.95 }}
             type="button"
             onClick={handleReset}
-            className="p-1.5 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition"
+            className="group relative overflow-hidden p-1.5 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition shadow-xs cursor-pointer"
             title="Reset Filters"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+            <RotateCcw className="w-3.5 h-3.5 relative z-10 transition-transform duration-300 group-hover:-rotate-90" />
+          </motion.button>
         </div>
       </div>
 
-      {/* Conditions Rows */}
+      {/* Conditions Rows with Smooth Entrance/Exit Animations */}
       <div className="space-y-2.5">
-        {query.conditions.map((condition, idx) => (
-          <div
-            key={idx}
-            className="flex items-center gap-2 p-2 rounded-xl bg-muted/30 border border-border"
-          >
-            {/* Field Dropdown */}
-            <select
-              value={condition.field}
-              onChange={(e) => handleUpdateCondition(idx, { field: e.target.value })}
-              className="w-1/3 px-3 py-1.5 rounded-lg bg-card border border-border text-xs text-primary font-mono font-medium focus:outline-none"
+        <AnimatePresence initial={false}>
+          {query.conditions.map((condition, idx) => (
+            <motion.div
+              key={idx}
+              layout
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center gap-2 p-2 rounded-xl bg-muted/30 border border-border"
             >
-              {CES_ALLOWED_FIELDS.map((f) => (
-                <option key={f.field} value={f.field}>
-                  {f.label}
-                </option>
-              ))}
-            </select>
-
-            {/* Operator Dropdown */}
-            <select
-              value={condition.operator}
-              onChange={(e) => handleUpdateCondition(idx, { operator: e.target.value as HuntOperator })}
-              className="w-1/4 px-3 py-1.5 rounded-lg bg-card border border-border text-xs text-foreground font-medium focus:outline-none"
-            >
-              {HUNT_OPERATORS.map((op) => (
-                <option key={op.operator} value={op.operator}>
-                  {op.label}
-                </option>
-              ))}
-            </select>
-
-            {/* Value Input */}
-            {condition.operator !== 'exists' ? (
-              <input
-                type="text"
-                placeholder="Value..."
-                value={condition.value || ''}
-                onChange={(e) => handleUpdateCondition(idx, { value: e.target.value })}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') onExecute();
-                }}
-                className="flex-1 px-3 py-1.5 rounded-lg bg-card border border-border text-xs text-foreground font-mono placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-              />
-            ) : (
-              <div className="flex-1 px-3 py-1.5 text-xs text-muted-foreground italic">
-                Checks presence of field
+              {/* Field Dropdown */}
+              <div className="w-1/3">
+                <AnimatedSelect
+                  value={condition.field}
+                  onChange={(val) => handleUpdateCondition(idx, { field: val })}
+                  options={CES_ALLOWED_FIELDS.map((f) => ({ value: f.field, label: f.label }))}
+                  className="font-mono text-primary text-xs"
+                  size="sm"
+                />
               </div>
-            )}
 
-            {/* Remove Condition */}
-            <button
-              type="button"
-              onClick={() => handleRemoveCondition(idx)}
-              disabled={query.conditions.length <= 1}
-              className="p-1.5 text-muted-foreground hover:text-red-500 transition disabled:opacity-30 disabled:hover:text-muted-foreground"
-              title="Remove condition"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ))}
+              {/* Operator Dropdown */}
+              <div className="w-1/4">
+                <AnimatedSelect
+                  value={condition.operator}
+                  onChange={(val) => handleUpdateCondition(idx, { operator: val as HuntOperator })}
+                  options={HUNT_OPERATORS.map((op) => ({ value: op.operator, label: op.label }))}
+                  className="text-xs"
+                  size="sm"
+                />
+              </div>
+
+              {/* Value Input */}
+              {condition.operator !== 'exists' ? (
+                <input
+                  type="text"
+                  placeholder="Value..."
+                  value={condition.value || ''}
+                  onChange={(e) => handleUpdateCondition(idx, { value: e.target.value })}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') onExecute();
+                  }}
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-card border border-border text-xs text-foreground font-mono placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              ) : (
+                <div className="flex-1 px-3 py-1.5 text-xs text-muted-foreground italic">
+                  Checks presence of field
+                </div>
+              )}
+
+              {/* Remove Condition */}
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
+                type="button"
+                onClick={() => handleRemoveCondition(idx)}
+                disabled={query.conditions.length <= 1}
+                className="p-1.5 text-muted-foreground hover:text-red-500 transition disabled:opacity-30 disabled:hover:text-muted-foreground cursor-pointer"
+                title="Remove condition"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </motion.button>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
 
       {/* Bottom Bar: Add Condition & Execute */}
       <div className="flex items-center justify-between pt-2">
-        <button
+        <motion.button
+          whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+          whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
           type="button"
           onClick={handleAddCondition}
-          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition"
+          className="group relative overflow-hidden inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer"
         >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Add Condition</span>
-        </button>
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+          <Plus className="w-3.5 h-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+          <span className="relative z-10">Add Condition</span>
+        </motion.button>
 
-        <button
+        <motion.button
+          whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+          whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
           type="button"
           onClick={onExecute}
           disabled={isExecuting}
-          className="inline-flex items-center space-x-2 px-6 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition shadow-sm active:scale-[0.98] disabled:opacity-50"
+          className="group relative overflow-hidden inline-flex items-center space-x-2 px-6 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition shadow-sm active:scale-[0.98] disabled:opacity-50 cursor-pointer"
         >
-          <Play className="w-3.5 h-3.5 fill-current" />
-          <span>{isExecuting ? 'Hunting...' : 'Run Hunt Query'}</span>
-        </button>
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+          <Play className="w-3.5 h-3.5 fill-current relative z-10 transition-transform duration-200 group-hover:scale-110" />
+          <span className="relative z-10">{isExecuting ? 'Hunting...' : 'Run Hunt Query'}</span>
+        </motion.button>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import {
   X,
   ExternalLink,
@@ -23,6 +24,7 @@ import {
   IndicatorStatus,
   IndicatorSeverity,
 } from '../../types/threatIntel';
+import { AnimatedSelect } from '../common';
 import { IAlert } from '../../types/alert';
 import { IIncident } from '../../types/incident';
 import {
@@ -31,6 +33,7 @@ import {
   getStatusBadge,
   getClassificationColor,
 } from './ThreatIntelUtils';
+import { drawerBackdropVariants, drawerPanelVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 
 interface IocDetailsDrawerProps {
   indicatorId: string | null;
@@ -46,6 +49,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
   onDeleted,
 }) => {
   const { authFetch } = useAuth();
+  const isReduced = useReducedMotionPreference();
   const [indicator, setIndicator] = useState<IThreatIndicator | null>(null);
   const [correlatedAlerts, setCorrelatedAlerts] = useState<IAlert[]>([]);
   const [correlatedIncidents, setCorrelatedIncidents] = useState<IIncident[]>([]);
@@ -142,8 +146,22 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
   if (!indicatorId) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-background/60 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="relative w-full max-w-2xl h-full border-l border-border bg-card shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-200">
+    <motion.div
+      variants={getAccessibleVariants(drawerBackdropVariants, isReduced)}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex justify-end bg-background/60 backdrop-blur-sm"
+    >
+      <motion.div
+        variants={getAccessibleVariants(drawerPanelVariants, isReduced)}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-2xl h-full border-l border-border bg-card shadow-2xl flex flex-col overflow-hidden"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border p-4 sm:p-5 bg-muted/30">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -212,28 +230,32 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                 <span>Manage Indicator Status & Priority</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <select
+                <AnimatedSelect
                   value={indicator.status}
-                  onChange={(e) => handleStatusChange(e.target.value as IndicatorStatus)}
-                  className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  <option value="active">Status: Active</option>
-                  <option value="expired">Status: Expired</option>
-                  <option value="revoked">Status: Revoked</option>
-                  <option value="false_positive">Status: False Positive</option>
-                </select>
+                  onChange={(val) => handleStatusChange(val as IndicatorStatus)}
+                  options={[
+                    { value: 'active', label: 'Status: Active' },
+                    { value: 'expired', label: 'Status: Expired' },
+                    { value: 'revoked', label: 'Status: Revoked' },
+                    { value: 'false_positive', label: 'Status: False Positive' },
+                  ]}
+                  className="w-44 font-sans"
+                  size="sm"
+                />
 
-                <select
+                <AnimatedSelect
                   value={indicator.severity}
-                  onChange={(e) => handleSeverityChange(e.target.value as IndicatorSeverity)}
-                  className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  <option value="critical">Severity: Critical</option>
-                  <option value="high">Severity: High</option>
-                  <option value="medium">Severity: Medium</option>
-                  <option value="low">Severity: Low</option>
-                  <option value="info">Severity: Info</option>
-                </select>
+                  onChange={(val) => handleSeverityChange(val as IndicatorSeverity)}
+                  options={[
+                    { value: 'critical', label: 'Severity: Critical' },
+                    { value: 'high', label: 'Severity: High' },
+                    { value: 'medium', label: 'Severity: Medium' },
+                    { value: 'low', label: 'Severity: Low' },
+                    { value: 'info', label: 'Severity: Info' },
+                  ]}
+                  className="w-40 font-sans"
+                  size="sm"
+                />
               </div>
             </div>
 
@@ -468,7 +490,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

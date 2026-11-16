@@ -24,7 +24,9 @@ import { RuleEditorModal } from '../components/detection-rules/RuleEditorModal';
 import { RuleTestModal } from '../components/detection-rules/RuleTestModal';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
+import { AnimatedSelect } from '../components/common';
 import { useReducedMotionPreference } from '../lib/motion';
+import { cn } from '../lib/utils';
 
 interface DetectionRulesPageProps {
   onNavigate?: (module: string) => void;
@@ -193,24 +195,35 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center">
-            <button
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
               onClick={() => fetchRules()}
-              className="h-9 px-3 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
+              className="group relative overflow-hidden h-9 px-3 rounded-lg border border-border bg-card/80 hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
               title="Refresh Rules"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <RefreshCw
+                className={cn(
+                  "h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180",
+                  isLoading && "animate-spin"
+                )}
+              />
               <span className="hidden sm:inline">Refresh</span>
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
+              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
               onClick={() => {
                 setRuleToEdit(null);
                 setIsEditorOpen(true);
               }}
-              className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm active:scale-[0.98]"
+              className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <Plus className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
               <span>Create Rule</span>
-            </button>
+            </motion.button>
           </div>
         </motion.div>
 
@@ -311,43 +324,49 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
             />
           </div>
 
-          <div className="flex items-center space-x-2">
-            <select
+          <div className="flex flex-wrap items-center gap-2">
+            <AnimatedSelect
               value={selectedSeverity}
-              onChange={(e) => setSelectedSeverity(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-muted/50 border border-border text-xs text-foreground focus:outline-none"
-            >
-              <option value="ALL">All Severities</option>
-              <option value="CRITICAL">Critical</option>
-              <option value="HIGH">High</option>
-              <option value="MEDIUM">Medium</option>
-              <option value="LOW">Low</option>
-              <option value="INFORMATIONAL">Informational</option>
-            </select>
+              onChange={setSelectedSeverity}
+              options={[
+                { value: 'ALL', label: 'All Severities' },
+                { value: 'CRITICAL', label: 'Critical' },
+                { value: 'HIGH', label: 'High' },
+                { value: 'MEDIUM', label: 'Medium' },
+                { value: 'LOW', label: 'Low' },
+                { value: 'INFORMATIONAL', label: 'Informational' },
+              ]}
+              className="w-36"
+              size="sm"
+            />
 
-            <select
+            <AnimatedSelect
               value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-muted/50 border border-border text-xs text-foreground focus:outline-none"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="ENABLED">Enabled</option>
-              <option value="TESTING">Testing</option>
-              <option value="DISABLED">Disabled</option>
-            </select>
+              onChange={setSelectedStatus}
+              options={[
+                { value: 'ALL', label: 'All Statuses' },
+                { value: 'ENABLED', label: 'Enabled' },
+                { value: 'TESTING', label: 'Testing' },
+                { value: 'DISABLED', label: 'Disabled' },
+              ]}
+              className="w-32"
+              size="sm"
+            />
 
-            <select
+            <AnimatedSelect
               value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-muted/50 border border-border text-xs text-foreground focus:outline-none"
-            >
-              <option value="ALL">All Rule Types</option>
-              <option value="SINGLE_EVENT">Single Event</option>
-              <option value="THRESHOLD_WINDOW">Threshold Window</option>
-              <option value="CROSS_ENDPOINT">Cross Endpoint</option>
-              <option value="MULTI_EVENT">Multi-Event</option>
-              <option value="SEQUENCE">Sequence</option>
-            </select>
+              onChange={setSelectedType}
+              options={[
+                { value: 'ALL', label: 'All Rule Types' },
+                { value: 'SINGLE_EVENT', label: 'Single Event' },
+                { value: 'THRESHOLD_WINDOW', label: 'Threshold Window' },
+                { value: 'CROSS_ENDPOINT', label: 'Cross Endpoint' },
+                { value: 'MULTI_EVENT', label: 'Multi-Event' },
+                { value: 'SEQUENCE', label: 'Sequence' },
+              ]}
+              className="w-40"
+              size="sm"
+            />
           </div>
         </motion.div>
 
@@ -387,13 +406,17 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                 </thead>
                 <tbody className="divide-y divide-border/60">
                   {rules.map((rule) => (
-                    <tr
+                    <motion.tr
                       key={rule._id}
+                      layout="position"
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => setSelectedRule(rule)}
-                      className="hover:bg-muted/50 cursor-pointer transition"
+                      className="hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors group"
                     >
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold text-foreground">
+                        <div className="font-semibold text-foreground group-hover:text-primary transition-colors">
                           {rule.name}
                         </div>
                         <div className="flex items-center space-x-2 text-[11px] text-muted-foreground mt-0.5">
@@ -413,10 +436,12 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                         </span>
                       </td>
                       <td className="py-3.5 px-4">
-                        <button
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
                           type="button"
                           onClick={(e) => handleToggleStatus(rule, e)}
-                          className={`px-2 py-0.5 rounded text-[11px] font-semibold border transition ${
+                          className={`group relative overflow-hidden px-2.5 py-0.5 rounded text-[11px] font-semibold border transition cursor-pointer ${
                             rule.status === 'ENABLED'
                               ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
                               : rule.status === 'TESTING'
@@ -424,8 +449,9 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                               : 'bg-muted text-muted-foreground border-border hover:bg-muted/80'
                           }`}
                         >
-                          {rule.status}
-                        </button>
+                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                          <span className="relative z-10">{rule.status}</span>
+                        </motion.button>
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="flex flex-wrap gap-1">
@@ -458,36 +484,42 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end space-x-2" onClick={(e) => e.stopPropagation()}>
-                          <button
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
                             onClick={() => {
                               setRuleToTest(rule);
                               setIsTestModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition"
+                            className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition cursor-pointer"
                             title="Dry-Run Test"
                           >
                             <Play className="w-3.5 h-3.5" />
-                          </button>
-                          <button
+                          </motion.button>
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
                             onClick={() => {
                               setRuleToEdit(rule);
                               setIsEditorOpen(true);
                             }}
-                            className="p-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 transition"
+                            className="p-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 transition cursor-pointer"
                             title="Edit Rule"
                           >
                             <Edit className="w-3.5 h-3.5" />
-                          </button>
-                          <button
+                          </motion.button>
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
                             onClick={() => setSelectedRule(rule)}
-                            className="p-1.5 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition"
+                            className="p-1.5 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition cursor-pointer"
                             title="View Details"
                           >
                             <Eye className="w-3.5 h-3.5" />
-                          </button>
+                          </motion.button>
                         </div>
                       </td>
-                    </tr>
+                    </motion.tr>
                   ))}
                 </tbody>
               </table>

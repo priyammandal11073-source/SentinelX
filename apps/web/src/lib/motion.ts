@@ -134,6 +134,54 @@ export const modalDialogVariants: Variants = {
 };
 
 /**
+ * Slide-over inspector drawer container (right side)
+ * Uses fluid physical entrance with decelerating curve
+ */
+export const drawerPanelVariants: Variants = {
+  initial: {
+    x: '100%',
+    boxShadow: 'none',
+  },
+  animate: {
+    x: 0,
+    boxShadow: '-12px 0 36px rgba(0, 0, 0, 0.35)',
+    transition: {
+      duration: DURATION.standard,
+      ease: EASING.enter,
+    },
+  },
+  exit: {
+    x: '100%',
+    boxShadow: 'none',
+    transition: {
+      duration: DURATION.fast,
+      ease: EASING.exit,
+    },
+  },
+};
+
+/**
+ * Slide-over drawer backdrop overlay
+ */
+export const drawerBackdropVariants: Variants = {
+  initial: { opacity: 0 },
+  animate: {
+    opacity: 1,
+    transition: {
+      duration: DURATION.fast,
+      ease: EASING.enter,
+    },
+  },
+  exit: {
+    opacity: 0,
+    transition: {
+      duration: 0.14,
+      ease: EASING.exit,
+    },
+  },
+};
+
+/**
  * Command palette spotlight modal
  * Emil Kowalski / Raycast rule: high-frequency keyboard tool, ultra-low latency
  */

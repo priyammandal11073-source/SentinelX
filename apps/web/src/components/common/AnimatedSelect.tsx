@@ -142,20 +142,23 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
   return (
     <div className="relative inline-block text-left select-none">
       {/* Trigger Button */}
-      <button
+      <motion.button
         ref={triggerRef}
         type="button"
         disabled={disabled}
+        whileHover={disabled ? undefined : { scale: 1.015, y: -1 }}
+        whileTap={disabled ? undefined : { scale: 0.985 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
         onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={ariaLabel || placeholder}
         className={cn(
-          'relative flex items-center justify-between gap-2 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 text-[#20232B] dark:text-[#F4F5F8] font-medium shadow-xs',
-          'transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
-          'hover:border-[#E52D20]/40 dark:hover:border-[#F04444]/40 hover:bg-white dark:hover:bg-[#171B25] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-[0.97]',
+          'relative flex items-center justify-between gap-2 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 text-[#20232B] dark:text-[#F4F5F8] font-medium shadow-xs cursor-pointer',
+          'transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+          'hover:border-[#E52D20]/40 dark:hover:border-[#F04444]/40 hover:bg-white dark:hover:bg-[#171B25] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
           size === 'sm' ? 'h-8 px-2.5 text-xs' : 'h-9 px-3 text-sm',
-          disabled && 'opacity-50 cursor-not-allowed',
+          disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
           className
         )}
       >
@@ -176,7 +179,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
         >
           <ChevronDown className="h-3.5 w-3.5" />
         </motion.span>
-      </button>
+      </motion.button>
 
       {/* Portaled Dropdown Menu escaping tile boundaries */}
       {typeof document !== 'undefined' &&

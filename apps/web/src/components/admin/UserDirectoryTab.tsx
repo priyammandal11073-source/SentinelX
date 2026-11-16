@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import {
   Search,
   UserPlus,
@@ -14,6 +15,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { AdminUser, AdminRole, PaginationMeta } from '../../types/admin';
+import { AnimatedSelect } from '../common';
 
 interface UserDirectoryTabProps {
   users: AdminUser[];
@@ -99,39 +101,42 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
             />
           </div>
 
-          <select
+          <AnimatedSelect
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-border bg-background text-foreground text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="SUSPENDED">Suspended</option>
-            <option value="LOCKED">Locked</option>
-            <option value="PENDING_SETUP">Pending Setup</option>
-          </select>
+            onChange={setStatusFilter}
+            options={[
+              { value: 'ALL', label: 'All Statuses' },
+              { value: 'ACTIVE', label: 'Active' },
+              { value: 'SUSPENDED', label: 'Suspended' },
+              { value: 'LOCKED', label: 'Locked' },
+              { value: 'PENDING_SETUP', label: 'Pending Setup' },
+            ]}
+            className="w-36"
+            size="md"
+          />
 
-          <select
+          <AnimatedSelect
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-border bg-background text-foreground text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary shadow-sm"
-          >
-            <option value="">All Roles</option>
-            {roles.map((r) => (
-              <option key={r._id} value={r._id}>
-                {r.display_name}
-              </option>
-            ))}
-          </select>
+            onChange={setRoleFilter}
+            options={[
+              { value: '', label: 'All Roles' },
+              ...roles.map((r) => ({ value: r._id, label: r.display_name })),
+            ]}
+            className="w-40"
+            size="md"
+          />
         </div>
 
-        <button
+        <motion.button
+          whileHover={{ scale: 1.03, y: -1 }}
+          whileTap={{ scale: 0.95 }}
           onClick={onOpenCreate}
-          className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto active:scale-[0.98]"
+          className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto cursor-pointer"
         >
-          <UserPlus className="h-3.5 w-3.5" />
-          <span>Provision User</span>
-        </button>
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+          <UserPlus className="h-3.5 w-3.5 relative z-10 transition-transform duration-200 group-hover:scale-110" />
+          <span className="relative z-10">Provision User</span>
+        </motion.button>
       </div>
 
       {/* User Directory Table */}
@@ -171,8 +176,12 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                   const isAdmin = u.role_id?.name === 'ADMIN';
 
                   return (
-                    <tr
+                    <motion.tr
                       key={u._id}
+                      layout="position"
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       className="hover:bg-muted/30 transition-colors group"
                     >
                       <td className="py-3 px-4">
@@ -181,7 +190,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                             {initials || 'U'}
                           </div>
                           <div>
-                            <div className="font-bold text-foreground">
+                            <div className="font-bold text-foreground group-hover:text-primary transition-colors">
                               {u.profile?.first_name} {u.profile?.last_name}
                             </div>
                             <div className="text-[11px] font-mono text-muted-foreground">
@@ -233,36 +242,42 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
 
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1">
-                          <button
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
                             onClick={() => onOpenEdit(u)}
                             title="Edit User"
-                            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                           >
                             <Edit2 className="h-3.5 w-3.5" />
-                          </button>
+                          </motion.button>
 
-                          <button
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
                             onClick={() => onOpenResetPassword(u)}
                             title="Reset Password"
-                            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-amber-500 transition-colors"
+                            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-amber-500 transition-colors cursor-pointer"
                           >
                             <KeyRound className="h-3.5 w-3.5" />
-                          </button>
+                          </motion.button>
 
-                          <button
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
                             onClick={() => onToggleUserStatus(u)}
                             title={u.status === 'ACTIVE' ? 'Suspend Account' : 'Activate Account'}
-                            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
+                            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-primary transition-colors cursor-pointer"
                           >
                             {u.status === 'ACTIVE' ? (
                               <Lock className="h-3.5 w-3.5" />
                             ) : (
                               <Unlock className="h-3.5 w-3.5" />
                             )}
-                          </button>
+                          </motion.button>
                         </div>
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })
               )}
@@ -285,23 +300,27 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               onClick={() => onPageChange(pagination.page - 1)}
               disabled={pagination.page <= 1 || isLoading}
-              className="p-1.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors"
+              className="p-1.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors cursor-pointer"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
-            </button>
+            </motion.button>
             <span className="px-2 font-mono font-medium text-[11px]">
               {pagination.page} / {pagination.pages || 1}
             </span>
-            <button
+            <motion.button
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               onClick={() => onPageChange(pagination.page + 1)}
               disabled={pagination.page >= pagination.pages || isLoading}
-              className="p-1.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors"
+              className="p-1.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors cursor-pointer"
             >
               <ChevronRight className="h-3.5 w-3.5" />
-            </button>
+            </motion.button>
           </div>
         </div>
       </div>

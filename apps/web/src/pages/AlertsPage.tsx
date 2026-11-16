@@ -334,9 +334,10 @@ export const AlertsPage: React.FC = () => {
               toast.info('Alerts queue refreshed');
             }}
             disabled={isLoading}
-            className="group h-8 flex items-center gap-1.5 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-zinc-900/80 hover:bg-white dark:hover:bg-zinc-800 text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+            className="group relative overflow-hidden h-8 flex items-center gap-1.5 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-zinc-900/80 hover:bg-white dark:hover:bg-zinc-800 text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
             title="Refresh alerts"
           >
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
             <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform duration-500 group-hover:rotate-180', isLoading && 'animate-spin')} />
             <span className="transition-transform duration-150 group-hover:translate-x-0.5">Refresh</span>
           </motion.button>
@@ -368,9 +369,10 @@ export const AlertsPage: React.FC = () => {
                 setPage(1);
                 fetchAlerts();
               }}
-              className="h-7 px-3.5 rounded-xl bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+              className="group relative overflow-hidden h-7 px-3.5 rounded-xl bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
             >
-              View new alerts
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <span className="relative z-10">View new alerts</span>
             </motion.button>
           </motion.div>
         )}
@@ -794,22 +796,24 @@ export const AlertsPage: React.FC = () => {
                               whileTap={isReduced ? {} : { scale: 0.95, y: 1 }}
                               onClick={(e) => handleQuickAcknowledge(e, al)}
                               disabled={quickAcknowledgingId === al.alert_id}
-                              className="h-7 px-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-medium transition-colors disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                              className="group relative overflow-hidden h-7 px-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-medium transition-colors disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
                               title="Acknowledge alert"
                             >
+                              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
                               {quickAcknowledgingId === al.alert_id ? (
-                                <span className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent" />
+                                <span className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent relative z-10" />
                               ) : null}
-                              <span>{quickAcknowledgingId === al.alert_id ? 'Acknowledging...' : 'Acknowledge'}</span>
+                              <span className="relative z-10">{quickAcknowledgingId === al.alert_id ? 'Acknowledging...' : 'Acknowledge'}</span>
                             </motion.button>
                           )}
                           <motion.button
                             whileHover={isReduced ? {} : { scale: 1.04, x: 2 }}
                             whileTap={isReduced ? {} : { scale: 0.95 }}
                             onClick={() => setSelectedAlertId(al.alert_id)}
-                            className="h-7 px-3 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] transition-colors shadow-xs cursor-pointer"
+                            className="group relative overflow-hidden h-7 px-3 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] transition-colors shadow-xs cursor-pointer"
                           >
-                            Investigate
+                            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                            <span className="relative z-10">Investigate</span>
                           </motion.button>
                         </div>
                       </td>
@@ -836,10 +840,11 @@ export const AlertsPage: React.FC = () => {
                 whileTap={page <= 1 ? {} : { scale: 0.95 }}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] disabled:opacity-30 hover:bg-white dark:hover:bg-white/[0.08] transition-colors cursor-pointer shadow-xs"
+                className="group relative overflow-hidden h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] disabled:opacity-30 hover:bg-white dark:hover:bg-white/[0.08] transition-colors cursor-pointer shadow-xs"
               >
+                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
                 <ChevronLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
-                <span>Prev</span>
+                <span className="relative z-10">Prev</span>
               </motion.button>
 
               <span className="px-2 font-mono text-xs text-[#181A20] dark:text-[#F4F5F8] font-semibold tabular-nums">
@@ -851,9 +856,10 @@ export const AlertsPage: React.FC = () => {
                 whileTap={page >= totalPages ? {} : { scale: 0.95 }}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="group h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] disabled:opacity-30 hover:bg-white dark:hover:bg-white/[0.08] transition-colors cursor-pointer shadow-xs"
+                className="group relative overflow-hidden h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] disabled:opacity-30 hover:bg-white dark:hover:bg-white/[0.08] transition-colors cursor-pointer shadow-xs"
               >
-                <span>Next</span>
+                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                <span className="relative z-10">Next</span>
                 <ChevronRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
               </motion.button>
             </div>

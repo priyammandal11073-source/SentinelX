@@ -8,15 +8,15 @@ const config: Config = {
   ],
   theme: {
     fontWeight: {
-      thin: '400',
-      extralight: '400',
-      light: '400',
+      thin: '100',
+      extralight: '200',
+      light: '300',
       normal: '400',
       medium: '500',
       semibold: '600',
-      bold: '600',
-      extrabold: '600',
-      black: '600',
+      bold: '700',
+      extrabold: '800',
+      black: '900',
     },
     extend: {
       colors: {
@@ -96,13 +96,18 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
+          'Roboto',
           'Inter',
           '-apple-system',
           'BlinkMacSystemFont',
           '"Segoe UI"',
-          'Roboto',
           '"Helvetica Neue"',
           'Arial',
+          'sans-serif',
+        ],
+        condensed: [
+          '"Roboto Condensed"',
+          'Roboto',
           'sans-serif',
         ],
         mono: [

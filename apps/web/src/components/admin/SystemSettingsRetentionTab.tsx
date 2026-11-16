@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
+import { MotionSwitch } from '../common';
 import {
   Sliders,
   Save,
@@ -139,14 +141,17 @@ export const SystemSettingsRetentionTab: React.FC<SystemSettingsRetentionTabProp
           </p>
         </div>
 
-        <button
+        <motion.button
+          whileHover={{ scale: 1.03, y: -1 }}
+          whileTap={{ scale: 0.95 }}
           onClick={onRunRetentionDryRun}
           disabled={isLoading}
-          className="h-9 px-4 rounded-lg bg-card hover:bg-muted border border-border text-foreground text-xs font-bold flex items-center gap-2 transition-colors shadow-sm self-start md:self-auto"
+          className="group relative overflow-hidden h-9 px-4 rounded-lg bg-card hover:bg-muted border border-border text-foreground text-xs font-bold flex items-center gap-2 transition-colors shadow-sm self-start md:self-auto cursor-pointer"
         >
-          <Trash2 className="h-4 w-4 text-primary" />
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+          <Trash2 className="h-4 w-4 text-primary transition-transform duration-200 group-hover:scale-110" />
           <span>Analyze Retention Cleanup</span>
-        </button>
+        </motion.button>
       </div>
 
       {/* Global Actions Save Bar */}
@@ -162,23 +167,29 @@ export const SystemSettingsRetentionTab: React.FC<SystemSettingsRetentionTabProp
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.95 }}
             onClick={handleReset}
             disabled={!isDirty || isSaving}
-            className="h-8 px-3 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-muted-foreground transition-colors disabled:opacity-40 flex items-center gap-1.5"
+            className="group relative overflow-hidden h-8 px-3 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+            <RotateCcw className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-rotate-90" />
             <span>Reset</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
+            whileHover={{ scale: 1.03, y: -1 }}
+            whileTap={{ scale: 0.95 }}
             onClick={handleSave}
             disabled={!isDirty || isSaving}
-            className="h-8 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-40"
+            className="group relative overflow-hidden h-8 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-40 cursor-pointer"
           >
-            <Save className="h-3.5 w-3.5" />
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+            <Save className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110" />
             <span>{isSaving ? 'Saving...' : 'Apply Settings'}</span>
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -229,18 +240,17 @@ export const SystemSettingsRetentionTab: React.FC<SystemSettingsRetentionTabProp
 
                       <div className="flex items-center gap-2 w-full sm:w-auto">
                         {setting.value_type === 'BOOLEAN' ? (
-                          <label className="relative inline-flex items-center cursor-pointer">
-                            <input
-                              type="checkbox"
+                          <div className="flex items-center gap-2.5">
+                            <MotionSwitch
                               checked={Boolean(currentValue)}
-                              onChange={(e) => handleValueChange(setting.key, e.target.checked)}
-                              className="sr-only peer"
+                              onChange={(val) => handleValueChange(setting.key, val)}
+                              ariaLabel={setting.key}
+                              size="md"
                             />
-                            <div className="w-11 h-6 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-                            <span className="ml-2 text-xs font-mono font-semibold text-foreground">
+                            <span className="text-xs font-mono font-semibold text-foreground">
                               {currentValue ? 'ENABLED' : 'DISABLED'}
                             </span>
-                          </label>
+                          </div>
                         ) : setting.value_type === 'NUMBER' ? (
                           <div className="flex items-center gap-1.5 w-full sm:w-36">
                             <input

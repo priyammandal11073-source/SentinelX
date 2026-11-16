@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, User, Mail, Shield, Lock, Briefcase, Building } from 'lucide-react';
+import { motion } from 'motion/react';
+import { X, User, Mail, Lock, Briefcase, Building } from 'lucide-react';
 import { AdminUser, AdminRole, UserStatus } from '../../types/admin';
+import { AnimatedSelect } from '../common';
 
 interface CreateEditUserModalProps {
   isOpen: boolean;
@@ -264,54 +266,56 @@ export const CreateEditUserModal: React.FC<CreateEditUserModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1">Assigned Role *</label>
-              <div className="relative">
-                <Shield className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <select
-                  value={roleId}
-                  onChange={(e) => setRoleId(e.target.value)}
-                  className="w-full h-9 pl-9 pr-3 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  {roles.map((r) => (
-                    <option key={r._id} value={r._id}>
-                      {r.display_name} ({r.name})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <AnimatedSelect
+                value={roleId}
+                onChange={setRoleId}
+                options={roles.map((r) => ({
+                  value: r._id,
+                  label: `${r.display_name} (${r.name})`,
+                }))}
+                size="md"
+              />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1">Account Status *</label>
-              <select
+              <AnimatedSelect
                 value={status}
-                onChange={(e) => setStatus(e.target.value as UserStatus)}
-                className="w-full h-9 px-3 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="ACTIVE">ACTIVE</option>
-                <option value="SUSPENDED">SUSPENDED</option>
-                <option value="LOCKED">LOCKED</option>
-                <option value="PENDING_SETUP">PENDING_SETUP</option>
-              </select>
+                onChange={(val) => setStatus(val as UserStatus)}
+                options={[
+                  { value: 'ACTIVE', label: 'ACTIVE' },
+                  { value: 'SUSPENDED', label: 'SUSPENDED' },
+                  { value: 'LOCKED', label: 'LOCKED' },
+                  { value: 'PENDING_SETUP', label: 'PENDING_SETUP' },
+                ]}
+                size="md"
+              />
             </div>
           </div>
 
           {/* Footer Actions */}
           <div className="flex items-center justify-end gap-2 pt-4 border-t border-border mt-4">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground transition-colors"
+              className="group relative overflow-hidden px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
-              Cancel
-            </button>
-            <button
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <span className="relative z-10">Cancel</span>
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.95 }}
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-50"
+              className="group relative overflow-hidden px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
             >
-              {isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Account'}
-            </button>
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+              <span className="relative z-10">{isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Account'}</span>
+            </motion.button>
           </div>
         </form>
       </div>
