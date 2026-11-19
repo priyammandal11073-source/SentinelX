@@ -8,9 +8,23 @@
 param (
     [string]$ApiUrl = "http://localhost:3000",
     [string]$DetectionUrl = "http://localhost:8000",
-    [string]$WebUrl = "http://localhost",
+    [string]$WebUrl = "",
     [string]$DevWebUrl = "http://localhost:5173"
 )
+
+# Auto-detect WebUrl from .env if not explicitly specified
+if (-not $WebUrl) {
+    if (Test-Path ".env") {
+        $portMatch = Get-Content ".env" | Select-String "^WEB_PORT=(\d+)"
+        if ($portMatch) {
+            $configuredPort = $portMatch.Matches[0].Groups[1].Value
+            $WebUrl = "http://localhost:$configuredPort"
+        }
+    }
+    if (-not $WebUrl) {
+        $WebUrl = "http://localhost"
+    }
+}
 
 Write-Host "================================================================================" -ForegroundColor Cyan
 Write-Host " SentinelX Platform Health & Diagnostics" -ForegroundColor Cyan
@@ -54,11 +68,11 @@ try {
     $allHealthy = $false
 }
 
-# 3. Web UI Health Check (Production Port 80)
+# 3. Web UI Health Check (Production Port 80 / Configured Port)
 Write-Host "[3/4] Inspecting Web Presentation Gateway ($WebUrl)..." -NoNewline
 $webOnline = $false
 try {
-    $webResp = Invoke-WebRequest -Uri "$WebUrl/healthz" -Method Get -TimeoutSec 2 -ErrorAction Stop
+    $webResp = Invoke-WebRequest -Uri "$WebUrl/healthz" -Method Get -TimeoutSec 2 -UseBasicParsing -ErrorAction Stop
     if ($webResp.StatusCode -eq 200) {
         Write-Host " [ONLINE - NGINX PRODUCTION]" -ForegroundColor Green
         $webOnline = $true
@@ -66,7 +80,7 @@ try {
 } catch {
     # Check fallback Vite dev port 5173
     try {
-        $devResp = Invoke-WebRequest -Uri $DevWebUrl -Method Get -TimeoutSec 2 -ErrorAction Stop
+        $devResp = Invoke-WebRequest -Uri $DevWebUrl -Method Get -TimeoutSec 2 -UseBasicParsing -ErrorAction Stop
         if ($devResp.StatusCode -eq 200) {
             Write-Host " [ONLINE - VITE DEVELOPMENT on 5173]" -ForegroundColor Green
             $webOnline = $true

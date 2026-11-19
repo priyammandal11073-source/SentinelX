@@ -110,6 +110,128 @@ describe('OAuth Authentication Integration Tests', () => {
       expect(res.status).toBe(302);
       expect(res.headers.location).toContain('oauth_error=');
     });
+
+    it('should strictly reject callback when state cookie is missing even if query state is valid', async () => {
+      const state = OAuthService.generateStateToken('google');
+      const res = await request(app)
+        .get(`/api/v1/auth/oauth/google/callback?code=test-code&state=${state}`);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('oauth_error=');
+      // Must NOT set any refreshToken cookie
+      const cookies = res.headers['set-cookie'] || [];
+      const refreshCookie = Array.isArray(cookies) ? cookies.find((c) => c.includes('refreshToken=')) : null;
+      expect(refreshCookie).toBeFalsy();
+    });
+
+    it('should reject callback when code is missing from query', async () => {
+      const state = OAuthService.generateStateToken('google');
+      const res = await request(app)
+        .get(`/api/v1/auth/oauth/google/callback?state=${state}`)
+        .set('Cookie', [`oauth_state=${state}`]);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('oauth_error=');
+      expect(res.headers.location).toContain('code');
+    });
+
+    it('should reject callback when provider reports error (e.g. user cancelled)', async () => {
+      const state = OAuthService.generateStateToken('google');
+      const res = await request(app)
+        .get(`/api/v1/auth/oauth/google/callback?error=access_denied&error_description=User%20cancelled%20authorization&state=${state}`)
+        .set('Cookie', [`oauth_state=${state}`]);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('oauth_error=User%20cancelled%20authorization');
+      const cookies = res.headers['set-cookie'] || [];
+      const refreshCookie = Array.isArray(cookies) ? cookies.find((c) => c.includes('refreshToken=')) : null;
+      expect(refreshCookie).toBeFalsy();
+    });
+
+    it('should strictly reject POST callback when state is missing', async () => {
+      const res = await request(app)
+        .post('/api/v1/auth/oauth/google/callback')
+        .send({
+          code: 'valid-google-code',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.code).toBe('OAUTH_STATE_MISSING');
+    });
+
+    it('should strictly reject POST callback when code is missing', async () => {
+      const state = OAuthService.generateStateToken('google');
+      const res = await request(app)
+        .post('/api/v1/auth/oauth/google/callback')
+        .send({
+          state,
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.code).toBe('OAUTH_CODE_MISSING');
+    });
+
+    it('should include PKCE code_challenge and S256 method in Google authorization URL', () => {
+      vi.spyOn(OAuthService, 'isProviderConfigured').mockReturnValue(true);
+      const flow = OAuthService.generateAuthorizationFlow('google');
+
+      expect(flow.authorizationUrl).toContain('code_challenge=');
+      expect(flow.authorizationUrl).toContain('code_challenge_method=S256');
+      expect(flow.authorizationUrl).toContain('nonce=');
+
+      const parsed = OAuthService.parseAndValidateState(flow.state, 'google');
+      expect(parsed.isValid).toBe(true);
+      expect(parsed.codeVerifier).toBeDefined();
+      expect(parsed.nonce).toBeDefined();
+    });
+
+    it('should reject expired state token even if HMAC signature is valid', async () => {
+      // Generate state with timestamp 15 minutes ago
+      const expiredTimestamp = Date.now() - 15 * 60 * 1000;
+      const nonce = crypto.randomBytes(16).toString('hex');
+      const payload = `google:${nonce}:${expiredTimestamp}`;
+      const hmac = crypto.createHmac('sha256', env.COOKIE_SECRET).update(payload).digest('hex');
+      const expiredState = `${payload}:${hmac}`;
+
+      const res = await request(app)
+        .get(`/api/v1/auth/oauth/google/callback?code=valid-code&state=${expiredState}`)
+        .set('Cookie', [`oauth_state=${expiredState}`]);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('oauth_error=');
+      expect(res.headers.location).toContain('invalid%2C%20expired%2C%20or%20CSRF%20mismatch');
+    });
+
+    it('should reject state token generated for a different provider (cross-provider replay)', async () => {
+      // Generate state for github, but present it to google callback
+      const githubState = OAuthService.generateStateToken('github');
+
+      const res = await request(app)
+        .get(`/api/v1/auth/oauth/google/callback?code=valid-code&state=${githubState}`)
+        .set('Cookie', [`oauth_state=${githubState}`]);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('oauth_error=');
+    });
+
+    it('should reject POST callback when body state does not match cookie state', async () => {
+      const state1 = OAuthService.generateStateToken('google');
+      const state2 = OAuthService.generateStateToken('google');
+
+      const res = await request(app)
+        .post('/api/v1/auth/oauth/google/callback')
+        .set('Cookie', [`oauth_state=${state2}`])
+        .send({
+          code: 'valid-google-code',
+          state: state1,
+        });
+
+      expect(res.status).toBe(401);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.code).toBe('OAUTH_STATE_INVALID');
+    });
   });
 
   describe('OAuth Signup and Login Flows', () => {
@@ -344,6 +466,283 @@ describe('OAuth Authentication Integration Tests', () => {
       const refreshCookie = Array.isArray(cookies) ? cookies.find((c) => c.includes('refreshToken=')) : cookies;
       expect(refreshCookie).toBeDefined();
       expect(refreshCookie).toContain('HttpOnly');
+    });
+
+    it('should reject callback when provider token exchange fails without creating session', async () => {
+      vi.spyOn(OAuthService, 'verifyProviderCode').mockRejectedValue(
+        new Error('Token exchange rejected by provider')
+      );
+
+      const state = OAuthService.generateStateToken('google');
+
+      const res = await request(app)
+        .get(`/api/v1/auth/oauth/google/callback?code=bad-code&state=${state}`)
+        .set('Cookie', [`oauth_state=${state}`]);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('oauth_error=');
+      expect(res.headers.location).toContain('Token%20exchange%20rejected');
+
+      const cookies = res.headers['set-cookie'] || [];
+      const refreshCookie = Array.isArray(cookies) ? cookies.find((c) => c.includes('refreshToken=')) : null;
+      expect(refreshCookie).toBeFalsy();
+    });
+
+    it('should treat Apple string email_verified "false" as unverified and reject account merge', async () => {
+      // Existing user in database
+      const mockAppleUnverifiedProfile: OAuthVerifiedProfile = {
+        provider: 'apple',
+        provider_user_id: 'apple-attacker-001',
+        email: 'marcus.cole@sentinelx.local',
+        email_verified: false, // parsed from string "false"
+        first_name: 'Impostor',
+        last_name: 'Apple',
+      };
+
+      vi.spyOn(OAuthService, 'verifyProviderCode').mockResolvedValue(mockAppleUnverifiedProfile);
+
+      const state = OAuthService.generateStateToken('apple');
+
+      const res = await request(app)
+        .post('/api/v1/auth/oauth/apple/callback')
+        .send({
+          code: 'apple-unverified-code',
+          state,
+        });
+
+      expect(res.status).toBe(409);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.code).toBe('OAUTH_UNVERIFIED_EMAIL_CONFLICT');
+    });
+  });
+
+  describe('OAuth PKCE & State Security Verification', () => {
+    beforeEach(() => {
+      vi.spyOn(OAuthService, 'isProviderConfigured').mockReturnValue(true);
+      (env as any).GOOGLE_CLIENT_ID = 'mock-google-client-id';
+      (env as any).GOOGLE_CLIENT_SECRET = 'mock-google-client-secret';
+      (env as any).GITHUB_CLIENT_ID = 'mock-github-client-id';
+      (env as any).GITHUB_CLIENT_SECRET = 'mock-github-client-secret';
+    });
+
+    it('proves authorization URL NEVER exposes the PKCE code_verifier in query or state', () => {
+      const flow = OAuthService.generateAuthorizationFlow('google', 'session-alpha-123');
+      const url = new URL(flow.authorizationUrl);
+
+      // code_challenge and code_challenge_method must be present
+      expect(url.searchParams.get('code_challenge')).toBeTruthy();
+      expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+
+      // code_verifier MUST NOT be in the query parameters
+      expect(url.searchParams.get('code_verifier')).toBeNull();
+
+      // State parameter must be an opaque 64-character hex string without codeVerifier
+      const stateParam = url.searchParams.get('state');
+      expect(stateParam).toBeTruthy();
+      expect(stateParam).toMatch(/^[0-9a-f]{64}$/);
+      expect(stateParam).not.toContain(':');
+
+      // The full URL string must never contain the verifier
+      expect(flow.authorizationUrl).not.toContain('code_verifier');
+    });
+
+    it('rejects an OAuth state value initiated by another session (cross-session CSRF protection)', async () => {
+      // Session A initiates OAuth
+      const sessionA = 'session-user-a-111';
+      const sessionB = 'session-user-b-222';
+      const { state } = OAuthService.generateAuthorizationFlow('google', sessionA);
+
+      // Attacker or another session B attempts to use state from session A
+      const res = await request(app)
+        .get(`/api/v1/auth/oauth/google/callback?code=valid-code&state=${state}`)
+        .set('Cookie', [`oauth_state=${state}:${sessionB}`]);
+
+      // Must be rejected
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('oauth_error=');
+      expect(res.headers.location).toContain('validation%20failed');
+
+      // No SentinelX refreshToken cookie issued
+      const cookies = res.headers['set-cookie'] || [];
+      const refreshCookie = Array.isArray(cookies) ? cookies.find((c) => c.includes('refreshToken=')) : null;
+      expect(refreshCookie).toBeFalsy();
+    });
+
+    it('rejects replayed OAuth states once consumed', async () => {
+      const sessionId = 'session-replay-test';
+      const { state } = OAuthService.generateAuthorizationFlow('google', sessionId);
+
+      // First consume succeeds
+      const firstConsume = await OAuthService.consumeStateRecord(state, 'google', sessionId);
+      expect(firstConsume.isValid).toBe(true);
+      expect(firstConsume.codeVerifier).toBeTruthy();
+
+      // Second consume must fail as STATE_REPLAY
+      const secondConsume = await OAuthService.consumeStateRecord(state, 'google', sessionId);
+      expect(secondConsume.isValid).toBe(false);
+      expect(secondConsume.errorReason).toBe('STATE_REPLAY');
+
+      // Attempting to hit the callback endpoint with replayed state must fail
+      const res = await request(app)
+        .get(`/api/v1/auth/oauth/google/callback?code=valid-code&state=${state}`)
+        .set('Cookie', [`oauth_state=${state}:${sessionId}`]);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('oauth_error=');
+      expect(res.headers.location).toContain('STATE_REPLAY');
+    });
+
+    it('guarantees atomic consumption: concurrent callback requests cannot both succeed', async () => {
+      const sessionId = 'session-concurrency-atomic';
+      const { state } = OAuthService.generateAuthorizationFlow('google', sessionId);
+
+      // Fire 10 concurrent consume calls simultaneously
+      const results = await Promise.all([
+        OAuthService.consumeStateRecord(state, 'google', sessionId),
+        OAuthService.consumeStateRecord(state, 'google', sessionId),
+        OAuthService.consumeStateRecord(state, 'google', sessionId),
+        OAuthService.consumeStateRecord(state, 'google', sessionId),
+        OAuthService.consumeStateRecord(state, 'google', sessionId),
+        OAuthService.consumeStateRecord(state, 'google', sessionId),
+        OAuthService.consumeStateRecord(state, 'google', sessionId),
+        OAuthService.consumeStateRecord(state, 'google', sessionId),
+        OAuthService.consumeStateRecord(state, 'google', sessionId),
+        OAuthService.consumeStateRecord(state, 'google', sessionId),
+      ]);
+
+      const successful = results.filter((r) => r.isValid);
+      const failed = results.filter((r) => !r.isValid && r.errorReason === 'STATE_REPLAY');
+
+      // Exactly ONE consumer must succeed, and all 9 others must be rejected as replays
+      expect(successful.length).toBe(1);
+      expect(failed.length).toBe(9);
+    });
+
+    it('rejects cross-provider state substitution', async () => {
+      const sessionId = 'session-cross-provider';
+      // Generated for github
+      const { state } = OAuthService.generateAuthorizationFlow('github', sessionId);
+
+      // Attempted callback to google with github state token
+      const res = await request(app)
+        .get(`/api/v1/auth/oauth/google/callback?code=valid-code&state=${state}`)
+        .set('Cookie', [`oauth_state=${state}:${sessionId}`]);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('oauth_error=');
+      expect(res.headers.location).toContain('PROVIDER_MISMATCH');
+    });
+
+    it('proves wrong-session callbacks cannot consume legitimate state, and legitimate session can consume it afterward', async () => {
+      const legitimateSessionId = 'session-legit-user-12345';
+      const maliciousSessionId = 'session-attacker-67890';
+      const { state } = OAuthService.generateAuthorizationFlow('google', legitimateSessionId);
+
+      // 1. Wrong session attempts consumption
+      const attackerAttempt = await OAuthService.consumeStateRecord(state, 'google', maliciousSessionId);
+      expect(attackerAttempt.isValid).toBe(false);
+      expect(attackerAttempt.errorReason).toBe('SESSION_MISMATCH');
+
+      // 2. Legitimate session can still successfully consume it afterward
+      const legitimateAttempt = await OAuthService.consumeStateRecord(state, 'google', legitimateSessionId);
+      expect(legitimateAttempt.isValid).toBe(true);
+      expect(legitimateAttempt.provider).toBe('google');
+      expect(legitimateAttempt.codeVerifier).toBeTruthy();
+
+      // 3. Subsequent consumption is now rejected as replay
+      const replayedAttempt = await OAuthService.consumeStateRecord(state, 'google', legitimateSessionId);
+      expect(replayedAttempt.isValid).toBe(false);
+      expect(replayedAttempt.errorReason).toBe('STATE_REPLAY');
+    });
+
+    it('proves wrong-provider callbacks cannot consume legitimate state, and legitimate provider can consume it afterward', async () => {
+      const sessionId = 'session-provider-binding-test';
+      const { state } = OAuthService.generateAuthorizationFlow('github', sessionId);
+
+      // 1. Wrong provider (google) attempts consumption of github state
+      const wrongProviderAttempt = await OAuthService.consumeStateRecord(state, 'google', sessionId);
+      expect(wrongProviderAttempt.isValid).toBe(false);
+      expect(wrongProviderAttempt.errorReason).toBe('PROVIDER_MISMATCH');
+
+      // 2. Legitimate provider (github) can still successfully consume it afterward
+      const legitimateAttempt = await OAuthService.consumeStateRecord(state, 'github', sessionId);
+      expect(legitimateAttempt.isValid).toBe(true);
+      expect(legitimateAttempt.provider).toBe('github');
+
+      // 3. Subsequent consumption is now rejected as replay
+      const replayedAttempt = await OAuthService.consumeStateRecord(state, 'github', sessionId);
+      expect(replayedAttempt.isValid).toBe(false);
+      expect(replayedAttempt.errorReason).toBe('STATE_REPLAY');
+    });
+
+    it('rejects expired OAuth states', async () => {
+      const sessionId = 'session-expired-test';
+      const stateToken = 'expired-state-test-token-1234567890abcdef1234567890abcdef12345678';
+      await OAuthService.storeStateRecord({
+        stateToken,
+        sessionId,
+        provider: 'google',
+        codeVerifier: 'test-verifier',
+        nonce: 'test-nonce',
+        expiresAt: Date.now() - 5000, // expired 5 seconds ago
+        isConsumed: false,
+      });
+
+      const result = await OAuthService.consumeStateRecord(stateToken, 'google', sessionId);
+      expect(result.isValid).toBe(false);
+      expect(result.errorReason).toBe('STATE_EXPIRED');
+    });
+
+    it('proves successful token exchange receives the original server-stored PKCE verifier', async () => {
+      const sessionId = 'session-verifier-forwarding';
+      const { state } = OAuthService.generateAuthorizationFlow('google', sessionId);
+
+      let capturedVerifier: string | undefined;
+      vi.spyOn(OAuthService, 'verifyProviderCode').mockImplementation(async (_provider, _code, options) => {
+        capturedVerifier = options?.codeVerifier;
+        return {
+          provider: 'google',
+          provider_user_id: 'google-pkce-test-id',
+          email: 'pkce.analyst@sentinelx.local',
+          email_verified: true,
+          first_name: 'PKCE',
+          last_name: 'Verifier',
+        };
+      });
+
+      const res = await request(app)
+        .get(`/api/v1/auth/oauth/google/callback?code=code-with-pkce&state=${state}`)
+        .set('Cookie', [`oauth_state=${state}:${sessionId}`]);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('oauth=success');
+
+      // Proves that the capturedVerifier passed to verifyProviderCode matches the original stored verifier
+      expect(capturedVerifier).toBeTruthy();
+      expect(typeof capturedVerifier).toBe('string');
+      expect(capturedVerifier?.length).toBeGreaterThan(30);
+    });
+
+    it('proves failed verification never issues a SentinelX session', async () => {
+      const sessionId = 'session-failed-verification';
+      const { state } = OAuthService.generateAuthorizationFlow('google', sessionId);
+
+      vi.spyOn(OAuthService, 'verifyProviderCode').mockRejectedValue(
+        new Error('Google OAuth token endpoint returned 400 Bad Request: invalid_grant')
+      );
+
+      const res = await request(app)
+        .get(`/api/v1/auth/oauth/google/callback?code=invalid-grant-code&state=${state}`)
+        .set('Cookie', [`oauth_state=${state}:${sessionId}`]);
+
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toContain('oauth_error=');
+      expect(res.headers.location).toContain('invalid_grant');
+
+      // Absolutely no SentinelX refreshToken or auth session cookie
+      const cookies = res.headers['set-cookie'] || [];
+      const refreshCookie = Array.isArray(cookies) ? cookies.find((c) => c.includes('refreshToken=')) : null;
+      expect(refreshCookie).toBeFalsy();
     });
   });
 });

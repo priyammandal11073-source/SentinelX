@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+import mongoose from 'mongoose';
 import { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { AuthService } from '../services/authService.js';
@@ -192,15 +194,16 @@ export class AuthController {
 
   /**
    * GET /api/v1/auth/oauth/:provider
-   * Initiates authorization redirect with cryptographically signed state token.
+   * Initiates authorization redirect with opaque state token and PKCE server-side binding.
    */
   static async initiateOAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const provider = String(req.params.provider || '').toLowerCase() as OAuthProviderName;
-      const { authorizationUrl, state } = OAuthService.generateAuthorizationFlow(provider);
+      const sessionId = crypto.randomBytes(32).toString('hex');
+      const { authorizationUrl, state } = OAuthService.generateAuthorizationFlow(provider, sessionId);
 
-      // Set signed state cookie for CSRF mitigation
-      res.cookie(OAUTH_STATE_COOKIE_NAME, state, getOAuthStateCookieOptions());
+      // Set HttpOnly state cookie binding opaque state token and browser session ID
+      res.cookie(OAUTH_STATE_COOKIE_NAME, `${state}:${sessionId}`, getOAuthStateCookieOptions());
 
       res.redirect(authorizationUrl);
     } catch (err) {
@@ -215,9 +218,11 @@ export class AuthController {
   static async handleOAuthCallbackGet(req: Request, res: Response): Promise<void> {
     const provider = String(req.params.provider || '').toLowerCase() as OAuthProviderName;
     const frontendRedirectBase = env.OAUTH_FRONTEND_REDIRECT_URL;
+    const rawState = (req.query.state as string) || '';
+    let stateConsumed = false;
 
     try {
-      const { code, state, error: providerError, error_description } = req.query;
+      const { code, error: providerError, error_description } = req.query;
 
       if (providerError) {
         const errorMsg = (error_description as string) || (providerError as string);
@@ -230,24 +235,41 @@ export class AuthController {
         throw ApiError.badRequest('Authorization code is missing from OAuth callback', 'OAUTH_CODE_MISSING');
       }
 
-      // CSRF check: Validate state from parameter against HMAC-signed state cookie
-      const rawState = (state as string) || '';
-      const cookieState = req.cookies?.[OAUTH_STATE_COOKIE_NAME];
+      // CSRF check: Validate state from parameter against session state cookie
+      const cookieState = req.cookies?.[OAUTH_STATE_COOKIE_NAME] || '';
 
-      const isParamValid = OAuthService.validateState(rawState, provider);
-      const isCookieValid = cookieState ? OAuthService.validateState(cookieState, provider) : false;
-
-      // Ensure both are valid and match (or param matches cookie)
-      if (!isParamValid || (cookieState && rawState !== cookieState)) {
-        res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
-        throw ApiError.unauthorized('OAuth state validation failed: invalid, expired, or CSRF mismatch', 'OAUTH_STATE_INVALID');
+      let sessionBinding: string | undefined;
+      let expectedStateToken = cookieState;
+      if (cookieState.includes(':')) {
+        const [cState, cSession] = cookieState.split(':');
+        expectedStateToken = cState;
+        sessionBinding = cSession;
       }
 
-      // Clear state cookie once used
+      // Both state param and cookie are strictly required, and must match exactly
+      if (!rawState || !cookieState || rawState !== expectedStateToken) {
+        res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
+        throw ApiError.unauthorized('OAuth state validation failed: missing, invalid, expired, or CSRF mismatch', 'OAUTH_STATE_INVALID');
+      }
+
+      // Clear state cookie once used to prevent replay
       res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
 
-      // Verify authorization code with provider
-      const profile = await OAuthService.verifyProviderCode(provider, code);
+      // Consume server-stored state record (checks expiration, replay, provider, and session binding)
+      const stateResult = await OAuthService.consumeStateRecord(rawState, provider, sessionBinding);
+      if (!stateResult.isValid) {
+        throw ApiError.unauthorized(
+          `OAuth state validation failed: ${stateResult.errorReason || 'invalid state'}`,
+          'OAUTH_STATE_INVALID'
+        );
+      }
+      stateConsumed = true;
+
+      // Verify authorization code with provider using stored PKCE codeVerifier and nonce
+      const profile = await OAuthService.verifyProviderCode(provider, code, {
+        codeVerifier: stateResult.codeVerifier,
+        nonce: stateResult.nonce,
+      });
 
       const ipAddress = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '127.0.0.1';
       const userAgent = req.headers['user-agent'];
@@ -262,7 +284,17 @@ export class AuthController {
       res.redirect(`${frontendRedirectBase}?oauth=success`);
     } catch (err: any) {
       res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
-      const errorMessage = err?.message || 'Authentication with identity provider failed';
+      if (stateConsumed) await OAuthService.invalidateState(rawState);
+      let errorMessage = err?.message || 'Authentication with identity provider failed';
+      if (
+        err?.name === 'MongooseError' ||
+        err?.code === 'DATABASE_UNAVAILABLE' ||
+        err?.code === 'DATABASE_DISCONNECTED' ||
+        err?.statusCode === 503 ||
+        mongoose.connection?.readyState !== 1
+      ) {
+        errorMessage = 'Security operations database is currently unavailable. Please retry shortly.';
+      }
       res.redirect(`${frontendRedirectBase}?oauth_error=${encodeURIComponent(errorMessage)}`);
     }
   }
@@ -272,10 +304,11 @@ export class AuthController {
    * Direct programmatic / API callback handler (also supports Apple form_post).
    */
   static async handleOAuthCallbackPost(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const rawState = (req.body?.state || req.query?.state || '') as string;
+    let stateConsumed = false;
     try {
       const provider = String(req.params.provider || '').toLowerCase() as OAuthProviderName;
       const code = req.body?.code || req.query?.code;
-      const state = req.body?.state || req.query?.state;
       const providerError = req.body?.error || req.query?.error;
 
       if (providerError) {
@@ -289,15 +322,42 @@ export class AuthController {
         throw ApiError.badRequest('Authorization code is required', 'OAUTH_CODE_MISSING');
       }
 
-      // Validate state token if provided
-      if (state) {
-        const isValid = OAuthService.validateState(state, provider);
-        if (!isValid) {
-          throw ApiError.unauthorized('OAuth state token is invalid or expired', 'OAUTH_STATE_INVALID');
+      // State token is strictly mandatory to prevent CSRF and replay attacks
+      if (!rawState) {
+        throw ApiError.badRequest('OAuth state token is required', 'OAUTH_STATE_MISSING');
+      }
+
+      // If state cookie is also present, ensure exact match and extract session binding
+      const cookieState = req.cookies?.[OAUTH_STATE_COOKIE_NAME] || '';
+      let sessionBinding: string | undefined;
+      if (cookieState) {
+        let expectedStateToken = cookieState;
+        if (cookieState.includes(':')) {
+          const [cState, cSession] = cookieState.split(':');
+          expectedStateToken = cState;
+          sessionBinding = cSession;
+        }
+        if (rawState !== expectedStateToken) {
+          res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
+          throw ApiError.unauthorized('OAuth state CSRF mismatch with cookie', 'OAUTH_STATE_INVALID');
         }
       }
 
-      const profile = await OAuthService.verifyProviderCode(provider, code);
+      res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
+
+      const stateResult = await OAuthService.consumeStateRecord(rawState, provider, sessionBinding);
+      if (!stateResult.isValid) {
+        throw ApiError.unauthorized(
+          `OAuth state validation failed: ${stateResult.errorReason || 'invalid state'}`,
+          'OAUTH_STATE_INVALID'
+        );
+      }
+      stateConsumed = true;
+
+      const profile = await OAuthService.verifyProviderCode(provider, code, {
+        codeVerifier: stateResult.codeVerifier,
+        nonce: stateResult.nonce,
+      });
       const ipAddress = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '127.0.0.1';
       const userAgent = req.headers['user-agent'];
 
@@ -315,6 +375,7 @@ export class AuthController {
         },
       });
     } catch (err) {
+      if (stateConsumed) await OAuthService.invalidateState(rawState);
       next(err);
     }
   }
