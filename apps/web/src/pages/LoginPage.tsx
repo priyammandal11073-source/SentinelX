@@ -20,7 +20,7 @@ import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { FoxHead3D } from '../components/character/FoxHead3D';
 
 export const LoginPage: React.FC = () => {
-  const { login, error, clearError, isAuthenticated, refreshSession, loginWithOAuth } = useAuth();
+  const { login, error, clearError, isAuthenticated, refreshSession } = useAuth();
   const { navigate } = useRouter();
   const { theme, toggleTheme } = useTheme();
   const isReduced = useReducedMotionPreference();
@@ -29,7 +29,7 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [oauthLoadingProvider, setOauthLoadingProvider] = useState<'google' | 'apple' | 'github' | null>(null);
+  const [oauthLoadingProvider, setOauthLoadingProvider] = useState<'google' | 'github' | null>(null);
   const [formValidation, setFormValidation] = useState<string | null>(null);
 
   useEffect(() => {
@@ -52,13 +52,19 @@ export const LoginPage: React.FC = () => {
           window.history.replaceState({}, document.title, window.location.pathname);
           if (token) {
             navigate('/dashboard');
+          } else {
+            setFormValidation('Authentication failed: No active session established.');
           }
+        })
+        .catch(() => {
+          window.history.replaceState({}, document.title, window.location.pathname);
+          setFormValidation('Authentication failed: Unable to verify provider session.');
         })
         .finally(() => {
           setIsSubmitting(false);
         });
     } else if (oauthError) {
-      setFormValidation(decodeURIComponent(oauthError));
+      setFormValidation(`OAuth authentication error: ${decodeURIComponent(oauthError)}`);
       window.history.replaceState({}, document.title, window.location.pathname);
     }
   }, [navigate, refreshSession]);
@@ -88,37 +94,73 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handleOAuthClick = async (provider: 'google' | 'apple' | 'github') => {
+  const handleOAuthClick = async (provider: 'google' | 'github') => {
     clearError();
     setFormValidation(null);
     setOauthLoadingProvider(provider);
     setIsSubmitting(true);
 
-    try {
-      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 1200);
+    const providerDisplayNames: Record<string, string> = {
+      google: 'Google',
+      github: 'GitHub',
+    };
+    const providerName = providerDisplayNames[provider] || provider;
 
-      const checkRes = await fetch(`${apiBase}/api/v1/auth/oauth/providers`, {
-        signal: controller.signal,
-      }).catch(() => null);
+    try {
+      const configuredApiBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+      // 1. Primary request: use relative URL (for Nginx/Vite reverse proxy) or explicit configured VITE_API_URL
+      let effectiveBase = configuredApiBase;
+      let checkRes: Response | null = null;
+
+      try {
+        checkRes = await fetch(`${effectiveBase}/api/v1/auth/oauth/providers`, {
+          signal: controller.signal,
+          credentials: 'include',
+        });
+      } catch {
+        checkRes = null;
+      }
+
+      // 2. Direct fallback to http://localhost:3000 if relative request failed in dev/localhost environment
+      if (!checkRes && !configuredApiBase && typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+        try {
+          const directRes = await fetch('http://localhost:3000/api/v1/auth/oauth/providers', {
+            signal: controller.signal,
+            credentials: 'include',
+          });
+          if (directRes && directRes.ok) {
+            checkRes = directRes;
+            effectiveBase = 'http://localhost:3000';
+          }
+        } catch {
+          // Both paths unreachable
+        }
+      }
       clearTimeout(timeoutId);
 
-      if (checkRes && checkRes.ok) {
+      if (!checkRes) {
+        setFormValidation('Unable to connect to SentinelX authentication service.');
+        return;
+      }
+
+      if (checkRes.ok) {
         const json = await checkRes.json();
         if (json.data?.[provider]?.configured) {
-          window.location.href = `${apiBase}/api/v1/auth/oauth/${provider}`;
+          // Redirect browser to provider authorization endpoint
+          window.location.href = `${effectiveBase}/api/v1/auth/oauth/${provider}`;
+          return;
+        } else {
+          setFormValidation(`${providerName} authentication is not configured on this server.`);
           return;
         }
       }
 
-      // Instant active login via verified OAuth identity
-      await loginWithOAuth(provider);
-      navigate('/dashboard');
+      setFormValidation(`Unable to initialize ${providerName} login. Please try again.`);
     } catch {
-      // Dev SSO fallback guaranteed login
-      await loginWithOAuth(provider);
-      navigate('/dashboard');
+      setFormValidation(`Failed to connect to authentication server for ${providerName}.`);
     } finally {
       setIsSubmitting(false);
       setOauthLoadingProvider(null);
@@ -222,10 +264,12 @@ export const LoginPage: React.FC = () => {
           className="relative w-full max-w-[940px] min-h-[580px] max-h-[calc(100vh-6rem)] rounded-3xl backdrop-blur-[2px] bg-white/[0.05] dark:bg-black/[0.14] border border-slate-900/10 dark:border-white/[0.12] shadow-[0_24px_64px_rgba(0,0,0,0.06)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.5)] overflow-hidden flex items-center"
         >
           {/* RIGHT SIDE: 3D CYBER FOX GUARDIAN */}
-          <div className="absolute right-0 top-0 bottom-0 w-full md:w-[50%] overflow-hidden flex items-center justify-center">
-            <div className="absolute inset-0 bg-gradient-to-l from-[#08090D]/90 via-[#08090D]/40 to-transparent pointer-events-none dark:block hidden" />
-            <div className="absolute inset-0 bg-gradient-to-l from-white/70 via-white/25 to-transparent pointer-events-none block dark:hidden" />
-            <FoxHead3D theme={theme} className="w-full h-full" />
+          <div className="absolute right-0 top-0 bottom-0 w-full md:w-[50%] overflow-hidden flex items-center justify-center pointer-events-none">
+            <div className="absolute inset-0 bg-gradient-to-l from-[#08090D]/50 via-transparent to-transparent pointer-events-none dark:block hidden" />
+            <div className="absolute inset-0 bg-gradient-to-l from-white/40 via-transparent to-transparent pointer-events-none block dark:hidden" />
+            <div className="relative w-full h-full pointer-events-auto">
+              <FoxHead3D theme={theme} className="w-full h-full" />
+            </div>
           </div>
 
           {/* LEFT SIDE: CLEAN AUTHENTICATION FORM */}
@@ -363,8 +407,8 @@ export const LoginPage: React.FC = () => {
               <div className="grow h-px bg-slate-200/90 dark:bg-white/[0.10]" />
             </div>
 
-            {/* OAUTH PROVIDER BUTTONS: GOOGLE, APPLE, GITHUB */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+            {/* OAUTH PROVIDER BUTTONS: GOOGLE, GITHUB */}
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               {/* Google Button */}
               <motion.button
                 whileHover={isReduced ? undefined : { scale: 1.02, y: -1 }}
@@ -400,28 +444,6 @@ export const LoginPage: React.FC = () => {
                   </svg>
                 )}
                 <span>Google</span>
-              </motion.button>
-
-              {/* Apple Button */}
-              <motion.button
-                whileHover={isReduced ? undefined : { scale: 1.02, y: -1 }}
-                whileTap={isReduced ? undefined : { scale: 0.98 }}
-                transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => handleOAuthClick('apple')}
-                className="group relative h-10.5 sm:h-11 w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#11151F] hover:bg-slate-50 dark:hover:bg-[#171D2B] hover:border-slate-300 dark:hover:border-white/[0.20] text-slate-800 dark:text-slate-200 text-xs sm:text-[13px] font-medium shadow-xs hover:shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                title="Continue with Apple"
-                aria-label="Continue with Apple"
-              >
-                {oauthLoadingProvider === 'apple' ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <svg className="h-4 w-4 shrink-0 fill-current text-slate-900 dark:text-white transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24">
-                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.61-.75 1.04-1.8 1.01-2.87-.96.04-2.06.66-2.7 1.41-.57.65-1.07 1.73-.98 2.76 1.06.08 2.08-.57 2.67-1.3z" />
-                  </svg>
-                )}
-                <span>Apple</span>
               </motion.button>
 
               {/* GitHub Button */}
