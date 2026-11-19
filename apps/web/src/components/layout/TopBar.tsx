@@ -377,7 +377,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           className={cn(
             'group flex h-8 items-center gap-1.5 px-2.5 sm:px-3 rounded-lg select-none cursor-pointer',
             'border border-rose-500/20 hover:border-rose-500/40 dark:border-rose-500/30 dark:hover:border-rose-500/50',
-            'bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400',
+            'bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400',
             'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'
           )}
           title="Sign out of SentinelX SOC Console"

@@ -291,7 +291,7 @@ export const AlertsPage: React.FC = () => {
       >
         <div className="space-y-1.5">
           {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border border-red-500/20 bg-red-500/10 text-[11px] font-mono font-semibold tracking-wider text-[#E52D20] dark:text-[#F04444] uppercase shadow-xs">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border border-red-500/20 bg-red-500/10 text-[11px] font-mono font-semibold tracking-wider text-[#C92115] dark:text-[#F04444] uppercase shadow-xs">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E52D20] dark:bg-[#F04444] opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E52D20] dark:bg-[#F04444]" />
@@ -319,7 +319,7 @@ export const AlertsPage: React.FC = () => {
               'inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-mono font-medium border select-none shadow-xs',
               isConnected
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                : 'border-red-500/30 bg-red-500/10 text-[#E52D20] dark:text-[#F04444]'
+                : 'border-red-500/30 bg-red-500/10 text-[#C92115] dark:text-[#F04444]'
             )}
           >
             <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-red-500')} />
@@ -355,9 +355,9 @@ export const AlertsPage: React.FC = () => {
             className="relative z-10 flex items-center justify-between rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-foreground shadow-sm"
           >
             <div className="flex items-center gap-2.5">
-              <AlertTriangle className="h-4 w-4 text-[#E52D20] dark:text-[#F04444] shrink-0" />
+              <AlertTriangle className="h-4 w-4 text-[#C92115] dark:text-[#F04444] shrink-0" />
               <span className="text-[#181A20] dark:text-[#F4F5F8] font-mono">
-                <strong className="font-semibold text-[#E52D20] dark:text-[#F04444]">{newAlertNotificationCount}</strong> new detection alert
+                <strong className="font-semibold text-[#C92115] dark:text-[#F04444]">{newAlertNotificationCount}</strong> new detection alert
                 {newAlertNotificationCount > 1 ? 's' : ''} received.
               </span>
             </div>
@@ -425,7 +425,7 @@ export const AlertsPage: React.FC = () => {
                   className={cn(
                     'relative z-10 rounded-lg px-3 py-1 text-xs font-mono font-medium transition-colors duration-150 select-none cursor-pointer',
                     isSelected
-                      ? 'text-[#E52D20] dark:text-white font-semibold'
+                      ? 'text-[#C92115] dark:text-white font-semibold'
                       : 'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#181A20] dark:hover:text-[#F4F5F8]'
                   )}
                 >
@@ -471,7 +471,7 @@ export const AlertsPage: React.FC = () => {
                     className={cn(
                       'relative z-10 rounded-lg px-2.5 py-0.5 text-[11px] font-mono font-medium transition-colors duration-150 select-none cursor-pointer',
                       isSelected
-                        ? 'text-[#E52D20] dark:text-white font-semibold'
+                        ? 'text-[#C92115] dark:text-white font-semibold'
                         : 'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#181A20] dark:hover:text-[#F4F5F8]'
                     )}
                   >
@@ -551,7 +551,7 @@ export const AlertsPage: React.FC = () => {
             {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
-                className="flex items-center gap-1 text-xs text-[#E52D20] dark:text-[#F04444] hover:underline font-mono font-medium cursor-pointer"
+                className="flex items-center gap-1 text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium cursor-pointer"
               >
                 <X className="h-3 w-3" />
                 Reset
@@ -716,7 +716,7 @@ export const AlertsPage: React.FC = () => {
                           {al.title}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5 text-xs text-[#4A5160] dark:text-[#D4DAE8] font-mono">
-                          <span className="text-[#E52D20] dark:text-[#F04444] font-medium">{al.rule_id}</span>
+                          <span className="text-[#C92115] dark:text-[#F04444] font-medium">{al.rule_id}</span>
                           <span>&bull;</span>
                           <span>Confidence: {al.confidence}%</span>
                         </div>
@@ -743,7 +743,7 @@ export const AlertsPage: React.FC = () => {
                             mitreTags.slice(0, 2).map((m, idx) => (
                               <span
                                 key={idx}
-                                className="inline-flex items-center rounded-md bg-[#FFF0ED] dark:bg-white/[0.04] border border-[#E52D20]/20 dark:border-white/10 px-1.5 py-0.5 text-[11px] font-mono text-[#E52D20] dark:text-[#F04444] font-medium"
+                                className="inline-flex items-center rounded-md bg-[#FFF0ED] dark:bg-white/[0.04] border border-[#E52D20]/20 dark:border-white/10 px-1.5 py-0.5 text-[11px] font-mono text-[#C92115] dark:text-[#F04444] font-medium"
                                 title={m.technique_name || m.tactic}
                               >
                                 {m.technique_id}

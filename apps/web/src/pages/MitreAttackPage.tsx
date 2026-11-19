@@ -325,7 +325,7 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                 >
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center space-x-2">
-                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-muted text-primary font-bold border border-border group-hover:border-primary/40 transition-colors">
+                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-card dark:bg-muted text-primary font-bold border border-border group-hover:border-primary/40 transition-colors">
                         {tech.id}
                       </span>
                       <span className="text-[11px] text-muted-foreground font-medium">
@@ -334,7 +334,7 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                     </div>
 
                     {tech.coverage_status === 'ALERTS_ACTIVE' ? (
-                      <span className="px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-600 dark:text-red-400 text-[10px] font-bold flex items-center space-x-1 shadow-xs">
+                      <span className="px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-700 dark:text-red-400 text-[10px] font-bold flex items-center space-x-1 shadow-xs">
                         <AlertTriangle className="w-3 h-3" />
                         <span>{tech.alerts_count} Alerts</span>
                       </span>

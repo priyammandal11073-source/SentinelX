@@ -169,7 +169,7 @@ export const FoxHead3D: React.FC<FoxHead3DProps> = ({
 
       // 4. Load GLTF Model (Realistic 3D Red Fox Head)
       const loader = new GLTFLoader();
-      const modelUrl = '/assets/fox_head_small.glb';
+      const modelUrl = `${import.meta.env.BASE_URL || '/'}assets/fox_head_small.glb`.replace(/\/+/g, '/');
 
       loader.load(
         modelUrl,
@@ -303,6 +303,7 @@ export const FoxHead3D: React.FC<FoxHead3DProps> = ({
   return (
     <div
       ref={containerRef}
+      role="img"
       className={`relative w-full h-full min-h-[380px] flex items-center justify-center overflow-hidden ${className}`}
       aria-label="SentinelX Cyber Fox Guardian"
     >

@@ -307,7 +307,7 @@ export const EndpointsPage: React.FC = () => {
       >
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono tracking-widest uppercase bg-[#FFF0ED] dark:bg-[#F04444]/10 text-[#E52D20] dark:text-[#F04444] border border-[#E52D20]/20 dark:border-[#F04444]/30 font-semibold shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono tracking-widest uppercase bg-[#FFF0ED] dark:bg-[#F04444]/10 text-[#C92115] dark:text-[#F04444] border border-[#E52D20]/20 dark:border-[#F04444]/30 font-semibold shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-[#E52D20] dark:bg-[#F04444] animate-pulse" />
               OPERATIONS // ENDPOINTS
             </span>
@@ -316,7 +316,7 @@ export const EndpointsPage: React.FC = () => {
                 'inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-mono font-medium border select-none shadow-xs',
                 isConnected
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  : 'border-[#E52D20]/30 bg-[#E52D20]/10 text-[#E52D20] dark:text-[#F04444]'
+                  : 'border-[#E52D20]/30 bg-[#E52D20]/10 text-[#C92115] dark:text-[#F04444]'
               )}
             >
               <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-[#E52D20]')} />
@@ -474,7 +474,7 @@ export const EndpointsPage: React.FC = () => {
               setSelectedStatus('ALL');
               setPage(1);
             }}
-            className="text-xs text-[#E52D20] dark:text-[#F04444] hover:underline font-mono font-medium"
+            className="text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium"
           >
             Reset filters
           </button>
@@ -483,7 +483,7 @@ export const EndpointsPage: React.FC = () => {
 
       {/* ERROR MESSAGE */}
       {error && (
-        <div className="soc-card relative z-10 border-red-500/30 bg-red-500/10 p-4 text-xs text-[#E52D20] dark:text-[#FF4545] font-medium font-mono">
+        <div className="soc-card relative z-10 border-red-500/30 bg-red-500/10 p-4 text-xs text-[#C92115] dark:text-[#FF4545] font-medium font-mono">
           {error}
         </div>
       )}
@@ -603,7 +603,7 @@ export const EndpointsPage: React.FC = () => {
                           <span
                             className={
                               (ep.active_agent.health.cpu_usage_pct ?? 0) > 80
-                                ? 'text-[#E52D20] dark:text-[#FF4545] font-medium'
+                                ? 'text-[#C92115] dark:text-[#FF4545] font-medium'
                                 : 'text-[#20232B] dark:text-[#F4F5F8]'
                             }
                           >
@@ -622,7 +622,7 @@ export const EndpointsPage: React.FC = () => {
                         className={cn(
                           'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-mono font-medium border select-none',
                           (ep.alert_count ?? 0) > 0
-                            ? 'border-red-500/30 bg-red-500/10 text-[#E52D20] dark:text-[#FF4545]'
+                            ? 'border-red-500/30 bg-red-500/10 text-[#C92115] dark:text-[#FF4545]'
                             : 'border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA] dark:bg-[#171B25] text-[#646C7B] dark:text-[#A6AFBF]'
                         )}
                       >
@@ -743,7 +743,7 @@ export const EndpointsPage: React.FC = () => {
                                               setActionType('REVOKE');
                                               setActionMenuOpenId(null);
                                             }}
-                                            className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#E52D20] dark:text-[#FF4545] hover:bg-red-500/10 transition-colors flex items-center gap-2 active:scale-[0.98] font-mono"
+                                            className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#C92115] dark:text-[#FF4545] hover:bg-red-500/10 transition-colors flex items-center gap-2 active:scale-[0.98] font-mono"
                                           >
                                             <ShieldBan className="h-3.5 w-3.5" />
                                             <span>Revoke agent</span>

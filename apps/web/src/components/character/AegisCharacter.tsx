@@ -33,7 +33,7 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
   return (
     <div
       className={`relative flex items-center justify-center select-none pointer-events-none ${className}`}
-      aria-label="AEGIS — SentinelX Digital Guardian"
+      aria-hidden="true"
     >
       <svg
         viewBox={isLoader || isBadge ? '160 50 180 200' : '0 0 500 560'}

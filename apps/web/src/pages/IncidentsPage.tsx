@@ -268,7 +268,7 @@ export const IncidentsPage: React.FC = () => {
       >
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono tracking-widest uppercase bg-[#FFF0ED] dark:bg-[#F04444]/10 text-[#E52D20] dark:text-[#F04444] border border-[#E52D20]/20 dark:border-[#F04444]/30 font-semibold shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono tracking-widest uppercase bg-[#FFF0ED] dark:bg-[#F04444]/10 text-[#C92115] dark:text-[#F04444] border border-[#E52D20]/20 dark:border-[#F04444]/30 font-semibold shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-[#E52D20] dark:bg-[#F04444] animate-pulse" />
               DETECTION & TRIAGE // INCIDENTS
             </span>
@@ -277,7 +277,7 @@ export const IncidentsPage: React.FC = () => {
                 'inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-mono font-medium border select-none shadow-xs',
                 isConnected
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  : 'border-[#E52D20]/30 bg-[#E52D20]/10 text-[#E52D20] dark:text-[#F04444]'
+                  : 'border-[#E52D20]/30 bg-[#E52D20]/10 text-[#C92115] dark:text-[#F04444]'
               )}
             >
               <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-[#E52D20]')} />
@@ -314,7 +314,7 @@ export const IncidentsPage: React.FC = () => {
             whileHover={isReduced ? {} : { scale: 1.04, y: -1 }}
             whileTap={isReduced ? {} : { scale: 0.95, y: 1 }}
             onClick={() => setShowCreateModal(true)}
-            className="group relative overflow-hidden h-9 px-4 rounded-xl bg-[#E52D20] hover:bg-[#d4271a] dark:bg-[#F04444] dark:hover:bg-[#e03838] text-white text-xs font-medium shadow-md shadow-[#E52D20]/20 dark:shadow-[#F04444]/25 transition-colors flex items-center gap-2 cursor-pointer"
+            className="group relative overflow-hidden h-9 px-4 rounded-xl bg-[#D72517] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#e03838] text-white text-xs font-medium shadow-md shadow-[#D72517]/20 dark:shadow-[#F04444]/25 transition-colors flex items-center gap-2 cursor-pointer"
           >
             <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
             <PlusCircle className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
@@ -415,7 +415,7 @@ export const IncidentsPage: React.FC = () => {
           </div>
           <div className="mt-1 flex items-center justify-between text-[11px] font-mono">
             <span className="text-[#646C7B] dark:text-[#A6AFBF]">Mandatory SLA &lt; 15m</span>
-            <span className="text-[#E52D20] dark:text-[#F04444] font-semibold">Active SLA</span>
+            <span className="text-[#C92115] dark:text-[#F04444] font-semibold">Active SLA</span>
           </div>
         </motion.div>
 
@@ -640,7 +640,7 @@ export const IncidentsPage: React.FC = () => {
             {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
-                className="flex items-center gap-1 text-xs text-[#E52D20] dark:text-[#F04444] hover:underline font-mono font-medium"
+                className="flex items-center gap-1 text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium"
               >
                 <X className="h-3 w-3" />
                 Reset
@@ -663,7 +663,7 @@ export const IncidentsPage: React.FC = () => {
         <div className="flex items-center justify-between border-b border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA]/40 dark:bg-[#171B25]/40 px-5 py-3 text-xs text-[#4A5160] dark:text-[#A6AFBF]">
           <div className="flex items-center gap-2">
             <span className="font-medium text-[#20232B] dark:text-[#F4F5F8] font-mono">Total incidents:</span>
-            <span className="font-mono font-medium text-[#E52D20] dark:text-[#F04444]">
+            <span className="font-mono font-medium text-[#C92115] dark:text-[#F04444]">
               <AnimatedCounter value={totalIncidents} />
             </span>
           </div>
@@ -706,7 +706,7 @@ export const IncidentsPage: React.FC = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => fetchIncidents()}
-              className="rounded-xl bg-[#E52D20] dark:bg-[#F04444] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
+              className="rounded-xl bg-[#D72517] dark:bg-[#F04444] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
             >
               Retry
             </motion.button>
@@ -737,7 +737,7 @@ export const IncidentsPage: React.FC = () => {
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setShowCreateModal(true)}
-                className="rounded-xl bg-[#E52D20] dark:bg-[#F04444] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
+                className="rounded-xl bg-[#D72517] dark:bg-[#F04444] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
               >
                 Declare an incident
               </motion.button>
@@ -830,7 +830,7 @@ export const IncidentsPage: React.FC = () => {
                           {inc.title}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5 text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">
-                          <span className="text-[#E52D20] dark:text-[#F04444] font-medium">{inc.incident_id}</span>
+                          <span className="text-[#C92115] dark:text-[#F04444] font-medium">{inc.incident_id}</span>
                           <span>&bull;</span>
                           <span>{inc.classification}</span>
                         </div>

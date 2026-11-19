@@ -183,7 +183,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                   Sentinel<span className="text-primary">X</span>
                 </span>
-                <span className="px-1.5 py-0.5 text-[9px] font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-200/70 dark:bg-white/[0.06] border border-slate-300/60 dark:border-white/10 rounded-md">
+                <span className="px-1.5 py-0.5 text-[9px] font-mono font-semibold text-slate-700 dark:text-slate-400 bg-slate-200/70 dark:bg-white/[0.06] border border-slate-300/60 dark:border-white/10 rounded-md">
                   SOC
                 </span>
               </div>
@@ -219,7 +219,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => toggleSection(section.id)}
-                  className="group flex w-full items-center justify-between px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400 dark:text-[#5A6475] hover:text-slate-700 dark:hover:text-slate-300 transition-colors cursor-pointer select-none"
+                  className="group flex w-full items-center justify-between px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-600 dark:text-[#5A6475] hover:text-slate-900 dark:hover:text-slate-300 transition-colors cursor-pointer select-none"
                 >
                   <span>{section.title}</span>
                   <motion.span
@@ -361,8 +361,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 className={cn(
                                   'ml-auto inline-flex items-center justify-center min-w-[19px] h-4.5 px-1.5 text-[10.5px] font-mono font-semibold rounded-md border select-none',
                                   item.badgeColor === 'amber'
-                                    ? 'bg-amber-500/15 border-amber-500/25 text-amber-600 dark:text-amber-400'
-                                    : 'bg-rose-500/15 border-rose-500/25 text-rose-600 dark:text-rose-400'
+                                    ? 'bg-amber-500/15 border-amber-500/25 text-amber-700 dark:text-amber-400'
+                                    : 'bg-rose-500/15 border-rose-500/25 text-rose-700 dark:text-rose-400'
                                 )}
                               >
                                 {item.badge}
@@ -389,7 +389,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                 SOC Engine Online
               </span>
             </div>
@@ -441,8 +441,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className={cn(
                   'px-1.5 py-0.5 text-[10px] font-mono font-bold rounded',
                   tooltip.badgeColor === 'amber'
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30'
+                    : 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30'
                 )}
               >
                 {tooltip.badge}

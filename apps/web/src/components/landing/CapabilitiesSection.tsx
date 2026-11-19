@@ -251,7 +251,12 @@ export const CapabilitiesSection: React.FC = () => {
                   <div className="text-[10px] font-medium text-muted-foreground">
                     Raw Windows event (ID 4688)
                   </div>
-                  <pre className="text-muted-foreground overflow-x-auto leading-relaxed text-[10px] sm:text-[11px] max-h-56">
+                  <pre
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Raw Windows event (ID 4688)"
+                    className="text-muted-foreground overflow-x-auto leading-relaxed text-[10px] sm:text-[11px] max-h-56 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background rounded-xs"
+                  >
 {`<Event xmlns="schemas/2004/win">
   <System>
     <EventID>4688</EventID>
@@ -273,7 +278,12 @@ export const CapabilitiesSection: React.FC = () => {
                   <div className="text-[10px] font-medium text-primary">
                     Normalized SentinelX ECS document
                   </div>
-                  <pre className="text-foreground overflow-x-auto leading-relaxed text-[10px] sm:text-[11px] max-h-56">
+                  <pre
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Normalized SentinelX ECS document"
+                    className="text-foreground overflow-x-auto leading-relaxed text-[10px] sm:text-[11px] max-h-56 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background rounded-xs"
+                  >
 {`{
   "event_id": "4688",
   "category": "process",
