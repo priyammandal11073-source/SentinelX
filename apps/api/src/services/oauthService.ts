@@ -1,8 +1,10 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import { User, IUser } from '../models/User.js';
 import { Role, IRole } from '../models/Role.js';
 import { RefreshToken } from '../models/RefreshToken.js';
+import { OAuthStateRecord } from '../models/OAuthStateRecord.js';
 import { generateAccessToken, generateRefreshToken, hashToken } from '../utils/token.js';
 import { recordAudit } from './auditService.js';
 import { ApiError } from '../utils/errors.js';
@@ -67,23 +69,395 @@ export class OAuthService {
     };
   }
 
+  private static inMemoryStateStore = new Map<
+    string,
+    {
+      stateToken: string;
+      sessionId?: string;
+      provider: OAuthProviderName;
+      codeVerifier?: string;
+      nonce: string;
+      expiresAt: number;
+      isConsumed: boolean;
+    }
+  >();
+
+  private static pendingStatePromises = new Map<string, Promise<any>>();
+
   /**
-   * Generate a cryptographically signed HMAC state token for a given provider.
+   * Reset in-memory state store (useful for tests).
    */
-  static generateStateToken(provider: OAuthProviderName): string {
-    const nonce = crypto.randomBytes(16).toString('hex');
-    const timestamp = Date.now();
-    const payload = `${provider}:${nonce}:${timestamp}`;
-    const hmac = crypto.createHmac('sha256', env.COOKIE_SECRET).update(payload).digest('hex');
-    return `${payload}:${hmac}`;
+  static clearStateStore(): void {
+    this.inMemoryStateStore.clear();
+    this.pendingStatePromises.clear();
   }
 
   /**
-   * Generate cryptographically signed state and authorization URL for a given provider.
+   * Store state record in memory and in MongoDB (when connected).
    */
-  static generateAuthorizationFlow(provider: OAuthProviderName): {
+  static async storeStateRecord(record: {
+    stateToken: string;
+    sessionId?: string;
+    provider: OAuthProviderName;
+    codeVerifier?: string;
+    nonce: string;
+    expiresAt: number;
+    isConsumed: boolean;
+  }): Promise<void> {
+    this.inMemoryStateStore.set(record.stateToken, record);
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        await OAuthStateRecord.create({
+          state_token: record.stateToken,
+          session_id: record.sessionId,
+          provider: record.provider,
+          code_verifier: record.codeVerifier,
+          nonce: record.nonce,
+          is_consumed: record.isConsumed,
+          expires_at: new Date(record.expiresAt),
+        });
+      } catch {
+        // Silently catch duplicate or indexing errors in test runners
+      }
+    }
+  }
+
+  /**
+   * Generate an opaque, cryptographically random OAuth state token.
+   * PKCE codeVerifier and nonce are held server-side, never exposed in the URL.
+   */
+  static generateStateToken(
+    provider: OAuthProviderName,
+    options?: { codeVerifier?: string; sessionId?: string; nonce?: string }
+  ): string {
+    const stateToken = crypto.randomBytes(32).toString('hex');
+    const nonce = options?.nonce || crypto.randomBytes(16).toString('hex');
+    const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
+
+    const record = {
+      stateToken,
+      sessionId: options?.sessionId,
+      provider,
+      codeVerifier: options?.codeVerifier,
+      nonce,
+      expiresAt,
+      isConsumed: false,
+    };
+
+    this.inMemoryStateStore.set(stateToken, record);
+
+    if (mongoose.connection?.readyState === 1) {
+      const p = OAuthStateRecord.create({
+        state_token: record.stateToken,
+        session_id: record.sessionId,
+        provider: record.provider,
+        code_verifier: record.codeVerifier,
+        nonce: record.nonce,
+        is_consumed: record.isConsumed,
+        expires_at: new Date(record.expiresAt),
+      }).catch(() => {});
+      this.pendingStatePromises.set(stateToken, p);
+    }
+
+    return stateToken;
+  }
+
+  /**
+   * Consume and invalidate a server-stored OAuth state record.
+   * Atomically executes findOneAndUpdate in MongoDB (when connected) to guarantee
+   * that concurrent callbacks cannot both succeed, and falls back to in-memory store.
+   * Validates provider, expiration, replay (isConsumed), and optional session binding.
+   */
+  static async consumeStateRecord(
+    stateToken: string,
+    expectedProvider?: OAuthProviderName,
+    sessionBinding?: string
+  ): Promise<{
+    isValid: boolean;
+    provider: OAuthProviderName;
+    codeVerifier?: string;
+    nonce?: string;
+    errorReason?: string;
+  }> {
+    if (!stateToken || typeof stateToken !== 'string') {
+      return { isValid: false, provider: expectedProvider || 'google', errorReason: 'MISSING_STATE' };
+    }
+
+    // Await any in-flight MongoDB insertion for this state token to eliminate race conditions
+    const pendingPromise = this.pendingStatePromises.get(stateToken);
+    if (pendingPromise) {
+      try {
+        await pendingPromise;
+      } catch {
+        // Fallback
+      }
+      this.pendingStatePromises.delete(stateToken);
+    }
+
+    // 1. Primary path when MongoDB is connected: Atomic findOneAndUpdate
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        const atomicFilter: Record<string, any> = {
+          state_token: stateToken,
+          is_consumed: false,
+          expires_at: { $gt: new Date() },
+        };
+
+        if (expectedProvider) {
+          atomicFilter.provider = expectedProvider;
+        }
+
+        if (sessionBinding) {
+          atomicFilter.session_id = sessionBinding;
+        } else {
+          atomicFilter.session_id = { $in: [null, undefined] };
+        }
+
+        const doc = await OAuthStateRecord.findOneAndUpdate(
+          atomicFilter,
+          {
+            $set: { is_consumed: true },
+          },
+          { new: false } // Returns document before update
+        );
+
+        if (!doc) {
+          // Document was not consumed. Determine specific reason without mutating legitimate state:
+          const existing = await OAuthStateRecord.findOne({ state_token: stateToken });
+          if (existing) {
+            if (existing.is_consumed) {
+              return { isValid: false, provider: existing.provider as OAuthProviderName, errorReason: 'STATE_REPLAY' };
+            }
+            if (existing.expires_at <= new Date()) {
+              return { isValid: false, provider: existing.provider as OAuthProviderName, errorReason: 'STATE_EXPIRED' };
+            }
+            if (expectedProvider && existing.provider !== expectedProvider) {
+              return { isValid: false, provider: existing.provider as OAuthProviderName, errorReason: 'PROVIDER_MISMATCH' };
+            }
+            if (existing.session_id && existing.session_id !== sessionBinding) {
+              return { isValid: false, provider: existing.provider as OAuthProviderName, errorReason: 'SESSION_MISMATCH' };
+            }
+          }
+
+          // Check in-memory store if created locally in test without Mongo commit
+          const mem = this.inMemoryStateStore.get(stateToken);
+          if (mem) {
+            if (mem.isConsumed) {
+              return { isValid: false, provider: mem.provider, errorReason: 'STATE_REPLAY' };
+            }
+            if (Date.now() > mem.expiresAt) {
+              mem.isConsumed = true;
+              return { isValid: false, provider: mem.provider, errorReason: 'STATE_EXPIRED' };
+            }
+            if (expectedProvider && mem.provider !== expectedProvider) {
+              return { isValid: false, provider: mem.provider, errorReason: 'PROVIDER_MISMATCH' };
+            }
+            if (mem.sessionId && mem.sessionId !== sessionBinding) {
+              return { isValid: false, provider: mem.provider, errorReason: 'SESSION_MISMATCH' };
+            }
+            mem.isConsumed = true;
+            return {
+              isValid: true,
+              provider: mem.provider,
+              codeVerifier: mem.codeVerifier,
+              nonce: mem.nonce,
+            };
+          }
+
+          return { isValid: false, provider: expectedProvider || 'google', errorReason: 'STATE_NOT_FOUND' };
+        }
+
+        // Atomically matched all filters (state_token, provider, session_id, unconsumed, unexpired)
+        const mem = this.inMemoryStateStore.get(stateToken);
+        if (mem) {
+          mem.isConsumed = true;
+        }
+
+        return {
+          isValid: true,
+          provider: doc.provider as OAuthProviderName,
+          codeVerifier: doc.code_verifier,
+          nonce: doc.nonce || '',
+        };
+      } catch {
+        // Fallback to memory store if MongoDB query errors
+      }
+    }
+
+    // 2. In-memory store path (for environments without MongoDB)
+    let record = this.inMemoryStateStore.get(stateToken);
+
+    if (!record) {
+      // Fallback check for legacy signed state token format
+      const fallback = this.parseAndValidateState(stateToken, expectedProvider);
+      if (fallback.isValid) {
+        return {
+          isValid: true,
+          provider: fallback.provider,
+          codeVerifier: fallback.codeVerifier,
+          nonce: fallback.nonce,
+        };
+      }
+      return { isValid: false, provider: expectedProvider || 'google', errorReason: 'STATE_NOT_FOUND' };
+    }
+
+    if (record.isConsumed) {
+      return { isValid: false, provider: record.provider, errorReason: 'STATE_REPLAY' };
+    }
+
+    if (Date.now() > record.expiresAt) {
+      record.isConsumed = true;
+      return { isValid: false, provider: record.provider, errorReason: 'STATE_EXPIRED' };
+    }
+
+    if (expectedProvider && record.provider !== expectedProvider) {
+      return { isValid: false, provider: record.provider, errorReason: 'PROVIDER_MISMATCH' };
+    }
+
+    if (record.sessionId && record.sessionId !== sessionBinding) {
+      return { isValid: false, provider: record.provider, errorReason: 'SESSION_MISMATCH' };
+    }
+
+    // Atomically consume state ONLY when all expected values match
+    record.isConsumed = true;
+
+    return {
+      isValid: true,
+      provider: record.provider,
+      codeVerifier: record.codeVerifier,
+      nonce: record.nonce,
+    };
+  }
+
+  /**
+   * Invalidate state token immediately upon failure or cancellation.
+   */
+  static async invalidateState(stateToken: string): Promise<void> {
+    if (!stateToken) return;
+    const record = this.inMemoryStateStore.get(stateToken);
+    if (record) {
+      record.isConsumed = true;
+      this.inMemoryStateStore.set(stateToken, record);
+    }
+    if (mongoose.connection?.readyState === 1) {
+      try {
+        await OAuthStateRecord.updateOne(
+          { state_token: stateToken },
+          { $set: { is_consumed: true } }
+        );
+      } catch {
+        // Fallback
+      }
+    }
+  }
+
+  /**
+   * Parse and validate an OAuth state token.
+   * Checks server memory store first, then legacy HMAC signature if needed.
+   */
+  static parseAndValidateState(
+    state: string,
+    expectedProvider?: OAuthProviderName
+  ): {
+    provider: OAuthProviderName;
+    nonce: string;
+    timestamp: number;
+    codeVerifier?: string;
+    isValid: boolean;
+  } {
+    if (!state || typeof state !== 'string') {
+      return { provider: expectedProvider || 'google', nonce: '', timestamp: 0, isValid: false };
+    }
+
+    // Check in-memory state store
+    const stored = this.inMemoryStateStore.get(state);
+    if (stored) {
+      const now = Date.now();
+      const isExpired = now > stored.expiresAt;
+      const providerMismatch = Boolean(expectedProvider && stored.provider !== expectedProvider);
+      const isValid = !stored.isConsumed && !isExpired && !providerMismatch;
+
+      return {
+        provider: stored.provider,
+        nonce: stored.nonce,
+        timestamp: stored.expiresAt - 10 * 60 * 1000,
+        codeVerifier: stored.codeVerifier,
+        isValid,
+      };
+    }
+
+    // Fallback: Parse signed state payload
+    const parts = state.split(':');
+    if (parts.length !== 4 && parts.length !== 5) {
+      return { provider: expectedProvider || 'google', nonce: '', timestamp: 0, isValid: false };
+    }
+
+    let provider: string;
+    let nonce: string;
+    let timestampStr: string;
+    let codeVerifier: string | undefined;
+    let signature: string;
+
+    if (parts.length === 5) {
+      [provider, nonce, timestampStr, codeVerifier, signature] = parts;
+    } else {
+      [provider, nonce, timestampStr, signature] = parts;
+    }
+
+    if (expectedProvider && provider !== expectedProvider) {
+      return { provider: provider as OAuthProviderName, nonce, timestamp: 0, isValid: false };
+    }
+
+    const timestamp = parseInt(timestampStr, 10);
+    if (isNaN(timestamp)) {
+      return { provider: provider as OAuthProviderName, nonce, timestamp: 0, isValid: false };
+    }
+
+    const now = Date.now();
+    if (now - timestamp > 10 * 60 * 1000 || timestamp > now + 60 * 1000) {
+      return { provider: provider as OAuthProviderName, nonce, timestamp, isValid: false };
+    }
+
+    const payload = parts.length === 5
+      ? `${provider}:${nonce}:${timestampStr}:${codeVerifier}`
+      : `${provider}:${nonce}:${timestampStr}`;
+
+    const expectedHmac = crypto.createHmac('sha256', env.COOKIE_SECRET).update(payload).digest('hex');
+
+    let isValid = false;
+    try {
+      isValid = crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expectedHmac, 'hex'));
+    } catch {
+      isValid = false;
+    }
+
+    return {
+      provider: provider as OAuthProviderName,
+      nonce,
+      timestamp,
+      codeVerifier,
+      isValid,
+    };
+  }
+
+  /**
+   * Validate cryptographically secure state token to mitigate CSRF and replay attacks.
+   */
+  static validateState(state: string, expectedProvider: OAuthProviderName): boolean {
+    return this.parseAndValidateState(state, expectedProvider).isValid;
+  }
+
+  /**
+   * Generate opaque random state and authorization URL for a given provider.
+   * PKCE codeVerifier and nonce are kept strictly server-side.
+   */
+  static generateAuthorizationFlow(
+    provider: OAuthProviderName,
+    sessionId?: string
+  ): {
     authorizationUrl: string;
     state: string;
+    nonce: string;
   } {
     if (!['google', 'apple', 'github'].includes(provider)) {
       throw ApiError.badRequest(`Unsupported OAuth provider: ${provider}`, 'OAUTH_PROVIDER_UNSUPPORTED');
@@ -96,7 +470,17 @@ export class OAuthService {
       );
     }
 
-    const state = this.generateStateToken(provider);
+    // Generate high-entropy PKCE code verifier and S256 challenge
+    const codeVerifier = crypto.randomBytes(32).toString('base64url');
+    const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
+    const nonce = crypto.randomBytes(16).toString('hex');
+
+    // Generate opaque 32-byte hex state token bound to sessionId and verifier
+    const state = this.generateStateToken(provider, {
+      codeVerifier,
+      sessionId,
+      nonce,
+    });
 
     let authorizationUrl = '';
 
@@ -108,7 +492,10 @@ export class OAuthService {
           response_type: 'code',
           scope: 'openid email profile',
           access_type: 'online',
-          state,
+          state, // Opaque token only! codeVerifier is NEVER exposed in the URL.
+          nonce,
+          code_challenge: codeChallenge,
+          code_challenge_method: 'S256',
           prompt: 'select_account',
         });
         authorizationUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
@@ -119,58 +506,28 @@ export class OAuthService {
           client_id: env.GITHUB_CLIENT_ID!,
           redirect_uri: env.GITHUB_CALLBACK_URL,
           scope: 'read:user user:email',
-          state,
+          state, // Opaque token only!
         });
         authorizationUrl = `https://github.com/login/oauth/authorize?${params.toString()}`;
         break;
       }
       case 'apple': {
+        const appleNonce = crypto.createHash('sha256').update(nonce).digest('hex');
         const params = new URLSearchParams({
           client_id: env.APPLE_CLIENT_ID!,
           redirect_uri: env.APPLE_CALLBACK_URL,
           response_type: 'code id_token',
           response_mode: 'form_post',
           scope: 'name email',
-          state,
+          state, // Opaque token only!
+          nonce: appleNonce,
         });
         authorizationUrl = `https://appleid.apple.com/auth/authorize?${params.toString()}`;
         break;
       }
     }
 
-    return { authorizationUrl, state };
-  }
-
-  /**
-   * Validate cryptographically signed state token to mitigate CSRF and replay attacks.
-   */
-  static validateState(state: string, expectedProvider: OAuthProviderName): boolean {
-    if (!state || typeof state !== 'string') return false;
-
-    const parts = state.split(':');
-    if (parts.length !== 4) return false;
-
-    const [provider, nonce, timestampStr, signature] = parts;
-    if (provider !== expectedProvider) return false;
-
-    const timestamp = parseInt(timestampStr, 10);
-    if (isNaN(timestamp)) return false;
-
-    // Check expiration: maximum 10-minute state window
-    const now = Date.now();
-    if (now - timestamp > 10 * 60 * 1000 || timestamp > now + 60 * 1000) {
-      return false;
-    }
-
-    const payload = `${provider}:${nonce}:${timestampStr}`;
-    const expectedHmac = crypto.createHmac('sha256', env.COOKIE_SECRET).update(payload).digest('hex');
-
-    // Constant-time signature comparison
-    try {
-      return crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expectedHmac, 'hex'));
-    } catch {
-      return false;
-    }
+    return { authorizationUrl, state, nonce };
   }
 
   /**
@@ -179,15 +536,16 @@ export class OAuthService {
    */
   static async verifyProviderCode(
     provider: OAuthProviderName,
-    code: string
+    code: string,
+    options?: { codeVerifier?: string; nonce?: string }
   ): Promise<OAuthVerifiedProfile> {
     switch (provider) {
       case 'google':
-        return this.verifyGoogle(code);
+        return this.verifyGoogle(code, options?.codeVerifier, options?.nonce);
       case 'github':
         return this.verifyGitHub(code);
       case 'apple':
-        return this.verifyApple(code);
+        return this.verifyApple(code, options?.nonce);
       default:
         throw ApiError.badRequest(`Unsupported provider: ${provider}`, 'OAUTH_PROVIDER_UNSUPPORTED');
     }
@@ -196,17 +554,27 @@ export class OAuthService {
   /**
    * Google OAuth2 / OpenID Connect verification.
    */
-  private static async verifyGoogle(code: string): Promise<OAuthVerifiedProfile> {
+  private static async verifyGoogle(
+    code: string,
+    codeVerifier?: string,
+    expectedNonce?: string
+  ): Promise<OAuthVerifiedProfile> {
+    const bodyParams: Record<string, string> = {
+      code,
+      client_id: env.GOOGLE_CLIENT_ID!,
+      client_secret: env.GOOGLE_CLIENT_SECRET!,
+      redirect_uri: env.GOOGLE_CALLBACK_URL,
+      grant_type: 'authorization_code',
+    };
+
+    if (codeVerifier) {
+      bodyParams.code_verifier = codeVerifier;
+    }
+
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        code,
-        client_id: env.GOOGLE_CLIENT_ID!,
-        client_secret: env.GOOGLE_CLIENT_SECRET!,
-        redirect_uri: env.GOOGLE_CALLBACK_URL,
-        grant_type: 'authorization_code',
-      }),
+      body: new URLSearchParams(bodyParams),
     });
 
     if (!tokenRes.ok) {
@@ -216,6 +584,20 @@ export class OAuthService {
 
     const tokenData = await tokenRes.json();
     const accessToken = tokenData.access_token;
+    const idToken = tokenData.id_token;
+
+    if (idToken) {
+      const decodedIdToken = jwt.decode(idToken) as {
+        sub?: string;
+        email?: string;
+        email_verified?: boolean | string;
+        nonce?: string;
+      };
+
+      if (decodedIdToken && expectedNonce && decodedIdToken.nonce && decodedIdToken.nonce !== expectedNonce) {
+        throw ApiError.unauthorized('Google ID token nonce mismatch', 'OAUTH_NONCE_MISMATCH');
+      }
+    }
 
     // Fetch user profile from Google UserInfo endpoint
     const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
@@ -227,12 +609,13 @@ export class OAuthService {
     }
 
     const userData = await userRes.json();
+    const isEmailVerified = userData.email_verified === true || userData.email_verified === 'true';
 
     return {
       provider: 'google',
       provider_user_id: userData.sub,
       email: userData.email,
-      email_verified: Boolean(userData.email_verified),
+      email_verified: isEmailVerified,
       first_name: userData.given_name || userData.name?.split(' ')[0] || 'Analyst',
       last_name: userData.family_name || userData.name?.split(' ').slice(1).join(' ') || 'SecOps',
       avatar_url: userData.picture,
@@ -300,7 +683,7 @@ export class OAuthService {
         const primary = emails.find((e) => e.primary && e.verified) || emails.find((e) => e.verified);
         if (primary) {
           verifiedEmail = primary.email;
-          isEmailVerified = primary.verified;
+          isEmailVerified = primary.verified === true;
         }
       }
     } catch {
@@ -330,7 +713,10 @@ export class OAuthService {
   /**
    * Apple Sign In verification.
    */
-  private static async verifyApple(code: string): Promise<OAuthVerifiedProfile> {
+  private static async verifyApple(
+    code: string,
+    expectedNonce?: string
+  ): Promise<OAuthVerifiedProfile> {
     // Generate ES256 Client Secret JWT for Apple
     const now = Math.floor(Date.now() / 1000);
     const clientSecret = jwt.sign(
@@ -370,17 +756,32 @@ export class OAuthService {
 
     const tokenData = await tokenRes.json();
     const idToken = tokenData.id_token;
-    const decoded = jwt.decode(idToken) as { sub: string; email?: string; email_verified?: boolean | string };
+    const decoded = jwt.decode(idToken) as {
+      sub: string;
+      email?: string;
+      email_verified?: boolean | string;
+      nonce?: string;
+    };
 
     if (!decoded || !decoded.sub) {
       throw ApiError.unauthorized('Invalid Apple identity token', 'OAUTH_TOKEN_INVALID');
     }
 
+    if (expectedNonce && decoded.nonce) {
+      const hashedExpected = crypto.createHash('sha256').update(expectedNonce).digest('hex');
+      if (decoded.nonce !== expectedNonce && decoded.nonce !== hashedExpected) {
+        throw ApiError.unauthorized('Apple ID token nonce mismatch', 'OAUTH_NONCE_MISMATCH');
+      }
+    }
+
+    // Critical: Apple email_verified can be boolean true or string "true" vs "false"
+    const isEmailVerified = decoded.email_verified === true || decoded.email_verified === 'true';
+
     return {
       provider: 'apple',
       provider_user_id: decoded.sub,
       email: decoded.email,
-      email_verified: Boolean(decoded.email_verified),
+      email_verified: isEmailVerified,
       first_name: 'Apple',
       last_name: 'User',
     };
@@ -394,6 +795,13 @@ export class OAuthService {
     ipAddress: string,
     userAgent?: string
   ): Promise<OAuthSessionResult> {
+    if (mongoose.connection?.readyState !== 1) {
+      throw ApiError.serviceUnavailable(
+        'Security operations database is currently unavailable or connecting. Please retry shortly.',
+        'DATABASE_UNAVAILABLE'
+      );
+    }
+
     const { provider, provider_user_id, email, email_verified, first_name, last_name, avatar_url } = profile;
 
     // 1. Check if user with this exact (provider, provider_user_id) already exists

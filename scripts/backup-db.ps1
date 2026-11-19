@@ -38,7 +38,8 @@ try {
 
 if ($IsDocker) {
     Write-Host "[Backup] Detected active MongoDB container: $ContainerName" -ForegroundColor Green
-    $dumpArgs = @("exec", "-i", $ContainerName, "mongodump", "--db", $DbName, "--archive")
+    $inContainerArchive = "/tmp/backup_$Timestamp.archive.gz"
+    $dumpArgs = @("exec", $ContainerName, "mongodump", "--db", $DbName, "--archive=$inContainerArchive", "--gzip")
     
     if ($MongoPassword -ne "") {
         $dumpArgs += @("--username", $MongoUser, "--password", $MongoPassword, "--authenticationDatabase", "admin")
@@ -46,7 +47,9 @@ if ($IsDocker) {
 
     $ArchiveFile = "$TargetDir.archive.gz"
     Write-Host "[Backup] Creating compressed database archive: $ArchiveFile" -ForegroundColor Yellow
-    docker @dumpArgs --gzip > $ArchiveFile
+    docker @dumpArgs
+    docker cp "${ContainerName}:${inContainerArchive}" $ArchiveFile
+    docker exec $ContainerName rm -f $inContainerArchive
 
     if (Test-Path $ArchiveFile) {
         $size = (Get-Item $ArchiveFile).Length / 1MB

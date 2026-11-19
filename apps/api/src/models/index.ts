@@ -28,6 +28,7 @@ import { PlaybookExecution } from './PlaybookExecution.js';
 import { GeneratedReport } from './GeneratedReport.js';
 import { ComplianceMapping } from './ComplianceMapping.js';
 import { ThreatIntelMatchLog } from './ThreatIntelMatchLog.js';
+import { OAuthStateRecord } from './OAuthStateRecord.js';
 
 // Re-export all models and associated interfaces/types
 export * from './Role.js';
@@ -53,6 +54,7 @@ export * from './PlaybookExecution.js';
 export * from './GeneratedReport.js';
 export * from './ComplianceMapping.js';
 export * from './ThreatIntelMatchLog.js';
+export * from './OAuthStateRecord.js';
 
 /**
  * Explicit registry hook to guarantee all models are initialized and registered.
@@ -83,6 +85,7 @@ export function registerAllModels(): void {
     GeneratedReport,
     ComplianceMapping,
     ThreatIntelMatchLog,
+    OAuthStateRecord,
   ];
   return;
 }

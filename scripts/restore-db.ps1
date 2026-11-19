@@ -10,6 +10,7 @@ param (
     [string]$BackupFile,
     [string]$ContainerName = "sentinelx-mongodb",
     [string]$DbName = "sentinelx",
+    [string]$SourceDbName = "sentinelx",
     [string]$MongoUser = "sentinelx_admin",
     [string]$MongoPassword = ""
 )
@@ -38,13 +39,23 @@ try {
 
 if ($IsDocker) {
     Write-Host "[Restore] Restoring into container: $ContainerName..." -ForegroundColor Green
-    $restoreArgs = @("exec", "-i", $ContainerName, "mongorestore", "--nsInclude", "$DbName.*", "--archive", "--gzip", "--drop")
+    $inContainerRestore = "/tmp/restore_temp_$((Get-Date).Ticks).archive.gz"
+    docker cp $BackupFile "${ContainerName}:${inContainerRestore}"
+
+    $restoreArgs = @("exec", $ContainerName, "mongorestore")
+    if ($DbName -ne $SourceDbName) {
+        $restoreArgs += @("--nsFrom", "$SourceDbName.*", "--nsTo", "$DbName.*")
+    } else {
+        $restoreArgs += @("--nsInclude", "$DbName.*")
+    }
+    $restoreArgs += @("--archive=$inContainerRestore", "--gzip", "--drop")
     
     if ($MongoPassword -ne "") {
         $restoreArgs += @("--username", $MongoUser, "--password", $MongoPassword, "--authenticationDatabase", "admin")
     }
 
-    Get-Content $BackupFile -Raw -Encoding Byte | docker @restoreArgs
+    docker @restoreArgs
+    docker exec $ContainerName rm -f $inContainerRestore
     Write-Host "[Restore] Container database restore completed successfully." -ForegroundColor Green
 } else {
     Write-Host "[Restore] Attempting restore via host mongorestore..." -ForegroundColor Yellow
@@ -55,7 +66,13 @@ if ($IsDocker) {
         exit 1
     }
 
-    $nativeArgs = @("--host", "127.0.0.1:27017", "--nsInclude", "$DbName.*", "--archive=$BackupFile", "--gzip", "--drop")
+    $nativeArgs = @("--host", "127.0.0.1:27017")
+    if ($DbName -ne $SourceDbName) {
+        $nativeArgs += @("--nsFrom", "$SourceDbName.*", "--nsTo", "$DbName.*")
+    } else {
+        $nativeArgs += @("--nsInclude", "$DbName.*")
+    }
+    $nativeArgs += @("--archive=$BackupFile", "--gzip", "--drop")
     if ($MongoPassword -ne "") {
         $nativeArgs += @("--username", $MongoUser, "--password", $MongoPassword, "--authenticationDatabase", "admin")
     }

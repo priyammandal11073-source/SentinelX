@@ -12,8 +12,8 @@ COPY package.json package-lock.json ./
 COPY apps/web/package.json ./apps/web/
 COPY apps/api/package.json ./apps/api/
 
-# Install workspace dependencies
-RUN npm ci
+# Install workspace dependencies (skipping backend native addon compilation)
+RUN npm ci --ignore-scripts
 
 # Copy web source and assets
 COPY apps/web ./apps/web
@@ -22,7 +22,7 @@ COPY apps/web ./apps/web
 ARG VITE_API_URL=""
 ARG VITE_DETECTION_SERVICE_URL=""
 ENV VITE_API_URL=${VITE_API_URL} \
-    VITE_DETECTION_SERVICE_URL=${VITE_DETECTION_SERVICE_URL}
+  VITE_DETECTION_SERVICE_URL=${VITE_DETECTION_SERVICE_URL}
 
 RUN npm run build:web
 
@@ -42,6 +42,6 @@ EXPOSE 80
 
 # Health check probe against local Nginx instance
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -q --spider http://localhost:80/healthz || exit 1
+  CMD wget -q --spider http://127.0.0.1/healthz || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]
