@@ -278,7 +278,7 @@ export const LoginPage: React.FC = () => {
             <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight mb-2">
               Sign in
             </h1>
-            <p className="text-xs sm:text-[13px] text-slate-500 dark:text-[#9CA3AF] mb-6 leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-slate-600 dark:text-[#9CA3AF] mb-6 leading-relaxed">
               Enter your credentials to access your security workspace.
             </p>
 
@@ -381,7 +381,7 @@ export const LoginPage: React.FC = () => {
                   transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
                   type="submit"
                   disabled={isSubmitting}
-                  className="group h-11 w-full flex items-center justify-center gap-2 rounded-xl bg-[#F43F5E] hover:bg-[#E11D48] text-white text-[13px] font-semibold transition-colors shadow-xs hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="group h-11 w-full flex items-center justify-center gap-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-[13px] font-semibold transition-colors shadow-xs hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {isSubmitting && !oauthLoadingProvider ? (
                     <>
@@ -401,7 +401,7 @@ export const LoginPage: React.FC = () => {
             {/* DIVIDER */}
             <div className="relative flex items-center justify-center my-5 sm:my-6">
               <div className="grow h-px bg-slate-200/90 dark:bg-white/[0.10]" />
-              <span className="px-3.5 text-[10.5px] uppercase tracking-widest font-semibold text-slate-400 dark:text-[#7A8394] select-none">
+              <span className="px-3.5 text-[10.5px] uppercase tracking-widest font-semibold text-slate-600 dark:text-[#7A8394] select-none">
                 or
               </span>
               <div className="grow h-px bg-slate-200/90 dark:bg-white/[0.10]" />
@@ -481,7 +481,7 @@ export const LoginPage: React.FC = () => {
         initial={isReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1], delay: 0.1 }}
-        className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 sm:h-12 shrink-0 flex items-center justify-between text-xs text-slate-500 dark:text-[#A6AFBF] border-t border-slate-200/80 dark:border-white/[0.06]"
+        className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 sm:h-12 shrink-0 flex items-center justify-between text-xs text-slate-600 dark:text-[#A6AFBF] border-t border-slate-200/80 dark:border-white/[0.06]"
       >
         <span>SentinelX</span>
         <span>Enterprise Threat Defense</span>

@@ -12,24 +12,24 @@
     --surface: 0 0% 100%;               /* #ffffff (Crisp surface white) */
     --surface-elevated: 50 15% 93%;     /* #f0efea (Secondary background / raised controls) */
     --muted: 45 13% 88%;                /* #e4e2dc (Soft neutral border & muted tone) */
-    --muted-foreground: 219 7% 55%;     /* #858b96 (Calibrated muted text, WCAG AA) */
+    --muted-foreground: 219 12% 38%;     /* #555e6d (Calibrated muted text, WCAG AA >= 4.5:1) */
     --border: 45 13% 88%;               /* #e4e2dc (Clean neutral border) */
     --input: 45 13% 88%;                /* #e4e2dc */
-    --ring: 4 78% 51%;                  /* #e52d20 (SentinelX threat red) */
+    --ring: 4 82% 47%;                  /* #d72517 (SentinelX threat red, WCAG AA) */
 
     /* --- Semantic Text Tokens (Light Mode - WCAG 2.2 AA & AAA Compliant) --- */
     --text-primary: 224 15% 12%;         /* #121418 (Crisp deep obsidian) */
     --text-secondary: 221 13% 33%;       /* #4a5160 (High contrast 8:1) */
     --text-muted: 219 10% 44%;           /* #646c7b (High contrast 5.8:1) */
     --text-disabled: 220 10% 60%;        /* #8f98a8 */
-    --text-interactive: 4 78% 51%;       /* #e52d20 */
+    --text-interactive: 4 82% 47%;       /* #d72517 */
     --text-interactive-hover: 4 80% 42%; /* #c92115 */
-    --text-link: 4 78% 51%;              /* #e52d20 */
+    --text-link: 4 82% 47%;              /* #d72517 */
     --text-link-hover: 4 80% 42%;        /* #c92115 */
     --text-placeholder: 219 10% 44%;      /* #646c7b */
 
     /* --- Brand & Primary Accent --- */
-    --primary: 4 78% 51%;               /* #e52d20 (SentinelX threat red) */
+    --primary: 4 82% 47%;               /* #d72517 (SentinelX threat red, WCAG AA >= 4.5:1 with white) */
     --primary-foreground: 0 0% 100%;    /* #ffffff */
     --secondary: 50 15% 93%;            /* #f0efea */
     --secondary-foreground: 224 15% 15%;/* #20232b */
@@ -92,9 +92,9 @@
     --soc-text-primary: #121418;
     --soc-text-secondary: #4A5160;
     --soc-text-muted: #646C7B;
-    --soc-red: #E52D20;
+    --soc-red: #C92115;
     --soc-red-tint: #FFF0ED;
-    --soc-sev-critical: #E52D20;
+    --soc-sev-critical: #C92115;
     --soc-sev-high: #E05C12;
     --soc-sev-medium: #B87D0E;
     --soc-sev-low: #2563EB;

@@ -324,7 +324,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             whileTap={isReduced ? {} : { scale: 0.95, y: 1 }}
             type="button"
             onClick={() => setIsAddWizardOpen(true)}
-            className="group relative overflow-hidden h-8 flex items-center gap-1.5 px-4 rounded-xl bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white text-xs font-semibold font-mono transition-colors shadow-xs cursor-pointer"
+            className="group relative overflow-hidden h-8 flex items-center gap-1.5 px-4 rounded-xl bg-[#D72517] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white text-xs font-semibold font-mono transition-colors shadow-xs cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Log Source</span>
@@ -429,7 +429,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
               24h Ingestion
             </span>
-            <span className="text-[11px] font-mono font-semibold text-[#E52D20] dark:text-[#F04444]">
+            <span className="text-[11px] font-mono font-semibold text-[#C92115] dark:text-[#F04444]">
               {metrics.avg_eps} EPS
             </span>
           </div>
@@ -526,7 +526,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
               setSelectedActivity('ALL');
               setPage(1);
             }}
-            className="text-xs text-[#E52D20] dark:text-[#F04444] hover:underline font-mono font-medium cursor-pointer"
+            className="text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium cursor-pointer"
           >
             Reset filters
           </button>
@@ -535,12 +535,12 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
 
       {/* ERROR MESSAGE */}
       {error && (
-        <div className="soc-card relative z-10 border-red-500/30 bg-red-500/10 p-4 text-xs text-[#E52D20] dark:text-[#FF4545] font-medium font-mono flex items-center justify-between">
+        <div className="soc-card relative z-10 border-red-500/30 bg-red-500/10 p-4 text-xs text-[#C92115] dark:text-[#FF4545] font-medium font-mono flex items-center justify-between">
           <span>{error}</span>
           <button
             type="button"
             onClick={() => fetchSources()}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#E52D20] hover:bg-[#c92115] text-white cursor-pointer transition-colors"
+            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#D72517] hover:bg-[#c92115] text-white cursor-pointer transition-colors"
           >
             Retry
           </button>
@@ -577,7 +577,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             <button
               type="button"
               onClick={() => setIsAddWizardOpen(true)}
-              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white transition-colors cursor-pointer"
+              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#D72517] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Register New Source</span>

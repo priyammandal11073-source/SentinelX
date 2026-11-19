@@ -314,7 +314,7 @@ export const ProductShowcaseSection: React.FC = () => {
                     <div className="lg:col-span-2 p-4 rounded-lg border border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.02] space-y-2.5 shadow-xs">
                       <div className="flex items-center justify-between pb-2 border-b border-[#E4E2DC] dark:border-white/10">
                         <span className="text-xs font-semibold text-[#20232B] dark:text-foreground font-mono">Active incident dossier</span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0ED] text-[#E52D20] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500 dark:border-red-500/20">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0ED] text-[#C92115] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500 dark:border-red-500/20">
                           Priority: P1
                         </span>
                       </div>
@@ -422,7 +422,7 @@ export const ProductShowcaseSection: React.FC = () => {
                           >
                             <td className="py-2 px-3">
                               <span className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-medium ${ev.severity === 'CRITICAL'
-                                ? 'bg-[#FFF0ED] text-[#E52D20] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500 dark:border-red-500/20'
+                                ? 'bg-[#FFF0ED] text-[#C92115] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500 dark:border-red-500/20'
                                 : ev.severity === 'HIGH'
                                   ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
                                   : ev.severity === 'MEDIUM'
@@ -468,7 +468,7 @@ export const ProductShowcaseSection: React.FC = () => {
                           <Server className="h-4 w-4 text-[#E52D20] dark:text-primary" />
                           <span className="text-xs font-semibold font-mono text-[#20232B] dark:text-foreground">WIN-SRV-DC01</span>
                         </div>
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white text-[#E52D20] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500 font-medium">
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white text-[#C92115] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500 font-medium">
                           Threat active
                         </span>
                       </div>
@@ -519,7 +519,7 @@ export const ProductShowcaseSection: React.FC = () => {
                           Case dossier: INC-20261109-8441
                         </span>
                       </div>
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0ED] text-[#E52D20] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500">
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0ED] text-[#C92115] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500">
                         Priority: P1
                       </span>
                     </div>
