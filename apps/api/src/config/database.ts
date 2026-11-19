@@ -36,8 +36,18 @@ export async function connectDatabase(): Promise<void> {
     mongoose.connection.on('disconnected', () => {
       isConnected = false;
       console.warn('[Database] MongoDB disconnected.');
+      if (!reconnectTimer) {
+        reconnectTimer = setTimeout(() => {
+          reconnectTimer = null;
+          if (mongoose.connection.readyState !== 1) {
+            connectDatabase().catch((err) => console.warn('[Database] Reconnect attempt failed:', err.message));
+          }
+        }, 5000);
+      }
     });
   }
+
+  let lastError: Error | null = null;
 
   try {
     console.log(`[Database] Attempting connection to MongoDB at ${env.MONGO_URI.replace(/:[^:]*@/, ':****@')}...`);
@@ -45,7 +55,9 @@ export async function connectDatabase(): Promise<void> {
       serverSelectionTimeoutMS: 2500,
     });
     isConnected = true;
+    return;
   } catch (error: any) {
+    lastError = error;
     isConnected = false;
     console.warn(`[Database] Primary MongoDB URI connection failed: ${error.message}`);
 
@@ -68,6 +80,7 @@ export async function connectDatabase(): Promise<void> {
       await runSeed();
       return;
     } catch (localErr: any) {
+      lastError = localErr;
       console.warn(`[Database] Local standalone MongoDB connection failed: ${localErr.message}`);
       try {
         await mongoose.disconnect();
@@ -99,22 +112,19 @@ export async function connectDatabase(): Promise<void> {
         console.log('[Database] Database automatically seeded with administrative credentials.');
         return;
       } catch (memErr: any) {
+        lastError = memErr;
         console.error('[Database] Failed to initialize local development MongoDB:', memErr.message);
         try {
           await mongoose.disconnect();
         } catch {}
       }
     }
+  }
 
-    console.warn('[Database] Will retry connection to standalone MongoDB in 5 seconds...');
-    if (!reconnectTimer) {
-      reconnectTimer = setTimeout(() => {
-        reconnectTimer = null;
-        if (mongoose.connection.readyState !== 1) {
-          connectDatabase().catch(() => {});
-        }
-      }, 5000);
-    }
+  if ((mongoose.connection.readyState as number) !== 1) {
+    throw new Error(
+      `Failed to initialize MongoDB connection: ${lastError?.message || 'Connection could not be established'}`
+    );
   }
 }
 

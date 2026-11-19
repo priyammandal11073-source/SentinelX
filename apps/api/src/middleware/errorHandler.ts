@@ -20,10 +20,13 @@ export function errorHandler(
 
   // Gracefully handle Mongoose connection buffer timeouts without exposing raw driver internals
   if (
-    err.name === 'MongooseError' &&
-    (err.message.includes('buffering timed out') ||
-      err.message.includes('before initial connection') ||
-      err.message.includes('bufferCommands'))
+    (err.name === 'MongooseError' &&
+      (err.message.includes('buffering timed out') ||
+        err.message.includes('before initial connection') ||
+        err.message.includes('bufferCommands') ||
+        err.message.includes('disconnected'))) ||
+    err.message?.includes('before initial connection is complete') ||
+    err.message?.includes('bufferCommands = false')
   ) {
     statusCode = 503;
     errorCode = 'DATABASE_UNAVAILABLE';
