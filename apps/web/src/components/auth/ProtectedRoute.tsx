@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useRouter } from '../../context/RouterContext';
 import { LoginPage } from '../../pages/LoginPage';
 import { Shield, ShieldAlert, Loader2 } from 'lucide-react';
 
@@ -16,15 +17,22 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   requiredModule,
   requiredAction = 'READ',
 }) => {
-  const { isAuthenticated, isLoading, user, role, permissions } = useAuth();
+  const { isAuthenticated, isInitializing, user, role, permissions } = useAuth();
+  const { path } = useRouter();
+
   if (typeof window !== 'undefined') {
-    (window as any).__AUTH_DEBUG__ = { isAuthenticated, isLoading, user, role };
+    (window as any).__AUTH_DEBUG__ = { isAuthenticated, isInitializing, user, role };
   }
 
   // 1. Initial silent session resolution: do not flash login or protected content
-  if (isLoading) {
+  if (isInitializing) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-background text-foreground">
+      <div
+        className="flex h-screen w-screen items-center justify-center bg-background text-foreground"
+        role="status"
+        aria-live="polite"
+        aria-label="Resolving security session"
+      >
         <div className="flex flex-col items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-elevated border border-border text-primary shadow-sm">
             <Shield className="h-6 w-6 animate-pulse" />
@@ -38,9 +46,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     );
   }
 
-  // 2. Unauthenticated: render LoginPage
+  // 2. Unauthenticated: render LoginPage with returnTo destination
   if (!isAuthenticated || !user) {
-    return <LoginPage />;
+    return <LoginPage returnTo={path} />;
   }
 
   // 3. Role-based check (if specified)

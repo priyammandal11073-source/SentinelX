@@ -126,7 +126,12 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
       </div>
 
       {/* Chronological Vertical Timeline Feed */}
-      <div className="space-y-3 flex-1 overflow-y-auto max-h-[220px] pr-1">
+      <div
+        className="space-y-3 flex-1 overflow-y-auto max-h-[220px] pr-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50 rounded-md"
+        tabIndex={0}
+        role="region"
+        aria-label="Recent activity feed"
+      >
         {items.slice(0, 6).map((item) => {
           const isClickable = item.type === 'ALERT' && onSelectAlert;
           return (

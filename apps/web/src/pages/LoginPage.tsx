@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Lock,
@@ -9,6 +9,7 @@ import {
   ArrowRight,
   ArrowLeft,
   Loader2,
+  Shield,
   Sun,
   Moon,
 } from 'lucide-react';
@@ -19,8 +20,12 @@ import { useReducedMotionPreference } from '../lib/motion';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { FoxHead3D } from '../components/character/FoxHead3D';
 
-export const LoginPage: React.FC = () => {
-  const { login, error, clearError, isAuthenticated, refreshSession } = useAuth();
+interface LoginPageProps {
+  returnTo?: string;
+}
+
+export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
+  const { login, error, clearError, isAuthenticated, isInitializing, refreshSession } = useAuth();
   const { navigate } = useRouter();
   const { theme, toggleTheme } = useTheme();
   const isReduced = useReducedMotionPreference();
@@ -32,12 +37,26 @@ export const LoginPage: React.FC = () => {
   const [oauthLoadingProvider, setOauthLoadingProvider] = useState<'google' | 'github' | null>(null);
   const [formValidation, setFormValidation] = useState<string | null>(null);
 
+  const getDestination = useCallback(() => {
+    if (returnTo && returnTo !== '/login' && returnTo !== '/') {
+      return returnTo;
+    }
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const queryReturn = params.get('returnTo');
+      if (queryReturn && queryReturn !== '/login') {
+        return queryReturn;
+      }
+    }
+    return '/dashboard';
+  }, [returnTo]);
+
   useEffect(() => {
     document.title = 'SentinelX — Sign In';
-    if (isAuthenticated) {
-      navigate('/dashboard');
+    if (!isInitializing && isAuthenticated) {
+      navigate(getDestination());
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, isInitializing, navigate, getDestination]);
 
   // Handle OAuth callback redirect parameters
   useEffect(() => {
@@ -51,7 +70,7 @@ export const LoginPage: React.FC = () => {
         .then((token) => {
           window.history.replaceState({}, document.title, window.location.pathname);
           if (token) {
-            navigate('/dashboard');
+            navigate(getDestination());
           } else {
             setFormValidation('Authentication failed: No active session established.');
           }
@@ -67,7 +86,7 @@ export const LoginPage: React.FC = () => {
       setFormValidation(`OAuth authentication error: ${decodeURIComponent(oauthError)}`);
       window.history.replaceState({}, document.title, window.location.pathname);
     }
-  }, [navigate, refreshSession]);
+  }, [navigate, refreshSession, getDestination]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,7 +106,7 @@ export const LoginPage: React.FC = () => {
     try {
       const success = await login(username.trim(), password);
       if (success) {
-        navigate('/dashboard');
+        navigate(getDestination());
       }
     } finally {
       setIsSubmitting(false);
@@ -166,6 +185,27 @@ export const LoginPage: React.FC = () => {
       setOauthLoadingProvider(null);
     }
   };
+
+  if (isInitializing) {
+    return (
+      <div
+        className="flex h-screen w-screen items-center justify-center bg-[#F7F6F2] dark:bg-[#08090D] text-foreground"
+        role="status"
+        aria-live="polite"
+        aria-label="Resolving security session"
+      >
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-elevated border border-border text-primary shadow-sm">
+            <Shield className="h-6 w-6 animate-pulse text-[#E11D48]" />
+          </div>
+          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <span>Resolving security session...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative h-screen max-h-screen w-full bg-[#F7F6F2] dark:bg-[#08090D] text-[#121418] dark:text-[#FFFFFF] overflow-hidden selection:bg-[#F43F5E] selection:text-white flex flex-col justify-between transition-colors duration-200">
@@ -256,7 +296,12 @@ export const LoginPage: React.FC = () => {
       </motion.header>
 
       {/* 5. SINGLE-SCREEN LOGIN TILE */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 py-4 overflow-hidden">
+      <main
+        className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 py-4 overflow-y-auto max-h-full focus:outline-none"
+        tabIndex={0}
+        role="region"
+        aria-label="Sign in page content"
+      >
         <motion.div
           initial={isReduced ? { opacity: 1 } : { opacity: 0, scale: 0.985, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -273,7 +318,12 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {/* LEFT SIDE: CLEAN AUTHENTICATION FORM */}
-          <div className="relative z-10 w-full md:w-[50%] p-7 sm:p-9 lg:p-10 flex flex-col justify-center">
+          <div
+            className="relative z-10 w-full md:w-[50%] p-7 sm:p-9 lg:p-10 flex flex-col justify-center overflow-y-auto max-h-[calc(100vh-8rem)] focus:outline-none"
+            tabIndex={0}
+            role="region"
+            aria-label="Sign in form"
+          >
             {/* Title & Subtitle */}
             <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight mb-2">
               Sign in

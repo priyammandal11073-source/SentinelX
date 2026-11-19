@@ -187,7 +187,12 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
       </div>
 
       {/* Incidents Table (Full Width) */}
-      <div className="overflow-x-auto">
+      <div
+        className="overflow-x-auto focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 rounded-lg"
+        tabIndex={0}
+        role="region"
+        aria-label="Active incidents table"
+      >
         <table className="w-full text-left text-xs font-mono border-collapse min-w-[700px]">
           <thead>
             <tr className="border-b border-border/60 dark:border-white/[0.06] text-muted-foreground uppercase text-[10px] tracking-wider">

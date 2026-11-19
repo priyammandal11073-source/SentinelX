@@ -101,7 +101,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
         <main
           ref={mainRef}
           onScroll={handleScroll}
-          className="flex-1 overflow-y-auto p-6 scroll-smooth"
+          className="flex-1 overflow-y-auto p-6 scroll-smooth focus:outline-none"
+          tabIndex={0}
+          role="region"
+          aria-label="Main content"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
