@@ -24,7 +24,7 @@ export interface MotionButtonProps extends React.ButtonHTMLAttributes<HTMLButton
 
 const VARIANT_STYLES: Record<MotionButtonVariant, string> = {
   primary:
-    'bg-[#E52D20] dark:bg-[#F04444] text-white hover:bg-[#d4271a] dark:hover:bg-[#dc3838] shadow-sm font-semibold border border-transparent',
+    'bg-[#D72517] dark:bg-[#DC2626] text-white hover:bg-[#c92115] dark:hover:bg-[#b91c1c] shadow-sm font-semibold border border-transparent',
   secondary:
     'border border-border bg-white dark:bg-[#11141C]/80 text-foreground hover:bg-slate-50 dark:hover:bg-[#181D28] shadow-xs font-medium',
   outline:

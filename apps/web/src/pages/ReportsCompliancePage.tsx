@@ -462,7 +462,7 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
                   {isActive && (
                     <motion.div
                       layoutId="reports-nav-pill"
-                      className="absolute inset-0 z-[-1] rounded-lg bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                      className="absolute inset-0 z-[-1] rounded-lg bg-[#D72517] dark:bg-[#DC2626] shadow-xs"
                       transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                     />
                   )}
