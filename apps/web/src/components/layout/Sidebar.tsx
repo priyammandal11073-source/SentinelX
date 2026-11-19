@@ -219,7 +219,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => toggleSection(section.id)}
-                  className="group flex w-full items-center justify-between px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-600 dark:text-[#5A6475] hover:text-slate-900 dark:hover:text-slate-300 transition-colors cursor-pointer select-none"
+                  className="group flex w-full items-center justify-between px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300 transition-colors cursor-pointer select-none"
                 >
                   <span>{section.title}</span>
                   <motion.span

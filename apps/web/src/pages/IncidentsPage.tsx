@@ -314,7 +314,7 @@ export const IncidentsPage: React.FC = () => {
             whileHover={isReduced ? {} : { scale: 1.04, y: -1 }}
             whileTap={isReduced ? {} : { scale: 0.95, y: 1 }}
             onClick={() => setShowCreateModal(true)}
-            className="group relative overflow-hidden h-9 px-4 rounded-xl bg-[#D72517] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#e03838] text-white text-xs font-medium shadow-md shadow-[#D72517]/20 dark:shadow-[#F04444]/25 transition-colors flex items-center gap-2 cursor-pointer"
+            className="group relative overflow-hidden h-9 px-4 rounded-xl bg-[#D72517] hover:bg-[#c92115] dark:bg-[#DC2626] dark:hover:bg-[#b91c1c] text-white text-xs font-medium shadow-md shadow-[#D72517]/20 dark:shadow-[#DC2626]/25 transition-colors flex items-center gap-2 cursor-pointer"
           >
             <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
             <PlusCircle className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
@@ -564,7 +564,7 @@ export const IncidentsPage: React.FC = () => {
                     {isSelected && (
                       <motion.div
                         layoutId="incidents-sev-indicator"
-                        className="absolute inset-0 z-[-1] rounded-lg bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                        className="absolute inset-0 z-[-1] rounded-lg bg-[#D72517] dark:bg-[#DC2626] shadow-xs"
                         transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                       />
                     )}
@@ -706,7 +706,7 @@ export const IncidentsPage: React.FC = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => fetchIncidents()}
-              className="rounded-xl bg-[#D72517] dark:bg-[#F04444] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
+              className="rounded-xl bg-[#D72517] dark:bg-[#DC2626] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
             >
               Retry
             </motion.button>
@@ -737,7 +737,7 @@ export const IncidentsPage: React.FC = () => {
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setShowCreateModal(true)}
-                className="rounded-xl bg-[#D72517] dark:bg-[#F04444] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
+                className="rounded-xl bg-[#D72517] dark:bg-[#DC2626] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
               >
                 Declare an incident
               </motion.button>

@@ -324,7 +324,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             whileTap={isReduced ? {} : { scale: 0.95, y: 1 }}
             type="button"
             onClick={() => setIsAddWizardOpen(true)}
-            className="group relative overflow-hidden h-8 flex items-center gap-1.5 px-4 rounded-xl bg-[#D72517] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white text-xs font-semibold font-mono transition-colors shadow-xs cursor-pointer"
+            className="group relative overflow-hidden h-8 flex items-center gap-1.5 px-4 rounded-xl bg-[#D72517] hover:bg-[#c92115] dark:bg-[#DC2626] dark:hover:bg-[#b91c1c] text-white text-xs font-semibold font-mono transition-colors shadow-xs cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Log Source</span>
@@ -577,7 +577,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             <button
               type="button"
               onClick={() => setIsAddWizardOpen(true)}
-              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#D72517] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white transition-colors cursor-pointer"
+              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#D72517] hover:bg-[#c92115] dark:bg-[#DC2626] dark:hover:bg-[#b91c1c] text-white transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Register New Source</span>

@@ -101,7 +101,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 {isActive && (
                   <motion.div
                     layoutId="timerange-active-indicator"
-                    className="absolute inset-0 rounded-md bg-[#FFF0ED] dark:bg-[#F04444] border border-[#E52D20]/25 dark:border-transparent shadow-xs -z-10"
+                    className="absolute inset-0 rounded-md bg-[#FFF0ED] dark:bg-[#DC2626] border border-[#E52D20]/25 dark:border-transparent shadow-xs -z-10"
                     transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                   />
                 )}
@@ -116,7 +116,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           whileHover={{ scale: 1.03, y: -1 }}
           whileTap={{ scale: 0.95, y: 1 }}
           onClick={onCreateIncident}
-          className="group relative overflow-hidden h-8 sm:h-9 px-3.5 sm:px-4 rounded-lg bg-[#D72517] dark:bg-[#F04444] hover:bg-[#c92115] dark:hover:bg-[#dc3838] text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors duration-150 cursor-pointer"
+          className="group relative overflow-hidden h-8 sm:h-9 px-3.5 sm:px-4 rounded-lg bg-[#D72517] dark:bg-[#DC2626] hover:bg-[#c92115] dark:hover:bg-[#b91c1c] text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors duration-150 cursor-pointer"
         >
           {/* Subtle sliding light sweep on hover */}
           <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />

@@ -325,7 +325,7 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                 >
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center space-x-2">
-                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-card dark:bg-muted text-primary font-bold border border-border group-hover:border-primary/40 transition-colors">
+                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-card dark:bg-muted text-primary dark:text-red-400 font-bold border border-border group-hover:border-primary/40 transition-colors">
                         {tech.id}
                       </span>
                       <span className="text-[11px] text-muted-foreground font-medium">
