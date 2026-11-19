@@ -139,7 +139,12 @@ export const DetectionCoreSection: React.FC = () => {
                     <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
                       Compiled Sigmar AST Syntax Tree
                     </div>
-                    <pre className="p-3.5 rounded-xl bg-surface-elevated/70 dark:bg-black/40 border border-border/70 dark:border-white/10 text-[11px] text-emerald-600 dark:text-emerald-400 overflow-x-auto leading-relaxed">
+                    <pre
+                      tabIndex={0}
+                      role="region"
+                      aria-label="Compiled Sigmar AST Syntax Tree"
+                      className="p-3.5 rounded-xl bg-surface-elevated/70 dark:bg-black/40 border border-border/70 dark:border-white/10 text-[11px] text-emerald-600 dark:text-emerald-400 overflow-x-auto leading-relaxed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+                    >
                       {`rule SEC_RUL_002_LSASS_DUMP {
   meta:
     severity = "CRITICAL"

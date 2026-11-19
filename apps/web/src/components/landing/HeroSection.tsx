@@ -142,7 +142,7 @@ export const HeroSection: React.FC = () => {
               whileTap={{ scale: 0.98 }}
               transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
               onClick={handleExplore}
-              className="inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-lg text-sm font-semibold bg-primary hover:bg-[#ff4433] text-primary-foreground shadow-lg shadow-primary/25 transition-[background-color,box-shadow] w-full sm:w-auto group cursor-pointer"
+              className="inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-lg text-sm font-semibold bg-[#dc2626] hover:bg-[#b91c1c] text-white shadow-lg shadow-red-600/25 transition-[background-color,box-shadow] w-full sm:w-auto group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <span>Explore SentinelX</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -211,8 +211,8 @@ export const HeroSection: React.FC = () => {
           {/* Interactive Scroll Cue */}
           <button
             onClick={handleExplore}
-            className="group flex flex-col items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus:outline-none"
-            aria-label="Scroll down to observe network telemetry"
+            className="group flex flex-col items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg p-1"
+            aria-label="Scroll to observe network telemetry"
           >
             <span className="tracking-widest uppercase text-[10px]">SCROLL TO OBSERVE</span>
             <div className="w-4 h-7 rounded-lg border border-border/80 dark:border-white/20 flex items-start justify-center p-1">
