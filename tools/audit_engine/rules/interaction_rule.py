@@ -45,8 +45,8 @@ class InteractionAndAccessibilityRule(BaseRule):
 
                     // WCAG 2.2 AA (Criterion 2.5.8) requires 24x24px minimum
                     const failsAA = (w < 23.5 || h < 23.5);
-                    // WCAG Level AAA (Criterion 2.5.5) recommends 44x44px target size
-                    const failsAAA = (w < 43.5 || h < 43.5) && (w * h < 44 * 44);
+                    // WCAG Level AAA (Criterion 2.5.5) recommends 44x44px target size (both width and height must be >= 44px)
+                    const failsAAA = (w < 43.5 || h < 43.5);
 
                     if (failsAA || failsAAA) {
                         // Extract high-accuracy semantic label
