@@ -9,10 +9,10 @@ import {
   ArrowRight,
   ArrowLeft,
   Loader2,
-  Shield,
   Sun,
   Moon,
 } from 'lucide-react';
+import { BrandLogo } from '../components/common/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
 import { useTheme } from '../context/ThemeContext';
@@ -196,7 +196,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
       >
         <div className="flex flex-col items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-elevated border border-border text-primary shadow-sm">
-            <Shield className="h-6 w-6 animate-pulse text-[#E11D48]" />
+            <BrandLogo variant="icon" size={24} className="animate-pulse shrink-0" priority />
           </div>
           <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -324,7 +324,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
             role="region"
             aria-label="Sign in form"
           >
-            {/* Title & Subtitle */}
+            {/* Brand Logo & Title */}
+            <div className="mb-4">
+              <BrandLogo variant="horizontal" size="lg" priority />
+            </div>
             <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight mb-2">
               Sign in
             </h1>
@@ -533,7 +536,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
         transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1], delay: 0.1 }}
         className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 sm:h-12 shrink-0 flex items-center justify-between text-xs text-slate-600 dark:text-[#A6AFBF] border-t border-slate-200/80 dark:border-white/[0.06]"
       >
-        <span>SentinelX</span>
+        <div className="flex items-center gap-2">
+          <BrandLogo variant="icon" size="xs" priority={false} className="shrink-0" />
+          <span>SentinelX</span>
+        </div>
         <span>Enterprise Threat Defense</span>
       </motion.footer>
     </div>

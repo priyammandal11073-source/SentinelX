@@ -1,6 +1,7 @@
 import React from 'react';
-import { Shield, Terminal, ArrowUp, Lock } from 'lucide-react';
+import { Terminal, ArrowUp, Lock } from 'lucide-react';
 import { useRouter } from '../../context/RouterContext';
+import { BrandLogo } from '../common/BrandLogo';
 
 export const LandingFooter: React.FC = () => {
   const { navigate } = useRouter();
@@ -17,7 +18,7 @@ export const LandingFooter: React.FC = () => {
           <div className="sm:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-sm text-primary">
-                <Shield className="h-4 w-4" />
+                <BrandLogo variant="icon" size={18} priority={false} className="shrink-0" />
               </div>
               <span className="text-base font-semibold tracking-tight text-foreground">
                 Sentinel<span className="text-primary font-semibold">X</span>

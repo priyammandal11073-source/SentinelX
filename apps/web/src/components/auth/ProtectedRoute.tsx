@@ -2,7 +2,8 @@ import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from '../../context/RouterContext';
 import { LoginPage } from '../../pages/LoginPage';
-import { Shield, ShieldAlert, Loader2 } from 'lucide-react';
+import { ShieldAlert, Loader2 } from 'lucide-react';
+import { BrandLogo } from '../common/BrandLogo';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -35,7 +36,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
       >
         <div className="flex flex-col items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-elevated border border-border text-primary shadow-sm">
-            <Shield className="h-6 w-6 animate-pulse" />
+            <BrandLogo variant="icon" size={24} className="animate-pulse shrink-0" priority />
           </div>
           <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -17,11 +17,11 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ChevronDown,
-  Shield,
   ShieldCheck,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useReducedMotionPreference } from '../../lib/motion';
+import { BrandLogo } from '../common/BrandLogo';
 
 export interface NavItem {
   id: string;
@@ -195,14 +195,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             title="Expand Sidebar (Ctrl+B)"
             aria-label="Expand Sidebar"
           >
-            <Shield className="h-4.5 w-4.5" />
+            <BrandLogo variant="icon" size={20} priority className="shrink-0" />
           </motion.button>
         ) : (
           <>
             <div className="flex items-center gap-2.5 overflow-hidden">
               {/* Compact Brand Shield */}
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25 shadow-xs">
-                <Shield className="h-4 w-4" />
+                <BrandLogo variant="icon" size={18} priority className="shrink-0" />
               </div>
               <div className="flex items-center gap-1.5 truncate">
                 <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
@@ -518,7 +518,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex h-14 items-center justify-between px-4 border-b border-slate-200/80 dark:border-white/[0.08] shrink-0">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/25 shadow-xs">
-                    <Shield className="h-4 w-4" />
+                    <BrandLogo variant="icon" size={18} priority className="shrink-0" />
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">

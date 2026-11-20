@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Shield, Sun, Moon, ArrowRight, Menu, X, Terminal, ExternalLink } from 'lucide-react';
+import { Sun, Moon, ArrowRight, Menu, X, Terminal, ExternalLink } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from '../../context/RouterContext';
+import { BrandLogo } from '../common/BrandLogo';
 
 export const LandingNavbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
@@ -87,7 +88,7 @@ export const LandingNavbar: React.FC = () => {
             className="flex items-center gap-2.5 group focus:outline-none"
           >
             <div className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] backdrop-blur-sm text-primary transition-colors group-hover:border-primary/40">
-              <Shield className="h-4 w-4 text-primary" />
+              <BrandLogo variant="icon" size={18} priority className="shrink-0" />
               <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
             </div>
             <div className="flex items-center gap-2">
