@@ -7,6 +7,9 @@ from ..models import (
     AuditSeverity,
     AuditIssue,
     AuditEvidence,
+    IssueClassification,
+    WCAGLevel,
+    ComponentConfidence,
 )
 
 
@@ -89,6 +92,9 @@ class LayoutAndOverflowRule(BaseRule):
                 html_snippet=f"Excess width: {excess_px}px. Top offending elements: {offenders}",
                 console_errors=context.collector.get_console_errors(),
                 network_failures=context.collector.get_network_failures(),
+                route=context.route_config.path,
+                viewport=context.viewport.name,
+                theme=context.theme.value,
             )
 
             severity = AuditSeverity.CRITICAL if context.viewport.is_mobile else AuditSeverity.HIGH
@@ -98,17 +104,23 @@ class LayoutAndOverflowRule(BaseRule):
                 title="Document Horizontal Scroll Overflow",
                 category=AuditCategory.LAYOUT_AND_OVERFLOW,
                 severity=severity,
+                raw_severity=severity,
+                normalized_severity=severity,
                 description=(
                     f"Page width ({doc_overflow_info['docWidth']}px) exceeds viewport width "
                     f"({doc_overflow_info['winWidth']}px) by {excess_px}px. "
                     f"Primary offending selector: `{primary_offender}`."
                 ),
                 route=context.route_config.path,
+                affected_routes=[context.route_config.path],
                 page_title=page_title,
                 affected_viewports=[f"{context.viewport.name} ({context.viewport.width}x{context.viewport.height})"],
                 affected_themes=[context.theme.value],
                 selector=primary_offender,
                 evidence=evidence,
+                classification=IssueClassification.CONFIRMED_ISSUE,
+                wcag_level=WCAGLevel.AA,
+                wcag_criterion="1.4.10 Reflow",
                 remediation=(
                     "Enforce `max-w-full`, `overflow-hidden`, or wrap wide elements/tables in "
                     "`TableScrollContainer` with horizontal scrolling containment."
@@ -169,10 +181,15 @@ class LayoutAndOverflowRule(BaseRule):
 
                     const minArea = Math.min(rA.width * rA.height, rB.width * rB.height);
                     if (minArea > 0 && overlapArea / minArea > 0.35) { // 35% bounding overlap
+                        const inSidebarA = Boolean(elA.closest('aside, [aria-label*="sidebar" i], .sidebar'));
+                        const inSidebarB = Boolean(elB.closest('aside, [aria-label*="sidebar" i], .sidebar'));
+                        const isSidebar = inSidebarA || inSidebarB;
+
                         collisions.push({
                             selectorA: elA.getAttribute('aria-label') || elA.innerText.trim().slice(0, 20) || elA.tagName,
                             selectorB: elB.getAttribute('aria-label') || elB.innerText.trim().slice(0, 20) || elB.tagName,
-                            overlapPercent: Math.round((overlapArea / minArea) * 100)
+                            overlapPercent: Math.round((overlapArea / minArea) * 100),
+                            isSidebar
                         });
                         if (collisions.length >= 3) break;
                     }
@@ -202,23 +219,37 @@ class LayoutAndOverflowRule(BaseRule):
                 evidence = AuditEvidence(
                     screenshot_path=screenshot_path,
                     html_snippet=f"Overlap: {coll['overlapPercent']}% between '{coll['selectorA']}' and '{coll['selectorB']}'",
+                    route=context.route_config.path,
+                    viewport=context.viewport.name,
+                    theme=context.theme.value,
                 )
+
+                comp_val = "Sidebar.tsx" if coll.get("isSidebar") else None
+                comp_conf = ComponentConfidence.CONFIRMED if comp_val else ComponentConfidence.UNCERTAIN
 
                 issue = AuditIssue(
                     id=issue_id,
                     title="Overlapping Interactive Controls",
                     category=AuditCategory.RESPONSIVENESS,
                     severity=AuditSeverity.HIGH,
+                    raw_severity=AuditSeverity.HIGH,
+                    normalized_severity=AuditSeverity.HIGH,
                     description=(
                         f"Interactive elements '{coll['selectorA']}' and '{coll['selectorB']}' "
                         f"collide with {coll['overlapPercent']}% overlap, risking accidental tap or click misdirection."
                     ),
                     route=context.route_config.path,
+                    affected_routes=[context.route_config.path],
                     page_title=page_title,
                     affected_viewports=[f"{context.viewport.name} ({context.viewport.width}x{context.viewport.height})"],
                     affected_themes=[context.theme.value],
                     selector=coll["selectorA"],
+                    component=comp_val,
+                    component_confidence=comp_conf,
                     evidence=evidence,
+                    classification=IssueClassification.CONFIRMED_ISSUE,
+                    wcag_level=WCAGLevel.AA,
+                    wcag_criterion="2.5.8 Target Size (Minimum)",
                     remediation="Add adequate flex/grid gap or responsive stacking on small viewports.",
                     certainty="CONFIRMED",
                 )

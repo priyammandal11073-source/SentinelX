@@ -9,6 +9,8 @@ from ..models import (
     AuditSeverity,
     AuditIssue,
     AuditEvidence,
+    IssueClassification,
+    WCAGLevel,
 )
 
 
@@ -130,14 +132,37 @@ class AccessibilityAndContrastRule(BaseRule):
             is_contrast = rule_id == "color-contrast"
             category = AuditCategory.CONTRAST if is_contrast else AuditCategory.ACCESSIBILITY
 
-            # Map severity
+            # Map raw severity from axe-core impact
             severity_map = {
                 "critical": AuditSeverity.CRITICAL,
                 "serious": AuditSeverity.HIGH,
                 "moderate": AuditSeverity.MEDIUM,
                 "minor": AuditSeverity.LOW,
             }
-            severity = severity_map.get(impact, AuditSeverity.MEDIUM)
+            raw_severity = severity_map.get(impact, AuditSeverity.MEDIUM)
+
+            # Compute normalized severity contextually
+            normalized_severity = raw_severity
+            if rule_id in ("button-name", "link-name"):
+                # Missing name on interactive button/link is a high accessibility barrier
+                normalized_severity = AuditSeverity.HIGH
+
+            # Determine WCAG criterion
+            wcag_criterion_map = {
+                "color-contrast": "1.4.3 Contrast (Minimum)",
+                "button-name": "4.1.2 Name, Role, Value",
+                "image-alt": "1.1.1 Non-text Content",
+                "link-name": "2.4.4 Link Purpose (In Context)",
+                "aria-allowed-attr": "4.1.2 Name, Role, Value",
+                "aria-roles": "4.1.2 Name, Role, Value",
+                "aria-required-attr": "4.1.2 Name, Role, Value",
+                "aria-required-children": "1.3.1 Info and Relationships",
+                "document-title": "2.4.2 Page Titled",
+                "html-has-lang": "3.1.1 Language of Page",
+                "landmark-one-main": "1.3.1 Info and Relationships",
+                "region": "1.3.1 Info and Relationships",
+            }
+            wcag_crit = wcag_criterion_map.get(rule_id, "WCAG 2.2 AA Standard")
 
             nodes = v.get("nodes", [])
             for node in nodes:
@@ -168,6 +193,9 @@ class AccessibilityAndContrastRule(BaseRule):
                     failure_summary=failure_summary,
                     console_errors=context.collector.get_console_errors(),
                     network_failures=context.collector.get_network_failures(),
+                    route=context.route_config.path,
+                    viewport=context.viewport.name,
+                    theme=context.theme.value,
                 )
 
                 remediation = f"Remediation Guidance ({rule_id}): {description}. Reference: {help_url}"
@@ -178,14 +206,20 @@ class AccessibilityAndContrastRule(BaseRule):
                     id=issue_id,
                     title=f"WCAG AA Violation ({rule_id})",
                     category=category,
-                    severity=severity,
+                    severity=normalized_severity,
+                    raw_severity=raw_severity,
+                    normalized_severity=normalized_severity,
                     description=f"{description} on element `{css_selector}`.",
                     route=context.route_config.path,
+                    affected_routes=[context.route_config.path],
                     page_title=page_title,
                     affected_viewports=[f"{context.viewport.name} ({context.viewport.width}x{context.viewport.height})"],
                     affected_themes=[context.theme.value],
                     selector=css_selector,
                     evidence=evidence,
+                    classification=IssueClassification.CONFIRMED_ISSUE,
+                    wcag_level=WCAGLevel.AA,
+                    wcag_criterion=wcag_crit,
                     remediation=remediation,
                     certainty="CONFIRMED",
                 )

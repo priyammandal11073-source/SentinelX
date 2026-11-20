@@ -1,8 +1,9 @@
 /**
- * SentinelX UI Self-Audit Engine — Type Definitions (Phase 1)
+ * SentinelX UI Self-Audit Engine — Type Definitions (Phase 3)
  *
  * Provides shared types for automated and administrative UI inspection,
- * WCAG 2.2 AA accessibility validation, layout verification, and structured reporting.
+ * WCAG 2.2 AA accessibility validation, component-aware deduplication,
+ * issue intelligence, and structured reporting.
  */
 
 export type AuditSeverity =
@@ -24,6 +25,16 @@ export type AuditCategory =
 
 export type ThemeMode = 'light' | 'dark';
 
+export type IssueClassification =
+  | 'CONFIRMED_ISSUE'
+  | 'LIKELY_ISSUE'
+  | 'USABILITY_RECOMMENDATION'
+  | 'FALSE_POSITIVE';
+
+export type ComponentConfidence = 'CONFIRMED' | 'INFERRED' | 'UNCERTAIN';
+
+export type WCAGLevel = 'A' | 'AA' | 'AAA' | 'N/A';
+
 export interface AuditViewport {
   name: string;
   width: number;
@@ -39,6 +50,9 @@ export interface AuditEvidence {
   network_failures?: string[];
   computed_styles?: Record<string, string>;
   failure_summary?: string;
+  route?: string;
+  viewport?: string;
+  theme?: string;
 }
 
 export interface AuditIssue {
@@ -46,15 +60,28 @@ export interface AuditIssue {
   title: string;
   category: AuditCategory;
   severity: AuditSeverity;
+  raw_severity?: AuditSeverity;
+  normalized_severity?: AuditSeverity;
   description: string;
   route: string;
+  affected_routes?: string[];
   page_title?: string;
   affected_viewports: string[];
   affected_themes: ThemeMode[];
   selector?: string;
+  component?: string;
+  component_confidence?: ComponentConfidence;
+  wcag_level?: WCAGLevel;
+  wcag_criterion?: string;
+  classification?: IssueClassification;
+  occurrence_count?: number;
   evidence?: AuditEvidence;
+  evidence_occurrences?: AuditEvidence[];
   remediation?: string;
   certainty?: 'CONFIRMED' | 'SUSPECTED' | 'REVIEW_REQUIRED';
+  first_detected_at?: string;
+  last_detected_at?: string;
+  verification_status?: string;
 }
 
 export interface AuditRouteConfig {
@@ -87,8 +114,11 @@ export interface AuditSummary {
   total_failed: number;
   total_issues: number;
   deduplicated_issues: number;
+  unique_component_issues?: number;
+  total_occurrences?: number;
   severity_breakdown: Record<AuditSeverity, number>;
   category_breakdown: Record<AuditCategory, number>;
+  classification_breakdown?: Record<string, number>;
 }
 
 export interface AuditRouteStatus {

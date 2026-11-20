@@ -16,6 +16,7 @@ from .models import (
     ThemeMode,
     AuditCheckResult,
     AuditIssue,
+    IssueClassification,
 )
 from .config import (
     VIEWPORTS,
@@ -251,6 +252,14 @@ class UIAuditEngine:
             cat_val = iss.category.value if hasattr(iss.category, "value") else iss.category
             category_counts[cat_val] = category_counts.get(cat_val, 0) + 1
 
+        classification_counts = {cls_item.value: 0 for cls_item in IssueClassification}
+        for iss in deduped_issues:
+            c_val = iss.classification.value if hasattr(iss.classification, "value") else iss.classification
+            classification_counts[c_val] = classification_counts.get(c_val, 0) + 1
+
+        unique_components = len(set(iss.component for iss in deduped_issues if iss.component))
+        total_occurrences = sum(iss.occurrence_count for iss in deduped_issues)
+
         routes_tested_status: List[AuditRouteStatus] = []
         for route in self.routes:
             stats = route_stats.get(route.path, {"checks": 0, "issues": 0, "failed": False})
@@ -277,8 +286,11 @@ class UIAuditEngine:
             total_failed=total_failed,
             total_issues=len(raw_issues),
             deduplicated_issues=len(deduped_issues),
+            unique_component_issues=unique_components,
+            total_occurrences=total_occurrences,
             severity_breakdown=severity_counts,
             category_breakdown=category_counts,
+            classification_breakdown=classification_counts,
         )
 
         metadata = {
