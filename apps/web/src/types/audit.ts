@@ -1,0 +1,121 @@
+/**
+ * SentinelX UI Self-Audit Engine — Type Definitions (Phase 1)
+ *
+ * Provides shared types for automated and administrative UI inspection,
+ * WCAG 2.2 AA accessibility validation, layout verification, and structured reporting.
+ */
+
+export type AuditSeverity =
+  | 'CRITICAL'
+  | 'HIGH'
+  | 'MEDIUM'
+  | 'LOW'
+  | 'INFORMATIONAL';
+
+export type AuditCategory =
+  | 'ACCESSIBILITY'
+  | 'CONTRAST'
+  | 'RESPONSIVENESS'
+  | 'LAYOUT_AND_OVERFLOW'
+  | 'INTERACTION'
+  | 'NAVIGATION'
+  | 'RUNTIME_ERRORS'
+  | 'PERFORMANCE';
+
+export type ThemeMode = 'light' | 'dark';
+
+export interface AuditViewport {
+  name: string;
+  width: number;
+  height: number;
+  is_mobile?: boolean;
+}
+
+export interface AuditEvidence {
+  screenshot_path?: string;
+  selector?: string;
+  html_snippet?: string;
+  console_errors?: string[];
+  network_failures?: string[];
+  computed_styles?: Record<string, string>;
+  failure_summary?: string;
+}
+
+export interface AuditIssue {
+  id: string;
+  title: string;
+  category: AuditCategory;
+  severity: AuditSeverity;
+  description: string;
+  route: string;
+  page_title?: string;
+  affected_viewports: string[];
+  affected_themes: ThemeMode[];
+  selector?: string;
+  evidence?: AuditEvidence;
+  remediation?: string;
+  certainty?: 'CONFIRMED' | 'SUSPECTED' | 'REVIEW_REQUIRED';
+}
+
+export interface AuditRouteConfig {
+  path: string;
+  title: string;
+  requires_auth: boolean;
+  expected_elements?: string[];
+  description?: string;
+}
+
+export interface AuditCheckResult {
+  route: string;
+  viewport: string;
+  theme: ThemeMode;
+  category: AuditCategory;
+  check_name: string;
+  passed: boolean;
+  issue?: AuditIssue;
+  error_message?: string;
+}
+
+export interface AuditSummary {
+  timestamp: string;
+  duration_ms: number;
+  total_routes: number;
+  total_viewports: number;
+  total_themes: number;
+  total_checks: number;
+  total_passed: number;
+  total_failed: number;
+  total_issues: number;
+  deduplicated_issues: number;
+  severity_breakdown: Record<AuditSeverity, number>;
+  category_breakdown: Record<AuditCategory, number>;
+}
+
+export interface AuditRouteStatus {
+  path: string;
+  title: string;
+  requires_auth: boolean;
+  status: 'PASS' | 'WARN' | 'FAIL' | 'SKIPPED';
+  issues_count: number;
+  checks_performed: number;
+}
+
+export interface AuditReport {
+  id: string;
+  metadata: {
+    engine_version: string;
+    sentinelx_version: string;
+    base_url: string;
+    executed_at: string;
+    runner: string;
+  };
+  summary: AuditSummary;
+  routes_tested: AuditRouteStatus[];
+  issues: AuditIssue[];
+  skipped_or_failed_checks: {
+    route: string;
+    viewport?: string;
+    theme?: string;
+    reason: string;
+  }[];
+}

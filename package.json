@@ -16,6 +16,7 @@
     "build": "npm run build:web && npm run build:api",
     "typecheck": "npm run typecheck:web && npm run typecheck:api",
     "test:api": "npm run test --workspace=@sentinelx/api",
+    "audit:ui": "python tools/audit_engine/cli.py",
     "db:seed": "npm run db:seed --workspace=@sentinelx/api",
     "db:indexes": "npm run db:indexes --workspace=@sentinelx/api",
     "docker:db:up": "docker compose -f docker-compose.db.yml up -d",
