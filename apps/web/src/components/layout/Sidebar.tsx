@@ -18,6 +18,7 @@ import {
   PanelLeftOpen,
   ChevronDown,
   Shield,
+  ShieldCheck,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useReducedMotionPreference } from '../../lib/motion';
@@ -89,6 +90,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'Administration',
     items: [
       { id: 'admin', label: 'Administration', icon: Users },
+      { id: 'ui-audit', label: 'UI Audit & Repair', icon: ShieldCheck },
       { id: 'settings', label: 'Settings', icon: Settings },
     ],
   },

@@ -28,6 +28,7 @@ import { reportRouter } from './routes/reports.js';
 import { complianceRouter } from './routes/compliance.js';
 import { adminRouter } from './routes/admin.js';
 import { logSourceRouter } from './routes/logSources.js';
+import { uiAuditRouter } from './routes/uiAudit.js';
 import { getActiveRulesInternalHandler } from './controllers/ruleController.js';
 import { requireInternalServiceKey } from './middleware/internalAuth.js';
 import { initSocketServer, getSocketServer } from './services/socketService.js';
@@ -84,6 +85,7 @@ app.use('/api/v1/reports', reportRouter);
 app.use('/api/v1/compliance', complianceRouter);
 app.use('/api/v1/admin', adminRouter);
 app.use('/api/v1/log-sources', logSourceRouter);
+app.use('/api/v1/ui-audit', uiAuditRouter);
 
 // Inter-service endpoints (Section 3 of API_DESIGN.md)
 app.get('/internal/rules/active', requireDatabaseReady, requireInternalServiceKey, getActiveRulesInternalHandler);

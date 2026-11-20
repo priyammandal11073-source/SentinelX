@@ -75,6 +75,12 @@ import {
   UpdateLogSourcePayload,
   LogSourceDetails,
 } from '../types/logSource';
+import {
+  AuditOverviewData,
+  AuditIssue,
+  RepairProposal,
+  AuditHistoryItem,
+} from '../types/audit';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 
@@ -2985,6 +2991,213 @@ export async function createAgentEnrollmentToken(
     expires_at: expiresAt,
     description: payload.description || 'Quick Enrollment Token',
   };
+}
+
+// --------------------------------------------------------------------------
+// UI Audit & Self-Repair Engine Integration (Sprint 9)
+// --------------------------------------------------------------------------
+
+export async function getUiAuditOverview(authFetch: Fetcher): Promise<AuditOverviewData> {
+  const res = await authFetch(`${API_BASE}/api/v1/ui-audit/overview`);
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to fetch UI audit overview: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getUiAuditIssues(
+  authFetch: Fetcher,
+  params: {
+    search?: string;
+    severity?: string;
+    category?: string;
+    classification?: string;
+    route?: string;
+    component?: string;
+    page?: number;
+    limit?: number;
+  } = {}
+): Promise<{
+  issues: AuditIssue[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}> {
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.severity && params.severity !== 'ALL') query.set('severity', params.severity);
+  if (params.category && params.category !== 'ALL') query.set('category', params.category);
+  if (params.classification && params.classification !== 'ALL') query.set('classification', params.classification);
+  if (params.route && params.route !== 'ALL') query.set('route', params.route);
+  if (params.component && params.component !== 'ALL') query.set('component', params.component);
+  if (params.page) query.set('page', String(params.page));
+  if (params.limit) query.set('limit', String(params.limit));
+
+  const url = `${API_BASE}/api/v1/ui-audit/issues?${query.toString()}`;
+  const res = await authFetch(url);
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to fetch UI audit issues: ${res.status}`);
+  }
+  const body = await res.json();
+  return {
+    issues: body.data || [],
+    total: body.pagination?.total || 0,
+    page: body.pagination?.page || 1,
+    limit: body.pagination?.limit || 20,
+    total_pages: body.pagination?.pages || 1,
+  };
+}
+
+export async function getUiAuditProposals(
+  authFetch: Fetcher,
+  params: {
+    state?: string;
+    search?: string;
+    route?: string;
+    page?: number;
+    limit?: number;
+  } = {}
+): Promise<{
+  proposals: RepairProposal[];
+  total: number;
+  state_counts: Record<string, number>;
+  page: number;
+  limit: number;
+  total_pages: number;
+}> {
+  const query = new URLSearchParams();
+  if (params.state && params.state !== 'ALL') query.set('state', params.state);
+  if (params.search) query.set('search', params.search);
+  if (params.route && params.route !== 'ALL') query.set('route', params.route);
+  if (params.page) query.set('page', String(params.page));
+  if (params.limit) query.set('limit', String(params.limit));
+
+  const url = `${API_BASE}/api/v1/ui-audit/proposals?${query.toString()}`;
+  const res = await authFetch(url);
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to fetch repair proposals: ${res.status}`);
+  }
+  const body = await res.json();
+  return {
+    proposals: body.data || [],
+    total: body.pagination?.total || 0,
+    state_counts: body.state_counts || {},
+    page: body.pagination?.page || 1,
+    limit: body.pagination?.limit || 20,
+    total_pages: body.pagination?.pages || 1,
+  };
+}
+
+export async function getUiAuditProposalById(
+  authFetch: Fetcher,
+  id: string
+): Promise<RepairProposal> {
+  const res = await authFetch(`${API_BASE}/api/v1/ui-audit/proposals/${encodeURIComponent(id)}`);
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to fetch repair proposal: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function approveUiAuditProposal(
+  authFetch: Fetcher,
+  id: string
+): Promise<RepairProposal> {
+  const res = await authFetch(
+    `${API_BASE}/api/v1/ui-audit/proposals/${encodeURIComponent(id)}/approve`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    }
+  );
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to approve repair proposal: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function rejectUiAuditProposal(
+  authFetch: Fetcher,
+  id: string,
+  reason: string
+): Promise<RepairProposal> {
+  const res = await authFetch(
+    `${API_BASE}/api/v1/ui-audit/proposals/${encodeURIComponent(id)}/reject`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason }),
+    }
+  );
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to reject repair proposal: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function applyUiAuditProposal(
+  authFetch: Fetcher,
+  id: string
+): Promise<RepairProposal> {
+  const res = await authFetch(
+    `${API_BASE}/api/v1/ui-audit/proposals/${encodeURIComponent(id)}/apply`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    }
+  );
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to apply repair proposal: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function rollbackUiAuditProposal(
+  authFetch: Fetcher,
+  id: string
+): Promise<RepairProposal> {
+  const res = await authFetch(
+    `${API_BASE}/api/v1/ui-audit/proposals/${encodeURIComponent(id)}/rollback`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    }
+  );
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to rollback repair proposal: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getUiAuditHistory(authFetch: Fetcher): Promise<AuditHistoryItem[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/ui-audit/history`);
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to fetch UI audit history: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data || [];
+}
+
+export function getUiAuditScreenshotUrl(filename: string): string {
+  if (!filename) return '';
+  const cleanName = filename.replace(/^screenshots[\\/]/, '');
+  return `${API_BASE}/api/v1/ui-audit/evidence/screenshot/${encodeURIComponent(cleanName)}`;
 }
 
 

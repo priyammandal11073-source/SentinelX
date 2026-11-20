@@ -149,3 +149,73 @@ export interface AuditReport {
     reason: string;
   }[];
 }
+
+export type RepairApprovalState =
+  | 'DETECTED'
+  | 'CLASSIFIED'
+  | 'PROPOSED'
+  | 'AWAITING_APPROVAL'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'APPLIED'
+  | 'VERIFIED'
+  | 'FAILED'
+  | 'NEEDS_MANUAL_REVIEW';
+
+export interface FilePatch {
+  target_file: string;
+  search_block: string;
+  replace_block: string;
+  file_sha256_before?: string;
+  applied?: boolean;
+}
+
+export interface RepairProposal {
+  proposal_id: string;
+  issue_id: string;
+  state: RepairApprovalState;
+  title: string;
+  problem_statement: string;
+  root_cause: string;
+  proposed_solution: string;
+  target_files: string[];
+  patches: FilePatch[];
+  content_hash: string;
+  diff_preview: string;
+  expected_behavior: string;
+  risks_and_side_effects: string;
+  validation_commands: string[];
+  affected_routes: string[];
+  affected_viewports: string[];
+  approved_by?: string | null;
+  approved_at?: string | null;
+  applied_at?: string | null;
+  verified_at?: string | null;
+  backup_manifest?: Record<string, string>;
+  verification_log?: string[];
+  rejection_reason?: string | null;
+}
+
+export interface AuditOverviewData {
+  available: boolean;
+  metadata: AuditReport['metadata'] | null;
+  summary: AuditSummary | null;
+  routes_tested: AuditRouteStatus[];
+  proposals_summary: {
+    total: number;
+    state_counts: Record<string, number>;
+  };
+  last_audit_timestamp: string | null;
+}
+
+export interface AuditHistoryItem {
+  file_name: string;
+  timestamp: string;
+  duration_ms: number;
+  total_checks: number;
+  total_passed: number;
+  total_failed: number;
+  total_issues: number;
+  deduplicated_issues: number;
+  severity_breakdown: Record<string, number>;
+}

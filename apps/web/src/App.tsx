@@ -20,6 +20,7 @@ import { MitreAttackPage } from './pages/MitreAttackPage';
 import { PlaybooksPage } from './pages/PlaybooksPage';
 import { ReportsCompliancePage } from './pages/ReportsCompliancePage';
 import { SystemAdminPage } from './pages/SystemAdminPage';
+import { UiAuditPage } from './pages/UiAuditPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { LogSourcesPage } from './pages/LogSourcesPage';
 import { ModulePlaceholder } from './pages/ModulePlaceholder';
@@ -81,6 +82,9 @@ export const AppContent: React.FC = () => {
               }
               if (activeModule === 'admin') {
                 return <SystemAdminPage />;
+              }
+              if (activeModule === 'ui-audit') {
+                return <UiAuditPage onNavigate={onNavigate} />;
               }
               if (activeModule === 'settings') {
                 return <SettingsPage />;
