@@ -505,7 +505,7 @@ export const EndpointsPage: React.FC = () => {
               <th className="px-5 py-3 font-mono">
                 <button
                   onClick={() => handleSort('hostname')}
-                  className="inline-flex items-center gap-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8]"
+                  className="inline-flex items-center gap-1 min-h-[24px] py-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8] cursor-pointer"
                 >
                   <span>Hostname / ID</span>
                   <ArrowUpDown className="h-3 w-3" />
@@ -517,7 +517,7 @@ export const EndpointsPage: React.FC = () => {
               <th className="px-5 py-3 font-mono">
                 <button
                   onClick={() => handleSort('status')}
-                  className="inline-flex items-center gap-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8]"
+                  className="inline-flex items-center gap-1 min-h-[24px] py-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8] cursor-pointer"
                 >
                   <span>Status</span>
                   <ArrowUpDown className="h-3 w-3" />
@@ -528,7 +528,7 @@ export const EndpointsPage: React.FC = () => {
               <th className="px-5 py-3 font-mono">
                 <button
                   onClick={() => handleSort('last_seen_at')}
-                  className="inline-flex items-center gap-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8]"
+                  className="inline-flex items-center gap-1 min-h-[24px] py-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8] cursor-pointer"
                 >
                   <span>Last seen</span>
                   <ArrowUpDown className="h-3 w-3" />

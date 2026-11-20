@@ -222,26 +222,26 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center gap-2 p-2 rounded-xl bg-muted/30 border border-border"
+              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-xl bg-muted/30 border border-border"
             >
               {/* Field Dropdown */}
-              <div className="w-1/3">
+              <div className="w-full sm:w-1/3 min-w-0">
                 <AnimatedSelect
                   value={condition.field}
                   onChange={(val) => handleUpdateCondition(idx, { field: val })}
                   options={CES_ALLOWED_FIELDS.map((f) => ({ value: f.field, label: f.label }))}
-                  className="font-mono text-primary text-xs"
+                  className="w-full font-mono text-primary text-xs"
                   size="sm"
                 />
               </div>
 
               {/* Operator Dropdown */}
-              <div className="w-1/4">
+              <div className="w-full sm:w-1/4 min-w-0">
                 <AnimatedSelect
                   value={condition.operator}
                   onChange={(val) => handleUpdateCondition(idx, { operator: val as HuntOperator })}
                   options={HUNT_OPERATORS.map((op) => ({ value: op.operator, label: op.label }))}
-                  className="text-xs"
+                  className="w-full text-xs"
                   size="sm"
                 />
               </div>
@@ -256,10 +256,10 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') onExecute();
                   }}
-                  className="flex-1 px-3 py-1.5 rounded-lg bg-white/80 dark:bg-[#11141C]/80 border border-[#E4E2DC] dark:border-[#292E3A] text-xs text-[#20232B] dark:text-[#F4F5F8] font-mono placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:border-primary focus:outline-none"
+                  className="w-full sm:flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-white/80 dark:bg-[#11141C]/80 border border-[#E4E2DC] dark:border-[#292E3A] text-xs text-[#20232B] dark:text-[#F4F5F8] font-mono placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:border-primary focus:outline-none"
                 />
               ) : (
-                <div className="flex-1 px-3 py-1.5 text-xs text-muted-foreground italic">
+                <div className="w-full sm:flex-1 min-w-0 px-3 py-1.5 text-xs text-muted-foreground italic">
                   Checks presence of field
                 </div>
               )}

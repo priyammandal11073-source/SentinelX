@@ -229,20 +229,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* 2. NAVIGATION LIST */}
       <nav
-        className="flex-1 overflow-y-auto px-3 py-3 space-y-4 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-white/10"
+        className="flex-1 overflow-y-auto px-3 py-1 space-y-1.5 pb-2 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-white/10"
         onMouseLeave={() => setTooltip(null)}
       >
         {NAV_SECTIONS.map((section, sIdx) => {
           const isSectionCollapsed = Boolean(collapsedSections[section.id]);
 
           return (
-            <div key={section.id} className="space-y-1">
+            <div key={section.id} className="space-y-0.5">
               {/* Section Header */}
               {!collapsed ? (
                 <button
                   type="button"
                   onClick={() => toggleSection(section.id)}
-                  className="group flex w-full items-center justify-between px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300 transition-colors cursor-pointer select-none"
+                  className="group flex w-full items-center justify-between px-2.5 min-h-[24px] h-6 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300 transition-colors cursor-pointer select-none"
                 >
                   <span>{section.title}</span>
                   <motion.span
@@ -320,9 +320,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             onBlur={() => setTooltip(null)}
                             title={collapsed ? `${item.label}${item.badge ? ` (${item.badge})` : ''}` : undefined}
                             className={cn(
-                              'group relative flex w-full h-9 items-center gap-3 px-3 text-[13px] text-left select-none rounded-lg focus:outline-none cursor-pointer',
+                              'group relative flex w-full h-8 items-center gap-3 px-3 text-[13px] text-left select-none rounded-lg focus:outline-none cursor-pointer',
                               'transition-colors duration-150',
-                              collapsed ? 'justify-center px-0 h-9 w-9 mx-auto' : '',
+                              collapsed ? 'justify-center px-0 h-8 w-8 mx-auto' : '',
                               isActive
                                 ? 'font-semibold text-slate-900 dark:text-white'
                                 : 'font-medium text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/[0.04]'
@@ -404,7 +404,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* 3. BOTTOM FOOTER STATUS & TOGGLE */}
-      <div className="shrink-0 border-t border-slate-200/80 dark:border-white/[0.08] p-2 bg-slate-100/50 dark:bg-black/20">
+      <div className="shrink-0 border-t border-slate-200/80 dark:border-white/[0.08] p-2 bg-[#FAF9F5] dark:bg-[#0D1017]">
         {!collapsed ? (
           <div className="flex items-center justify-between px-1.5 py-1">
             <div className="flex items-center gap-2">

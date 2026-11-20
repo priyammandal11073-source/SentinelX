@@ -39,6 +39,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
     }
   }, [initialModule, activeModule]);
 
+  // Reset main content scroll position on route / module transition
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  }, [activeModule]);
+
   // Responsive: default to icon rail collapsed mode on tablet viewports (768px-1023px)
   useEffect(() => {
     const handleViewportResize = () => {

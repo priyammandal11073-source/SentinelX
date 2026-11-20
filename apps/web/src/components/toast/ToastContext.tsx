@@ -199,7 +199,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 </div>
                 <button
                   onClick={() => dismissToast(t.id)}
-                  className="text-muted-foreground hover:text-foreground transition-[transform,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.90] p-0.5 rounded"
+                  className="text-muted-foreground hover:text-foreground transition-[transform,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.90] min-h-[24px] min-w-[24px] p-1 rounded flex items-center justify-center cursor-pointer"
                   aria-label="Dismiss toast"
                 >
                   <X className="h-3.5 w-3.5" />

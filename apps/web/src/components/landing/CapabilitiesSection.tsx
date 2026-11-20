@@ -637,7 +637,7 @@ export const CapabilitiesSection: React.FC = () => {
                 <button
                   key={tac}
                   onClick={() => setSelectedTactic(tac)}
-                  className={`relative px-3 py-1 rounded-md text-xs font-mono capitalize transition-colors select-none ${
+                  className={`relative px-3 py-1.5 min-h-[26px] rounded-md text-xs font-mono capitalize transition-colors select-none cursor-pointer ${
                     isSelected
                       ? 'text-primary-foreground font-semibold'
                       : 'border border-border/80 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.03] backdrop-blur-md hover:bg-surface-elevated dark:hover:bg-white/[0.06] text-muted-foreground'

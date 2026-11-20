@@ -95,10 +95,10 @@ export const TopBar: React.FC<TopBarProps> = ({
           <Menu className="h-5 w-5" />
         </button>
 
-        <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-medium font-mono hidden sm:inline">
+        <span className="text-xs text-[#4A5160] dark:text-[#A6AFBF] font-medium font-mono hidden sm:inline">
           {currentSection?.title || 'SentinelX'}
         </span>
-        <span className="text-[#646C7B]/40 dark:text-[#A6AFBF]/40 text-xs hidden sm:inline">/</span>
+        <span className="text-[#4A5160]/40 dark:text-[#A6AFBF]/40 text-xs hidden sm:inline">/</span>
         <span className="text-xs font-semibold text-[#20232B] dark:text-[#F4F5F8] truncate max-w-[120px] xs:max-w-none">
           {currentItem?.label || 'Overview'}
         </span>
@@ -111,7 +111,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           whileTap={{ scale: 0.97, y: 1 }}
           onClick={onOpenSearch}
           className={cn(
-            'group relative flex w-full h-9 min-h-[38px] items-center justify-between gap-3 px-3.5 rounded-lg text-xs font-normal select-none cursor-pointer',
+            'group relative flex w-full h-9 min-h-[38px] items-center justify-between gap-3 px-3.5 rounded-lg text-xs font-normal select-none cursor-pointer overflow-hidden',
             'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25]',
             'border border-[#E4E2DC] dark:border-[#292E3A] hover:border-[#E52D20]/40 dark:hover:border-[#F04444]/40',
             'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
@@ -127,7 +127,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             </span>
           </div>
 
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-medium bg-[#F0EFEA] dark:bg-[#171B25] text-[#646C7B] dark:text-[#A6AFBF] border border-[#E4E2DC] dark:border-white/10 shrink-0">
+          <kbd className="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-medium bg-[#F0EFEA] dark:bg-[#171B25] text-[#646C7B] dark:text-[#A6AFBF] border border-[#E4E2DC] dark:border-white/10 shrink-0 pointer-events-none">
             {isMac ? '⌘K' : 'Ctrl+K'}
           </kbd>
         </motion.button>
@@ -393,7 +393,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           className={cn(
             'group hidden sm:flex h-9 min-h-[44px] items-center gap-1.5 px-2.5 sm:px-3 rounded-lg select-none cursor-pointer',
             'border border-rose-500/20 hover:border-rose-500/40 dark:border-rose-500/30 dark:hover:border-rose-500/50',
-            'bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400',
+            'bg-rose-500/10 hover:bg-rose-500/20 text-rose-800 dark:text-rose-400',
             'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'
           )}
           title="Sign out of SentinelX SOC Console"

@@ -467,7 +467,7 @@ export const SettingsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2">
                       <div>
                         <label className="block text-xs font-semibold text-foreground mb-1.5">
                           Default Timezone
@@ -484,6 +484,7 @@ export const SettingsPage: React.FC = () => {
                             { value: 'Asia/Tokyo', label: 'Asia/Tokyo (JST)' },
                             { value: 'Australia/Sydney', label: 'Australia/Sydney (AEST)' },
                           ]}
+                          className="w-full"
                           size="md"
                         />
                       </div>
@@ -501,6 +502,7 @@ export const SettingsPage: React.FC = () => {
                             { value: 'DD/MM/YYYY HH:mm:ss', label: 'DD/MM/YYYY HH:mm:ss' },
                             { value: 'MM/DD/YYYY hh:mm:ss A', label: 'MM/DD/YYYY hh:mm:ss A' },
                           ]}
+                          className="w-full"
                           size="md"
                         />
                       </div>
@@ -520,6 +522,7 @@ export const SettingsPage: React.FC = () => {
                             { value: 'events', label: 'Telemetry Events' },
                             { value: 'threat-intel', label: 'Threat Intelligence' },
                           ]}
+                          className="w-full"
                           size="md"
                         />
                       </div>

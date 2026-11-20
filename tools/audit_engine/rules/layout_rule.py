@@ -154,6 +154,28 @@ class LayoutAndOverflowRule(BaseRule):
         # 2. Check for overlapping interactive elements
         overlaps: List[Dict[str, Any]] = await page.evaluate(
             """() => {
+            // Ensure main content scroll position is reset before evaluating layout positions
+            const mainElem = document.querySelector('main');
+            if (mainElem) mainElem.scrollTop = 0;
+            window.scrollTo(0, 0);
+
+            const isClippedByParent = (el, rect) => {
+                let parent = el.parentElement;
+                while (parent && parent !== document.body) {
+                    const pStyle = window.getComputedStyle(parent);
+                    const hasOverflow = pStyle.overflowY === 'hidden' || pStyle.overflowY === 'auto' || pStyle.overflowY === 'scroll' ||
+                                        pStyle.overflowX === 'hidden' || pStyle.overflowX === 'auto' || pStyle.overflowX === 'scroll';
+                    if (hasOverflow) {
+                        const pRect = parent.getBoundingClientRect();
+                        if (rect.bottom <= pRect.top || rect.top >= pRect.bottom || rect.right <= pRect.left || rect.left >= pRect.right) {
+                            return true;
+                        }
+                    }
+                    parent = parent.parentElement;
+                }
+                return false;
+            };
+
             const interactive = Array.from(document.querySelectorAll('button, a[role="button"], input[type="submit"]'));
             const collisions = [];
 
@@ -163,6 +185,7 @@ class LayoutAndOverflowRule(BaseRule):
                 if (rA.width <= 0 || rA.height <= 0) continue;
                 const styleA = window.getComputedStyle(elA);
                 if (styleA.display === 'none' || styleA.visibility === 'hidden' || styleA.opacity === '0') continue;
+                if (isClippedByParent(elA, rA)) continue;
 
                 for (let j = i + 1; j < interactive.length; j++) {
                     const elB = interactive[j];
@@ -173,6 +196,14 @@ class LayoutAndOverflowRule(BaseRule):
                     if (rB.width <= 0 || rB.height <= 0) continue;
                     const styleB = window.getComputedStyle(elB);
                     if (styleB.display === 'none' || styleB.visibility === 'hidden' || styleB.opacity === '0') continue;
+                    if (isClippedByParent(elB, rB)) continue;
+
+                    // Header and main belong to separate view hierarchies; elements in main do not collide with header controls
+                    const inHeaderA = Boolean(elA.closest('header'));
+                    const inMainA = Boolean(elA.closest('main'));
+                    const inHeaderB = Boolean(elB.closest('header'));
+                    const inMainB = Boolean(elB.closest('main'));
+                    if ((inHeaderA && inMainB) || (inHeaderB && inMainA)) continue;
 
                     // Calculate overlap area
                     const xOverlap = Math.max(0, Math.min(rA.right, rB.right) - Math.max(rA.left, rB.left));

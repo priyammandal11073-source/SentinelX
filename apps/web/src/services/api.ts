@@ -1381,15 +1381,19 @@ export async function executeThreatHunt(
   limit: number;
   total_pages: number;
 }> {
-  const res = await authFetch(`${API_BASE}/api/v1/hunting/execute`, {
+  const sortBy = pagination.sort_by || '@timestamp';
+  const sortOrder = pagination.sort_order || 'desc';
+  const res = await authFetch(`${API_BASE}/api/v1/hunting/search`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       query,
       page: pagination.page || 1,
       limit: pagination.limit || 50,
-      sort_by: pagination.sort_by || '@timestamp',
-      sort_order: pagination.sort_order || 'desc',
+      sortBy,
+      sort_by: sortBy,
+      sortOrder,
+      sort_order: sortOrder,
     }),
   });
   if (!res.ok) {
@@ -1402,7 +1406,7 @@ export async function executeThreatHunt(
     total: body.pagination?.total || 0,
     page: body.pagination?.page || 1,
     limit: body.pagination?.limit || 50,
-    total_pages: body.pagination?.total_pages || 1,
+    total_pages: body.pagination?.totalPages || body.pagination?.total_pages || 1,
   };
 }
 

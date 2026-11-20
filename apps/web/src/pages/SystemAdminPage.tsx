@@ -297,7 +297,7 @@ export const SystemAdminPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-center">
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <motion.button
               whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
               whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}

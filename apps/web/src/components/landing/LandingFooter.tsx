@@ -105,7 +105,7 @@ export const LandingFooter: React.FC = () => {
             </span>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li>
-                <button onClick={() => navigate('/login')} className="hover:text-foreground transition-colors text-left flex items-center gap-1.5">
+                <button onClick={() => navigate('/login')} className="hover:text-foreground transition-colors text-left flex items-center gap-1.5 min-h-[24px] py-1 cursor-pointer">
                   <span>Analyst sign in</span>
                   <Terminal className="h-3 w-3 text-primary" />
                 </button>
@@ -134,7 +134,7 @@ export const LandingFooter: React.FC = () => {
             <span>© 2026 SentinelX project</span>
             <button
               onClick={scrollToTop}
-              className="flex items-center gap-1 hover:text-foreground transition-colors"
+              className="flex items-center gap-1 hover:text-foreground transition-colors min-h-[24px] py-1 cursor-pointer"
               title="Scroll to top"
             >
               <span>Back to top</span>

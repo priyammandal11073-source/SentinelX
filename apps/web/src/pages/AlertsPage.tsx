@@ -470,7 +470,7 @@ export const AlertsPage: React.FC = () => {
                       setPage(1);
                     }}
                     className={cn(
-                      'relative z-10 rounded-lg px-2.5 py-0.5 text-[11px] font-mono font-medium transition-colors duration-150 select-none cursor-pointer',
+                      'relative z-10 rounded-lg px-2.5 py-1 min-h-[26px] flex items-center justify-center text-[11px] font-mono font-medium transition-colors duration-150 select-none cursor-pointer',
                       isSelected
                         ? 'text-[#C92115] dark:text-white font-semibold'
                         : 'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#181A20] dark:hover:text-[#F4F5F8]'

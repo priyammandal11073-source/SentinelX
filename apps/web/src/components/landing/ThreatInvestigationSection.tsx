@@ -172,7 +172,7 @@ export const ThreatInvestigationSection: React.FC = () => {
                   <button
                     key={s.id}
                     onClick={() => setActiveScenarioId(s.id)}
-                    className={`px-3 py-1 rounded-md text-[11px] font-mono transition-colors ${
+                    className={`px-3 py-1 min-h-[26px] rounded-md text-[11px] font-mono transition-colors cursor-pointer ${
                       activeScenarioId === s.id
                         ? 'bg-red-500/15 text-red-600 dark:text-red-400 font-semibold border border-red-500/30'
                         : 'text-muted-foreground hover:text-foreground'

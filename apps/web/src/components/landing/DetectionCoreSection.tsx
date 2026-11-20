@@ -106,7 +106,7 @@ export const DetectionCoreSection: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setActiveTab('ast')}
-                  className={`px-3 py-1 rounded-md text-[11px] font-mono transition-colors ${activeTab === 'ast'
+                  className={`px-3 py-1.5 min-h-[26px] rounded-md text-[11px] font-mono transition-colors cursor-pointer ${activeTab === 'ast'
                     ? 'bg-primary/20 text-primary font-semibold border border-primary/30'
                     : 'text-muted-foreground hover:text-foreground'
                     }`}
@@ -115,7 +115,7 @@ export const DetectionCoreSection: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setActiveTab('pipeline')}
-                  className={`px-3 py-1 rounded-md text-[11px] font-mono transition-colors ${activeTab === 'pipeline'
+                  className={`px-3 py-1.5 min-h-[26px] rounded-md text-[11px] font-mono transition-colors cursor-pointer ${activeTab === 'pipeline'
                     ? 'bg-primary/20 text-primary font-semibold border border-primary/30'
                     : 'text-muted-foreground hover:text-foreground'
                     }`}

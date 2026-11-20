@@ -227,7 +227,9 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
             <button
               onClick={() => onPageChange(pagination.page - 1)}
               disabled={pagination.page <= 1 || isLoading}
-              className="p-1.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors"
+              className="p-1.5 min-h-[28px] min-w-[28px] flex items-center justify-center rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors cursor-pointer"
+              aria-label="Previous page"
+              title="Previous page"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
@@ -237,7 +239,9 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
             <button
               onClick={() => onPageChange(pagination.page + 1)}
               disabled={pagination.page >= pagination.pages || isLoading}
-              className="p-1.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors"
+              className="p-1.5 min-h-[28px] min-w-[28px] flex items-center justify-center rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors cursor-pointer"
+              aria-label="Next page"
+              title="Next page"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
