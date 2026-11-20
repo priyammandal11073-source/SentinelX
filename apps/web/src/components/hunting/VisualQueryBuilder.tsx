@@ -256,7 +256,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') onExecute();
                   }}
-                  className="flex-1 px-3 py-1.5 rounded-lg bg-card border border-border text-xs text-foreground font-mono placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-white/80 dark:bg-[#11141C]/80 border border-[#E4E2DC] dark:border-[#292E3A] text-xs text-[#20232B] dark:text-[#F4F5F8] font-mono placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:border-primary focus:outline-none"
                 />
               ) : (
                 <div className="flex-1 px-3 py-1.5 text-xs text-muted-foreground italic">

@@ -39,6 +39,7 @@ import { AnimatedSelect } from '../components/common/AnimatedSelect';
 import { AnimatedCounter } from '../components/common';
 import { useReducedMotionPreference } from '../lib/motion';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
+import { TableScrollContainer } from '../components/common/TableScrollContainer';
 import { cn } from '../lib/utils';
 
 export const IncidentsPage: React.FC = () => {
@@ -747,7 +748,7 @@ export const IncidentsPage: React.FC = () => {
 
         {/* Incidents Table Rows */}
         {!isLoading && !error && incidents.length > 0 && (
-          <div className="overflow-x-auto">
+          <TableScrollContainer ariaLabel="Incidents data table">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA]/60 dark:bg-[#171B25]/60 text-xs font-semibold text-[#4A5160] dark:text-[#D4DAE8]">
@@ -928,7 +929,7 @@ export const IncidentsPage: React.FC = () => {
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScrollContainer>
         )}
 
         {/* Pagination Controls */}

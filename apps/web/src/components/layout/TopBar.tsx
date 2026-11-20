@@ -8,6 +8,7 @@ import {
   LogOut,
   ChevronDown,
   Camera,
+  Menu,
 } from 'lucide-react';
 import { NAV_ITEMS, NAV_SECTIONS } from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
@@ -25,6 +26,8 @@ interface TopBarProps {
   onToggleNotifications?: () => void;
   isNotificationsOpen?: boolean;
   isScrolled?: boolean;
+  onToggleMobileNav?: () => void;
+  isMobileNavOpen?: boolean;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -35,6 +38,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleNotifications,
   isNotificationsOpen,
   isScrolled = false,
+  onToggleMobileNav,
+  isMobileNavOpen = false,
 }) => {
   const { user, logout } = useAuth();
   const { navigate } = useRouter();
@@ -77,25 +82,36 @@ export const TopBar: React.FC<TopBarProps> = ({
           : 'bg-[#F7F6F2]/50 dark:bg-[#08090D]/50 backdrop-blur-md border-b border-transparent'
       )}
     >
-      {/* 1. View Context & Breadcrumb */}
-      <div className="flex items-center gap-2 shrink-0">
-        <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-medium font-mono">
+      {/* 1. View Context & Breadcrumb with Mobile Menu Trigger */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Mobile Hamburger Menu Trigger */}
+        <button
+          type="button"
+          onClick={onToggleMobileNav}
+          className="md:hidden flex h-10 w-10 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-white/[0.08] transition-colors cursor-pointer focus:outline-none -ml-1"
+          aria-label="Open navigation menu"
+          aria-expanded={isMobileNavOpen}
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+
+        <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-medium font-mono hidden sm:inline">
           {currentSection?.title || 'SentinelX'}
         </span>
-        <span className="text-[#646C7B]/40 dark:text-[#A6AFBF]/40 text-xs">/</span>
-        <span className="text-xs font-semibold text-[#20232B] dark:text-[#F4F5F8]">
+        <span className="text-[#646C7B]/40 dark:text-[#A6AFBF]/40 text-xs hidden sm:inline">/</span>
+        <span className="text-xs font-semibold text-[#20232B] dark:text-[#F4F5F8] truncate max-w-[120px] xs:max-w-none">
           {currentItem?.label || 'Overview'}
         </span>
       </div>
 
       {/* 2. Focused Search Trigger */}
-      <div className="flex-1 flex justify-center max-w-md mx-2">
+      <div className="flex-1 flex justify-center max-w-md mx-2 min-w-0">
         <motion.button
           whileHover={{ scale: 1.015, y: -1 }}
           whileTap={{ scale: 0.97, y: 1 }}
           onClick={onOpenSearch}
           className={cn(
-            'group relative flex w-full h-9 items-center justify-between gap-3 px-3.5 rounded-lg text-xs font-normal select-none cursor-pointer',
+            'group relative flex w-full h-9 min-h-[38px] items-center justify-between gap-3 px-3.5 rounded-lg text-xs font-normal select-none cursor-pointer',
             'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25]',
             'border border-[#E4E2DC] dark:border-[#292E3A] hover:border-[#E52D20]/40 dark:hover:border-[#F04444]/40',
             'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
@@ -118,7 +134,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       {/* 3. Right Status, Controls & Profile */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {/* Live Ingestion Status Indicator (Rectangular with slightly rounded edges) */}
         <div
           className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-mono select-none border border-[#E4E2DC] dark:border-[#292E3A] bg-white/70 dark:bg-[#11141C]/80 backdrop-blur-md shadow-xs"
@@ -138,7 +154,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           whileTap={{ scale: 0.92, y: 1, rotate: -12 }}
           onClick={onToggleTheme}
           className={cn(
-            'group flex h-8 w-8 items-center justify-center rounded-lg select-none cursor-pointer',
+            'group flex h-9 w-9 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg select-none cursor-pointer',
             'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25]',
             'border border-[#E4E2DC] dark:border-[#292E3A]',
             'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
@@ -180,7 +196,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           whileTap={{ scale: 0.92, y: 1 }}
           onClick={onToggleNotifications}
           className={cn(
-            'group relative flex h-8 w-8 items-center justify-center rounded-lg select-none cursor-pointer',
+            'group relative flex h-9 w-9 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg select-none cursor-pointer',
             isNotificationsOpen
               ? 'bg-[#F0EFEA] dark:bg-[#171B25] border-[#E52D20]/40 dark:border-[#F04444]/40 text-[#20232B] dark:text-[#F4F5F8]'
               : 'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25] border border-[#E4E2DC] dark:border-[#292E3A] text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
@@ -190,7 +206,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           aria-label="Security Notifications"
         >
           <Bell className="h-4 w-4 transition-transform duration-150 group-hover:rotate-12" />
-          <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#FF4545]" />
+          <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-[#FF4545]" />
         </motion.button>
 
         {/* Authenticated Analyst Profile with Animated Dropdown Menu (Rectangular with slightly rounded edges) */}
@@ -201,7 +217,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             whileTap={{ scale: 0.97, y: 1 }}
             onClick={() => setIsUserMenuOpen((prev) => !prev)}
             className={cn(
-              'group flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg select-none border cursor-pointer',
+              'group flex h-9 min-h-[44px] items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg select-none border cursor-pointer',
               'border-[#E4E2DC] dark:border-[#292E3A]',
               'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25]',
               'transition-[background-color,border-color] duration-150 shadow-xs focus:outline-none'
@@ -375,7 +391,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             navigate('/');
           }}
           className={cn(
-            'group flex h-8 items-center gap-1.5 px-2.5 sm:px-3 rounded-lg select-none cursor-pointer',
+            'group hidden sm:flex h-9 min-h-[44px] items-center gap-1.5 px-2.5 sm:px-3 rounded-lg select-none cursor-pointer',
             'border border-rose-500/20 hover:border-rose-500/40 dark:border-rose-500/30 dark:hover:border-rose-500/50',
             'bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400',
             'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'

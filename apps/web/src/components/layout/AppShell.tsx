@@ -16,6 +16,7 @@ interface AppShellProps {
 export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'dashboard' }) => {
   const [activeModule, setActiveModule] = useState<string>(initialModule);
   const [collapsed, setCollapsed] = useState<boolean>(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
   const isReducedMotion = useReducedMotionPreference();
   const accessiblePageVariants = getAccessibleVariants(pageVariants, isReducedMotion);
   const { theme, toggleTheme } = useTheme();
@@ -28,6 +29,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
   const handleNavigate = (moduleId: string) => {
     setActiveModule(moduleId);
     navigate(`/${moduleId}`);
+    setIsMobileNavOpen(false);
   };
 
   // Synchronize activeModule when initialModule changes (e.g., direct route navigation)
@@ -36,6 +38,24 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
       setActiveModule(initialModule);
     }
   }, [initialModule, activeModule]);
+
+  // Responsive: default to icon rail collapsed mode on tablet viewports (768px-1023px)
+  useEffect(() => {
+    const handleViewportResize = () => {
+      const width = window.innerWidth;
+      if (width >= 768 && width < 1024) {
+        setCollapsed(true);
+      }
+      if (width >= 768) {
+        setIsMobileNavOpen(false);
+      }
+    };
+    if (typeof window !== 'undefined' && window.innerWidth >= 768 && window.innerWidth < 1024) {
+      setCollapsed(true);
+    }
+    window.addEventListener('resize', handleViewportResize);
+    return () => window.removeEventListener('resize', handleViewportResize);
+  }, []);
 
   const handleScroll = (e: React.UIEvent<HTMLElement>) => {
     const target = e.currentTarget;
@@ -82,10 +102,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
         onSelectModule={handleNavigate}
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed(!collapsed)}
+        isMobileNavOpen={isMobileNavOpen}
+        onCloseMobileNav={() => setIsMobileNavOpen(false)}
       />
 
       {/* Main View Area */}
-      <div className="flex flex-1 flex-col overflow-hidden relative">
+      <div className="flex flex-1 flex-col overflow-hidden relative min-w-0">
         {/* Top Header */}
         <TopBar
           activeModule={activeModule}
@@ -95,6 +117,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
           onToggleNotifications={() => setIsNotificationsOpen((prev) => !prev)}
           isNotificationsOpen={isNotificationsOpen}
           isScrolled={isScrolled}
+          onToggleMobileNav={() => setIsMobileNavOpen((prev) => !prev)}
+          isMobileNavOpen={isMobileNavOpen}
         />
 
         {/* Dynamic Main Body Content with Subdued Page Transitions */}

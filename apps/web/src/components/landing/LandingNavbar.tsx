@@ -134,7 +134,7 @@ export const LandingNavbar: React.FC = () => {
               href="https://github.com/priyam11073/SentinelX"
               target="_blank"
               rel="noreferrer noopener"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-md text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/[0.08] transition-colors focus:outline-none"
+              className="flex h-9 w-9 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-md text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/[0.08] transition-colors focus:outline-none"
               title="View on GitHub"
               aria-label="View on GitHub"
             >
@@ -148,7 +148,7 @@ export const LandingNavbar: React.FC = () => {
               whileTap={{ scale: 0.96 }}
               transition={{ duration: 0.12, ease: [0.23, 1, 0.32, 1] }}
               onClick={toggleTheme}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-md text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/[0.08] transition-colors focus:outline-none"
+              className="flex h-9 w-9 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-md text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/[0.08] transition-colors focus:outline-none cursor-pointer"
               title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
               aria-label="Toggle theme"
             >
@@ -205,17 +205,18 @@ export const LandingNavbar: React.FC = () => {
           <div className="flex md:hidden items-center gap-2">
             <button
               onClick={toggleTheme}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] text-muted-foreground"
+              className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] text-muted-foreground cursor-pointer focus:outline-none"
               aria-label="Toggle theme"
             >
-              {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] text-foreground"
+              className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] text-foreground cursor-pointer focus:outline-none"
               aria-label="Toggle navigation menu"
+              aria-expanded={isMobileMenuOpen}
             >
-              {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
@@ -239,7 +240,7 @@ export const LandingNavbar: React.FC = () => {
                     key={link.label}
                     href={link.href}
                     onClick={(e) => handleLinkClick(e, link.href)}
-                    className={`px-3 py-2 text-xs font-medium rounded-md transition-colors ${
+                    className={`flex items-center px-3.5 h-11 min-h-[44px] text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                       isActive
                         ? 'text-foreground font-semibold bg-black/10 dark:bg-white/[0.08]'
                         : 'text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/[0.06]'
@@ -251,15 +252,15 @@ export const LandingNavbar: React.FC = () => {
               })}
             </nav>
 
-            <div className="pt-2 border-t border-border/80 dark:border-white/10 flex flex-col gap-2">
+            <div className="pt-2 border-t border-border/80 dark:border-white/10 flex flex-col gap-2.5">
               <a
                 href="https://github.com/priyam11073/SentinelX"
                 target="_blank"
                 rel="noreferrer noopener"
-                className="flex items-center justify-center gap-2 h-9 rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] text-xs font-medium text-foreground"
+                className="flex items-center justify-center gap-2 h-11 min-h-[44px] rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] text-xs font-medium text-foreground cursor-pointer"
               >
                 <span>View GitHub Repository</span>
-                <ExternalLink className="h-3 w-3 text-muted-foreground" />
+                <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
               </a>
 
               {isAuthenticated ? (
@@ -268,10 +269,10 @@ export const LandingNavbar: React.FC = () => {
                     setIsMobileMenuOpen(false);
                     navigate('/dashboard');
                   }}
-                  className="flex items-center justify-center gap-1.5 h-9 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
+                  className="flex items-center justify-center gap-1.5 h-11 min-h-[44px] rounded-lg bg-primary text-primary-foreground text-xs font-semibold cursor-pointer"
                 >
                   <span>Launch SOC Console</span>
-                  <ArrowRight className="h-3 w-3" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               ) : (
                 <button
@@ -279,9 +280,9 @@ export const LandingNavbar: React.FC = () => {
                     setIsMobileMenuOpen(false);
                     navigate('/login');
                   }}
-                  className="flex items-center justify-center gap-1.5 h-9 rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-semibold"
+                  className="flex items-center justify-center gap-1.5 h-11 min-h-[44px] rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-semibold cursor-pointer"
                 >
-                  <Terminal className="h-3.5 w-3.5" />
+                  <Terminal className="h-4 w-4" />
                   <span>Analyst Sign In</span>
                 </button>
               )}

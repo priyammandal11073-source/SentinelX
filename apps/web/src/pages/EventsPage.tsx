@@ -27,6 +27,7 @@ import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
 import { useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
+import { TableScrollContainer } from '../components/common/TableScrollContainer';
 
 interface EventsPageProps {
   onNavigate?: (module: string) => void;
@@ -351,7 +352,7 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <TableScrollContainer ariaLabel="Security events table">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-border bg-muted/40 text-muted-foreground">
@@ -427,7 +428,7 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScrollContainer>
 
               {/* Pagination Footer */}
               <div className="p-4 border-t border-border bg-muted/20 flex items-center justify-between text-xs text-muted-foreground">

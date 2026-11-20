@@ -33,6 +33,7 @@ import { AnimatedCounter } from '../components/common';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { LogSourceStatusBadge } from '../components/log-sources/LogSourceStatusBadge';
 import { LogSourceDetailsDrawer } from '../components/log-sources/LogSourceDetailsDrawer';
+import { TableScrollContainer } from '../components/common/TableScrollContainer';
 import { EditLogSourceModal } from '../components/log-sources/EditLogSourceModal';
 import { AddSourceWizardModal } from '../components/log-sources/AddSourceWizardModal';
 import { DeleteSourceModal } from '../components/log-sources/DeleteSourceModal';
@@ -584,7 +585,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <TableScrollContainer ariaLabel="Log sources table">
             <table className="w-full text-left text-xs border-collapse font-mono">
               <thead>
                 <tr className="border-b border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE] dark:bg-[#12151D] text-[11px] font-semibold text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
@@ -766,7 +767,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScrollContainer>
         )}
 
         {/* Pagination Footer */}

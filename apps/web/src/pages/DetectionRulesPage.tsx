@@ -27,6 +27,7 @@ import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
 import { AnimatedSelect } from '../components/common';
 import { useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
+import { TableScrollContainer } from '../components/common/TableScrollContainer';
 
 interface DetectionRulesPageProps {
   onNavigate?: (module: string) => void;
@@ -390,7 +391,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
               No detection rules matching current filters.
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <TableScrollContainer ariaLabel="Detection rules table">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-border bg-muted/40 text-muted-foreground">
@@ -523,7 +524,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScrollContainer>
           )}
         </motion.div>
       </div>

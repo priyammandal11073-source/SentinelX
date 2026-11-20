@@ -24,6 +24,7 @@ import { AnimatedSelect } from '../components/common/AnimatedSelect';
 import { AnimatedCounter } from '../components/common';
 import { useReducedMotionPreference } from '../lib/motion';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
+import { TableScrollContainer } from '../components/common/TableScrollContainer';
 import { cn } from '../lib/utils';
 
 export const AlertsPage: React.FC = () => {
@@ -647,7 +648,7 @@ export const AlertsPage: React.FC = () => {
 
         {/* Alert Table Rows */}
         {!isLoading && !error && alerts.length > 0 && (
-          <div className="overflow-x-auto">
+          <TableScrollContainer ariaLabel="Alerts data table">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#E4E2DC] dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.02] text-xs font-mono font-semibold text-[#4A5160] dark:text-[#A6AFBF]">
@@ -822,7 +823,7 @@ export const AlertsPage: React.FC = () => {
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScrollContainer>
         )}
 
         {/* Pagination Controls */}

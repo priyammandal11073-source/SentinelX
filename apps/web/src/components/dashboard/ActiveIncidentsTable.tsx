@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ShieldAlert, ArrowRight } from 'lucide-react';
 import { IIncident } from '../../types/incident';
 import { cn } from '../../lib/utils';
+import { TableScrollContainer } from '../common/TableScrollContainer';
 
 interface ActiveIncidentsTableProps {
   incidents: IIncident[];
@@ -187,11 +188,9 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
       </div>
 
       {/* Incidents Table (Full Width) */}
-      <div
-        className="overflow-x-auto focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 rounded-lg"
-        tabIndex={0}
-        role="region"
-        aria-label="Active incidents table"
+      <TableScrollContainer
+        ariaLabel="Active incidents table"
+        className="rounded-lg"
       >
         <table className="w-full text-left text-xs font-mono border-collapse min-w-[700px]">
           <thead>
@@ -298,7 +297,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
             })}
           </tbody>
         </table>
-      </div>
+      </TableScrollContainer>
     </div>
   );
 };

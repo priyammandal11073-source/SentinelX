@@ -272,7 +272,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
           whileTap={isReduced ? undefined : { scale: 0.97 }}
           transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
           onClick={() => navigate('/')}
-          className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/70 dark:bg-[#11141C]/70 backdrop-blur-md text-xs font-medium text-slate-700 dark:text-[#D4DAE8] hover:text-slate-900 dark:hover:text-white hover:border-slate-400 dark:hover:border-white/20 transition-all shadow-xs cursor-pointer"
+          className="group inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/70 dark:bg-[#11141C]/70 backdrop-blur-md text-xs font-medium text-slate-700 dark:text-[#D4DAE8] hover:text-slate-900 dark:hover:text-white hover:border-slate-400 dark:hover:border-white/20 transition-all shadow-xs cursor-pointer focus:outline-none"
         >
           <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
           <span>Back to SentinelX</span>
@@ -283,7 +283,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
           whileTap={isReduced ? undefined : { scale: 0.92, rotate: -12 }}
           transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
           onClick={toggleTheme}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/70 dark:bg-[#11141C]/70 hover:bg-white dark:hover:bg-[#181D28] shadow-xs transition-colors cursor-pointer text-slate-700 dark:text-[#D4DAE8]"
+          className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/70 dark:bg-[#11141C]/70 hover:bg-white dark:hover:bg-[#181D28] shadow-xs transition-colors cursor-pointer text-slate-700 dark:text-[#D4DAE8] focus:outline-none"
           title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
           aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
         >
@@ -306,10 +306,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
           initial={isReduced ? { opacity: 1 } : { opacity: 0, scale: 0.985, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-[940px] min-h-[580px] max-h-[calc(100vh-6rem)] rounded-3xl backdrop-blur-[2px] bg-white/[0.05] dark:bg-black/[0.14] border border-slate-900/10 dark:border-white/[0.12] shadow-[0_24px_64px_rgba(0,0,0,0.06)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.5)] overflow-hidden flex items-center"
+          className="relative w-full max-w-[940px] min-h-[480px] sm:min-h-[560px] max-h-[calc(100vh-6rem)] rounded-3xl backdrop-blur-[2px] bg-white/[0.05] dark:bg-black/[0.14] border border-slate-900/10 dark:border-white/[0.12] shadow-[0_24px_64px_rgba(0,0,0,0.06)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.5)] overflow-hidden flex items-center"
         >
           {/* RIGHT SIDE: 3D CYBER FOX GUARDIAN */}
-          <div className="absolute right-0 top-0 bottom-0 w-full md:w-[50%] overflow-hidden flex items-center justify-center pointer-events-none">
+          <div className="absolute right-0 top-0 bottom-0 w-full md:w-[50%] overflow-hidden flex items-center justify-center pointer-events-none opacity-25 sm:opacity-35 md:opacity-100 transition-opacity">
             <div className="absolute inset-0 bg-gradient-to-l from-[#08090D]/50 via-transparent to-transparent pointer-events-none dark:block hidden" />
             <div className="absolute inset-0 bg-gradient-to-l from-white/40 via-transparent to-transparent pointer-events-none block dark:hidden" />
             <div className="relative w-full h-full pointer-events-auto">
@@ -415,7 +415,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
                     type="button"
                     tabIndex={-1}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 p-1 text-slate-400 hover:text-slate-700 dark:text-[#646C7B] dark:hover:text-[#A6AFBF] transition-colors cursor-pointer"
+                    className="absolute right-2 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-700 dark:text-[#646C7B] dark:hover:text-[#A6AFBF] transition-colors cursor-pointer focus:outline-none"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -431,7 +431,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
                   transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
                   type="submit"
                   disabled={isSubmitting}
-                  className="group h-11 w-full flex items-center justify-center gap-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-[13px] font-semibold transition-colors shadow-xs hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="group h-11 min-h-[44px] w-full flex items-center justify-center gap-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-[13px] font-semibold transition-colors shadow-xs hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus:outline-none"
                 >
                   {isSubmitting && !oauthLoadingProvider ? (
                     <>
@@ -467,7 +467,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => handleOAuthClick('google')}
-                className="group relative h-10.5 sm:h-11 w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#11151F] hover:bg-slate-50 dark:hover:bg-[#171D2B] hover:border-slate-300 dark:hover:border-white/[0.20] text-slate-800 dark:text-slate-200 text-xs sm:text-[13px] font-medium shadow-xs hover:shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="group relative h-11 min-h-[44px] w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#11151F] hover:bg-slate-50 dark:hover:bg-[#171D2B] hover:border-slate-300 dark:hover:border-white/[0.20] text-slate-800 dark:text-slate-200 text-xs sm:text-[13px] font-medium shadow-xs hover:shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none"
                 title="Continue with Google"
                 aria-label="Continue with Google"
               >
@@ -504,7 +504,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => handleOAuthClick('github')}
-                className="group relative h-10.5 sm:h-11 w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#11151F] hover:bg-slate-50 dark:hover:bg-[#171D2B] hover:border-slate-300 dark:hover:border-white/[0.20] text-slate-800 dark:text-slate-200 text-xs sm:text-[13px] font-medium shadow-xs hover:shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="group relative h-11 min-h-[44px] w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 dark:border-white/[0.10] bg-white dark:bg-[#11151F] hover:bg-slate-50 dark:hover:bg-[#171D2B] hover:border-slate-300 dark:hover:border-white/[0.20] text-slate-800 dark:text-slate-200 text-xs sm:text-[13px] font-medium shadow-xs hover:shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none"
                 title="Continue with GitHub"
                 aria-label="Continue with GitHub"
               >

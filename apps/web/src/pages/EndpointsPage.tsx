@@ -34,6 +34,7 @@ import { AnimatedCounter } from '../components/common';
 import { useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
+import { TableScrollContainer } from '../components/common/TableScrollContainer';
 
 export const EndpointsPage: React.FC = () => {
   const { authFetch, user } = useAuth();
@@ -497,7 +498,8 @@ export const EndpointsPage: React.FC = () => {
         custom={0.12}
         className="soc-card relative z-10 p-0 overflow-hidden shadow-xs"
       >
-        <table className="w-full text-left text-xs border-collapse">
+        <TableScrollContainer ariaLabel="Endpoint inventory table">
+          <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA]/60 dark:bg-[#171B25]/60 text-xs font-semibold text-[#4A5160] dark:text-[#D4DAE8]">
               <th className="px-5 py-3 font-mono">
@@ -765,6 +767,7 @@ export const EndpointsPage: React.FC = () => {
             )}
           </tbody>
         </table>
+        </TableScrollContainer>
       </motion.div>
 
       {/* PAGINATION BAR */}
