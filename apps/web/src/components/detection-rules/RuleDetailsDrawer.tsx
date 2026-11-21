@@ -240,9 +240,9 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
                 <div className="p-4 rounded-xl bg-card border border-border shadow-sm">
                   <span className="text-xs text-muted-foreground block mb-1">Detection Confidence</span>
                   <div className="flex items-center space-x-2">
-                    <div className="flex-1 bg-muted rounded-full h-2 overflow-hidden">
+                    <div className="flex-1 bg-muted rounded-md h-2 overflow-hidden">
                       <div
-                        className="bg-primary h-full rounded-full"
+                        className="bg-primary h-full rounded-md"
                         style={{ width: `${rule.confidence || 80}%` }}
                       />
                     </div>

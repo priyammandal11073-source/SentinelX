@@ -441,7 +441,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
 
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2">
-                          <div className="w-12 h-1.5 rounded-full bg-muted overflow-hidden">
+                          <div className="w-12 h-1.5 rounded-md bg-muted overflow-hidden">
                             <div
                               className="h-full bg-primary"
                               style={{ width: `${ioc.confidence}%` }}
@@ -459,7 +459,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
 
                       <td className="py-3 px-3 text-center">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                          className={`inline-block px-2 py-0.5 rounded-md font-mono text-[11px] font-bold ${
                             ioc.matchCount > 0
                               ? 'bg-red-500/15 text-red-400 border border-red-500/30'
                               : 'bg-muted text-muted-foreground'

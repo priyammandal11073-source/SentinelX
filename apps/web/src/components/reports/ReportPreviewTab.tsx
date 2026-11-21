@@ -39,7 +39,7 @@ export const ReportPreviewTab: React.FC<ReportPreviewTabProps> = ({
   if (!preview) {
     return (
       <div className="flex flex-col items-center justify-center p-16 text-center space-y-3 bg-card border border-border rounded-xl shadow-sm">
-        <div className="w-12 h-12 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mx-auto mb-1">
+        <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mx-auto mb-1">
           <FileText className="w-6 h-6" />
         </div>
         <h3 className="text-sm font-bold text-foreground">No Preview Generated</h3>

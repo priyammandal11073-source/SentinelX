@@ -211,9 +211,6 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Threat Hunting Workspace
               </h1>
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                Stage 14
-              </span>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
               Construct structured multi-field hunt queries across normalized Common Event Schema (CES) endpoint telemetry.

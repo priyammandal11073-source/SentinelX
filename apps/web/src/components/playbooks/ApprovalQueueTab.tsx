@@ -172,7 +172,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
       {/* Queue Items */}
       {filtered.length === 0 ? (
         <div className="p-12 text-center rounded-xl border border-border bg-card shadow-sm">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 mx-auto flex items-center justify-center mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 mx-auto flex items-center justify-center mb-3">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <h4 className="text-sm font-bold text-foreground mb-1">Queue is Clear</h4>

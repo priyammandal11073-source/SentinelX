@@ -127,9 +127,6 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 MITRE ATT&CK Matrix
               </h1>
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                Stage 14
-              </span>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
               Bundled 100% offline enterprise matrix cross-referenced with local detection rules and live alerts.
@@ -334,17 +331,17 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                     </div>
 
                     {tech.coverage_status === 'ALERTS_ACTIVE' ? (
-                      <span className="px-2 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-700 dark:text-red-400 text-[10px] font-bold flex items-center space-x-1 shadow-xs">
+                      <span className="px-2 py-0.5 rounded-md font-mono bg-red-500/20 border border-red-500/40 text-red-700 dark:text-red-400 text-[10px] font-bold flex items-center space-x-1 shadow-xs">
                         <AlertTriangle className="w-3 h-3" />
                         <span>{tech.alerts_count} Alerts</span>
                       </span>
                     ) : tech.coverage_status === 'COVERED' ? (
-                      <span className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-[10px] font-bold flex items-center space-x-1 shadow-xs">
+                      <span className="px-2 py-0.5 rounded-md font-mono bg-primary/10 border border-primary/30 text-primary text-[10px] font-bold flex items-center space-x-1 shadow-xs">
                         <CheckCircle className="w-3 h-3" />
                         <span>{tech.detection_rules.length} Rules</span>
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-[10px] font-medium">
+                      <span className="px-2 py-0.5 rounded-md font-mono bg-muted text-muted-foreground text-[10px] font-medium">
                         Uncovered
                       </span>
                     )}

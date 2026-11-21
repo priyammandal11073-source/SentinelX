@@ -216,9 +216,6 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Threat Intelligence
               </h1>
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                Stage 20
-              </span>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
               Offline-first indicator management, local feed ingestion, and automated event & alert reputation enrichment.

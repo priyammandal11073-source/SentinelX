@@ -306,7 +306,7 @@ export const SettingsPage: React.FC = () => {
           {/* Action Bar (Save / Discard) */}
           <div className="flex items-center gap-2 self-start sm:self-center">
             {hasUnsavedChanges && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 animate-pulse">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 animate-pulse">
                 <AlertTriangle className="h-3 w-3" />
                 Unsaved Changes
               </span>
@@ -586,7 +586,7 @@ export const SettingsPage: React.FC = () => {
                           }`}
                         >
                           <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                          <div className="h-5 w-5 rounded-full bg-[#08090D] border border-border flex items-center justify-center text-xs shrink-0">
+                          <div className="h-5 w-5 rounded-md bg-[#08090D] border border-border flex items-center justify-center text-xs shrink-0">
                             🌙
                           </div>
                           <div className="relative z-10">
@@ -606,7 +606,7 @@ export const SettingsPage: React.FC = () => {
                           }`}
                         >
                           <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                          <div className="h-5 w-5 rounded-full bg-[#F7F6F2] border border-border flex items-center justify-center text-xs shrink-0">
+                          <div className="h-5 w-5 rounded-md bg-[#F7F6F2] border border-border flex items-center justify-center text-xs shrink-0">
                             ☀️
                           </div>
                           <div className="relative z-10">

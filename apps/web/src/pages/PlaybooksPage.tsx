@@ -176,9 +176,6 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Security Playbooks & Response
               </h1>
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                Stage 16
-              </span>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
               Deterministic containment, agent credential revocation, dual-authorization approval lifecycle, and auditable SOC response.
@@ -332,7 +329,7 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
               <Workflow className="h-4 w-4" />
               <span>Playbook Catalog</span>
               <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full",
+                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
                 activeTab === 'inventory' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
               )}>
                 {totalPlaybooks}
@@ -361,7 +358,7 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
               <span>Approval Queue</span>
               {pendingApprovalsCount > 0 ? (
                 <span className={cn(
-                  "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full font-bold",
+                  "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md font-bold",
                   activeTab === 'approvals'
                     ? "bg-white/20 text-white"
                     : "bg-amber-500/20 text-amber-500 dark:text-amber-400 animate-pulse"
@@ -370,7 +367,7 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
                 </span>
               ) : (
                 <span className={cn(
-                  "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full",
+                  "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
                   activeTab === 'approvals' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
                 )}>
                   0
@@ -399,7 +396,7 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
               <History className="h-4 w-4" />
               <span>Execution Audit Trail</span>
               <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full",
+                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
                 activeTab === 'history' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
               )}>
                 {totalExecutionsCount}

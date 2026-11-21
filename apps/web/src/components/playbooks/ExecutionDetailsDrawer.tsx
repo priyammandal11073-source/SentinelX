@@ -32,55 +32,55 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
     switch (status) {
       case 'COMPLETED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" /> COMPLETED
           </span>
         );
       case 'FAILED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30 flex items-center gap-1.5">
             <XCircle className="w-3.5 h-3.5" /> FAILED
           </span>
         );
       case 'PENDING_APPROVAL':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1.5 animate-pulse">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1.5 animate-pulse">
             <Clock className="w-3.5 h-3.5" /> PENDING APPROVAL
           </span>
         );
       case 'APPROVED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-500/15 text-blue-500 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-blue-500/15 text-blue-500 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" /> APPROVED
           </span>
         );
       case 'RUNNING':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-purple-500/15 text-purple-500 dark:text-purple-400 border border-purple-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-purple-500/15 text-purple-500 dark:text-purple-400 border border-purple-500/30 flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 animate-spin" /> RUNNING
           </span>
         );
       case 'REJECTED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30 flex items-center gap-1.5">
             <XCircle className="w-3.5 h-3.5" /> REJECTED
           </span>
         );
       case 'CANCELLED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-muted text-muted-foreground border border-border flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-muted text-muted-foreground border border-border flex items-center gap-1.5">
             <AlertCircle className="w-3.5 h-3.5" /> CANCELLED
           </span>
         );
       case 'EXPIRED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-muted text-muted-foreground border border-border flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-muted text-muted-foreground border border-border flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5" /> EXPIRED
           </span>
         );
       default:
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-muted text-muted-foreground border border-border">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-muted text-muted-foreground border border-border">
             {status}
           </span>
         );
@@ -280,7 +280,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                           {/* Step Header */}
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="w-5 h-5 rounded-full bg-muted border border-border flex items-center justify-center font-mono text-[11px] font-bold text-foreground">
+                              <span className="w-5 h-5 rounded-md bg-muted border border-border flex items-center justify-center font-mono text-[11px] font-bold text-foreground">
                                 {idx + 1}
                               </span>
                               <span className="font-mono text-xs font-bold text-foreground">

@@ -418,7 +418,7 @@ export const SystemAdminPage: React.FC = () => {
               <Users className="h-4 w-4" />
               <span>Users & Directory</span>
               <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full",
+                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
                 activeTab === 'users' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
               )}>
                 {totalUsersCount}
@@ -446,7 +446,7 @@ export const SystemAdminPage: React.FC = () => {
               <Shield className="h-4 w-4" />
               <span>Roles & Permissions</span>
               <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full",
+                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
                 activeTab === 'roles' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
               )}>
                 {totalRolesCount}
@@ -496,7 +496,7 @@ export const SystemAdminPage: React.FC = () => {
               <Terminal className="h-4 w-4" />
               <span>Security Audit Explorer</span>
               <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full",
+                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
                 activeTab === 'audit' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
               )}>
                 {auditEntriesCount}

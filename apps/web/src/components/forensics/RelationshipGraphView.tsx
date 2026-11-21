@@ -223,7 +223,7 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
               key={item.key}
               onClick={() => toggleTypeVisibility(item.key)}
               className={cn(
-                'flex items-center gap-1 px-2 py-0.5 rounded-full border transition-all font-mono',
+                'flex items-center gap-1 px-2 py-0.5 rounded-md border transition-all font-mono',
                 visibleTypes[item.key]
                   ? 'bg-surface border-border text-foreground'
                   : 'opacity-40 bg-surface/40 border-border/40 text-muted-foreground'

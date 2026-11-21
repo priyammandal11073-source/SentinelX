@@ -260,7 +260,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
     debouncedSearch || selectedStatus !== 'ALL' || selectedOS !== 'ALL' || selectedActivity !== 'ALL';
 
   return (
-    <div className="relative min-h-screen bg-[#FAF9F5] dark:bg-[#08090D] p-4 sm:p-6 lg:p-8 space-y-6 select-none">
+    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200 select-none">
       <SocAmbientBackdrop />
 
       {/* 1. OPERATIONAL HEADER */}

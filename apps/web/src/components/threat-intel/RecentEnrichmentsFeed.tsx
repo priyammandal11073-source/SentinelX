@@ -172,7 +172,7 @@ export const RecentEnrichmentsFeed: React.FC<RecentEnrichmentsFeedProps> = ({
                     >
                       {log.classification}
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1 font-semibold">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center gap-1 font-semibold">
                       <Zap className="h-2.5 w-2.5" />
                       <span>{log.confidence}% Confidence</span>
                     </span>
@@ -236,7 +236,7 @@ export const RecentEnrichmentsFeed: React.FC<RecentEnrichmentsFeedProps> = ({
                         {alert.title}
                       </span>
                       {getSeverityBadge(alert.severity.toLowerCase() as any)}
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1 font-semibold">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center gap-1 font-semibold">
                         <Zap className="h-2.5 w-2.5" />
                         <span>{matches.length > 0 ? `${matches.length} IOC Matches` : 'Potential Match'}</span>
                       </span>

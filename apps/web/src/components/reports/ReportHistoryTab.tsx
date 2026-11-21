@@ -98,7 +98,7 @@ export const ReportHistoryTab: React.FC<ReportHistoryTabProps> = ({
         </div>
       ) : filteredReports.length === 0 ? (
         <div className="p-12 text-center text-muted-foreground bg-card border border-border rounded-xl shadow-sm space-y-2">
-          <div className="w-12 h-12 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mx-auto mb-1">
+          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mx-auto mb-1">
             <FileText className="w-6 h-6" />
           </div>
           <h4 className="text-sm font-bold text-foreground">No Reports Found</h4>

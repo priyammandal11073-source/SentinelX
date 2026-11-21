@@ -193,7 +193,7 @@ export const ArchitectureFlowSection: React.FC = () => {
             <span>Architecture & data flow</span>
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight">
-            How SentinelX operates: the 6-stage pipeline
+            How SentinelX operates: telemetry pipeline architecture
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
             Every security event follows an audited, deterministic lifecycle from the endpoint agent
@@ -205,7 +205,7 @@ export const ArchitectureFlowSection: React.FC = () => {
         <div className="flex items-center justify-between text-xs font-mono text-muted-foreground pt-2">
           <div className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            <span>Stage <span className="text-foreground tabular-nums font-semibold">{selectedStageId}</span> of 6</span>
+            <span>Pipeline Component <span className="text-foreground tabular-nums font-semibold">{selectedStageId}</span> of 6</span>
           </div>
 
           {!isReducedMotion && (
@@ -221,7 +221,7 @@ export const ArchitectureFlowSection: React.FC = () => {
               ) : (
                 <>
                   <Play className="h-3 w-3 text-primary" />
-                  <span>Cycle stages</span>
+                  <span>Cycle pipeline</span>
                 </>
               )}
             </button>
@@ -342,7 +342,7 @@ export const ArchitectureFlowSection: React.FC = () => {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-medium text-primary">Stage {activeStage.id}</span>
+                      <span className="text-xs font-mono font-medium text-primary">Pipeline Step {activeStage.id}</span>
                       <span className="text-xs font-mono text-muted-foreground">•</span>
                       <span className="text-xs font-mono text-muted-foreground">{activeStage.tech}</span>
                     </div>

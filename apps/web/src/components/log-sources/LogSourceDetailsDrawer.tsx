@@ -245,7 +245,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                   {tab.count !== undefined && (
                     <span
                       className={cn(
-                        'ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-semibold',
+                        'ml-1 px-1.5 py-0.2 rounded-md text-[10px] font-mono font-semibold',
                         isActive
                           ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-white'
                           : 'bg-[#E4E2DC]/60 dark:bg-white/[0.06] text-[#646C7B] dark:text-[#A6AFBF]'

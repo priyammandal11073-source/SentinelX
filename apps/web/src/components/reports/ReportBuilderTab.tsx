@@ -134,7 +134,7 @@ export const ReportBuilderTab: React.FC<ReportBuilderTabProps> = ({
                     <Icon className="w-4 h-4" />
                   </div>
                   <span
-                    className={`text-[10px] uppercase font-mono px-2 py-0.5 rounded-full border ${
+                    className={`text-[10px] uppercase font-mono px-2 py-0.5 rounded-md border ${
                       isSelected
                         ? 'bg-primary/15 text-primary border-primary/30 font-bold'
                         : 'bg-muted text-muted-foreground border-border'

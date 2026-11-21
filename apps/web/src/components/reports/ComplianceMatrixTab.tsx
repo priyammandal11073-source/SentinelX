@@ -235,7 +235,7 @@ export const ComplianceMatrixTab: React.FC<ComplianceMatrixTabProps> = ({
                         {control.control_id}
                       </span>
                       <span
-                        className={`text-[10px] font-mono px-2 py-0.5 rounded-full border flex items-center gap-1 font-bold ${statusConfig.badge}`}
+                        className={`text-[10px] font-mono px-2 py-0.5 rounded-md border flex items-center gap-1 font-bold ${statusConfig.badge}`}
                       >
                         <StatusIcon className="w-3 h-3" />
                         {statusConfig.label}

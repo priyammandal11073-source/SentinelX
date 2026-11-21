@@ -295,9 +295,6 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Reporting & Compliance Center
               </h1>
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                Stage 17
-              </span>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
               Compile executive security dossiers, export RFC-4180 CSV / PDF-1.4 documents with SHA-256 integrity checks, and audit live-enriched compliance reference matrices.
@@ -469,7 +466,7 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
                   <Icon className="h-4 w-4" />
                   <span>{tab.label}</span>
                   <span className={cn(
-                    "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full",
+                    "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
                     isActive ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
                   )}>
                     {tab.count}

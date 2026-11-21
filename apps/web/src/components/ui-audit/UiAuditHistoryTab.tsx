@@ -19,12 +19,12 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. Safety & Architecture Callout */}
-      <div className="p-5 rounded-2xl border border-blue-500/20 bg-blue-500/5 text-xs text-neutral-700 dark:text-neutral-300 space-y-2">
-        <div className="flex items-center gap-2 font-semibold text-blue-700 dark:text-blue-400">
+      <div className="p-5 rounded-xl border border-blue-500/20 bg-blue-500/5 text-xs text-neutral-700 dark:text-neutral-300 space-y-2">
+        <div className="flex items-center gap-2 font-semibold text-blue-700 dark:text-blue-400 font-mono">
           <Lock className="w-4 h-4" />
-          <span>Atomic Pre-Repair Snapshots & Historical Audit Log</span>
+          <span>Atomic Pre-Repair Snapshots &amp; Historical Audit Log</span>
         </div>
-        <p className="leading-relaxed">
+        <p className="leading-relaxed font-mono">
           The SentinelX UI Audit Engine preserves full execution telemetry for every automated verification run.
           Before any approved repair is applied, an atomic snapshot of every target file is created under{' '}
           <code className="font-mono bg-blue-500/10 px-1.5 py-0.5 rounded text-blue-800 dark:text-blue-300 text-[11px]">
@@ -35,15 +35,15 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
       </div>
 
       {/* 2. Historical Runs Table */}
-      <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#11141C] shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+      <div className="rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-[#E4E2DC] dark:border-[#292E3A] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <History className="w-4 h-4 text-neutral-500" />
-            <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+            <h3 className="text-sm font-bold text-[#181A20] dark:text-[#F4F5F8] font-mono">
               Audit Run Archives
             </h3>
           </div>
-          <span className="text-xs text-neutral-400 font-mono">
+          <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">
             {historyItems.length} record(s) archived
           </span>
         </div>
@@ -51,7 +51,7 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
         {historyItems.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <Clock className="w-8 h-8 text-neutral-400 mx-auto" />
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">
               No historical audit sessions recorded yet. Runs are archived on execution of{' '}
               <code className="font-mono bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">npm run audit:ui</code>.
             </p>
@@ -60,7 +60,7 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
           <TableScrollContainer ariaLabel="Audit Run Archives table">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+                <tr className="border-b border-[#E4E2DC] dark:border-[#292E3A] bg-[#FAF9F5] dark:bg-[#161B26] text-[11px] font-mono font-semibold text-[#4A5160] dark:text-[#D4DAE8] uppercase tracking-wider">
                   <th className="py-3 px-4">Session Timestamp</th>
                   <th className="py-3 px-4">Artifact / Filename</th>
                   <th className="py-3 px-4">Duration</th>
@@ -69,7 +69,7 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
                   <th className="py-3 px-4">Severity Breakdown</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800 text-xs">
+              <tbody className="divide-y divide-[#E4E2DC] dark:divide-[#292E3A] text-xs font-mono">
                 {historyItems.map((item, idx) => {
                   const dateStr = item.timestamp
                     ? new Date(item.timestamp).toLocaleString(undefined, {

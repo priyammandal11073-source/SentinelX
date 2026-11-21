@@ -376,7 +376,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center font-mono text-xs text-foreground font-bold shrink-0">
+                          <span className="w-6 h-6 rounded-md bg-muted border border-border flex items-center justify-center font-mono text-xs text-foreground font-bold shrink-0">
                             {idx + 1}
                           </span>
                           <div>

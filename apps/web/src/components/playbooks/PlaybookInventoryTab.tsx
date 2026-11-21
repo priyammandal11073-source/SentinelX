@@ -198,7 +198,7 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
       {/* Grid of Playbooks */}
       {filtered.length === 0 ? (
         <div className="p-12 text-center rounded-xl border border-border bg-card shadow-sm">
-          <div className="w-12 h-12 rounded-full bg-primary/10 text-primary border border-primary/20 mx-auto flex items-center justify-center mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-primary/20 mx-auto flex items-center justify-center mb-3">
             <Workflow className="w-6 h-6" />
           </div>
           <h4 className="text-sm font-bold text-foreground mb-1">No Response Playbooks Found</h4>

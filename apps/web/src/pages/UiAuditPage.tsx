@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { motion } from 'motion/react';
 import {
   Loader2,
   AlertOctagon,
@@ -7,6 +8,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
+import { useReducedMotionPreference } from '../lib/motion';
 
 import {
   getUiAuditOverview,
@@ -42,6 +44,52 @@ interface UiAuditPageProps {
 export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigate }) => {
   const { authFetch } = useAuth();
   const { toast } = useToast();
+  const isReduced = useReducedMotionPreference();
+
+  // Ambient 60fps parallax scroll tracking matching Dashboard
+  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const [scrollY, setScrollY] = useState<number>(0);
+
+  useEffect(() => {
+    const scrollContainer = document.querySelector('main') || window;
+
+    const handleScroll = () => {
+      let progress = 0;
+      let yOffset = 0;
+      if (scrollContainer instanceof HTMLElement) {
+        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
+        yOffset = scrollTop;
+        const maxScroll = scrollHeight - clientHeight;
+        if (maxScroll > 0) {
+          progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
+        }
+      } else {
+        yOffset = window.scrollY;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (maxScroll > 0) {
+          progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        }
+      }
+      setScrollProgress(progress);
+      setScrollY(yOffset);
+    };
+
+    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => scrollContainer.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const sectionVariants = {
+    hidden: isReduced
+      ? { opacity: 1, y: 0, scale: 1 }
+      : { opacity: 0, y: 24, scale: 0.985 },
+    visible: (customDelay: number = 0) => ({
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: customDelay },
+    }),
+  };
 
   // Tab State
   const [activeTab, setActiveTab] = useState<UiAuditTabId>('overview');
@@ -233,11 +281,17 @@ export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigat
     overview?.proposals_summary?.state_counts?.AWAITING_APPROVAL || 0;
 
   return (
-    <div className="relative min-h-screen pb-16">
-      <SocAmbientBackdrop />
+    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200">
+      <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Header with real-time indicators and tab bar */}
+      {/* Header with real-time indicators and tab bar */}
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.05 }}
+        variants={sectionVariants}
+        custom={0}
+      >
         <UiAuditHeader
           activeTab={activeTab}
           onTabChange={handleNavigateTab}
@@ -248,77 +302,84 @@ export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigat
           pendingProposalsCount={pendingProposalsCount}
           hasCriticalOrHigh={criticalOrHighCount > 0}
         />
+      </motion.div>
 
-        {/* Global Error Banner */}
-        {error && (
-          <div className="p-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <AlertOctagon className="w-5 h-5 shrink-0" />
-              <span>{error}</span>
-            </div>
-            <button
-              onClick={() => fetchData(true)}
-              className="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold transition-colors flex items-center gap-1"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Retry</span>
-            </button>
+      {/* Global Error Banner */}
+      {error && (
+        <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <AlertOctagon className="w-5 h-5 shrink-0" />
+            <span>{error}</span>
           </div>
-        )}
+          <button
+            onClick={() => fetchData(true)}
+            className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
 
-        {/* Loading Skeleton */}
-        {isLoading ? (
-          <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/50 dark:bg-[#11141C]/50 p-16 text-center space-y-4">
-            <Loader2 className="w-8 h-8 text-blue-500 animate-spin mx-auto" />
-            <p className="text-xs text-neutral-500 font-medium">
-              Loading UI self-audit telemetry, WCAG validation matrix, and repair proposals...
-            </p>
-          </div>
-        ) : (
-          <div>
-            {/* 1. Overview Tab */}
-            {activeTab === 'overview' && (
-              <UiAuditOverviewTab
-                overview={overview}
-                onNavigateTab={handleNavigateTab}
-                onSelectSeverityFilter={handleSelectSeverityFromOverview}
-                onSelectProposalStateFilter={handleSelectProposalStateFromOverview}
-              />
-            )}
+      {/* Loading Skeleton */}
+      {isLoading ? (
+        <div className="rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md p-16 text-center space-y-4">
+          <Loader2 className="w-8 h-8 text-[#E52D20] dark:text-[#F04444] animate-spin mx-auto" />
+          <p className="text-xs text-[#4A5160] dark:text-[#D4DAE8] font-mono">
+            Loading UI self-audit telemetry, WCAG validation matrix, and repair proposals...
+          </p>
+        </div>
+      ) : (
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.05 }}
+          variants={sectionVariants}
+          custom={0.06}
+          className="relative z-10 space-y-6"
+        >
+          {/* 1. Overview Tab */}
+          {activeTab === 'overview' && (
+            <UiAuditOverviewTab
+              overview={overview}
+              onNavigateTab={handleNavigateTab}
+              onSelectSeverityFilter={handleSelectSeverityFromOverview}
+              onSelectProposalStateFilter={handleSelectProposalStateFromOverview}
+            />
+          )}
 
-            {/* 2. Issues Tab */}
-            {activeTab === 'issues' && (
-              <UiAuditIssuesTab
-                issues={issues}
-                selectedSeverityFilter={selectedSeverityFilter}
-                onSelectSeverityFilter={setSelectedSeverityFilter}
-                onInspectEvidence={handleInspectEvidence}
-                onNavigateToProposals={() => setActiveTab('proposals')}
-              />
-            )}
+          {/* 2. Issues Tab */}
+          {activeTab === 'issues' && (
+            <UiAuditIssuesTab
+              issues={issues}
+              selectedSeverityFilter={selectedSeverityFilter}
+              onSelectSeverityFilter={setSelectedSeverityFilter}
+              onInspectEvidence={handleInspectEvidence}
+              onNavigateToProposals={() => setActiveTab('proposals')}
+            />
+          )}
 
-            {/* 3. Proposals Tab */}
-            {activeTab === 'proposals' && (
-              <UiAuditProposalsTab
-                proposals={proposals}
-                selectedStateFilter={selectedProposalStateFilter}
-                onSelectStateFilter={setSelectedProposalStateFilter}
-                onApprove={handleApproveProposal}
-                onRequestReject={handleOpenRejectModal}
-                onApply={handleApplyProposal}
-                onRollback={handleRollbackProposal}
-                actionLoadingId={actionLoadingId}
-                actionError={actionError}
-              />
-            )}
+          {/* 3. Proposals Tab */}
+          {activeTab === 'proposals' && (
+            <UiAuditProposalsTab
+              proposals={proposals}
+              selectedStateFilter={selectedProposalStateFilter}
+              onSelectStateFilter={setSelectedProposalStateFilter}
+              onApprove={handleApproveProposal}
+              onRequestReject={handleOpenRejectModal}
+              onApply={handleApplyProposal}
+              onRollback={handleRollbackProposal}
+              actionLoadingId={actionLoadingId}
+              actionError={actionError}
+            />
+          )}
 
-            {/* 4. History Tab */}
-            {activeTab === 'history' && (
-              <UiAuditHistoryTab historyItems={historyItems} />
-            )}
-          </div>
-        )}
-      </div>
+          {/* 4. History Tab */}
+          {activeTab === 'history' && (
+            <UiAuditHistoryTab historyItems={historyItems} />
+          )}
+        </motion.div>
+      )}
 
       {/* Modal Lightboxes */}
       <UiAuditEvidenceModal

@@ -75,7 +75,7 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
                 <p className="text-xs text-muted-foreground">Node.js Express Application Core</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               {health.api.status}
             </span>
@@ -115,9 +115,9 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
                 {health.api.memory.heap_used_mb} MB / {health.api.memory.heap_total_mb} MB ({heapPercent}%)
               </span>
             </div>
-            <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
+            <div className="w-full h-2 rounded-md bg-muted overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all duration-500 ${
+                className={`h-full rounded-md transition-all duration-500 ${
                   heapPercent > 80 ? 'bg-rose-500' : heapPercent > 60 ? 'bg-amber-500' : 'bg-primary'
                 }`}
                 style={{ width: `${heapPercent}%` }}
@@ -144,7 +144,7 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
             </div>
 
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-bold border ${
                 isDetectionOnline
                   ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
                   : 'bg-rose-500/10 text-rose-500 border-rose-500/20'
@@ -216,7 +216,7 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
           </div>
 
           <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-bold border ${
               isDbConnected
                 ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
                 : 'bg-rose-500/10 text-rose-500 border-rose-500/20'
