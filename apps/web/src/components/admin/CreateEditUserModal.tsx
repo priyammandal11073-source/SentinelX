@@ -114,7 +114,7 @@ export const CreateEditUserModal: React.FC<CreateEditUserModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200">
       <div className="bg-card border border-border w-full max-w-lg rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/40">
@@ -133,9 +133,10 @@ export const CreateEditUserModal: React.FC<CreateEditUserModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Close modal"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5 shrink-0" />
           </button>
         </div>
 
@@ -296,24 +297,24 @@ export const CreateEditUserModal: React.FC<CreateEditUserModalProps> = ({
           {/* Footer Actions */}
           <div className="flex items-center justify-end gap-2 pt-4 border-t border-border mt-4">
             <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={{ scale: 1.015 }}
+              whileTap={{ scale: 0.975 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="group relative overflow-hidden px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="group relative overflow-hidden px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
               <span className="relative z-10">Cancel</span>
             </motion.button>
             <motion.button
-              whileHover={{ scale: 1.03, y: -1 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.015 }}
+              whileTap={{ scale: 0.975 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="submit"
               disabled={isSubmitting}
-              className="group relative overflow-hidden px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+              className="group relative overflow-hidden px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors shadow-sm disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
               <span className="relative z-10">{isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Account'}</span>
             </motion.button>
           </div>

@@ -3,7 +3,10 @@ import * as huntingService from '../services/huntingService.js';
 
 export async function executeHuntHandler(req: Request, res: Response, next: NextFunction) {
   try {
-    const { query, page, limit, sortBy, sortOrder } = req.body;
+    const { query, page, limit } = req.body;
+    const sortBy = req.body.sortBy || req.body.sort_by;
+    const sortOrder = req.body.sortOrder || req.body.sort_order;
+
     const result = await huntingService.executeThreatHunt({
       query,
       page: page ? Number(page) : 1,
@@ -20,6 +23,7 @@ export async function executeHuntHandler(req: Request, res: Response, next: Next
         page: result.page,
         limit: result.limit,
         totalPages: result.totalPages,
+        total_pages: result.totalPages,
       },
     });
   } catch (error) {

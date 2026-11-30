@@ -22,7 +22,6 @@ export const OfflineFirstSection: React.FC = () => {
   // Background animated local-network illustration parallax shifts
   const bgShiftY = useTransform(smoothProgress, [0, 1], [isReducedMotion ? 0 : 40, isReducedMotion ? 0 : -40]);
   const perimeterRotate = useTransform(smoothProgress, [0, 1], [0, isReducedMotion ? 0 : 15]);
-  const bgGlowOpacity = useTransform(smoothProgress, [0, 0.5, 1], [0.12, 0.22, 0.12]);
 
   // Continuous scroll transforms for header, architecture circuit diagram, and matrix table
   const headerY = useTransform(smoothProgress, [0, 0.25, 0.5], [isReducedMotion ? 0 : 30, 0, isReducedMotion ? 0 : -20]);
@@ -74,6 +73,7 @@ export const OfflineFirstSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="offline-first"
+      data-sx-scene="respond"
       style={{ perspective: 1200 }}
       className="py-20 md:py-28 border-t border-border/80 dark:border-white/10 bg-transparent relative overflow-hidden text-left"
     >
@@ -81,15 +81,6 @@ export const OfflineFirstSection: React.FC = () => {
           SECTION-SPECIFIC BACKGROUND PARALLAX: AIR-GAP PERIMETER & CONCENTRIC RADIALS
          ========================================================================= */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
-        {/* Subtle Sovereign Emerald Ambient Glow */}
-        <motion.div
-          style={{
-            y: bgShiftY,
-            opacity: bgGlowOpacity,
-          }}
-          className="absolute -top-10 right-1/4 w-[480px] h-[480px] rounded-full bg-emerald-500/10 blur-[100px]"
-        />
-
         {/* Concentric Local Network Topology Vectors */}
         <motion.div
           style={{
@@ -109,10 +100,10 @@ export const OfflineFirstSection: React.FC = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 relative z-10">
-        {/* Section Header with Parallax Drift */}
+        {/* Section Header */}
         <motion.div style={{ y: headerY, opacity: headerOpacity }} className="max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-medium border border-border/80 dark:border-white/10 bg-surface-elevated/80 dark:bg-white/[0.03] backdrop-blur-md text-secondary-foreground">
-            <WifiOff className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-muted-foreground">
+            <WifiOff className="h-3.5 w-3.5 text-emerald-500 shrink-0" strokeWidth={1.75} />
             <span>Air-gapped operational model</span>
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight">
@@ -125,7 +116,7 @@ export const OfflineFirstSection: React.FC = () => {
           </p>
         </motion.div>
 
-        {/* Sovereign Processing Architecture Diagram with Continuous Scroll Perspective */}
+        {/* Sovereign Processing Architecture Diagram */}
         <motion.div
           style={{
             rotateX: diagramRotateX,
@@ -133,7 +124,7 @@ export const OfflineFirstSection: React.FC = () => {
             scale: diagramScale,
             transformStyle: 'preserve-3d',
           }}
-          className="rounded-xl border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md p-6 sm:p-8 text-left shadow-2xl relative will-change-transform before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-border/60 before:to-transparent dark:before:via-white/10"
+          className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:p-8 text-left shadow-sm relative"
         >
           <div className="flex items-center justify-between pb-4 border-b border-border/70 dark:border-white/10">
             <div className="flex items-center gap-2">
@@ -237,27 +228,6 @@ export const OfflineFirstSection: React.FC = () => {
                 strokeWidth="1.5"
               />
 
-              {/* Moving Data Particles Between Local Processing Nodes */}
-              {!isReducedMotion && (
-                <>
-                  <circle r="2.5" fill="#10b981" opacity="0.8">
-                    <animateMotion path="M 100 130 L 175 130" dur="2s" repeatCount="indefinite" />
-                  </circle>
-                  <circle r="2.5" fill="#3b82f6" opacity="0.8">
-                    <animateMotion path="M 215 115 Q 240 75, 290 75" dur="2.2s" repeatCount="indefinite" />
-                  </circle>
-                  <circle r="2.5" fill="#6366f1" opacity="0.8">
-                    <animateMotion path="M 215 145 Q 240 185, 290 185" dur="2s" repeatCount="indefinite" />
-                  </circle>
-                  <circle r="2.5" fill="#10b981" opacity="0.8">
-                    <animateMotion path="M 350 75 Q 400 75, 425 115" dur="2.4s" repeatCount="indefinite" />
-                  </circle>
-                  <circle r="2.5" fill="#3b82f6" opacity="0.8">
-                    <animateMotion path="M 350 185 Q 400 185, 425 145" dur="2.2s" repeatCount="indefinite" />
-                  </circle>
-                </>
-              )}
-
               {/* 5 Local Environments */}
               {/* 1. Host Agent */}
               <g transform="translate(75, 130)">
@@ -336,19 +306,19 @@ export const OfflineFirstSection: React.FC = () => {
         </motion.div>
 
         {/* 6 Sovereign Architectural Components Table */}
-        <div className="rounded-xl border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md overflow-hidden shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-border/60 before:to-transparent dark:before:via-white/10">
-          <div className="px-4 sm:px-6 py-3.5 border-b border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.015] backdrop-blur-sm flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] overflow-hidden shadow-sm">
+          <div className="px-4 sm:px-6 py-3.5 border-b border-[var(--line)] bg-[var(--card-subtle)]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <h3 className="text-xs font-mono font-semibold text-foreground">
               Offline dependency audit matrix
             </h3>
-            <span className="text-xs font-mono text-emerald-500 font-medium">
+            <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-medium">
               0 remote SaaS APIs required
             </span>
           </div>
 
-          <div className="divide-y divide-border/40 dark:divide-white/5">
+          <div className="divide-y divide-[var(--line)]">
             {stackItems.map((item, idx) => (
-              <div key={idx} className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-surface-elevated/60 dark:hover:bg-white/[0.03] transition-colors">
+              <div key={idx} className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[var(--card-subtle)]/40 transition-colors">
                 <div className="space-y-0.5">
                   <div className="text-xs font-mono font-medium text-foreground">
                     {item.component}
@@ -360,7 +330,7 @@ export const OfflineFirstSection: React.FC = () => {
 
                 <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-4 text-xs font-mono">
                   <span className="text-muted-foreground">Cloud dependencies: <strong className="text-foreground font-medium">{item.externalDep}</strong></span>
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 backdrop-blur-sm border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-medium text-[11px] tabular-nums shrink-0">
+                  <span className="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-medium text-[11px] tabular-nums shrink-0">
                     {item.status}
                   </span>
                 </div>

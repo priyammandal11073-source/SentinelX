@@ -1,8 +1,6 @@
 import React, { useEffect } from 'react';
 import { motion } from 'motion/react';
 import { LandingNavbar } from '../components/landing/LandingNavbar';
-import { LandingBackground } from '../components/landing/LandingBackground';
-import { PersistentWorld } from '../components/landing/3d/PersistentWorld';
 import { HeroSection } from '../components/landing/HeroSection';
 import { ThreatInvestigationSection } from '../components/landing/ThreatInvestigationSection';
 import { DetectionCoreSection } from '../components/landing/DetectionCoreSection';
@@ -27,22 +25,16 @@ export const LandingPage: React.FC = () => {
   }, []);
 
   const sectionVariants = {
-    hidden: isReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 },
+    hidden: isReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] },
+      transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
     },
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground antialiased flex flex-col relative overflow-x-hidden">
-      {/* Scroll-Driven Multi-Layer Parallax Background Canvas */}
-      <LandingBackground />
-
-      {/* Persistent Single-Canvas 3D World (Remains mounted throughout all 6 scenes) */}
-      <PersistentWorld />
-
+    <div className="min-h-screen bg-transparent text-foreground antialiased flex flex-col relative overflow-x-hidden">
       {/* Sticky Liquid-Glass Navbar */}
       <LandingNavbar />
 

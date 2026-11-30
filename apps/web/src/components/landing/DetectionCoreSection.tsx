@@ -72,6 +72,7 @@ export const DetectionCoreSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="detection-core"
+      data-sx-scene="investigate"
       style={{ perspective: 1200 }}
       className="scroll-mt-20 py-24 sm:py-32 relative text-left overflow-hidden min-h-[90vh] flex flex-col justify-center"
     >
@@ -91,23 +92,23 @@ export const DetectionCoreSection: React.FC = () => {
               scale: cardScale,
               transformStyle: 'preserve-3d',
             }}
-            className="lg:col-span-7 w-full rounded-2xl border border-primary/30 bg-surface/90 dark:bg-primary/[0.04] backdrop-blur-md p-5 sm:p-7 shadow-2xl space-y-6 will-change-transform"
+            className="lg:col-span-7 w-full rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-7 shadow-sm space-y-6"
           >
             {/* Top Engine Selector Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70 dark:border-white/10 text-xs font-mono">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--line)] text-xs font-mono">
               <div className="flex items-center gap-2 text-foreground font-semibold">
-                <Cpu className="h-4 w-4 text-primary" />
+                <Cpu className="h-[18px] w-[18px] text-foreground" strokeWidth={1.75} />
                 <span>Sigmar AST Execution Kernel</span>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
                   Deterministic
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)]">
                 <button
                   onClick={() => setActiveTab('ast')}
-                  className={`px-3 py-1 rounded-md text-[11px] font-mono transition-colors ${activeTab === 'ast'
-                    ? 'bg-primary/20 text-primary font-semibold border border-primary/30'
+                  className={`inline-flex items-center justify-center px-3 py-1.5 min-h-[26px] rounded-md text-[11px] font-mono transition-colors duration-150 cursor-pointer leading-none select-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${activeTab === 'ast'
+                    ? 'bg-primary text-primary-foreground font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                     }`}
                 >
@@ -115,8 +116,8 @@ export const DetectionCoreSection: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setActiveTab('pipeline')}
-                  className={`px-3 py-1 rounded-md text-[11px] font-mono transition-colors ${activeTab === 'pipeline'
-                    ? 'bg-primary/20 text-primary font-semibold border border-primary/30'
+                  className={`inline-flex items-center justify-center px-3 py-1.5 min-h-[26px] rounded-md text-[11px] font-mono transition-colors duration-150 cursor-pointer leading-none select-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${activeTab === 'pipeline'
+                    ? 'bg-primary text-primary-foreground font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                     }`}
                 >
@@ -132,7 +133,7 @@ export const DetectionCoreSection: React.FC = () => {
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-mono"
                 >
                   <div className="space-y-3">
@@ -143,7 +144,7 @@ export const DetectionCoreSection: React.FC = () => {
                       tabIndex={0}
                       role="region"
                       aria-label="Compiled Sigmar AST Syntax Tree"
-                      className="p-3.5 rounded-xl bg-surface-elevated/70 dark:bg-black/40 border border-border/70 dark:border-white/10 text-[11px] text-emerald-600 dark:text-emerald-400 overflow-x-auto leading-relaxed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+                      className="p-3.5 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)] text-[11px] text-emerald-600 dark:text-emerald-400 overflow-x-auto leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                     >
                       {`rule SEC_RUL_002_LSASS_DUMP {
   meta:
@@ -159,7 +160,7 @@ export const DetectionCoreSection: React.FC = () => {
                     </pre>
                   </div>
 
-                  <div className="space-y-4 p-4 rounded-xl bg-surface-elevated/60 dark:bg-white/[0.02] border border-border/70 dark:border-white/10 flex flex-col justify-between">
+                  <div className="space-y-4 p-4 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)] flex flex-col justify-between">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-muted-foreground">Evaluation Cycle</span>
@@ -174,7 +175,7 @@ export const DetectionCoreSection: React.FC = () => {
                         <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Zero Memory Leak</span>
                       </div>
                     </div>
-                    <div className="pt-2 border-t border-border/70 dark:border-white/10 text-[10px] text-muted-foreground leading-relaxed">
+                    <div className="pt-2 border-t border-[var(--line)] text-[10px] text-muted-foreground leading-relaxed">
                       Sliding window stateful evaluation retains correlations across 300-second windows without external database roundtrips.
                     </div>
                   </div>
@@ -185,17 +186,17 @@ export const DetectionCoreSection: React.FC = () => {
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="grid grid-cols-1 sm:grid-cols-2 gap-4"
                 >
                   {ENGINE_SPECS.map((spec) => (
                     <div
                       key={spec.metric}
-                      className="p-4 rounded-xl bg-surface-elevated/60 dark:bg-white/[0.02] border border-border/70 dark:border-white/10 space-y-1 font-mono"
+                      className="p-4 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)] space-y-1 font-mono"
                     >
                       <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                         <span>{spec.metric}</span>
-                        <span className="text-primary text-[10px] px-1.5 py-0.5 rounded bg-primary/10">
+                        <span className="text-foreground font-medium text-[10px] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--line)]">
                           {spec.badge}
                         </span>
                       </div>
@@ -208,14 +209,13 @@ export const DetectionCoreSection: React.FC = () => {
             </AnimatePresence>
           </motion.div>
 
-          {/* Right Column (5 Cols): Editorial Heading & Architecture Feature List with Calm Space */}
+          {/* Right Column (5 Cols): Editorial Heading & Architecture Feature List */}
           <motion.div
             style={{ y: headerY, opacity: headerOpacity }}
-            className="lg:col-span-5 space-y-6 p-6 sm:p-7 rounded-2xl bg-background/60 dark:bg-[#0c0c10]/55 backdrop-blur-sm border border-border/50 dark:border-white/[0.05]"
+            className="lg:col-span-5 space-y-6 p-6 sm:p-7 rounded-2xl bg-[var(--card)] border border-[var(--line)] shadow-sm"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-primary/30 bg-primary/10 text-xs font-mono text-primary">
-              <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-              <span>Detection Core Traversal • Timeline 0.32–0.48</span>
+            <div className="text-xs font-mono font-medium text-muted-foreground">
+              Detection Engine Architecture
             </div>
 
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold text-foreground tracking-tight leading-tight">
@@ -227,45 +227,45 @@ export const DetectionCoreSection: React.FC = () => {
             </p>
 
             {/* Structured Technical Highlights */}
-            <div className="space-y-3 pt-2 text-xs font-mono">
-              <div className="flex items-center gap-3 p-3 rounded-lg border border-primary/25 bg-primary/[0.04] backdrop-blur-md">
+            <div className="divide-y divide-[var(--line)] border-t border-[var(--line)] pt-1 text-xs font-mono">
+              <div className="flex items-center gap-3 py-3">
                 <div className="w-9 h-9 shrink-0 relative flex items-center justify-center">
                   <AegisCharacter variant="badge" showRings={false} showTelemetry={false} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-foreground font-semibold">AEGIS DIGITAL GUARDIAN</span>
-                    <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">ARMED</span>
+                    <span className="text-[11px] text-foreground font-semibold">Guardian Detection Module</span>
+                    <span className="text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">Active</span>
                   </div>
                   <div className="text-[10px] text-muted-foreground truncate">Real-time AST surveillance &amp; threat containment</div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 p-3 rounded-lg border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md">
-                <Zap className="h-4 w-4 text-primary shrink-0" />
+              <div className="flex items-center gap-3 py-3">
+                <Zap className="h-[18px] w-[18px] text-foreground shrink-0" strokeWidth={1.75} />
                 <div className="flex-1">
                   <div className="text-[11px] text-foreground font-semibold">Zero-Lag Ingestion Bus</div>
                   <div className="text-[10px] text-muted-foreground">Direct kernel hook stream processing</div>
                 </div>
-                <span className="text-primary font-bold text-[10px]">SUB-4MS</span>
+                <span className="text-foreground font-semibold text-[11px] tabular-nums">&lt; 4ms</span>
               </div>
 
-              <div className="flex items-center gap-3 p-3 rounded-lg border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md">
-                <Layers className="h-4 w-4 text-emerald-500 shrink-0" />
+              <div className="flex items-center gap-3 py-3">
+                <Layers className="h-[18px] w-[18px] text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.75} />
                 <div className="flex-1">
                   <div className="text-[11px] text-foreground font-semibold">Stateful Temporal Window</div>
                   <div className="text-[10px] text-muted-foreground">In-memory 300-second correlation rings</div>
                 </div>
-                <span className="text-emerald-500 font-bold text-[10px]">CORRELATED</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px]">300s Window</span>
               </div>
 
-              <div className="flex items-center gap-3 p-3 rounded-lg border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md">
-                <ShieldCheck className="h-4 w-4 text-sky-500 shrink-0" />
+              <div className="flex items-center gap-3 pt-3">
+                <ShieldCheck className="h-[18px] w-[18px] text-foreground shrink-0" strokeWidth={1.75} />
                 <div className="flex-1">
                   <div className="text-[11px] text-foreground font-semibold">Zero SaaS Dependence</div>
                   <div className="text-[10px] text-muted-foreground">Operates during 100% WAN blackout</div>
                 </div>
-                <span className="text-sky-500 font-bold text-[10px]">ISOLATED</span>
+                <span className="text-muted-foreground font-medium text-[11px]">Offline Ready</span>
               </div>
             </div>
           </motion.div>

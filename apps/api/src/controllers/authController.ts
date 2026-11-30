@@ -4,6 +4,7 @@ import { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { AuthService } from '../services/authService.js';
 import { OAuthService, OAuthProviderName } from '../services/oauthService.js';
+import { getPublicPlatformConfig } from '../services/settingsRuntimeService.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/errors.js';
 
@@ -170,6 +171,22 @@ export class AuthController {
       res.status(200).json({
         success: true,
         data,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * GET /api/v1/auth/config
+   * Returns public platform branding, banner, timezone, format, and policy config.
+   */
+  static async getPublicConfig(_req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const config = await getPublicPlatformConfig();
+      res.status(200).json({
+        success: true,
+        data: config,
       });
     } catch (err) {
       next(err);

@@ -1,6 +1,5 @@
 import React from 'react';
 import { AlertStatus } from '../../types/alert';
-import { LivePulse } from '../common/LivePulse';
 import { cn } from '../../lib/utils';
 
 interface StatusBadgeProps {
@@ -19,7 +18,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   const styleMap: Record<string, { label: string; style: string; dot: string }> = {
     NEW: {
       label: 'New',
-      style: 'bg-primary/15 text-primary border-primary/30',
+      style: 'bg-primary/15 text-primary border-[var(--line)]',
       dot: 'bg-primary',
     },
     ACKNOWLEDGED: {
@@ -29,12 +28,12 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     },
     UNDER_INVESTIGATION: {
       label: 'Investigating',
-      style: 'bg-primary/15 text-primary border-primary/30',
+      style: 'bg-primary/15 text-primary border-[var(--line)]',
       dot: 'bg-primary',
     },
     CONFIRMED_TRUE_POSITIVE: {
       label: 'True Positive',
-      style: 'bg-severity-critical/15 text-severity-critical border-severity-critical/30',
+      style: 'bg-severity-critical/15 text-severity-critical border-[var(--line)]',
       dot: 'bg-severity-critical',
     },
     RESOLVED: {
@@ -49,7 +48,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     },
     ESCALATED: {
       label: 'Escalated',
-      style: 'bg-severity-critical/15 text-severity-critical border-severity-critical/30',
+      style: 'bg-severity-critical/15 text-severity-critical border-[var(--line)]',
       dot: 'bg-severity-critical',
     },
   };
@@ -63,19 +62,13 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-md font-mono font-medium border select-none',
+        'inline-flex items-center gap-1.5 rounded-sm font-mono font-medium border select-none',
         size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-xs',
         current.style,
         className
       )}
     >
-      {norm === 'NEW' ? (
-        <LivePulse color="blue" size="xs" />
-      ) : norm === 'ESCALATED' ? (
-        <LivePulse color="red" size="xs" />
-      ) : (
-        <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', current.dot)} />
-      )}
+      <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', current.dot)} />
       {current.label}
     </span>
   );

@@ -11,6 +11,7 @@ import {
   Pause
 } from 'lucide-react';
 import { useReducedMotionPreference } from '../../lib/motion';
+import { useLiquidGlassRef } from '../glass/LiquidGlassProvider';
 
 interface SimulatedEvent {
   id: string;
@@ -112,6 +113,7 @@ export const ProductShowcaseSection: React.FC = () => {
   const [events, setEvents] = useState<SimulatedEvent[]>(INITIAL_EVENTS);
   const [isStreaming, setIsStreaming] = useState<boolean>(!isReducedMotion);
   const [eventCount, setEventCount] = useState<number>(4820);
+  const showcaseRef = useLiquidGlassRef<HTMLDivElement>('ios');
 
   // Simulated live event ingestion stream
   useEffect(() => {
@@ -169,21 +171,22 @@ export const ProductShowcaseSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="showcase"
+      data-sx-scene="detect"
       style={{ perspective: 1200 }}
-      className="scroll-mt-20 py-20 md:py-24 border-t border-border/80 dark:border-white/10 bg-transparent relative text-left overflow-hidden"
+      className="scroll-mt-20 py-20 md:py-24 border-t border-[var(--line)] bg-transparent relative text-left overflow-hidden"
     >
       <span id="platform" className="absolute -top-20" aria-hidden="true" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Section Header with Clear Visual Area */}
+        {/* Section Header */}
         <motion.div style={{ y: headerY, opacity: headerOpacity }} className="max-w-3xl space-y-3 relative z-20">
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#E52D20] dark:text-primary font-medium">
-            <LayoutDashboard className="h-3.5 w-3.5 text-[#E52D20] dark:text-primary shrink-0" />
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground font-medium">
+            <LayoutDashboard className="h-3.5 w-3.5 text-foreground shrink-0" strokeWidth={1.75} />
             <span>Product showcase</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-[#20232B] dark:text-foreground tracking-tight leading-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight">
             The analyst experience, unfiltered
           </h2>
-          <p className="text-sm sm:text-base text-[#4A5160] dark:text-muted-foreground leading-relaxed max-w-2xl">
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
             Inspect the operational interface designed for fast forensic triage, deep MITRE correlation,
             and immediate threat containment.
           </p>
@@ -191,7 +194,7 @@ export const ProductShowcaseSection: React.FC = () => {
 
         {/* Segmented Tab Navigation Controls */}
         <div className="flex overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 relative z-20">
-          <div className="inline-flex p-1 rounded-lg bg-[#F0EFEA] dark:bg-white/[0.03] backdrop-blur-md border border-[#E4E2DC] dark:border-white/10 whitespace-nowrap min-w-max">
+          <div className="inline-flex p-1 rounded-xl bg-[var(--card-subtle)] border border-[var(--line)] whitespace-nowrap min-w-max">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -199,30 +202,22 @@ export const ProductShowcaseSection: React.FC = () => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-colors select-none ${isActive
-                    ? 'text-[#20232B] dark:text-foreground font-semibold'
-                    : 'text-[#4A5160] dark:text-muted-foreground hover:text-[#20232B] dark:hover:text-foreground'
+                  className={`relative inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 select-none cursor-pointer leading-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${isActive
+                    ? 'bg-primary text-primary-foreground font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
                     }`}
                 >
-                  {isActive && (
-                    <motion.div
-                      layoutId="showcase-active-tab"
-                      className="absolute inset-0 rounded-md bg-white dark:bg-white/[0.06] backdrop-blur-sm shadow-xs border border-[#E4E2DC] dark:border-white/10"
-                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-2">
-                    <Icon className={`h-3.5 w-3.5 ${isActive ? 'text-[#E52D20] dark:text-primary' : 'text-[#646C7B] dark:text-muted-foreground'}`} />
-                    <span>{tab.label}</span>
-                  </span>
+                  <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>{tab.label}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Application Window Frame — Dimensional 3D Perspective Gliding Forward */}
+        {/* Application Window Frame */}
         <motion.div
+          ref={showcaseRef}
           style={{
             rotateX: frameRotateX,
             scale: frameScale,
@@ -231,31 +226,31 @@ export const ProductShowcaseSection: React.FC = () => {
             opacity: frameOpacity,
             transformStyle: 'preserve-3d',
           }}
-          className="w-full rounded-2xl border border-[#E4E2DC] dark:border-white/10 bg-white dark:bg-[#0c0c12]/85 backdrop-blur-xl shadow-[0_24px_64px_-16px_rgba(32,35,43,0.08),0_6px_20px_-4px_rgba(32,35,43,0.04)] dark:shadow-2xl overflow-hidden text-left will-change-transform relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-[#E4E2DC] before:to-transparent dark:before:via-white/10"
+          className="w-full rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm overflow-hidden text-left relative"
         >
           {/* Top Window Titlebar Chrome */}
-          <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.015] backdrop-blur-sm select-none">
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--line)] bg-[var(--card-subtle)]/50 select-none">
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#E4E2DC] dark:bg-border" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#E4E2DC] dark:bg-border" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#E4E2DC] dark:bg-border" />
-              <span className="ml-2 text-xs font-mono text-[#4A5160] dark:text-muted-foreground hidden sm:inline">
+              <span className="h-2.5 w-2.5 rounded-full bg-black/15 dark:bg-white/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-black/15 dark:bg-white/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-black/15 dark:bg-white/20" />
+              <span className="ml-2 text-xs font-mono text-muted-foreground hidden sm:inline">
                 SentinelX Sovereign Console • Node 01
               </span>
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-white dark:bg-white/[0.02] backdrop-blur-sm border border-[#E4E2DC] dark:border-white/10 text-[#4A5160] dark:text-muted-foreground truncate max-w-[170px] sm:max-w-none">
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--card)] border border-[var(--line)] text-muted-foreground truncate max-w-[170px] sm:max-w-none">
                 https://sentinelx.local/soc/console
               </span>
-              <span className="text-[10px] font-mono text-[#159B72] dark:text-emerald-400 font-medium hidden md:inline shrink-0">
+              <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-medium hidden md:inline shrink-0">
                 ● TLS 1.3 Local
               </span>
             </div>
           </div>
 
           {/* Interactive Screen Preview Viewport */}
-          <div className="p-5 sm:p-6 bg-white dark:bg-transparent">
+          <div className="p-5 sm:p-6 bg-transparent">
             <AnimatePresence mode="wait">
               {/* TAB 1: SOC DASHBOARD PREVIEW */}
               {activeTab === 'dashboard' && (
@@ -264,47 +259,47 @@ export const ProductShowcaseSection: React.FC = () => {
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="space-y-5"
                 >
                   {/* KPI Metrics Row */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <div className="p-3.5 rounded-lg border border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.02] hover:bg-[#F0EFEA] dark:hover:bg-white/[0.04] transition-all shadow-xs">
-                      <div className="flex items-center justify-between text-[#4A5160] dark:text-muted-foreground text-xs font-mono">
+                    <div className="p-3.5 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)]">
+                      <div className="flex items-center justify-between text-muted-foreground text-xs font-mono">
                         <span>Total endpoints</span>
-                        <Laptop className="h-3.5 w-3.5 text-[#646C7B] dark:text-muted-foreground" />
+                        <Laptop className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
                       </div>
-                      <div className="text-2xl font-semibold font-mono text-[#20232B] dark:text-foreground mt-1 tabular-nums">128</div>
-                      <span className="text-[10px] font-mono text-[#159B72] dark:text-emerald-400 font-medium">126 online • 2 disconnected</span>
+                      <div className="text-2xl font-semibold font-mono text-foreground mt-1 tabular-nums">128</div>
+                      <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-medium">126 online • 2 disconnected</span>
                     </div>
 
-                    <div className="p-3.5 rounded-lg border border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.02] hover:bg-[#F0EFEA] dark:hover:bg-white/[0.04] transition-all shadow-xs">
-                      <div className="flex items-center justify-between text-[#4A5160] dark:text-muted-foreground text-xs font-mono">
+                    <div className="p-3.5 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)]">
+                      <div className="flex items-center justify-between text-muted-foreground text-xs font-mono">
                         <span>Active alerts</span>
-                        <ShieldAlert className="h-3.5 w-3.5 text-[#E52D20] dark:text-red-500" />
+                        <ShieldAlert className="h-3.5 w-3.5 text-[var(--red)]" strokeWidth={1.75} />
                       </div>
-                      <div className="text-2xl font-semibold font-mono text-[#E52D20] dark:text-red-500 mt-1 tabular-nums">4</div>
-                      <span className="text-[10px] font-mono text-[#E52D20] dark:text-red-500 font-medium">1 critical • 3 high</span>
+                      <div className="text-2xl font-semibold font-mono text-[var(--red)] mt-1 tabular-nums">4</div>
+                      <span className="text-[10px] font-mono text-[var(--red)] font-medium">1 critical • 3 high</span>
                     </div>
 
-                    <div className="p-3.5 rounded-lg border border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.02] hover:bg-[#F0EFEA] dark:hover:bg-white/[0.04] transition-all shadow-xs">
-                      <div className="flex items-center justify-between text-[#4A5160] dark:text-muted-foreground text-xs font-mono">
+                    <div className="p-3.5 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)]">
+                      <div className="flex items-center justify-between text-muted-foreground text-xs font-mono">
                         <span>Open incidents</span>
-                        <FolderGit2 className="h-3.5 w-3.5 text-[#E52D20] dark:text-primary" />
+                        <FolderGit2 className="h-3.5 w-3.5 text-foreground" strokeWidth={1.75} />
                       </div>
-                      <div className="text-2xl font-semibold font-mono text-[#20232B] dark:text-foreground mt-1 tabular-nums">2</div>
-                      <span className="text-[10px] font-mono text-[#E52D20] dark:text-primary font-medium">1 under containment</span>
+                      <div className="text-2xl font-semibold font-mono text-foreground mt-1 tabular-nums">2</div>
+                      <span className="text-[10px] font-mono text-foreground font-medium">1 under containment</span>
                     </div>
 
-                    <div className="p-3.5 rounded-lg border border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.02] hover:bg-[#F0EFEA] dark:hover:bg-white/[0.04] transition-all shadow-xs">
-                      <div className="flex items-center justify-between text-[#4A5160] dark:text-muted-foreground text-xs font-mono">
+                    <div className="p-3.5 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)]">
+                      <div className="flex items-center justify-between text-muted-foreground text-xs font-mono">
                         <span>Ingestion rate</span>
-                        <Activity className="h-3.5 w-3.5 text-[#159B72] dark:text-emerald-500" />
+                        <Activity className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
                       </div>
-                      <div className="text-2xl font-semibold font-mono text-[#20232B] dark:text-foreground mt-1 tabular-nums">
+                      <div className="text-2xl font-semibold font-mono text-foreground mt-1 tabular-nums">
                         {eventCount.toLocaleString()}
                       </div>
-                      <span className="text-[10px] font-mono text-[#646C7B] dark:text-muted-foreground">Events / sec • Sub-4ms</span>
+                      <span className="text-[10px] font-mono text-muted-foreground">Events / sec • Sub-4ms</span>
                     </div>
                   </div>
 
@@ -314,7 +309,7 @@ export const ProductShowcaseSection: React.FC = () => {
                     <div className="lg:col-span-2 p-4 rounded-lg border border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.02] space-y-2.5 shadow-xs">
                       <div className="flex items-center justify-between pb-2 border-b border-[#E4E2DC] dark:border-white/10">
                         <span className="text-xs font-semibold text-[#20232B] dark:text-foreground font-mono">Active incident dossier</span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0ED] text-[#C92115] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500 dark:border-red-500/20">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0ED] text-[#C92115] border border-[var(--line)] dark:bg-red-500/10 dark:text-red-500">
                           Priority: P1
                         </span>
                       </div>
@@ -386,16 +381,16 @@ export const ProductShowcaseSection: React.FC = () => {
                     {!isReducedMotion && (
                       <button
                         onClick={() => setIsStreaming(!isStreaming)}
-                        className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono border border-border/80 dark:border-white/10 bg-surface-elevated/80 dark:bg-white/[0.04] hover:bg-surface-elevated dark:hover:bg-white/[0.08] text-muted-foreground transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono border border-border/80 dark:border-white/10 bg-surface-elevated/80 dark:bg-white/[0.04] hover:bg-surface-elevated dark:hover:bg-white/[0.08] text-muted-foreground transition-colors cursor-pointer leading-none active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {isStreaming ? (
                           <>
-                            <Pause className="h-3 w-3 text-amber-500" />
+                            <Pause className="h-3 w-3 shrink-0 text-amber-500" />
                             <span>Pause telemetry</span>
                           </>
                         ) : (
                           <>
-                            <Play className="h-3 w-3 text-emerald-500" />
+                            <Play className="h-3 w-3 shrink-0 text-emerald-500" />
                             <span>Resume telemetry</span>
                           </>
                         )}
@@ -422,7 +417,7 @@ export const ProductShowcaseSection: React.FC = () => {
                           >
                             <td className="py-2 px-3">
                               <span className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-medium ${ev.severity === 'CRITICAL'
-                                ? 'bg-[#FFF0ED] text-[#C92115] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500 dark:border-red-500/20'
+                                ? 'bg-[#FFF0ED] text-[#C92115] border border-[var(--line)] dark:bg-red-500/10 dark:text-red-500'
                                 : ev.severity === 'HIGH'
                                   ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
                                   : ev.severity === 'MEDIUM'
@@ -462,13 +457,13 @@ export const ProductShowcaseSection: React.FC = () => {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-lg border border-[#E52D20]/30 bg-[#FFF0ED] dark:bg-red-500/[0.03] space-y-1.5 shadow-xs">
+                    <div className="p-3.5 rounded-lg border border-[var(--line)] bg-[#FFF0ED] dark:bg-red-500/[0.03] space-y-1.5 shadow-xs">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Server className="h-4 w-4 text-[#E52D20] dark:text-primary" />
                           <span className="text-xs font-semibold font-mono text-[#20232B] dark:text-foreground">WIN-SRV-DC01</span>
                         </div>
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white text-[#C92115] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500 font-medium">
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white text-[#C92115] border border-[var(--line)] dark:bg-red-500/10 dark:text-red-500 font-medium">
                           Threat active
                         </span>
                       </div>
@@ -519,7 +514,7 @@ export const ProductShowcaseSection: React.FC = () => {
                           Case dossier: INC-20261109-8441
                         </span>
                       </div>
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0ED] text-[#C92115] border border-[#E52D20]/25 dark:bg-red-500/10 dark:text-red-500">
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0ED] text-[#C92115] border border-[var(--line)] dark:bg-red-500/10 dark:text-red-500">
                         Priority: P1
                       </span>
                     </div>
@@ -549,9 +544,9 @@ export const ProductShowcaseSection: React.FC = () => {
           </div>
 
           {/* Window Footer Watermark — Clearly Identified as Illustrative */}
-          <div className="px-4 py-2.5 border-t border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.015] backdrop-blur-sm flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[10px] sm:text-[11px] font-mono text-[#646C7B] dark:text-muted-foreground">
+          <div className="px-4 py-2.5 border-t border-[var(--line)] bg-[var(--card-subtle)]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[10px] sm:text-[11px] font-mono text-muted-foreground">
             <span>Illustrative demonstration console • Simulated activity (not live telemetry)</span>
-            <span className="text-[#20232B] dark:text-foreground font-semibold shrink-0">100% offline architecture</span>
+            <span className="text-foreground font-semibold shrink-0">100% offline architecture</span>
           </div>
         </motion.div>
       </div>

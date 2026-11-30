@@ -90,14 +90,14 @@ export const ExecutionHistoryTab: React.FC<ExecutionHistoryTabProps> = ({
         );
       case 'FAILED':
         return (
-          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30 flex items-center gap-1 w-fit">
+          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)] flex items-center gap-1 w-fit">
             <XCircle className="w-3 h-3" /> FAILED
           </span>
         );
       case 'PENDING_APPROVAL':
         return (
-          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1 w-fit animate-pulse">
-            <Clock className="w-3 h-3" /> PENDING
+          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1 w-fit">
+            <Clock className="w-3 h-3" strokeWidth={1.75} /> PENDING
           </span>
         );
       case 'APPROVED':
@@ -114,7 +114,7 @@ export const ExecutionHistoryTab: React.FC<ExecutionHistoryTabProps> = ({
         );
       case 'REJECTED':
         return (
-          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30 flex items-center gap-1 w-fit">
+          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)] flex items-center gap-1 w-fit">
             <XCircle className="w-3 h-3" /> REJECTED
           </span>
         );

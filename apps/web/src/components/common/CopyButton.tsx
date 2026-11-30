@@ -40,7 +40,7 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
       onClick={handleCopy}
       title={`Copy ${label}`}
       className={cn(
-        'relative inline-flex items-center justify-center rounded p-1 text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] select-none',
+        'relative inline-flex items-center justify-center rounded-md p-1 min-h-[28px] min-w-[28px] text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.94] cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
         className
       )}
       aria-label={`Copy ${label}`}
@@ -49,23 +49,24 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
         {copied ? (
           <motion.span
             key="check"
-            initial={{ scale: 0.6, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.6, opacity: 0 }}
+            exit={{ scale: 0.85, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-            className="text-status-online"
+            className="text-status-online flex items-center justify-center"
           >
-            <Check className={isSmall ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+            <Check className={cn(isSmall ? 'h-3 w-3' : 'h-3.5 w-3.5', 'shrink-0')} />
           </motion.span>
         ) : (
           <motion.span
             key="copy"
-            initial={{ scale: 0.6, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.6, opacity: 0 }}
+            exit={{ scale: 0.85, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+            className="flex items-center justify-center"
           >
-            <Copy className={isSmall ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+            <Copy className={cn(isSmall ? 'h-3 w-3' : 'h-3.5 w-3.5', 'shrink-0')} />
           </motion.span>
         )}
       </AnimatePresence>

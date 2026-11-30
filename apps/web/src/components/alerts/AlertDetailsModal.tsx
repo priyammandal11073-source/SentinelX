@@ -161,7 +161,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
       initial="initial"
       animate="animate"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 sm:p-6 overflow-y-auto"
       onClick={onClose}
     >
       <motion.div
@@ -169,7 +169,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
         initial="initial"
         animate="animate"
         exit="exit"
-        className="relative flex flex-col w-full max-w-4xl max-h-[90vh] rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden"
+        className="relative flex flex-col w-full max-w-4xl max-h-[90vh] rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Loading state */}
@@ -188,7 +188,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
             <p className="text-xs text-slate-500 dark:text-slate-400 font-mono font-medium">{error}</p>
             <button
               onClick={onClose}
-              className="rounded-xl px-4 py-1.5 text-xs font-bold border border-black/[0.1] dark:border-white/[0.1] bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] text-slate-800 dark:text-white"
+              className="rounded-lg px-4 py-1.5 text-xs font-bold border border-black/[0.1] dark:border-white/[0.1] bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] text-slate-800 dark:text-white inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Close
             </button>
@@ -222,9 +222,10 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
 
                 <button
                   onClick={onClose}
-                  className="h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
+                  className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  aria-label="Close modal"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4 shrink-0" />
                 </button>
               </div>
 
@@ -235,9 +236,9 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   {alert.status === 'NEW' && (
                     <button
                       onClick={() => handleStatusChange('ACKNOWLEDGED')}
-                      className="h-7 flex items-center gap-1.5 rounded-lg border border-severity-medium/30 bg-severity-medium/15 hover:bg-severity-medium/25 px-3 text-xs font-medium text-severity-medium transition-colors"
+                      className="h-7 inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none rounded-lg border border-severity-medium/30 bg-severity-medium/15 hover:bg-severity-medium/25 px-3 text-xs font-medium text-severity-medium active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-severity-medium"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                       Acknowledge
                     </button>
                   )}
@@ -246,9 +247,9 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   {(alert.status === 'NEW' || alert.status === 'ACKNOWLEDGED') && (
                     <button
                       onClick={() => handleStatusChange('UNDER_INVESTIGATION')}
-                      className="h-7 flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/15 hover:bg-primary/25 px-3 text-xs font-medium text-primary transition-colors"
+                      className="h-7 inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none rounded-lg border border-[var(--line)] bg-primary/15 hover:bg-primary/25 px-3 text-xs font-medium text-primary active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <PlayCircle className="h-3.5 w-3.5" />
+                      <PlayCircle className="h-3.5 w-3.5 shrink-0" />
                       Investigate
                     </button>
                   )}
@@ -261,9 +262,9 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                         setActionNote('');
                         setActionError(null);
                       }}
-                      className="h-7 flex items-center gap-1.5 rounded-lg border border-status-online/30 bg-status-online/15 hover:bg-status-online/25 px-3 text-xs font-medium text-status-online transition-colors"
+                      className="h-7 inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none rounded-lg border border-status-online/30 bg-status-online/15 hover:bg-status-online/25 px-3 text-xs font-medium text-status-online active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-status-online"
                     >
-                      <Check className="h-3.5 w-3.5" />
+                      <Check className="h-3.5 w-3.5 shrink-0" />
                       Resolve Alert
                     </button>
                   )}
@@ -276,9 +277,9 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                         setActionNote('');
                         setActionError(null);
                       }}
-                      className="h-7 flex items-center gap-1.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated px-3 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                      className="h-7 inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none rounded-lg border border-border bg-surface hover:bg-surface-elevated px-3 text-xs font-medium text-muted-foreground hover:text-foreground active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <XCircle className="h-3.5 w-3.5" />
+                      <XCircle className="h-3.5 w-3.5 shrink-0" />
                       False Positive
                     </button>
                   )}
@@ -287,9 +288,9 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   {(alert.status === 'RESOLVED' || alert.status === 'CLOSED_FALSE_POSITIVE') && (
                     <button
                       onClick={() => handleStatusChange('UNDER_INVESTIGATION')}
-                      className="h-7 flex items-center gap-1.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated px-3 text-xs font-medium text-foreground transition-colors"
+                      className="h-7 inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none rounded-lg border border-border bg-surface hover:bg-surface-elevated px-3 text-xs font-medium text-foreground active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" />
+                      <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                       Re-open
                     </button>
                   )}
@@ -321,9 +322,9 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   {/* Create Incident Button */}
                   <button
                     onClick={() => setShowCreateIncident(true)}
-                    className="h-8 flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/15 hover:bg-primary/25 px-3 text-xs font-medium text-primary transition-colors active:scale-[0.98]"
+                    className="h-8 inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none rounded-lg border border-[var(--line)] bg-primary/15 hover:bg-primary/25 px-3 text-xs font-medium text-primary transition-all active:scale-[0.975] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    <ShieldAlert className="h-3.5 w-3.5" />
+                    <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
                     <span>Escalate to Incident</span>
                   </button>
                 </div>
@@ -338,7 +339,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                  className="overflow-hidden border-b border-glass-border bg-amber-500/10 backdrop-blur-md p-4 space-y-2"
+                  className="overflow-hidden border-b border-glass-border bg-amber-500/10 p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-amber-900 dark:text-amber-300">
@@ -348,7 +349,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                     </span>
                     <button
                       onClick={() => setPromptAction(null)}
-                      className="text-muted-foreground hover:text-foreground text-xs"
+                      className="text-muted-foreground hover:text-foreground text-xs inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       Cancel
                     </button>
@@ -369,14 +370,14 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   <div className="flex justify-end gap-2">
                     <button
                       onClick={() => setPromptAction(null)}
-                      className="rounded-lg px-2.5 py-1 text-xs border border-glass-border bg-glass-subtle hover:bg-glass-interactive text-muted-foreground hover:text-foreground active:scale-[0.98]"
+                      className="rounded-lg px-2.5 py-1 text-xs border border-glass-border bg-glass-subtle hover:bg-glass-interactive text-muted-foreground hover:text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={() => handleStatusChange(promptAction, actionNote)}
                       disabled={isSubmittingAction || !actionNote.trim()}
-                      className="rounded-lg px-3 py-1 text-xs font-bold bg-primary text-white hover:bg-primary/90 disabled:opacity-50 shadow-sm active:scale-[0.98]"
+                      className="rounded-lg px-3 py-1 text-xs font-bold bg-primary text-white hover:bg-primary/90 disabled:opacity-50 shadow-sm inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {isSubmittingAction ? 'Submitting...' : 'Confirm Decision'}
                     </button>
@@ -450,7 +451,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
 
             {/* Threat Intelligence Enrichment Banner */}
             {alert.threat_intel_matches && alert.threat_intel_matches.length > 0 && (
-              <div className="mx-4 sm:mx-5 my-3 p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 dark:bg-red-950/20 text-xs">
+              <div className="mx-4 sm:mx-5 my-3 p-3.5 rounded-xl border border-[var(--line)] bg-red-500/10 dark:bg-red-950/20 text-xs">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5 font-bold text-red-500 uppercase tracking-wider text-[11px]">
                     <ShieldAlert className="h-3.5 w-3.5" />
@@ -460,10 +461,10 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {alert.threat_intel_matches.map((m: any, idx: number) => (
-                    <div key={idx} className="p-2.5 rounded-lg border border-border bg-card/80 font-mono text-[11px] space-y-1">
+                    <div key={idx} className="p-2.5 rounded-lg border border-border bg-[var(--card)] font-mono text-[11px] space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-foreground truncate">{m.value}</span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold text-red-400 bg-red-500/15 border border-red-500/30">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold text-red-400 bg-red-500/15 border border-[var(--line)]">
                           {m.severity}
                         </span>
                       </div>
@@ -496,7 +497,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      'relative px-3.5 py-2.5 text-xs font-medium transition-colors select-none',
+                      'relative px-3.5 py-2.5 text-xs font-medium transition-colors select-none inline-flex items-center justify-center leading-none active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                       isActive ? 'text-foreground font-semibold' : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
@@ -574,9 +575,9 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                                   </span>
                                   <button
                                     onClick={() => copyToClipboard(JSON.stringify(item.data || item, null, 2), item.event_uuid)}
-                                    className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground active:scale-95"
+                                    className="inline-flex items-center justify-center gap-1 whitespace-nowrap select-none leading-none text-[11px] text-muted-foreground hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                                   >
-                                    {copiedText === item.event_uuid ? <Check className="h-3 w-3 text-status-online" /> : <Copy className="h-3 w-3" />}
+                                    {copiedText === item.event_uuid ? <Check className="h-3 w-3 text-status-online shrink-0" /> : <Copy className="h-3 w-3 shrink-0" />}
                                     <span>{copiedText === item.event_uuid ? 'Copied' : 'Copy JSON'}</span>
                                   </button>
                                 </div>
@@ -607,15 +608,15 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                     (alert.threat_intel_matches || []).map((m: any, idx: number) => (
                       <div
                         key={idx}
-                        className="rounded-xl border border-red-500/30 bg-card/80 p-4 space-y-2 hover:border-red-500/50 transition-colors"
+                        className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-2 hover:border-[var(--glass-border-highlight)] transition-colors"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-foreground text-sm">{m.value}</span>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-500/15 text-red-400 border border-red-500/30">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-500/15 text-red-400 border border-[var(--line)]">
                               {m.severity}
                             </span>
-                            <span className="px-2 py-0.5 rounded text-[10px] uppercase font-semibold bg-primary/10 text-primary border border-primary/20">
+                            <span className="px-2 py-0.5 rounded text-[10px] uppercase font-semibold bg-primary/10 text-primary border border-[var(--line)]">
                               {m.type}
                             </span>
                           </div>
@@ -726,7 +727,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                         {onSelectAlert && rel.alert_id && (
                           <button
                             onClick={() => onSelectAlert(rel.alert_id!)}
-                            className="glass-interactive rounded-lg border border-glass-border px-2.5 py-1 text-xs font-medium text-foreground hover:text-primary transition-all"
+                            className="glass-interactive rounded-lg border border-glass-border px-2.5 py-1 text-xs font-medium text-foreground hover:text-primary active:scale-[0.975] transition-all inline-flex items-center justify-center whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                           >
                             Investigate
                           </button>
@@ -745,7 +746,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
               </span>
               <button
                 onClick={onClose}
-                className="glass-interactive rounded-lg border border-glass-border px-4 py-1.5 text-xs font-medium text-foreground hover:bg-glass-interactive transition-all"
+                className="glass-interactive rounded-lg border border-glass-border px-4 py-1.5 text-xs font-medium text-foreground hover:bg-glass-interactive active:scale-[0.975] transition-all inline-flex items-center justify-center whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
               >
                 Close
               </button>

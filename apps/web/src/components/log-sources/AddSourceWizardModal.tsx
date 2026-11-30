@@ -230,7 +230,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={handleClose}
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs cursor-pointer"
+          className="fixed inset-0 bg-black/60 cursor-pointer"
         />
 
         {/* Modal Surface */}
@@ -244,7 +244,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
           {/* Header */}
           <div className="flex items-center justify-between pb-4 border-b border-[#E4E2DC] dark:border-[#1E222B]">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-[var(--line)]">
                 <Plus className="h-4.5 w-4.5" />
               </div>
               <div>
@@ -260,9 +260,10 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="h-8 w-8 rounded-lg flex items-center justify-center text-[#646C7B] hover:text-[#181A20] dark:text-[#A6AFBF] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+              className="h-8 w-8 min-h-[32px] min-w-[32px] rounded-lg inline-flex items-center justify-center text-[#646C7B] hover:text-[#181A20] dark:text-[#A6AFBF] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label="Close modal"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4 shrink-0" />
             </button>
           </div>
 
@@ -305,7 +306,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
           {/* Content */}
           <div className="py-4 space-y-4">
             {error && (
-              <div className="p-3 rounded-xl border border-rose-300 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-center gap-2">
+              <div className="p-3 rounded-xl border border-[var(--line)] bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -325,8 +326,8 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                     className={cn(
                       'p-4 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between',
                       selectedOS === 'windows'
-                        ? 'border-[#E52D20] bg-[#E52D20]/5 dark:border-[#F04444] dark:bg-[#F04444]/10'
-                        : 'border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40 hover:border-[#E52D20]/40'
+                        ? 'border-[var(--glass-border-highlight)] bg-[#E52D20]/5 dark:bg-[#F04444]/10'
+                        : 'border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40 hover:border-[var(--glass-border-highlight)]'
                     )}
                   >
                     <div className="flex items-center justify-between">
@@ -353,8 +354,8 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                     className={cn(
                       'p-4 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between',
                       selectedOS === 'linux'
-                        ? 'border-[#E52D20] bg-[#E52D20]/5 dark:border-[#F04444] dark:bg-[#F04444]/10'
-                        : 'border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40 hover:border-[#E52D20]/40'
+                        ? 'border-[var(--glass-border-highlight)] bg-[#E52D20]/5 dark:bg-[#F04444]/10'
+                        : 'border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40 hover:border-[var(--glass-border-highlight)]'
                     )}
                   >
                     <div className="flex items-center justify-between">
@@ -380,10 +381,10 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setStep('mode')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold font-mono bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white transition-colors shadow-xs cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold font-mono bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <span>Continue to Deployment</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                   </button>
                 </div>
               </div>
@@ -402,7 +403,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                     className={cn(
                       'p-3.5 rounded-xl border-2 transition-all cursor-pointer flex items-start gap-3',
                       deploymentMode === 'enroll'
-                        ? 'border-primary bg-primary/5 dark:bg-primary/[0.08]'
+                        ? 'border-[var(--glass-border-highlight)] bg-primary/5 dark:bg-primary/[0.08]'
                         : 'border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
                     )}
                   >
@@ -424,7 +425,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                     className={cn(
                       'p-3.5 rounded-xl border-2 transition-all cursor-pointer flex items-start gap-3',
                       deploymentMode === 'existing'
-                        ? 'border-primary bg-primary/5 dark:bg-primary/[0.08]'
+                        ? 'border-[var(--glass-border-highlight)] bg-primary/5 dark:bg-primary/[0.08]'
                         : 'border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
                     )}
                   >
@@ -446,9 +447,9 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setStep('integration')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                     <span>Back</span>
                   </button>
 
@@ -460,10 +461,10 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                         handleGenerateToken();
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-hover text-white transition-colors shadow-xs cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-white whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <span>Configure Details</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                   </button>
                 </div>
               </div>
@@ -487,9 +488,9 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleCopy(enrollmentToken, 'token')}
-                            className="flex items-center gap-1 text-primary hover:underline cursor-pointer"
+                            className="inline-flex items-center justify-center gap-1 text-primary hover:underline whitespace-nowrap select-none leading-none active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                           >
-                            {copiedToken ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                            {copiedToken ? <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0" /> : <Copy className="h-3.5 w-3.5 shrink-0" />}
                             <span>{copiedToken ? 'Copied' : 'Copy Token'}</span>
                           </button>
                         )}
@@ -513,9 +514,9 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleCopy(powerShellEnrollCmd, 'script')}
-                          className="flex items-center gap-1 hover:text-white cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1 hover:text-white whitespace-nowrap select-none leading-none active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                         >
-                          {copiedScript ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                          {copiedScript ? <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0" /> : <Copy className="h-3.5 w-3.5 shrink-0" />}
                           <span>{copiedScript ? 'Copied' : 'Copy Command'}</span>
                         </button>
                       </div>
@@ -524,7 +525,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                       </pre>
                     </div>
 
-                    <div className="text-[11px] text-slate-500 dark:text-[#8E97A8] space-y-1 bg-primary/5 p-3 rounded-xl border border-primary/20">
+                    <div className="text-[11px] text-slate-500 dark:text-[#8E97A8] space-y-1 bg-primary/5 p-3 rounded-xl border border-[var(--line)]">
                       <span className="font-semibold text-slate-700 dark:text-slate-300 block">
                         What happens next:
                       </span>
@@ -543,9 +544,9 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setStep('mode')}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                         <span>Back</span>
                       </button>
 
@@ -555,10 +556,10 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                           setStep('success');
                           onSuccess();
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-hover text-white transition-colors shadow-xs cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-white whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <span>Done</span>
-                        <Check className="h-3.5 w-3.5" />
+                        <Check className="h-3.5 w-3.5 shrink-0" />
                       </button>
                     </div>
                   </div>
@@ -610,7 +611,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                             className={cn(
                               'p-3 rounded-xl border transition-all cursor-pointer',
                               selectedPresetIndex === idx
-                                ? 'border-primary bg-primary/5 dark:bg-primary/[0.08]'
+                                ? 'border-[var(--glass-border-highlight)] bg-primary/5 dark:bg-primary/[0.08]'
                                 : 'border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
                             )}
                           >
@@ -634,9 +635,9 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setStep('mode')}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                         <span>Back</span>
                       </button>
 
@@ -644,17 +645,17 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                         type="button"
                         disabled={isSubmitting || endpoints.length === 0}
                         onClick={handleCreateChannel}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-hover text-white transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-white whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {isSubmitting ? (
                           <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
                             <span>Registering...</span>
                           </>
                         ) : (
                           <>
                             <span>Register Channel Feed</span>
-                            <Check className="h-3.5 w-3.5" />
+                            <Check className="h-3.5 w-3.5 shrink-0" />
                           </>
                         )}
                       </button>
@@ -678,7 +679,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                     The source telemetry configuration has been recorded. Events matching the filter rules will appear in real time.
                   </p>
                   {createdSource && (
-                    <div className="mt-2 text-[11px] font-mono text-primary bg-primary/10 py-1 px-2.5 rounded-lg inline-block border border-primary/20">
+                    <div className="mt-2 text-[11px] font-mono text-primary bg-primary/10 py-1 px-2.5 rounded-lg inline-block border border-[var(--line)]">
                       ID: {createdSource.source_id}
                     </div>
                   )}
@@ -688,7 +689,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-hover text-white transition-colors shadow-xs cursor-pointer"
+                    className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-hover text-white inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     Return to Log Sources Inventory
                   </button>

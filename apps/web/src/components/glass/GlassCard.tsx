@@ -51,9 +51,9 @@ export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
         glow={glow}
         specular={specular}
         className={cn(
-          'flex flex-col',
+          'flex flex-col rounded-2xl',
           isInteractive &&
-            'cursor-pointer hover:-translate-y-0.5 hover:shadow-glass-prominent active:scale-[0.99] transition-[transform,box-shadow,border-color] duration-fast ease-enter',
+          'cursor-pointer hover:border-[var(--line-strong)] transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
           className
         )}
         {...props}

@@ -35,9 +35,31 @@ class DetectionEngine:
         self.rules: Dict[str, DetectionRuleModel] = {}
         self.sliding_windows = SlidingWindowManager()
         self.suppression_mgr = SuppressionManager()
+        self._runtime_settings_cache: Dict[str, Any] = {"fetched_at": 0.0, "values": {}}
 
         # Load baseline rules into memory on initialization
         self.load_catalog_rules()
+
+    async def _get_runtime_settings(self) -> Dict[str, Any]:
+        """Reads detection runtime settings from MongoDB system_settings with a 15s TTL cache."""
+        now = time.monotonic()
+        if now - self._runtime_settings_cache["fetched_at"] < 15.0:
+            return self._runtime_settings_cache["values"]
+
+        values: Dict[str, Any] = {}
+        if self.db is not None:
+            try:
+                cursor = self.db["system_settings"].find(
+                    {"key": {"$in": ["detection_batch_interval_ms", "detection_max_workers", "alert_auto_suppress_duplicates"]}},
+                    {"key": 1, "value": 1}
+                )
+                async for doc in cursor:
+                    values[doc["key"]] = doc.get("value")
+            except Exception as e:
+                logger.debug("Could not read runtime system_settings: %s", str(e))
+
+        self._runtime_settings_cache = {"fetched_at": now, "values": values}
+        return values
 
     def load_catalog_rules(self) -> None:
         """Loads baseline rules into engine memory."""
@@ -84,6 +106,8 @@ class DetectionEngine:
         Produces structured alerts for rule violations.
         """
         start_time = time.perf_counter()
+        runtime_cfg = await self._get_runtime_settings()
+        auto_suppress = bool(runtime_cfg.get("alert_auto_suppress_duplicates", True))
         evaluated_rules_count = 0
         generated_alerts: List[AlertModel] = []
         suppressed_count = 0
@@ -168,12 +192,14 @@ class DetectionEngine:
                     entity_key = extract_entity_key(event, rule.detection_logic.group_by_fields)
                     fingerprint = generate_fingerprint(rule.rule_id, entity_key)
 
-                    # Check suppression
-                    is_supp = await self.suppression_mgr.is_suppressed(
-                        fingerprint=fingerprint,
-                        suppression_window_sec=rule.suppression_window_sec,
-                        db=self.db
-                    )
+                    # Check suppression (honoring alert_auto_suppress_duplicates setting)
+                    is_supp = False
+                    if auto_suppress:
+                        is_supp = await self.suppression_mgr.is_suppressed(
+                            fingerprint=fingerprint,
+                            suppression_window_sec=rule.suppression_window_sec,
+                            db=self.db
+                        )
 
                     if is_supp:
                         suppressed_count += 1

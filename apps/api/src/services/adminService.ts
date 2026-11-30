@@ -18,6 +18,7 @@ import { hashPassword, validatePasswordStrength } from '../utils/password.js';
 import { encryptSettingValue, decryptSettingValue, isEncryptedValue } from '../utils/crypto.js';
 import { ApiError } from '../utils/errors.js';
 import { env } from '../config/env.js';
+import { getSettingNumber, invalidateRuntimeSettingsCache } from './settingsRuntimeService.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -448,12 +449,13 @@ export async function createUser(data: CreateUserData, actor: AuditActorContext)
     throw ApiError.notFound(`Role not found for ID '${data.role_id}'`);
   }
 
-  const passValidation = validatePasswordStrength(data.password);
+  const minLength = await getSettingNumber('password_min_length', 8, 8, 32);
+  const passValidation = validatePasswordStrength(data.password, minLength);
   if (!passValidation.isValid) {
     throw ApiError.badRequest(passValidation.message || 'Password does not meet complexity requirements');
   }
 
-  const hashedPassword = await hashPassword(data.password);
+  const hashedPassword = await hashPassword(data.password, minLength);
 
   const newUser = await User.create({
     username: usernameClean,
@@ -638,12 +640,13 @@ export async function resetUserPassword(userId: string, newPassword: string, act
     throw ApiError.notFound('User not found');
   }
 
-  const passValidation = validatePasswordStrength(newPassword);
+  const minLength = await getSettingNumber('password_min_length', 8, 8, 32);
+  const passValidation = validatePasswordStrength(newPassword, minLength);
   if (!passValidation.isValid) {
     throw ApiError.badRequest(passValidation.message || 'Password does not meet complexity requirements');
   }
 
-  const passwordHash = await hashPassword(newPassword);
+  const passwordHash = await hashPassword(newPassword, minLength);
 
   user.password_hash = passwordHash;
   user.security.failed_login_attempts = 0;
@@ -1046,6 +1049,8 @@ export async function updateSettings(
       after: auditDeltaAfter,
     },
   });
+
+  invalidateRuntimeSettingsCache();
 
   return getSettings();
 }

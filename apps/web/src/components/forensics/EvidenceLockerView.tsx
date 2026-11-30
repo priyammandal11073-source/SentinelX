@@ -199,14 +199,14 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-sm"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.975] transition-all shadow-sm leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Plus className="h-3.5 w-3.5" />
             Preserve Evidence
           </button>
           <button
             onClick={fetchEvidence}
-            className="p-1.5 rounded-lg bg-surface/80 border border-border text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex items-center justify-center p-1.5 rounded-lg bg-surface/80 border border-border text-muted-foreground hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             title="Refresh Evidence"
           >
             <RefreshCw className={cn('h-3.5 w-3.5', isLoading && 'animate-spin')} />
@@ -215,7 +215,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
       </div>
 
       {error && (
-        <div className="p-3 text-xs bg-red-500/10 border border-red-500/30 rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
+        <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -274,17 +274,17 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
                     {/* Status Badge */}
                     <div>
                       {ev.verification_status === 'verified' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                           <ShieldCheck className="h-3 w-3" />
                           VERIFIED
                         </span>
                       ) : ev.verification_status === 'mismatch' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 animate-pulse">
-                          <ShieldAlert className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-red-500/25">
+                          <ShieldAlert className="h-3 w-3" strokeWidth={1.75} />
                           MISMATCH
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                           <Clock className="h-3 w-3" />
                           UNVERIFIED
                         </span>
@@ -352,7 +352,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => setHistoryEvidence(ev)}
-                      className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground px-2 py-1 rounded bg-surface/60 border border-border transition-colors"
+                      className="inline-flex items-center justify-center gap-1 text-[11px] text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg bg-surface/60 border border-border transition-all active:scale-[0.975] leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <History className="h-3 w-3" />
                       Audit ({ev.verification_history?.length || 0})
@@ -364,10 +364,10 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
                       onClick={() => handleVerify(ev)}
                       disabled={isVerifying}
                       className={cn(
-                        'flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border transition-all shadow-sm',
+                        'inline-flex items-center justify-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border transition-all shadow-sm active:scale-[0.975] leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         isVerifying
                           ? 'opacity-60 cursor-not-allowed'
-                          : 'bg-primary/10 hover:bg-primary/20 text-primary border-primary/30'
+                          : 'bg-primary/10 hover:bg-primary/20 text-primary border-[var(--line)]'
                       )}
                     >
                       <ShieldCheck className={cn('h-3.5 w-3.5', isVerifying && 'animate-spin')} />
@@ -376,7 +376,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
 
                     <button
                       onClick={() => handleDelete(ev.evidence_id)}
-                      className="p-1.5 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                      className="inline-flex items-center justify-center p-1.5 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                       title="Delete Evidence"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -512,14 +512,14 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
                   <button
                     type="button"
                     onClick={() => setIsAddModalOpen(false)}
-                    className="px-3 py-1.5 rounded-lg border border-border text-muted-foreground hover:bg-surface transition-colors"
+                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-border text-muted-foreground hover:bg-surface active:scale-[0.975] transition-all leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-4 py-1.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
+                    className="inline-flex items-center justify-center px-4 py-1.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90 active:scale-[0.975] transition-all shadow-sm disabled:opacity-50 leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     {isSubmitting ? 'Preserving...' : 'Save & Presume Hash'}
                   </button>
@@ -554,7 +554,8 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
                 </div>
                 <button
                   onClick={() => setHistoryEvidence(null)}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="inline-flex items-center justify-center p-1 rounded-lg text-muted-foreground hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  aria-label="Close history modal"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -577,7 +578,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
                             'font-bold uppercase px-1.5 py-0.5 rounded text-[10px] border',
                             vh.status === 'verified'
                               ? 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30'
-                              : 'bg-rose-500/15 text-rose-600 border-rose-500/30'
+                              : 'bg-rose-500/15 text-rose-600 border-[var(--line)]'
                           )}
                         >
                           {vh.status}

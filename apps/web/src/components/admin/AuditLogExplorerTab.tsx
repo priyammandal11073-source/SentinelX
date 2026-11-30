@@ -96,7 +96,7 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
       <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-muted/40 border-b border-border text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            <thead className="bg-muted/40 border-b border-border text-[11px] font-medium text-muted-foreground">
               <tr>
                 <th className="py-3 px-4">Timestamp</th>
                 <th className="py-3 px-4">Actor</th>
@@ -150,7 +150,7 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
                       </td>
 
                       <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded font-bold text-[10px] bg-primary/10 text-primary border border-primary/20">
+                        <span className="px-2 py-0.5 rounded font-bold text-[10px] bg-primary/10 text-primary border border-[var(--line)]">
                           {log.action}
                         </span>
                       </td>
@@ -173,7 +173,7 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${
                             isSuccess
                               ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                              : 'bg-rose-500/10 text-rose-500 border-rose-500/20'
+                              : 'bg-rose-500/10 text-rose-500 border-[var(--line)]'
                           }`}
                         >
                           {isSuccess ? (
@@ -227,7 +227,9 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
             <button
               onClick={() => onPageChange(pagination.page - 1)}
               disabled={pagination.page <= 1 || isLoading}
-              className="p-1.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors"
+              className="p-1.5 min-h-[28px] min-w-[28px] flex items-center justify-center rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors cursor-pointer"
+              aria-label="Previous page"
+              title="Previous page"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
@@ -237,7 +239,9 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
             <button
               onClick={() => onPageChange(pagination.page + 1)}
               disabled={pagination.page >= pagination.pages || isLoading}
-              className="p-1.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors"
+              className="p-1.5 min-h-[28px] min-w-[28px] flex items-center justify-center rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors cursor-pointer"
+              aria-label="Next page"
+              title="Next page"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>

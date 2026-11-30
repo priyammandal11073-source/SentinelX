@@ -11,7 +11,6 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import { useToast } from '../components/toast/ToastContext';
-import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
 import { useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
@@ -41,35 +40,6 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
   const { socket } = useSocket();
   const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
-
-  // Scroll tracking for SocAmbientBackdrop 60fps parallax
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
-  const [scrollY, setScrollY] = useState<number>(0);
-
-  useEffect(() => {
-    const scrollContainer = document.querySelector('main') || window;
-    const handleScroll = () => {
-      let progress = 0;
-      let yOffset = 0;
-      if (scrollContainer instanceof HTMLElement) {
-        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
-        yOffset = scrollTop;
-        const maxScroll = scrollHeight - clientHeight;
-        if (maxScroll > 0) progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
-      } else {
-        const docElem = document.documentElement;
-        yOffset = window.scrollY;
-        const maxScroll = docElem.scrollHeight - window.innerHeight;
-        if (maxScroll > 0) progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      }
-      setScrollProgress(progress);
-      setScrollY(yOffset);
-    };
-
-    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => scrollContainer.removeEventListener('scroll', handleScroll);
-  }, []);
 
   // Active Tab: 'inventory' | 'approvals' | 'history'
   const [activeTab, setActiveTab] = useState<'inventory' | 'approvals' | 'history'>('inventory');
@@ -154,9 +124,10 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
   };
 
   return (
-    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200">
-      {/* Real-time 3D Ambient Backdrop with 60fps parallax */}
-      <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
+    <div
+      data-sx-scene="respond"
+      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
+    >
 
       <div className="relative z-10 max-w-7xl mx-auto w-full space-y-6 sm:space-y-8">
         {/* Page Header */}
@@ -176,9 +147,6 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Security Playbooks & Response
               </h1>
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                Stage 16
-              </span>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
               Deterministic containment, agent credential revocation, dual-authorization approval lifecycle, and auditable SOC response.
@@ -186,40 +154,35 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center">
-            <motion.button
-              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+            <button
               onClick={() => {
                 fetchOverviewMetrics();
                 setRefreshKey((k) => k + 1);
               }}
               disabled={isLoadingMetrics}
-              className="group relative overflow-hidden h-9 px-3 rounded-lg border border-border bg-card/80 hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+              className="h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               title="Refresh Playbooks & Executions"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
               <RefreshCw
                 className={cn(
-                  "h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180",
+                  "h-3.5 w-3.5 shrink-0",
                   isLoadingMetrics && "animate-spin"
                 )}
+                strokeWidth={1.75}
               />
               <span className="hidden sm:inline">Refresh</span>
-            </motion.button>
+            </button>
 
-            <motion.button
-              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+            <button
               onClick={() => {
                 setEditingPlaybook(null);
                 setIsCreateModalOpen(true);
               }}
-              className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-              <Plus className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+              <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>Create Playbook</span>
-            </motion.button>
+            </button>
           </div>
         </motion.div>
 
@@ -302,109 +265,75 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
         </motion.div>
 
         {/* Tab Navigation & Animated Views */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={sectionVariants}
-          custom={0.12}
-          className="space-y-4"
-        >
-          <div className="relative inline-flex items-center p-1 rounded-xl border border-border/80 dark:border-white/10 bg-card/70 dark:bg-zinc-900/70 backdrop-blur-sm select-none shadow-xs flex-wrap gap-1">
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.95 }}
+        <div className="space-y-4">
+          <div className="relative inline-flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] select-none flex-wrap gap-1">
+            <button
               onClick={() => setActiveTab('inventory')}
               className={cn(
-                "relative z-10 rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer select-none",
+                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
                 activeTab === 'inventory'
-                  ? "text-white font-semibold"
+                  ? "bg-primary text-primary-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {activeTab === 'inventory' && (
-                <motion.div
-                  layoutId="playbooks-nav-pill"
-                  className="absolute inset-0 z-[-1] rounded-lg bg-[#D72517] dark:bg-[#DC2626] shadow-xs"
-                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                />
-              )}
-              <Workflow className="h-4 w-4" />
+              <Workflow className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>Playbook Catalog</span>
               <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full",
-                activeTab === 'inventory' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
+                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
+                activeTab === 'inventory' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
               )}>
                 {totalPlaybooks}
               </span>
-            </motion.button>
+            </button>
 
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.95 }}
+            <button
               onClick={() => setActiveTab('approvals')}
               className={cn(
-                "relative z-10 rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer select-none",
+                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
                 activeTab === 'approvals'
-                  ? "text-white font-semibold"
+                  ? "bg-primary text-primary-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {activeTab === 'approvals' && (
-                <motion.div
-                  layoutId="playbooks-nav-pill"
-                  className="absolute inset-0 z-[-1] rounded-lg bg-[#D72517] dark:bg-[#DC2626] shadow-xs"
-                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                />
-              )}
-              <ShieldAlert className="h-4 w-4" />
+              <ShieldAlert className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>Approval Queue</span>
               {pendingApprovalsCount > 0 ? (
                 <span className={cn(
-                  "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full font-bold",
+                  "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md font-bold",
                   activeTab === 'approvals'
-                    ? "bg-white/20 text-white"
-                    : "bg-amber-500/20 text-amber-500 dark:text-amber-400 animate-pulse"
+                    ? "bg-white/15 text-primary-foreground"
+                    : "bg-amber-500/20 text-amber-600 dark:text-amber-400"
                 )}>
                   {pendingApprovalsCount}
                 </span>
               ) : (
                 <span className={cn(
-                  "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full",
-                  activeTab === 'approvals' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
+                  "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
+                  activeTab === 'approvals' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
                 )}>
                   0
                 </span>
               )}
-            </motion.button>
+            </button>
 
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.95 }}
+            <button
               onClick={() => setActiveTab('history')}
               className={cn(
-                "relative z-10 rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer select-none",
+                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
                 activeTab === 'history'
-                  ? "text-white font-semibold"
+                  ? "bg-primary text-primary-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {activeTab === 'history' && (
-                <motion.div
-                  layoutId="playbooks-nav-pill"
-                  className="absolute inset-0 z-[-1] rounded-lg bg-[#D72517] dark:bg-[#DC2626] shadow-xs"
-                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                />
-              )}
-              <History className="h-4 w-4" />
+              <History className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>Execution Audit Trail</span>
               <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full",
-                activeTab === 'history' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
+                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
+                activeTab === 'history' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
               )}>
                 {totalExecutionsCount}
               </span>
-            </motion.button>
+            </button>
           </div>
 
           {/* Active Tab Content with Smooth Transitions */}
@@ -467,7 +396,7 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
               )}
             </AnimatePresence>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Trigger Playbook Modal */}

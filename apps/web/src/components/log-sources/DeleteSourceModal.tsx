@@ -58,7 +58,7 @@ export const DeleteSourceModal: React.FC<DeleteSourceModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs cursor-pointer"
+          className="fixed inset-0 bg-black/60 cursor-pointer"
         />
 
         {/* Modal Surface */}
@@ -67,10 +67,10 @@ export const DeleteSourceModal: React.FC<DeleteSourceModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 8 }}
           transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-          className="relative z-10 w-full max-w-md rounded-2xl border border-rose-500/30 bg-white dark:bg-[#0D1017] p-6 shadow-2xl overflow-hidden font-mono"
+          className="relative z-10 w-full max-w-md rounded-2xl border border-[var(--line)] bg-white dark:bg-[#0D1017] p-6 shadow-2xl overflow-hidden font-mono"
         >
           <div className="flex items-start gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-[var(--line)]">
               <AlertTriangle className="h-5 w-5" />
             </div>
 
@@ -88,7 +88,7 @@ export const DeleteSourceModal: React.FC<DeleteSourceModalProps> = ({
           </div>
 
           {error && (
-            <div className="mt-4 p-2.5 rounded-lg border border-rose-300 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs">
+            <div className="mt-4 p-2.5 rounded-lg border border-[var(--line)] bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs">
               {error}
             </div>
           )}
@@ -98,7 +98,7 @@ export const DeleteSourceModal: React.FC<DeleteSourceModalProps> = ({
               type="button"
               disabled={isDeleting}
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-mono font-medium border border-[#E4E2DC] dark:border-[#292E3A] text-[#181A20] dark:text-[#D4DAE8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] transition-colors cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-lg text-xs font-mono font-medium border border-[#E4E2DC] dark:border-[#292E3A] text-[#181A20] dark:text-[#D4DAE8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Cancel
             </button>
@@ -107,16 +107,16 @@ export const DeleteSourceModal: React.FC<DeleteSourceModalProps> = ({
               type="button"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
             >
               {isDeleting ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
                   <span>Removing...</span>
                 </>
               ) : (
                 <>
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-3.5 w-3.5 shrink-0" />
                   <span>Confirm Removal</span>
                 </>
               )}

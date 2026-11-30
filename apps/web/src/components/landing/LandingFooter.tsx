@@ -1,6 +1,7 @@
 import React from 'react';
-import { Shield, Terminal, ArrowUp, Lock } from 'lucide-react';
+import { Terminal, ArrowUp, Lock } from 'lucide-react';
 import { useRouter } from '../../context/RouterContext';
+import { BrandLogo } from '../common/BrandLogo';
 
 export const LandingFooter: React.FC = () => {
   const { navigate } = useRouter();
@@ -16,11 +17,11 @@ export const LandingFooter: React.FC = () => {
           {/* Brand Info Column */}
           <div className="sm:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-sm text-primary">
-                <Shield className="h-4 w-4" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--card)]">
+                <BrandLogo variant="icon" size={18} priority={false} className="shrink-0" />
               </div>
               <span className="text-base font-semibold tracking-tight text-foreground">
-                Sentinel<span className="text-primary font-semibold">X</span>
+                Sentinel<span className="text-[var(--red)] font-semibold">X</span>
               </span>
             </div>
 
@@ -29,7 +30,7 @@ export const LandingFooter: React.FC = () => {
               host telemetry collection, deterministic detection, and sovereign forensic investigation.
             </p>
 
-            <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-sm text-[11px] font-mono text-muted-foreground">
+            <div className="inline-flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
               <span>Offline SOC node: active</span>
             </div>
@@ -105,9 +106,9 @@ export const LandingFooter: React.FC = () => {
             </span>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li>
-                <button onClick={() => navigate('/login')} className="hover:text-foreground transition-colors text-left flex items-center gap-1.5">
+                <button onClick={() => navigate('/login')} className="hover:text-foreground transition-colors text-left inline-flex items-center gap-1.5 min-h-[24px] py-1 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
                   <span>Analyst sign in</span>
-                  <Terminal className="h-3 w-3 text-primary" />
+                  <Terminal className="h-3 w-3 shrink-0 text-primary" />
                 </button>
               </li>
               <li className="font-mono text-[11px] text-muted-foreground pt-1">
@@ -134,11 +135,11 @@ export const LandingFooter: React.FC = () => {
             <span>© 2026 SentinelX project</span>
             <button
               onClick={scrollToTop}
-              className="flex items-center gap-1 hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-1 hover:text-foreground transition-colors min-h-[24px] py-1 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
               title="Scroll to top"
             >
               <span>Back to top</span>
-              <ArrowUp className="h-3 w-3" />
+              <ArrowUp className="h-3 w-3 shrink-0" />
             </button>
           </div>
         </div>

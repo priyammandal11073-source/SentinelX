@@ -118,8 +118,8 @@ export const ReportBuilderTab: React.FC<ReportBuilderTabProps> = ({
               onClick={() => onSelectType(item.type)}
               className={`relative cursor-pointer rounded-xl p-4 transition-all border flex flex-col justify-between shadow-sm hover:shadow-md ${
                 isSelected
-                  ? 'bg-primary/5 border-primary ring-1 ring-primary/40 dark:shadow-[0_0_20px_rgba(6,182,212,0.12)]'
-                  : 'bg-card hover:bg-card/90 border-border hover:border-primary/40'
+                  ? 'bg-primary/5 border-[var(--glass-border-highlight)]'
+                  : 'bg-card hover:bg-card/90 border-border hover:border-[var(--glass-border-highlight)]'
               }`}
             >
               <div>
@@ -127,16 +127,16 @@ export const ReportBuilderTab: React.FC<ReportBuilderTabProps> = ({
                   <div
                     className={`p-2.5 rounded-lg border transition-colors ${
                       isSelected
-                        ? 'bg-primary/15 text-primary border-primary/30'
+                        ? 'bg-primary/15 text-primary border-[var(--line)]'
                         : 'bg-muted text-muted-foreground border-border'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
                   </div>
                   <span
-                    className={`text-[10px] uppercase font-mono px-2 py-0.5 rounded-full border ${
+                    className={`text-[10px] uppercase font-mono px-2 py-0.5 rounded-md border ${
                       isSelected
-                        ? 'bg-primary/15 text-primary border-primary/30 font-bold'
+                        ? 'bg-primary/15 text-primary border-[var(--line)] font-bold'
                         : 'bg-muted text-muted-foreground border-border'
                     }`}
                   >
@@ -194,11 +194,10 @@ export const ReportBuilderTab: React.FC<ReportBuilderTabProps> = ({
                   onClick={() => onChangeTimeWindow(opt.id as TimeWindow)}
                   className={`group relative overflow-hidden h-8 px-3 text-xs font-semibold rounded-lg transition-all border cursor-pointer ${
                     timeWindow === opt.id
-                      ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                      ? 'bg-primary text-primary-foreground border-transparent shadow-sm'
                       : 'bg-background text-muted-foreground border-border hover:text-foreground hover:bg-muted'
                   }`}
                 >
-                  <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
                   <span className="relative z-10">{opt.label}</span>
                 </motion.button>
               ))}
@@ -208,28 +207,28 @@ export const ReportBuilderTab: React.FC<ReportBuilderTabProps> = ({
           {/* Action Buttons */}
           <div className="flex items-center gap-2.5 pt-2 lg:pt-0 self-end lg:self-center">
             <motion.button
-              whileHover={{ scale: 1.03, y: -1 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.015 }}
+              whileTap={{ scale: 0.975 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="button"
               onClick={onPreview}
               disabled={isPreviewLoading || isGenerateLoading}
-              className="group relative overflow-hidden h-9 px-4 rounded-lg bg-card hover:bg-muted text-foreground text-xs font-semibold border border-border transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              className="group relative overflow-hidden h-9 px-4 rounded-lg bg-card hover:bg-muted text-foreground text-xs font-semibold border border-border transition-all shadow-sm inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-              <Eye className="w-3.5 h-3.5 text-primary relative z-10" />
+              <Eye className="w-3.5 h-3.5 shrink-0 text-primary relative z-10" />
               <span className="relative z-10">{isPreviewLoading ? 'Generating Preview...' : 'Live Preview'}</span>
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.03, y: -1 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.015 }}
+              whileTap={{ scale: 0.975 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="button"
               onClick={onGenerate}
               disabled={isPreviewLoading || isGenerateLoading}
-              className="group relative overflow-hidden h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              className="group relative overflow-hidden h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-all shadow-sm inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-              <Download className="w-3.5 h-3.5 relative z-10 transition-transform duration-200 group-hover:translate-y-0.5" />
+              <Download className="w-3.5 h-3.5 shrink-0 relative z-10 transition-transform duration-200 group-hover:translate-y-0.5" />
               <span className="relative z-10">{isGenerateLoading ? 'Compiling Dossier...' : 'Generate & Export'}</span>
             </motion.button>
           </div>

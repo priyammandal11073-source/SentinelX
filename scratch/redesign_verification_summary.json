@@ -1,0 +1,103 @@
+{
+  "results": {
+    "dashboard_desktop": {
+      "overflow_dark": false,
+      "overflow_light": false,
+      "scrollWidth_dark": 1440,
+      "scrollWidth_light": 1440
+    },
+    "ui_audit_desktop": {
+      "overflow_dark": false,
+      "overflow_light": false,
+      "scrollWidth_dark": 1440,
+      "scrollWidth_light": 1440
+    },
+    "alerts_desktop": {
+      "overflow_dark": false,
+      "overflow_light": false,
+      "scrollWidth_dark": 1440,
+      "scrollWidth_light": 1440
+    },
+    "incidents_desktop": {
+      "overflow_dark": false,
+      "overflow_light": false,
+      "scrollWidth_dark": 1440,
+      "scrollWidth_light": 1440
+    },
+    "endpoints_desktop": {
+      "overflow_dark": false,
+      "overflow_light": false,
+      "scrollWidth_dark": 1440,
+      "scrollWidth_light": 1440
+    },
+    "log_sources_desktop": {
+      "overflow_dark": false,
+      "overflow_light": false,
+      "scrollWidth_dark": 1440,
+      "scrollWidth_light": 1440
+    },
+    "mitre_attack_desktop": {
+      "overflow_dark": false,
+      "overflow_light": false,
+      "scrollWidth_dark": 1440,
+      "scrollWidth_light": 1440
+    },
+    "playbooks_desktop": {
+      "overflow_dark": false,
+      "overflow_light": false,
+      "scrollWidth_dark": 1440,
+      "scrollWidth_light": 1440
+    },
+    "reports_desktop": {
+      "overflow_dark": false,
+      "overflow_light": false,
+      "scrollWidth_dark": 1440,
+      "scrollWidth_light": 1440
+    },
+    "admin_desktop": {
+      "overflow_dark": false,
+      "overflow_light": false,
+      "scrollWidth_dark": 1440,
+      "scrollWidth_light": 1440
+    },
+    "settings_desktop": {
+      "overflow_dark": false,
+      "overflow_light": false,
+      "scrollWidth_dark": 1440,
+      "scrollWidth_light": 1440
+    },
+    "dashboard_tablet": {
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    "ui_audit_tablet": {
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    "alerts_tablet": {
+      "overflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    "dashboard_mobile": {
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    "ui_audit_mobile": {
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    "alerts_mobile": {
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    }
+  },
+  "errors": [
+    "CONSOLE error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+}

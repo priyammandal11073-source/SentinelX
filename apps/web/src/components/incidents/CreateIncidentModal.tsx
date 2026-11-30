@@ -107,7 +107,7 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
       initial="initial"
       animate="animate"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 overflow-y-auto"
       onClick={onClose}
     >
       <motion.div
@@ -115,7 +115,7 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
         initial="initial"
         animate="animate"
         exit="exit"
-        className="relative w-full max-w-2xl rounded-2xl border border-glass-border-highlight glass-prominent p-6 shadow-2xl glass-specular"
+        className="relative w-full max-w-2xl rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -133,14 +133,15 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
+            className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Close modal"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 shrink-0" />
           </button>
         </div>
 
         {error && (
-          <div className="mt-4 rounded-xl border border-severity-high/40 bg-severity-high/10 backdrop-blur-md p-3 text-xs text-severity-high flex items-center gap-2">
+          <div className="mt-4 rounded-xl border border-severity-high/40 bg-severity-high/10 p-3 text-xs text-severity-high flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -269,16 +270,16 @@ export const CreateIncidentModal: React.FC<CreateIncidentModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-colors"
+              className="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-all active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-8 px-3.5 rounded-lg border border-severity-critical/30 bg-severity-critical/15 hover:bg-severity-critical/25 text-severity-critical text-xs font-medium transition-colors flex items-center gap-1.5 disabled:opacity-50"
+              className="h-8 px-3.5 rounded-lg border border-[var(--line)] bg-severity-critical/15 hover:bg-severity-critical/25 text-severity-critical text-xs font-medium transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:opacity-50 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             >
-              <CheckCircle2 className="h-4 w-4" />
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{isSubmitting ? 'Declaring...' : 'Declare Incident'}</span>
             </button>
           </div>

@@ -12,6 +12,7 @@ import {
 import { recordAudit } from './auditService.js';
 import { ApiError } from '../utils/errors.js';
 import { env } from '../config/env.js';
+import { getSettingBoolean, getSettingNumber } from './settingsRuntimeService.js';
 
 // Pre-computed dummy Argon2id hash for constant-time mitigation of user enumeration
 const DUMMY_HASH =
@@ -133,13 +134,15 @@ export class AuthService {
     const isPasswordValid = await verifyPassword(user.password_hash, password);
 
     if (!isPasswordValid) {
+      const maxFailedLogins = await getSettingNumber('max_failed_logins', 5, 3, 10);
+      const lockoutMinutes = await getSettingNumber('lockout_duration_minutes', 15, 5, 1440);
       const failedAttempts = (user.security.failed_login_attempts || 0) + 1;
       user.security.failed_login_attempts = failedAttempts;
 
       let isLockedNow = false;
-      if (failedAttempts >= 5) {
-        // Lock for 15 minutes
-        user.security.lockout_until = new Date(now.getTime() + 15 * 60 * 1000);
+      if (failedAttempts >= maxFailedLogins) {
+        // Lock for configured lockout duration
+        user.security.lockout_until = new Date(now.getTime() + lockoutMinutes * 60 * 1000);
         user.status = 'LOCKED';
         isLockedNow = true;
       }
@@ -157,12 +160,12 @@ export class AuthService {
         action: isLockedNow ? 'AUTH_ACCOUNT_LOCKED' : 'AUTH_LOGIN_FAILURE',
         target_resource: { collection_name: 'users', resource_id: user._id.toString() },
         status: 'FAILURE',
-        metadata: { failed_attempts: failedAttempts, locked: isLockedNow },
+        metadata: { failed_attempts: failedAttempts, locked: isLockedNow, max_failed_logins: maxFailedLogins },
       });
 
       if (isLockedNow) {
         throw ApiError.locked(
-          'Maximum failed attempts reached. Account has been locked for 15 minutes.',
+          `Maximum failed attempts reached. Account has been locked for ${lockoutMinutes} minutes.`,
           'ACCOUNT_LOCKED'
         );
       }
@@ -388,6 +391,8 @@ export class AuthService {
     }
 
     const role = user.role_id as IRole;
+    const mfaEnforced = await getSettingBoolean('mfa_enforced', false);
+    const sessionTimeoutMinutes = await getSettingNumber('session_timeout_minutes', 60, 15, 480);
 
     return {
       user: {
@@ -405,6 +410,10 @@ export class AuthService {
         description: role.description,
       },
       permissions: role.permissions,
+      security_policy: {
+        mfa_enforced: mfaEnforced,
+        session_timeout_minutes: sessionTimeoutMinutes,
+      },
     };
   }
 }

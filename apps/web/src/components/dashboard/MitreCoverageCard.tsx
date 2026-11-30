@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { ArrowRight, Layers } from 'lucide-react';
 import { useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
@@ -82,25 +81,23 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
             />
 
             {/* Coverage Fill Arc */}
-            <motion.circle
+            <circle
               cx={size / 2}
               cy={size / 2}
               r={radius}
               fill="none"
-              stroke="#F04444"
+              stroke="var(--red)"
               strokeWidth={strokeWidth}
               strokeDasharray={circumference}
-              initial={isReduced ? { strokeDashoffset } : { strokeDashoffset: circumference }}
-              whileInView={{ strokeDashoffset }}
-              viewport={{ once: false }}
-              transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+              strokeDashoffset={strokeDashoffset}
               strokeLinecap="round"
+              style={{ transition: isReduced ? 'none' : 'stroke-dashoffset 0.25s cubic-bezier(0.22, 1, 0.36, 1)' }}
             />
           </svg>
 
           {/* Center Percentage Display */}
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-xl font-bold font-mono tracking-tight text-foreground">
+            <span className="text-xl font-bold font-mono tracking-tight text-foreground tabular-nums">
               {coveragePercent}%
             </span>
             <span className="text-[9px] font-mono text-muted-foreground uppercase">
@@ -114,8 +111,8 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
           <div className="text-xs font-mono text-muted-foreground">
             Techniques Tested:
           </div>
-          <div className="text-base font-bold font-mono text-foreground">
-            <span className="text-[#E52D20] dark:text-[#F04444]">{coveredTechniques}</span>
+          <div className="text-base font-bold font-mono text-foreground tabular-nums">
+            <span className="text-foreground">{coveredTechniques}</span>
             <span className="text-muted-foreground"> / {totalTechniques}</span>
           </div>
           <p className="text-[11px] font-mono text-muted-foreground leading-snug">
@@ -124,8 +121,8 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
         </div>
       </div>
 
-      {/* Bottom Tactics Pill Cloud */}
-      <div className="pt-2 border-t border-border/60 dark:border-white/[0.06] space-y-1.5">
+      {/* Bottom Tactics List */}
+      <div className="pt-3 border-t border-[var(--line)] space-y-1.5">
         <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
           Top Covered Tactics
         </div>
@@ -133,7 +130,7 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
           {topTactics.map((t) => (
             <span
               key={t.name}
-              className="text-[10px] font-mono px-2 py-0.5 rounded-md border border-border/80 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.03] text-foreground flex items-center gap-1.5"
+              className="text-[10px] font-mono px-2 py-0.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] text-foreground flex items-center gap-1.5"
             >
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: t.color }} />
               <span>{t.name}</span>

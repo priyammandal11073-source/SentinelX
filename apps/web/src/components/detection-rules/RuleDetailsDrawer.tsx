@@ -85,7 +85,7 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
   const getSeverityColor = (sev: string) => {
     switch (sev) {
       case 'CRITICAL':
-        return 'bg-red-500/15 text-red-500 dark:text-red-400 border-red-500/30';
+        return 'bg-red-500/15 text-red-500 dark:text-red-400 border-[var(--line)]';
       case 'HIGH':
         return 'bg-orange-500/15 text-orange-500 dark:text-orange-400 border-orange-500/30';
       case 'MEDIUM':
@@ -115,7 +115,7 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
       animate="animate"
       exit="exit"
       onClick={onClose}
-      className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm flex justify-end"
+      className="fixed inset-0 z-50 overflow-hidden bg-black/60 flex justify-end"
     >
       <motion.div
         variants={getAccessibleVariants(drawerPanelVariants, isReduced)}
@@ -138,7 +138,7 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
               <span className={`text-xs px-2 py-0.5 rounded border font-semibold ${getStatusColor(rule.status)}`}>
                 {rule.status}
               </span>
-              <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-medium">
+              <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-[var(--line)] font-medium">
                 v{rule.version || 1}
               </span>
             </div>
@@ -147,9 +147,10 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            aria-label="Close drawer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5 shrink-0" />
           </button>
         </div>
 
@@ -158,71 +159,59 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
           <div className="flex items-center space-x-2">
             <button
               onClick={() => onOpenTestModal(rule)}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition"
+              className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-semibold whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              <Play className="w-3.5 h-3.5" />
+              <Play className="w-3.5 h-3.5 shrink-0" />
               <span>Dry-Run Test</span>
             </button>
             <button
               onClick={() => onOpenEditModal(rule)}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition"
+              className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             >
-              <Edit className="w-3.5 h-3.5" />
+              <Edit className="w-3.5 h-3.5 shrink-0" />
               <span>Edit Rule</span>
             </button>
           </div>
           <button
             onClick={handleDeleteRule}
             disabled={isDeleting}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 text-xs font-semibold transition disabled:opacity-50"
+            className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-[var(--line)] text-xs font-semibold whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3.5 h-3.5 shrink-0" />
             <span>Delete</span>
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-border bg-muted/20 px-6">
-          <button
-            onClick={() => setActiveTab('overview')}
-            className={`py-3 px-4 text-xs font-medium border-b-2 transition ${
-              activeTab === 'overview'
-                ? 'border-primary text-primary font-semibold'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Overview
-          </button>
-          <button
-            onClick={() => setActiveTab('conditions')}
-            className={`py-3 px-4 text-xs font-medium border-b-2 transition ${
-              activeTab === 'conditions'
-                ? 'border-primary text-primary font-semibold'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Detection Logic
-          </button>
-          <button
-            onClick={() => setActiveTab('versions')}
-            className={`py-3 px-4 text-xs font-medium border-b-2 transition ${
-              activeTab === 'versions'
-                ? 'border-primary text-primary font-semibold'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Version History ({rule.version_history?.length || 0})
-          </button>
-          <button
-            onClick={() => setActiveTab('stats')}
-            className={`py-3 px-4 text-xs font-medium border-b-2 transition ${
-              activeTab === 'stats'
-                ? 'border-primary text-primary font-semibold'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Execution Stats
-          </button>
+        <div className="flex border-b border-border bg-muted/20 px-6 gap-1">
+          {[
+            { id: 'overview' as const, label: 'Overview' },
+            { id: 'conditions' as const, label: 'Detection Logic' },
+            { id: 'versions' as const, label: `Version History (${rule.version_history?.length || 0})` },
+            { id: 'stats' as const, label: 'Execution Stats' },
+          ].map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative py-2.5 px-3.5 text-xs font-medium inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  isActive
+                    ? 'text-primary font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <span>{tab.label}</span>
+                {isActive && (
+                  <motion.div
+                    layoutId="rule-drawer-tab-indicator"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
+                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* Content Body */}
@@ -240,9 +229,9 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
                 <div className="p-4 rounded-xl bg-card border border-border shadow-sm">
                   <span className="text-xs text-muted-foreground block mb-1">Detection Confidence</span>
                   <div className="flex items-center space-x-2">
-                    <div className="flex-1 bg-muted rounded-full h-2 overflow-hidden">
+                    <div className="flex-1 bg-muted rounded-md h-2 overflow-hidden">
                       <div
-                        className="bg-primary h-full rounded-full"
+                        className="bg-primary h-full rounded-md"
                         style={{ width: `${rule.confidence || 80}%` }}
                       />
                     </div>
@@ -277,7 +266,7 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
                         className="p-3 rounded-lg bg-card border border-border flex items-center justify-between shadow-sm"
                       >
                         <div className="flex items-center space-x-2">
-                          <span className="px-2 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-mono text-xs font-semibold">
+                          <span className="px-2 py-0.5 rounded bg-primary/10 border border-[var(--line)] text-primary font-mono text-xs font-semibold">
                             {tech.technique_id}
                           </span>
                           <span className="text-sm font-medium text-foreground">
@@ -369,7 +358,7 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
                   {[...rule.version_history].reverse().map((snap, idx) => (
                     <div
                       key={idx}
-                      className="p-4 rounded-xl bg-card border border-border space-y-3 hover:border-primary/50 transition shadow-sm"
+                      className="p-4 rounded-xl bg-card border border-border space-y-3 hover:border-[var(--glass-border-highlight)] transition shadow-sm"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-2">
@@ -386,10 +375,10 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
                         <button
                           onClick={() => handleRestoreVersion(snap)}
                           disabled={isRestoring}
-                          className="inline-flex items-center space-x-1 px-2.5 py-1 rounded bg-muted hover:bg-primary/20 hover:text-primary text-foreground text-xs font-medium border border-border transition"
+                          className="inline-flex items-center justify-center space-x-1 px-2.5 py-1 rounded-md bg-muted hover:bg-primary/20 hover:text-primary text-foreground text-xs font-semibold border border-border whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                           title="Restore this version"
                         >
-                          <RotateCcw className="w-3 h-3" />
+                          <RotateCcw className="w-3 h-3 shrink-0" />
                           <span>Restore v{snap.version}</span>
                         </button>
                       </div>

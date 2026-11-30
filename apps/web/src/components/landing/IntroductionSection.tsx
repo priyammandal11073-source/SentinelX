@@ -32,10 +32,8 @@ export const IntroductionSection: React.FC = () => {
     restDelta: 0.001,
   });
 
-  // Background gradient shifts gradually with scroll
-  const bgShiftY = useTransform(smoothProgress, [0, 1], [isReducedMotion ? 0 : 40, isReducedMotion ? 0 : -40]);
+  // Background lines shift gradually with scroll
   const linesShiftY = useTransform(smoothProgress, [0, 1], [isReducedMotion ? 0 : 55, isReducedMotion ? 0 : -55]);
-  const bgOpacity = useTransform(smoothProgress, [0, 0.5, 1], [0.12, 0.22, 0.12]);
 
   const scenarios = {
     lsass: {
@@ -84,12 +82,8 @@ export const IntroductionSection: React.FC = () => {
       id="autonomy"
       className="py-20 md:py-24 border-t border-white/10 dark:border-white/10 bg-transparent relative text-left overflow-hidden"
     >
-      {/* Section-Specific Background Parallax: Shifting Gradient & Abstract Technical Lines */}
+      {/* Section-Specific Background Parallax: Abstract Technical Lines */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
-        <motion.div
-          style={{ y: bgShiftY, opacity: bgOpacity }}
-          className="absolute -top-24 left-1/3 w-[520px] h-[520px] rounded-full bg-gradient-to-br from-indigo-600/15 via-blue-600/10 to-transparent blur-[110px]"
-        />
         <motion.div
           style={{ y: linesShiftY }}
           className="absolute inset-0 opacity-[0.04] dark:opacity-[0.07]"
@@ -121,9 +115,9 @@ export const IntroductionSection: React.FC = () => {
         </div>
 
         {/* Operational Resilience Matrix Card */}
-        <div className="max-w-5xl rounded-2xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md p-5 sm:p-7 shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/15">
+        <div className="max-w-5xl rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-7 shadow-sm relative">
           {/* Comparison Toggle Pill */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10 dark:border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--line)]">
             <div>
               <h3 className="text-sm font-semibold text-foreground">Operational model comparison</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -132,37 +126,28 @@ export const IntroductionSection: React.FC = () => {
             </div>
 
             <div className="w-full sm:w-auto overflow-x-auto no-scrollbar pb-0.5">
-              <div className="inline-flex items-center p-1 rounded-lg bg-white/[0.04] dark:bg-white/[0.04] backdrop-blur-md border border-white/10 dark:border-white/10 text-xs whitespace-nowrap min-w-max">
+              <div className="inline-flex items-center p-1 rounded-xl bg-[var(--card-subtle)] border border-[var(--line)] text-xs whitespace-nowrap min-w-max">
                 <button
                   onClick={() => setActiveComparison('sentinelx')}
-                  className={`relative px-3 py-1.5 rounded-md font-medium transition-colors select-none ${
-                    activeComparison === 'sentinelx'
-                      ? 'text-foreground font-semibold'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`relative inline-flex items-center justify-center px-3 py-1.5 rounded-lg font-medium transition-colors duration-150 select-none cursor-pointer leading-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${activeComparison === 'sentinelx'
+                    ? 'bg-primary text-primary-foreground font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
+                    }`}
                 >
-                  {activeComparison === 'sentinelx' && (
-                    <motion.div
-                      layoutId="comparison-active-pill"
-                      className="absolute inset-0 rounded-md bg-white/[0.08] dark:bg-white/[0.08] backdrop-blur-sm shadow-xs border border-white/15 dark:border-white/15"
-                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                    />
-                  )}
-                  <span className="relative z-10">SentinelX (Local-first)</span>
+                  <span>SentinelX (Local-first)</span>
                 </button>
                 <button
                   onClick={() => setActiveComparison('cloud')}
-                  className={`relative px-3 py-1.5 rounded-md font-medium transition-colors select-none ${
-                    activeComparison === 'cloud'
-                      ? 'text-foreground font-semibold'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`relative inline-flex items-center justify-center px-3 py-1.5 rounded-md font-medium transition-colors select-none cursor-pointer leading-none active:scale-[0.975] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeComparison === 'cloud'
+                    ? 'text-foreground font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
+                    }`}
                 >
                   {activeComparison === 'cloud' && (
                     <motion.div
                       layoutId="comparison-active-pill"
-                      className="absolute inset-0 rounded-md bg-white/[0.08] dark:bg-white/[0.08] backdrop-blur-sm shadow-xs border border-white/15 dark:border-white/15"
-                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      className="absolute inset-0 rounded-md bg-[var(--card)] shadow-xs border border-[var(--line)]"
+                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     />
                   )}
                   <span className="relative z-10">Cloud SIEMs (Centralized)</span>
@@ -177,16 +162,16 @@ export const IntroductionSection: React.FC = () => {
               {activeComparison === 'sentinelx' ? (
                 <motion.div
                   key="sentinelx"
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.18 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="space-y-4"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="p-4 rounded-xl border border-emerald-500/20 bg-emerald-950/10 backdrop-blur-md space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-emerald-500 font-mono text-xs font-medium">
-                        <Check className="h-3.5 w-3.5" />
+                    <div className="p-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-medium">
+                        <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Zero telemetry egress</span>
                       </div>
                       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -194,9 +179,9 @@ export const IntroductionSection: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-xl border border-emerald-500/20 bg-emerald-950/10 backdrop-blur-md space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-emerald-500 font-mono text-xs font-medium">
-                        <Check className="h-3.5 w-3.5" />
+                    <div className="p-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-medium">
+                        <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Sub-second deterministic triage</span>
                       </div>
                       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -204,9 +189,9 @@ export const IntroductionSection: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-xl border border-emerald-500/20 bg-emerald-950/10 backdrop-blur-md space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-emerald-500 font-mono text-xs font-medium">
-                        <Check className="h-3.5 w-3.5" />
+                    <div className="p-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-medium">
+                        <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Air-gap &amp; WAN severance resilience</span>
                       </div>
                       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -214,9 +199,9 @@ export const IntroductionSection: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-xl border border-emerald-500/20 bg-emerald-950/10 backdrop-blur-md space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-emerald-500 font-mono text-xs font-medium">
-                        <Check className="h-3.5 w-3.5" />
+                    <div className="p-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-medium">
+                        <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Predictable operational cost</span>
                       </div>
                       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -225,12 +210,12 @@ export const IntroductionSection: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md flex items-center justify-between flex-wrap gap-2 text-xs">
+                  <div className="p-3.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] flex items-center justify-between flex-wrap gap-2 text-xs">
                     <div className="flex items-center gap-2 text-muted-foreground">
-                      <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                      <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
                       <span>Validated for sovereign defence, air-gapped SCADA, and critical finance environments</span>
                     </div>
-                    <span className="font-mono text-emerald-500 text-[11px]">
+                    <span className="font-mono text-emerald-600 dark:text-emerald-400 text-[11px]">
                       100% on-premises retention
                     </span>
                   </div>
@@ -238,16 +223,16 @@ export const IntroductionSection: React.FC = () => {
               ) : (
                 <motion.div
                   key="cloud"
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.18 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="space-y-4"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="p-4 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-red-500 font-mono text-xs font-medium">
-                        <X className="h-3.5 w-3.5" />
+                    <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[var(--red)] font-mono text-xs font-medium">
+                        <X className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Mandatory WAN egress</span>
                       </div>
                       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -255,9 +240,9 @@ export const IntroductionSection: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-red-500 font-mono text-xs font-medium">
-                        <X className="h-3.5 w-3.5" />
+                    <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[var(--red)] font-mono text-xs font-medium">
+                        <X className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Variable ingestion billing</span>
                       </div>
                       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -265,9 +250,9 @@ export const IntroductionSection: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-red-500 font-mono text-xs font-medium">
-                        <X className="h-3.5 w-3.5" />
+                    <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[var(--red)] font-mono text-xs font-medium">
+                        <X className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Multi-second cloud latency</span>
                       </div>
                       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -275,9 +260,9 @@ export const IntroductionSection: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-red-500 font-mono text-xs font-medium">
-                        <X className="h-3.5 w-3.5" />
+                    <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[var(--red)] font-mono text-xs font-medium">
+                        <X className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Failure during WAN loss</span>
                       </div>
                       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -286,12 +271,12 @@ export const IntroductionSection: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.02] dark:bg-white/[0.02] backdrop-blur-md flex items-center justify-between flex-wrap gap-2 text-xs">
+                  <div className="p-3.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] flex items-center justify-between flex-wrap gap-2 text-xs">
                     <div className="flex items-center gap-2 text-muted-foreground">
-                      <AlertTriangle className="h-4 w-4 text-red-500" />
+                      <AlertTriangle className="h-4 w-4 text-[var(--red)]" strokeWidth={1.75} />
                       <span>Dependent on third-party cloud availability and continuous bandwidth</span>
                     </div>
-                    <span className="font-mono text-red-500 text-[11px]">
+                    <span className="font-mono text-[var(--red)] text-[11px]">
                       Telemetry egress risk
                     </span>
                   </div>
@@ -304,12 +289,12 @@ export const IntroductionSection: React.FC = () => {
         {/* =========================================================================
             SCENE 2: THE THREAT EMERGES (ILLUSTRATIVE INTRUSION PROPAGATION)
            ========================================================================= */}
-        <div className="max-w-5xl rounded-2xl border border-red-500/20 dark:border-red-500/20 bg-red-950/[0.08] dark:bg-red-950/[0.06] backdrop-blur-md p-6 sm:p-8 shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-red-500/30 before:to-transparent">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-white/10 text-left">
+        <div className="max-w-5xl rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:p-8 shadow-sm relative">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[var(--line)] text-left">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-red-400 mb-1">
-                <ShieldAlert className="h-3.5 w-3.5 animate-pulse" />
-                <span>Scene 02 &bull; Threat emergence sequence</span>
+              <div className="inline-flex items-center gap-2 text-xs font-mono text-[var(--red)] mb-1">
+                <ShieldAlert className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Threat emergence sequence</span>
               </div>
               <h3 className="text-lg sm:text-xl font-semibold text-foreground">
                 Autonomous threat identification &amp; path isolation
@@ -318,51 +303,51 @@ export const IntroductionSection: React.FC = () => {
                 When an adversary injects unauthorized code, the detection core tracks the signal across network conduits in real-time.
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-medium border border-red-500/30 bg-red-500/10 text-red-400 shrink-0">
+            <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-medium border border-[var(--line)] bg-red-500/10 text-red-400 shrink-0">
               Illustrative security scenario (Simulated threat propagation)
             </span>
           </div>
 
           {/* Emergent Intrusion Path Flow */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-6 text-left font-mono">
-            <div className="p-4 rounded-xl border border-red-500/30 bg-red-950/20 space-y-2">
-              <div className="text-[10px] text-red-400 flex items-center justify-between">
+            <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-2">
+              <div className="text-[10px] text-[var(--red)] flex items-center justify-between">
                 <span>01 &bull; Host Origin</span>
-                <span className="h-2 w-2 rounded-full bg-red-500 animate-ping" />
+                <span className="h-2 w-2 rounded-full bg-[var(--red)]" />
               </div>
               <div className="text-sm font-semibold text-foreground">WIN-SRV-DC01</div>
               <div className="text-[11px] text-muted-foreground">10.0.1.10 &bull; Domain Controller</div>
-              <div className="text-[10px] text-red-400 pt-1">Threat Beacon Emitted</div>
+              <div className="text-[10px] text-[var(--red)] pt-1">Threat Beacon Emitted</div>
             </div>
 
-            <div className="p-4 rounded-xl border border-white/10 bg-white/[0.02] space-y-2">
+            <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-2">
               <div className="text-[10px] text-muted-foreground flex items-center justify-between">
                 <span>02 &bull; Network Conduit</span>
-                <span className="text-primary text-[10px]">&lt; 0.8ms</span>
+                <span className="text-foreground font-medium text-[10px]">&lt; 0.8ms</span>
               </div>
               <div className="text-sm font-semibold text-foreground">Conduit Branch Alpha</div>
               <div className="text-[11px] text-muted-foreground">Encrypted Kernel Stream</div>
-              <div className="text-[10px] text-primary pt-1">Vector Path Highlighted</div>
+              <div className="text-[10px] text-muted-foreground pt-1">Vector Path Highlighted</div>
             </div>
 
-            <div className="p-4 rounded-xl border border-white/10 bg-white/[0.02] space-y-2">
+            <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-2">
               <div className="text-[10px] text-muted-foreground flex items-center justify-between">
                 <span>03 &bull; Ingestion Core</span>
-                <span className="text-emerald-400 text-[10px]">Active Scan</span>
+                <span className="text-emerald-600 dark:text-emerald-400 text-[10px]">Active Scan</span>
               </div>
               <div className="text-sm font-semibold text-foreground">Detection Core</div>
               <div className="text-[11px] text-muted-foreground">Deterministic Evaluation</div>
-              <div className="text-[10px] text-emerald-400 pt-1">AST Sliding Match</div>
+              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 pt-1">AST Sliding Match</div>
             </div>
 
-            <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-950/20 space-y-2">
-              <div className="text-[10px] text-emerald-400 flex items-center justify-between">
+            <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-2">
+              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 flex items-center justify-between">
                 <span>04 &bull; Auto-Containment</span>
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
               </div>
               <div className="text-sm font-semibold text-foreground">Host Quarantined</div>
               <div className="text-[11px] text-muted-foreground">Handle Terminated</div>
-              <div className="text-[10px] text-emerald-400 pt-1">T1003.001 Blocked</div>
+              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 pt-1">T1003.001 Blocked</div>
             </div>
           </div>
         </div>
@@ -370,13 +355,13 @@ export const IntroductionSection: React.FC = () => {
         {/* =========================================================================
             SCENE 3: EVENT-PROCESSING DETECTION ENGINE ARCHITECTURE INSTRUMENT
            ========================================================================= */}
-        <div id="engine" className="max-w-5xl rounded-2xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md p-6 sm:p-8 shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/15">
+        <div id="engine" className="max-w-5xl rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:p-8 shadow-sm relative">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10 text-left">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--line)] text-left">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-primary mb-1">
-                <Cpu className="h-3.5 w-3.5" />
-                <span>Scene 03 &bull; Processing engine</span>
+              <div className="inline-flex items-center gap-2 text-xs font-mono text-muted-foreground mb-1">
+                <Cpu className="h-3.5 w-3.5 text-foreground" strokeWidth={1.75} />
+                <span>Processing engine</span>
               </div>
               <h3 className="text-lg sm:text-xl font-semibold text-foreground">
                 Sub-4ms deterministic detection engine
@@ -392,14 +377,13 @@ export const IntroductionSection: React.FC = () => {
                 <button
                   key={sc}
                   onClick={() => setActiveScenario(sc)}
-                  className={`relative px-2.5 py-1 rounded-md transition-colors select-none ${
-                    activeScenario === sc ? 'text-foreground font-semibold' : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`relative inline-flex items-center justify-center px-2.5 py-1 rounded-md transition-colors select-none cursor-pointer leading-none active:scale-[0.975] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeScenario === sc ? 'text-foreground font-semibold' : 'text-muted-foreground hover:text-foreground'
+                    }`}
                 >
                   {activeScenario === sc && (
                     <motion.div
                       layoutId="scenario-active-pill"
-                      className="absolute inset-0 rounded-md bg-primary/20 border border-primary/30"
+                      className="absolute inset-0 rounded-md bg-primary/20 border border-[var(--line)]"
                       transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                     />
                   )}
@@ -430,7 +414,7 @@ export const IntroductionSection: React.FC = () => {
             </div>
 
             {/* Stage B: Central Deterministic Engine */}
-            <div className="lg:col-span-4 p-5 rounded-xl border border-primary/30 bg-primary/5 space-y-3 text-center relative overflow-hidden">
+            <div className="lg:col-span-4 p-5 rounded-xl border border-[var(--line)] bg-primary/5 space-y-3 text-center relative overflow-hidden">
               <div className="flex items-center justify-center gap-2 text-xs font-mono text-primary font-semibold">
                 <Cpu className="h-4 w-4 animate-spin" />
                 <span>Sigmar AST Matcher</span>
@@ -443,14 +427,14 @@ export const IntroductionSection: React.FC = () => {
                   Sliding Window Rule Execution
                 </div>
               </div>
-              <div className="pt-2 border-t border-primary/20 flex items-center justify-between text-[11px] font-mono">
+              <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between text-[11px] font-mono">
                 <span className="text-muted-foreground">Rule:</span>
                 <span className="text-primary font-semibold">{currentScenario.ruleId}</span>
               </div>
             </div>
 
             {/* Stage C: Emerging Verdict */}
-            <div className="lg:col-span-4 p-4 rounded-xl border border-red-500/30 bg-red-950/20 space-y-3 font-mono text-left">
+            <div className="lg:col-span-4 p-4 rounded-xl border border-[var(--line)] bg-red-950/20 space-y-3 font-mono text-left">
               <div className="flex items-center justify-between text-xs text-muted-foreground border-b border-white/10 pb-2">
                 <span className="flex items-center gap-1.5 text-red-400">
                   <ShieldAlert className="h-3.5 w-3.5" />
@@ -478,47 +462,35 @@ export const IntroductionSection: React.FC = () => {
 
         {/* 3 Architecture Foundation Pillars */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl">
-          <motion.div
-            whileHover={{ y: -3 }}
-            transition={{ duration: 0.15 }}
-            className="p-5 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md space-y-2.5 hover:border-white/20 hover:bg-white/[0.05] dark:hover:bg-white/[0.04] transition-all shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/10"
-          >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
-              <Server className="h-4 w-4" />
+          <div className="p-5 rounded-2xl border border-[var(--line)] bg-[var(--card)] space-y-2.5 shadow-sm">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] text-foreground">
+              <Server className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <h4 className="text-sm font-semibold text-foreground">Kernel-to-triage pipeline</h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Windows events stream through local TLS channels into the SentinelX Ingestion Gateway, bypassing third-party forwarders.
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            whileHover={{ y: -3 }}
-            transition={{ duration: 0.15 }}
-            className="p-5 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md space-y-2.5 hover:border-white/20 hover:bg-white/[0.05] dark:hover:bg-white/[0.04] transition-all shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/10"
-          >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
-              <Zap className="h-4 w-4" />
+          <div className="p-5 rounded-2xl border border-[var(--line)] bg-[var(--card)] space-y-2.5 shadow-sm">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] text-foreground">
+              <Zap className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <h4 className="text-sm font-semibold text-foreground">Continuous rule evaluation</h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Detection rules map to MITRE ATT&CK techniques with severity weighting, deduplication, and automated rationale tracking.
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            whileHover={{ y: -3 }}
-            transition={{ duration: 0.15 }}
-            className="p-5 rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md space-y-2.5 hover:border-white/20 hover:bg-white/[0.05] dark:hover:bg-white/[0.04] transition-all shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/10"
-          >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
-              <CloudOff className="h-4 w-4" />
+          <div className="p-5 rounded-2xl border border-[var(--line)] bg-[var(--card)] space-y-2.5 shadow-sm">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] text-foreground">
+              <CloudOff className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <h4 className="text-sm font-semibold text-foreground">Air-gapped by design</h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
               No remote analytics, external tracking scripts, or CDN font requests. SentinelX is self-contained with local storage.
             </p>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

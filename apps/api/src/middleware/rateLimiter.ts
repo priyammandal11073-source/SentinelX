@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { getSettingNumber } from '../services/settingsRuntimeService.js';
 
 interface RateLimitRecord {
   count: number;
@@ -27,9 +28,10 @@ export function agentRateLimiter(
   windowMs = 60000,
   retryAfterSec = 5
 ) {
-  return (req: Request, res: Response, next: NextFunction): void => {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const agentId = req.agent?.agent_id || (req.headers['x-sentinelx-agent-id'] as string) || req.ip || 'anonymous';
     const now = Date.now();
+    const effectiveMax = await getSettingNumber('rate_limit_per_agent', maxRequests, 10, 1000);
 
     let record = agentRateLimits.get(agentId);
     if (!record || now > record.resetTime) {
@@ -43,7 +45,7 @@ export function agentRateLimiter(
 
     record.count += 1;
 
-    if (record.count > maxRequests) {
+    if (record.count > effectiveMax) {
       res.setHeader('Retry-After', retryAfterSec.toString());
       res.status(429).json({
         success: false,

@@ -9,8 +9,8 @@
  * - Stagger caps to prevent cascade overload in dense SOC tables
  */
 
-import { Variants, Transition } from 'motion/react';
-import { useReducedMotion } from 'motion/react';
+import { useState, useEffect } from 'react';
+import { Variants, Transition, useReducedMotion } from 'motion/react';
 
 // --- Duration Tokens (seconds) ---
 export const DURATION = {
@@ -42,6 +42,28 @@ export const SPRINGS = {
   snappy: { type: 'spring', stiffness: 420, damping: 32 } as const,
   gentle: { type: 'spring', stiffness: 300, damping: 28 } as const,
   subtle: { type: 'spring', stiffness: 240, damping: 26 } as const,
+} as const;
+
+// --- Standardized Button Micro-Interactions (Emil Kowalski Design Principles) ---
+export const BUTTON_MOTION = {
+  // Standard action / CTA button: restrained hover scale (1.015), tactile press (0.975), zero vertical jumping
+  standard: {
+    hover: { scale: 1.015 },
+    tap: { scale: 0.975 },
+    transition: { type: 'spring', stiffness: 500, damping: 30 } as Transition,
+  },
+  // Icon-only buttons / compact controls: subtle expansion (1.03), tactile press (0.94)
+  icon: {
+    hover: { scale: 1.03 },
+    tap: { scale: 0.94 },
+    transition: { type: 'spring', stiffness: 500, damping: 30 } as Transition,
+  },
+  // Segmented control tabs: zero hover scale to preserve tab boundary geometry, subtle tap
+  tab: {
+    hover: undefined,
+    tap: { scale: 0.98 },
+    transition: { type: 'spring', stiffness: 500, damping: 35 } as Transition,
+  },
 } as const;
 
 // --- Standard Motion Transitions ---
@@ -303,8 +325,8 @@ export const tableRowVariants: Variants = {
  */
 export const alertHighlightVariants: Variants = {
   initial: {
-    borderColor: 'rgba(239, 68, 68, 0.8)',
-    boxShadow: '0 0 20px 2px rgba(239, 68, 68, 0.45)',
+    borderColor: 'var(--glass-border-highlight)',
+    boxShadow: '0 0 20px 2px rgba(239, 68, 68, 0.35)',
   },
   animate: {
     borderColor: 'var(--glass-border)',
@@ -316,12 +338,32 @@ export const alertHighlightVariants: Variants = {
   },
 };
 
+let appReducedMotionOverride: boolean | null = null;
+const reducedMotionListeners = new Set<() => void>();
+
+export function setAppReducedMotionOverride(forceReduced: boolean | null): void {
+  appReducedMotionOverride = forceReduced;
+  reducedMotionListeners.forEach((listener) => listener());
+}
+
 /**
- * Hook to inspect user's prefers-reduced-motion system preference.
+ * Hook to inspect user's prefers-reduced-motion system preference combined with
+ * the in-app Preferences setting (`motionPreference: 'reduced' | 'standard'`).
  * Guarantees zero spatial movement and instant feedback when enabled.
  */
 export function useReducedMotionPreference(): boolean {
-  return useReducedMotion() ?? false;
+  const osReduced = useReducedMotion() ?? false;
+  const [override, setOverride] = useState<boolean | null>(() => appReducedMotionOverride);
+
+  useEffect(() => {
+    const sync = () => setOverride(appReducedMotionOverride);
+    reducedMotionListeners.add(sync);
+    return () => {
+      reducedMotionListeners.delete(sync);
+    };
+  }, []);
+
+  return override === true || osReduced;
 }
 
 /**

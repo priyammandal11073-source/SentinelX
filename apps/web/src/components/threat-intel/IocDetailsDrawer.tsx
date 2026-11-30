@@ -152,7 +152,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
       animate="animate"
       exit="exit"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex justify-end bg-background/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex justify-end bg-black/50 dark:bg-black/70"
     >
       <motion.div
         variants={getAccessibleVariants(drawerPanelVariants, isReduced)}
@@ -186,7 +186,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
             {indicator && (
               <button
                 onClick={() => handleCopy(indicator.value)}
-                className="p-1.5 rounded-lg border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                className="p-1.5 rounded-lg border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                 title="Copy Indicator"
               >
                 {copied ? (
@@ -198,14 +198,14 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
             )}
             <button
               onClick={handleDelete}
-              className="p-1.5 rounded-lg border border-border bg-background hover:bg-red-500/15 text-muted-foreground hover:text-red-400 transition-colors"
+              className="p-1.5 rounded-lg border border-border bg-background hover:bg-red-500/15 text-muted-foreground hover:text-red-400 inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
               title="Delete Indicator"
             >
               <Trash2 className="h-4 w-4" />
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground transition-colors ml-1"
+              className="p-1.5 rounded-lg border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer ml-1"
             >
               <X className="h-4 w-4" />
             </button>
@@ -261,7 +261,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
 
             {/* Metadata Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div className="p-3 rounded-lg border border-border bg-card/60 space-y-1">
+              <div className="p-3 rounded-lg border border-border bg-[var(--card)] space-y-1">
                 <span className="text-[10px] text-muted-foreground uppercase flex items-center gap-1 font-sans font-semibold">
                   Classification
                 </span>
@@ -274,12 +274,12 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                 </span>
               </div>
 
-              <div className="p-3 rounded-lg border border-border bg-card/60 space-y-1">
+              <div className="p-3 rounded-lg border border-border bg-[var(--card)] space-y-1">
                 <span className="text-[10px] text-muted-foreground uppercase flex items-center gap-1 font-sans font-semibold">
                   Confidence
                 </span>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                  <div className="flex-1 h-2 rounded-md bg-muted overflow-hidden">
                     <div
                       className="h-full bg-primary"
                       style={{ width: `${indicator.confidence}%` }}
@@ -289,7 +289,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                 </div>
               </div>
 
-              <div className="p-3 rounded-lg border border-border bg-card/60 space-y-1">
+              <div className="p-3 rounded-lg border border-border bg-[var(--card)] space-y-1">
                 <span className="text-[10px] text-muted-foreground uppercase flex items-center gap-1 font-sans font-semibold">
                   Matches Count
                 </span>
@@ -298,7 +298,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                 </span>
               </div>
 
-              <div className="p-3 rounded-lg border border-border bg-card/60 space-y-1">
+              <div className="p-3 rounded-lg border border-border bg-[var(--card)] space-y-1">
                 <span className="text-[10px] text-muted-foreground uppercase flex items-center gap-1 font-sans font-semibold">
                   Source Feed
                 </span>
@@ -307,7 +307,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                 </span>
               </div>
 
-              <div className="p-3 rounded-lg border border-border bg-card/60 space-y-1">
+              <div className="p-3 rounded-lg border border-border bg-[var(--card)] space-y-1">
                 <span className="text-[10px] text-muted-foreground uppercase flex items-center gap-1 font-sans font-semibold">
                   First Seen
                 </span>
@@ -316,7 +316,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                 </span>
               </div>
 
-              <div className="p-3 rounded-lg border border-border bg-card/60 space-y-1">
+              <div className="p-3 rounded-lg border border-border bg-[var(--card)] space-y-1">
                 <span className="text-[10px] text-muted-foreground uppercase flex items-center gap-1 font-sans font-semibold">
                   Last Seen
                 </span>
@@ -341,7 +341,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                         href={`https://attack.mitre.org/techniques/${tech.replace('.', '/')}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[var(--line)] bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold transition-colors"
                       >
                         <span>{tech}</span>
                         <ExternalLink className="h-2.5 w-2.5" />
@@ -389,7 +389,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                   {correlatedAlerts.map((alert) => (
                     <div
                       key={alert._id}
-                      className="p-3 rounded-lg border border-border bg-card/60 hover:bg-muted/40 transition-colors flex items-center justify-between gap-2"
+                      className="p-3 rounded-lg border border-border bg-[var(--card)] hover:bg-muted/40 transition-colors flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
@@ -422,7 +422,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                   {correlatedIncidents.map((inc) => (
                     <div
                       key={inc._id}
-                      className="p-3 rounded-lg border border-border bg-card/60 flex items-center justify-between gap-2"
+                      className="p-3 rounded-lg border border-border bg-[var(--card)] flex items-center justify-between gap-2"
                     >
                       <div>
                         <div className="font-bold text-foreground text-xs">{inc.title}</div>
@@ -456,7 +456,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmittingNote || !newNote.trim()}
-                    className="h-8 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                    className="h-8 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer disabled:opacity-50"
                   >
                     <Send className="h-3 w-3" />
                     <span>{isSubmittingNote ? 'Saving...' : 'Add Note'}</span>

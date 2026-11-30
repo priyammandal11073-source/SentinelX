@@ -39,7 +39,7 @@ export const ReportPreviewTab: React.FC<ReportPreviewTabProps> = ({
   if (!preview) {
     return (
       <div className="flex flex-col items-center justify-center p-16 text-center space-y-3 bg-card border border-border rounded-xl shadow-sm">
-        <div className="w-12 h-12 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mx-auto mb-1">
+        <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-[var(--line)] flex items-center justify-center mx-auto mb-1">
           <FileText className="w-6 h-6" />
         </div>
         <h3 className="text-sm font-bold text-foreground">No Preview Generated</h3>
@@ -49,7 +49,7 @@ export const ReportPreviewTab: React.FC<ReportPreviewTabProps> = ({
         <button
           type="button"
           onClick={onBackToBuilder}
-          className="mt-2 flex items-center gap-2 h-9 px-4 rounded-lg bg-primary/10 text-primary border border-primary/20 text-xs font-bold hover:bg-primary/20 transition-all"
+          className="mt-2 flex items-center gap-2 h-9 px-4 rounded-lg bg-primary/10 text-primary border border-[var(--line)] text-xs font-bold hover:bg-primary/20 transition-all"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Go to Report Catalog
@@ -67,7 +67,7 @@ export const ReportPreviewTab: React.FC<ReportPreviewTabProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-primary/10 text-primary border border-primary/20 font-bold">
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-primary/10 text-primary border border-[var(--line)] font-bold">
                 {preview.report_type}
               </span>
               <span className="text-xs text-muted-foreground flex items-center gap-1 font-mono">

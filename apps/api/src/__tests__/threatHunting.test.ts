@@ -143,6 +143,55 @@ afterAll(async () => {
 });
 
 describe('Stage 14: Threat Hunting & Query Builder API', () => {
+  it('should execute a structured threat hunt query via /api/v1/hunting/search and /api/v1/hunting/execute', async () => {
+    // Test primary contract /api/v1/hunting/search
+    const resSearch = await request(app)
+      .post('/api/v1/hunting/search')
+      .set('Authorization', `Bearer ${analystToken}`)
+      .send({
+        query: {
+          group_operator: 'AND',
+          conditions: [
+            { field: 'event.code', operator: 'eq', value: 4688 },
+            { field: 'host.hostname', operator: 'contains', value: 'WIN-SRV' },
+          ],
+          time_range: '24h',
+        },
+        sort_by: '@timestamp',
+        sort_order: 'desc',
+      });
+
+    expect(resSearch.status).toBe(200);
+    expect(resSearch.body.success).toBe(true);
+    expect(resSearch.body.data.length).toBe(1);
+    expect(resSearch.body.data[0].process.name).toBe('powershell.exe');
+    expect(resSearch.body.pagination.total).toBe(1);
+    expect(resSearch.body.pagination.totalPages).toBe(1);
+    expect(resSearch.body.pagination.total_pages).toBe(1);
+
+    // Test alias contract /api/v1/hunting/execute
+    const resExecute = await request(app)
+      .post('/api/v1/hunting/execute')
+      .set('Authorization', `Bearer ${analystToken}`)
+      .send({
+        query: {
+          group_operator: 'AND',
+          conditions: [
+            { field: 'event.code', operator: 'eq', value: 4688 },
+            { field: 'host.hostname', operator: 'contains', value: 'WIN-SRV' },
+          ],
+          time_range: '24h',
+        },
+        sortBy: '@timestamp',
+        sortOrder: 'desc',
+      });
+
+    expect(resExecute.status).toBe(200);
+    expect(resExecute.body.success).toBe(true);
+    expect(resExecute.body.data.length).toBe(1);
+    expect(resExecute.body.pagination.total).toBe(1);
+  });
+
   it('should execute a structured threat hunt query safely', async () => {
     const res = await request(app)
       .post('/api/v1/events/hunt')

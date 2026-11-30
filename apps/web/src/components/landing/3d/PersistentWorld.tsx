@@ -41,6 +41,18 @@ export const PersistentWorld: React.FC = () => {
 
   const [hasWebGL, setHasWebGL] = useState<boolean>(true);
 
+  // Subsystems and theme colors refs for smooth zero-flash theme transitions (SX-UI-012)
+  const subsystemsRef = useRef<{
+    sceneEnv: SceneEnvironment;
+    networkEnv: NetworkEnvironment;
+    lighting: LightingSystem;
+    particleSystem: DataParticleSystem;
+    floatingDashboard: FloatingDashboard;
+    scene: THREE.Scene;
+  } | null>(null);
+
+  const activeColorsRef = useRef<ThemeColors>(theme === 'dark' ? DARK_THEME_COLORS : LIGHT_THEME_COLORS);
+
   // High-performance scroll controller bridge (bypasses React DOM re-renders)
   const controllerRef = useRef<ScrollProgressController>(new ScrollProgressController());
 
@@ -49,6 +61,25 @@ export const PersistentWorld: React.FC = () => {
     const cleanup = controller.attachMotionValue(scrollYProgress);
     return () => cleanup();
   }, [scrollYProgress]);
+
+  // Smooth zero-flash theme update listener (updates uniforms and materials without canvas remount)
+  useEffect(() => {
+    const isDark = theme === 'dark';
+    const newColors: ThemeColors = isDark ? DARK_THEME_COLORS : LIGHT_THEME_COLORS;
+    activeColorsRef.current = newColors;
+
+    if (subsystemsRef.current) {
+      const { sceneEnv, networkEnv, lighting, particleSystem, floatingDashboard, scene } = subsystemsRef.current;
+      sceneEnv.setColors(newColors, isDark);
+      networkEnv.setColors(newColors, isDark);
+      lighting.setColors(newColors, isDark);
+      particleSystem.setColors(newColors, isDark);
+      floatingDashboard.setColors(newColors, isDark);
+      if (scene.fog instanceof THREE.FogExp2) {
+        scene.fog.color.setHex(newColors.fog);
+      }
+    }
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -79,6 +110,7 @@ export const PersistentWorld: React.FC = () => {
     // 2. Persistent Scene & Camera in Shared World Coordinates
     const isDark = theme === 'dark';
     const activeColors: ThemeColors = isDark ? DARK_THEME_COLORS : LIGHT_THEME_COLORS;
+    activeColorsRef.current = activeColors;
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(activeColors.fog, 0.015);
@@ -138,6 +170,16 @@ export const PersistentWorld: React.FC = () => {
     const capabilitiesTheater = new CapabilitiesTheater(activeColors);
     scene.add(capabilitiesTheater.group);
 
+    // Store live subsystem references for theme transitions
+    subsystemsRef.current = {
+      sceneEnv,
+      networkEnv,
+      lighting,
+      particleSystem,
+      floatingDashboard,
+      scene,
+    };
+
     // 4. Interactive Cursor Parallax
     const handleMouseMove = (e: MouseEvent) => {
       const x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -166,6 +208,7 @@ export const PersistentWorld: React.FC = () => {
       animationFrameId = requestAnimationFrame(animate);
 
       const elapsedTime = clock.getElapsedTime();
+      const currentColors = activeColorsRef.current;
 
       // Smooth scroll delta damping (0.08 factor)
       const scrollProgress = scrollController.update(0.08, isReduced);
@@ -174,15 +217,15 @@ export const PersistentWorld: React.FC = () => {
       cameraRig.update(scrollProgress, isReduced);
 
       // Update dynamic lighting (threat red pulse in Scene 2, core flare in Scene 3)
-      lighting.update(scrollProgress, activeColors);
+      lighting.update(scrollProgress, currentColors);
 
       // Update persistent subsystems (each responds to continuous scroll and time)
       sceneEnv.update(elapsedTime, isReduced);
       networkEnv.update(elapsedTime, scrollProgress, isReduced);
       endpointNodes.update(elapsedTime, scrollProgress, isReduced);
-      detectionCore.update(elapsedTime, scrollProgress, activeColors, isReduced);
+      detectionCore.update(elapsedTime, scrollProgress, currentColors, isReduced);
       threatSignal.update(elapsedTime, scrollProgress, isReduced);
-      particleSystem.update(elapsedTime, scrollProgress, activeColors, isReduced);
+      particleSystem.update(elapsedTime, scrollProgress, currentColors, isReduced);
       pipelineHighway.update(elapsedTime, scrollProgress, isReduced);
       floatingDashboard.update(elapsedTime, scrollProgress, isReduced);
       fortressDome.update(elapsedTime, scrollProgress, isReduced);
@@ -198,25 +241,20 @@ export const PersistentWorld: React.FC = () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
 
+      subsystemsRef.current = null;
+
       // Clean disposal
       renderer.dispose();
       scene.clear();
     };
-  }, [theme, isReduced]);
+  }, [isReduced]);
 
   if (!hasWebGL) {
     return (
       <div
-        className="fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-background flex items-center justify-center"
+        className="fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-[var(--bg)] flex items-center justify-center"
         aria-hidden="true"
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_35%,rgba(255,51,34,0.12),transparent_75%)]" />
-        <div className="w-80 h-80 rounded-full border border-primary/20 flex items-center justify-center opacity-40">
-          <div className="w-56 h-56 rounded-full border border-primary/30 flex items-center justify-center">
-            <div className="w-32 h-32 rounded-full border border-primary/40 bg-primary/5 animate-pulse" />
-          </div>
-        </div>
-      </div>
+      />
     );
   }
 

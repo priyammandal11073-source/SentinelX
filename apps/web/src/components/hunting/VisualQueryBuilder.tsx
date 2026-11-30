@@ -107,18 +107,18 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
   };
 
   return (
-    <div className="p-5 rounded-2xl bg-card border border-border shadow-sm backdrop-blur-md space-y-4">
+    <div className="p-5 rounded-2xl bg-card border border-border shadow-sm space-y-4">
       {/* Top Controls: Logic Group & Time Range & Saved Queries */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center space-x-3">
-          <div className="relative flex items-center rounded-xl bg-muted/60 p-1 border border-border">
+          <div className="relative flex items-center rounded-lg bg-muted/60 p-1 border border-border">
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.95 }}
               type="button"
               onClick={() => handleGroupOperatorChange('AND')}
               className={cn(
-                "relative z-10 px-3 py-1 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer select-none",
+                "relative z-10 px-3 py-1 rounded-sm text-xs font-mono font-bold transition-colors cursor-pointer select-none",
                 query.group_operator === 'AND'
                   ? 'text-white'
                   : 'text-muted-foreground hover:text-foreground'
@@ -127,7 +127,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
               {query.group_operator === 'AND' && (
                 <motion.div
                   layoutId="hunt-operator-pill"
-                  className="absolute inset-0 z-[-1] rounded-lg bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                  className="absolute inset-0 z-[-1] rounded-sm bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 />
               )}
@@ -139,7 +139,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
               type="button"
               onClick={() => handleGroupOperatorChange('OR')}
               className={cn(
-                "relative z-10 px-3 py-1 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer select-none",
+                "relative z-10 px-3 py-1 rounded-sm text-xs font-mono font-bold transition-colors cursor-pointer select-none",
                 query.group_operator === 'OR'
                   ? 'text-white'
                   : 'text-muted-foreground hover:text-foreground'
@@ -148,7 +148,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
               {query.group_operator === 'OR' && (
                 <motion.div
                   layoutId="hunt-operator-pill"
-                  className="absolute inset-0 z-[-1] rounded-lg bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                  className="absolute inset-0 z-[-1] rounded-sm bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 />
               )}
@@ -176,37 +176,37 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
 
         <div className="flex items-center space-x-2">
           <motion.button
-            whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-            whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+            whileHover={isReduced ? {} : { scale: 1.015 }}
+            whileTap={isReduced ? {} : { scale: 0.975 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
             type="button"
             onClick={onOpenSavedQueries}
-            className="group relative overflow-hidden inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer"
+            className="group relative overflow-hidden inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-            <Bookmark className="w-3.5 h-3.5 text-amber-500 relative z-10 transition-transform duration-200 group-hover:scale-110" />
+            <Bookmark className="w-3.5 h-3.5 shrink-0 text-amber-500 relative z-10 transition-transform duration-200 group-hover:scale-110" />
             <span className="relative z-10">Saved Hunts</span>
           </motion.button>
           <motion.button
-            whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-            whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+            whileHover={isReduced ? {} : { scale: 1.015 }}
+            whileTap={isReduced ? {} : { scale: 0.975 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
             type="button"
             onClick={onOpenSaveModal}
-            className="group relative overflow-hidden inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer"
+            className="group relative overflow-hidden inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-            <SlidersHorizontal className="w-3.5 h-3.5 text-primary relative z-10 transition-transform duration-200 group-hover:rotate-45" />
+            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-primary relative z-10 transition-transform duration-200 group-hover:rotate-45" />
             <span className="relative z-10">Save Query</span>
           </motion.button>
           <motion.button
-            whileHover={isReduced ? {} : { scale: 1.05 }}
-            whileTap={isReduced ? {} : { scale: 0.95 }}
+            whileHover={isReduced ? {} : { scale: 1.015 }}
+            whileTap={isReduced ? {} : { scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
             type="button"
             onClick={handleReset}
-            className="group relative overflow-hidden p-1.5 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition shadow-xs cursor-pointer"
+            className="group relative overflow-hidden p-1.5 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition shadow-xs cursor-pointer inline-flex items-center justify-center leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             title="Reset Filters"
           >
-            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-            <RotateCcw className="w-3.5 h-3.5 relative z-10 transition-transform duration-300 group-hover:-rotate-90" />
+            <RotateCcw className="w-3.5 h-3.5 shrink-0 relative z-10 transition-transform duration-300 group-hover:-rotate-90" />
           </motion.button>
         </div>
       </div>
@@ -222,26 +222,26 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center gap-2 p-2 rounded-xl bg-muted/30 border border-border"
+              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-xl bg-muted/30 border border-border"
             >
               {/* Field Dropdown */}
-              <div className="w-1/3">
+              <div className="w-full sm:w-1/3 min-w-0">
                 <AnimatedSelect
                   value={condition.field}
                   onChange={(val) => handleUpdateCondition(idx, { field: val })}
                   options={CES_ALLOWED_FIELDS.map((f) => ({ value: f.field, label: f.label }))}
-                  className="font-mono text-primary text-xs"
+                  className="w-full font-mono text-primary text-xs"
                   size="sm"
                 />
               </div>
 
               {/* Operator Dropdown */}
-              <div className="w-1/4">
+              <div className="w-full sm:w-1/4 min-w-0">
                 <AnimatedSelect
                   value={condition.operator}
                   onChange={(val) => handleUpdateCondition(idx, { operator: val as HuntOperator })}
                   options={HUNT_OPERATORS.map((op) => ({ value: op.operator, label: op.label }))}
-                  className="text-xs"
+                  className="w-full text-xs"
                   size="sm"
                 />
               </div>
@@ -256,10 +256,10 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') onExecute();
                   }}
-                  className="flex-1 px-3 py-1.5 rounded-lg bg-card border border-border text-xs text-foreground font-mono placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  className="w-full sm:flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[#E4E2DC] dark:border-[#292E3A] text-xs text-[#20232B] dark:text-[#F4F5F8] font-mono placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:border-foreground/50 focus:outline-none"
                 />
               ) : (
-                <div className="flex-1 px-3 py-1.5 text-xs text-muted-foreground italic">
+                <div className="w-full sm:flex-1 min-w-0 px-3 py-1.5 text-xs text-muted-foreground italic">
                   Checks presence of field
                 </div>
               )}
@@ -284,27 +284,27 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
       {/* Bottom Bar: Add Condition & Execute */}
       <div className="flex items-center justify-between pt-2">
         <motion.button
-          whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-          whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+          whileHover={isReduced ? {} : { scale: 1.015 }}
+          whileTap={isReduced ? {} : { scale: 0.975 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
           type="button"
           onClick={handleAddCondition}
-          className="group relative overflow-hidden inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer"
+          className="group relative overflow-hidden inline-flex items-center justify-center space-x-1.5 px-3.5 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-          <Plus className="w-3.5 h-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+          <Plus className="w-3.5 h-3.5 shrink-0 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
           <span className="relative z-10">Add Condition</span>
         </motion.button>
 
         <motion.button
-          whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-          whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+          whileHover={isReduced ? {} : { scale: 1.015 }}
+          whileTap={isReduced ? {} : { scale: 0.975 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
           type="button"
           onClick={onExecute}
           disabled={isExecuting}
-          className="group relative overflow-hidden inline-flex items-center space-x-2 px-6 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition shadow-sm active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+          className="group relative overflow-hidden inline-flex items-center justify-center space-x-2 px-6 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition shadow-sm disabled:opacity-50 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
-          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-          <Play className="w-3.5 h-3.5 fill-current relative z-10 transition-transform duration-200 group-hover:scale-110" />
+          <Play className="w-3.5 h-3.5 shrink-0 fill-current relative z-10 transition-transform duration-200 group-hover:scale-110" />
           <span className="relative z-10">{isExecuting ? 'Hunting...' : 'Run Hunt Query'}</span>
         </motion.button>
       </div>

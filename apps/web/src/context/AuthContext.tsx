@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 
 export interface UserProfile {
   first_name: string;
@@ -29,6 +29,7 @@ interface AuthContextType {
   accessToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isInitializing: boolean;
   error: string | null;
   login: (username: string, password: string) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -53,49 +54,81 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [permissions, setPermissions] = useState<Permission[]>([]);
   // Memory-only access token: never stored in localStorage or sessionStorage
   const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isInitializing, setIsInitializing] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  // In-flight refresh promise mutex to prevent concurrent refresh storms
+  const refreshPromiseRef = useRef<Promise<string | null> | null>(null);
 
   const clearError = () => setError(null);
 
-  // Silent session refresh using httpOnly cookie
+  // Silent session refresh using httpOnly cookie with mutex deduplication
   const refreshSession = useCallback(async (): Promise<string | null> => {
-    try {
-      const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // Send httpOnly refresh cookie
-      });
+    if (refreshPromiseRef.current) {
+      return refreshPromiseRef.current;
+    }
 
-      if (!res.ok) {
+    const refreshPromise = (async (): Promise<string | null> => {
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include', // Send httpOnly refresh cookie
+        });
+
+        // 401 is the expected response for an unauthenticated visitor or expired session
+        if (!res.ok) {
+          setAccessToken(null);
+          setUser(null);
+          setPermissions([]);
+          return null;
+        }
+
+        const data = await res.json();
+        const newAccessToken = data.data?.access_token;
+        if (!newAccessToken) {
+          setAccessToken(null);
+          setUser(null);
+          setPermissions([]);
+          return null;
+        }
+
+        setAccessToken(newAccessToken);
+
+        // Fetch user profile and permissions
+        try {
+          const meRes = await fetch(`${API_BASE}/api/v1/auth/me`, {
+            headers: { Authorization: `Bearer ${newAccessToken}` },
+            credentials: 'include',
+          });
+
+          if (meRes.ok) {
+            const meData = await meRes.json();
+            setUser(meData.data?.user || null);
+            setPermissions(meData.data?.permissions || []);
+          } else {
+            setUser(null);
+            setPermissions([]);
+          }
+        } catch {
+          setUser(null);
+          setPermissions([]);
+        }
+
+        return newAccessToken;
+      } catch {
         setAccessToken(null);
         setUser(null);
         setPermissions([]);
         return null;
+      } finally {
+        refreshPromiseRef.current = null;
       }
+    })();
 
-      const data = await res.json();
-      const newAccessToken = data.data.access_token;
-      setAccessToken(newAccessToken);
-
-      // Fetch user profile and permissions
-      const meRes = await fetch(`${API_BASE}/api/v1/auth/me`, {
-        headers: { Authorization: `Bearer ${newAccessToken}` },
-      });
-
-      if (meRes.ok) {
-        const meData = await meRes.json();
-        setUser(meData.data.user);
-        setPermissions(meData.data.permissions || []);
-      }
-
-      return newAccessToken;
-    } catch {
-      setAccessToken(null);
-      setUser(null);
-      setPermissions([]);
-      return null;
-    }
+    refreshPromiseRef.current = refreshPromise;
+    return refreshPromise;
   }, []);
 
   // Initialize session on app boot
@@ -106,7 +139,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await refreshSession();
       } finally {
         if (mounted) {
-          setIsLoading(false);
+          setIsInitializing(false);
         }
       }
     })();
@@ -214,6 +247,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   }, []);
 
+  // Synchronize global debug state for verification scripts
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      (window as any).__AUTH_DEBUG__ = {
+        isAuthenticated: !isInitializing && !!user && !!accessToken,
+        isInitializing,
+        user,
+        role: user?.role || null,
+      };
+    }
+  }, [user, accessToken, isInitializing]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -221,8 +266,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         role: user?.role || null,
         permissions,
         accessToken,
-        isAuthenticated: !!user && !!accessToken,
+        isAuthenticated: !isInitializing && !!user && !!accessToken,
         isLoading,
+        isInitializing,
         error,
         login,
         logout,

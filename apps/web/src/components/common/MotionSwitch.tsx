@@ -1,5 +1,6 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 export interface MotionSwitchProps {
@@ -15,21 +16,21 @@ export interface MotionSwitchProps {
 
 const TRACK_SIZES = {
   sm: 'w-8 h-4.5 p-0.5',
-  md: 'w-11 h-6 p-0.5',
-  lg: 'w-14 h-7.5 p-1',
+  md: 'w-10 h-5.5 p-0.5',
+  lg: 'w-12 h-6.5 p-0.5',
 };
 
 const KNOB_SIZES = {
   sm: 'h-3.5 w-3.5',
-  md: 'h-5 w-5',
+  md: 'h-4.5 w-4.5',
   lg: 'h-5.5 w-5.5',
 };
 
 const VARIANT_ACTIVE_COLORS = {
-  primary: 'bg-primary dark:bg-primary shadow-xs',
-  crimson: 'bg-[#E52D20] dark:bg-[#F04444] shadow-xs',
-  emerald: 'bg-emerald-600 dark:bg-emerald-500 shadow-xs',
-  amber: 'bg-amber-600 dark:bg-amber-500 shadow-xs',
+  primary: 'bg-primary border-transparent',
+  crimson: 'bg-primary border-transparent',
+  emerald: 'bg-status-online border-transparent',
+  amber: 'bg-severity-medium border-transparent',
 };
 
 export const MotionSwitch: React.FC<MotionSwitchProps> = ({
@@ -40,9 +41,9 @@ export const MotionSwitch: React.FC<MotionSwitchProps> = ({
   id,
   className,
   ariaLabel,
-  variant = 'crimson',
+  variant = 'primary',
 }) => {
-  const isReduced = useReducedMotion();
+  const isReduced = useReducedMotionPreference();
 
   const handleToggle = () => {
     if (!disabled) {
@@ -59,45 +60,41 @@ export const MotionSwitch: React.FC<MotionSwitchProps> = ({
   };
 
   return (
-    <motion.button
+    <button
       type="button"
       role="switch"
       id={id}
       aria-checked={checked}
       aria-label={ariaLabel}
       disabled={disabled}
-      whileHover={disabled ? undefined : { scale: isReduced ? 1 : 1.04 }}
-      whileTap={disabled ? undefined : { scale: isReduced ? 1 : 0.92 }}
       onClick={handleToggle}
       onKeyDown={handleKeyDown}
       className={cn(
-        'group relative flex items-center rounded-full transition-colors duration-200 outline-none select-none cursor-pointer overflow-hidden',
+        'relative inline-flex items-center rounded-full border transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none select-none cursor-pointer',
+        'active:scale-[0.97]',
         TRACK_SIZES[size],
         checked
           ? VARIANT_ACTIVE_COLORS[variant]
-          : 'bg-slate-200 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700',
+          : 'bg-surface-muted border-border',
         disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
-        'focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         className
       )}
     >
-      {/* Sliding light sweep effect on hover matching SOC Dashboard */}
-      <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-
-      {/* Spring-animated Toggle Knob */}
+      {/* Clean Circular Toggle Knob (Rule 6: preserve genuinely circular switch knobs) */}
       <motion.div
-        layout
-        transition={
-          isReduced
-            ? { duration: 0.05 }
-            : { type: 'spring', stiffness: 500, damping: 30 }
-        }
+        layout={!isReduced}
+        transition={{
+          duration: isReduced ? 0.01 : 0.16,
+          ease: [0.22, 1, 0.36, 1],
+        }}
         className={cn(
-          'rounded-full bg-white shadow-md relative z-10',
+          'rounded-full bg-white dark:bg-[#0B0D11] shadow-xs relative z-10',
+          !checked && 'dark:bg-[#E7E9EF]',
           KNOB_SIZES[size],
           checked ? 'ml-auto' : 'mr-auto'
         )}
       />
-    </motion.button>
+    </button>
   );
 };

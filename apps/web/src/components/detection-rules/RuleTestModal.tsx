@@ -142,7 +142,7 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
       animate="animate"
       exit="exit"
       onClick={onClose}
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/75 flex items-center justify-center p-4"
     >
       <motion.div
         variants={getAccessibleVariants(modalDialogVariants, isReduced)}
@@ -169,9 +169,10 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5 shrink-0" />
           </button>
         </div>
 
@@ -196,7 +197,7 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
                   key={idx}
                   type="button"
                   onClick={() => handleSelectPreset(idx)}
-                  className="px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs text-foreground font-medium transition shadow-sm"
+                  className="px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs text-foreground font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-sm cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {preset.name}
                 </button>
@@ -217,7 +218,7 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
               value={sampleEventJson}
               onChange={(e) => setSampleEventJson(e.target.value)}
               rows={8}
-              className="w-full px-3 py-2 rounded-xl bg-muted/40 border border-border text-primary font-mono text-xs focus:border-primary focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-muted/40 border border-border text-primary font-mono text-xs focus:border-foreground/50 focus:outline-none"
             />
           </div>
 
@@ -276,23 +277,23 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
           </span>
           <div className="flex items-center space-x-3">
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.03 }}
-              whileTap={isReduced ? {} : { scale: 0.96 }}
+              whileHover={isReduced ? {} : { scale: 1.015 }}
+              whileTap={isReduced ? {} : { scale: 0.975 }}
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Close
             </motion.button>
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+              whileHover={isReduced ? {} : { scale: 1.015 }}
+              whileTap={isReduced ? {} : { scale: 0.975 }}
               type="button"
               onClick={handleRunTest}
               disabled={isExecuting}
-              className="inline-flex items-center space-x-2 px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white dark:text-black text-xs font-bold transition shadow-sm disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center justify-center space-x-2 px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white dark:text-black text-xs font-bold whitespace-nowrap select-none leading-none transition-all shadow-sm disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              <Play className="w-4 h-4 fill-current" />
+              <Play className="w-4 h-4 fill-current shrink-0" />
               <span>{isExecuting ? 'Evaluating...' : 'Run Dry-Run Test'}</span>
             </motion.button>
           </div>

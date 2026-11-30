@@ -7,6 +7,7 @@ import { ApiError } from '../utils/errors.js';
 import { recordAudit } from './auditService.js';
 import { env } from '../config/env.js';
 import { enrichEventWithThreatIntel } from './threatIntelService.js';
+import { getDecryptedSetting } from './adminService.js';
 
 // Raw agent ingestion event schema
 const RawEventItemSchema = z.object({
@@ -81,7 +82,7 @@ export const BatchIngestPayloadSchema = z.object({
   events: z
     .array(RawEventItemSchema)
     .min(1, 'Batch must contain at least 1 event')
-    .max(100, 'Batch size exceeded. Maximum allowed events per batch is 100'),
+    .max(2000, 'Batch size exceeded. Maximum allowed events per batch is 2000'),
 });
 
 export type BatchIngestPayload = z.infer<typeof BatchIngestPayloadSchema>;
@@ -332,12 +333,17 @@ export async function ingestEventBatch(
   // Asynchronous non-blocking dispatch to Python Detection Engine (Section 3.1)
   if (acceptedCount > 0 && env.DETECTION_SERVICE_URL) {
     try {
+      const configuredKey = await getDecryptedSetting('detection_api_key').catch(() => null);
+      const serviceKey =
+        typeof configuredKey === 'string' && configuredKey.trim().length > 0
+          ? configuredKey.trim()
+          : env.INTERNAL_SERVICE_KEY;
       const detectEndpoint = `${env.DETECTION_SERVICE_URL.replace(/\/$/, '')}/internal/detect/batch`;
       fetch(detectEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Internal-Service-Key': env.INTERNAL_SERVICE_KEY,
+          'X-Internal-Service-Key': serviceKey,
         },
         body: JSON.stringify({
           batch_id: payload.batch_id,

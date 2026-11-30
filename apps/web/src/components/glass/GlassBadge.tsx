@@ -26,12 +26,12 @@ const BADGE_STYLES: Record<GlassBadgeVariant, { bg: string; text: string; dot: s
     dot: 'bg-muted-foreground',
   },
   primary: {
-    bg: 'bg-primary/15 border-primary/30',
+    bg: 'bg-primary/15 border-[var(--line)]',
     text: 'text-primary',
     dot: 'bg-primary',
   },
   critical: {
-    bg: 'bg-severity-critical/15 border-severity-critical/30',
+    bg: 'bg-severity-critical/15 border-[var(--line)]',
     text: 'text-severity-critical',
     dot: 'bg-severity-critical',
   },

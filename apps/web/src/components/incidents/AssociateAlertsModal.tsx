@@ -106,7 +106,7 @@ export const AssociateAlertsModal: React.FC<AssociateAlertsModalProps> = ({
       initial="initial"
       animate="animate"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 overflow-y-auto"
       onClick={onClose}
     >
       <motion.div
@@ -114,7 +114,7 @@ export const AssociateAlertsModal: React.FC<AssociateAlertsModalProps> = ({
         initial="initial"
         animate="animate"
         exit="exit"
-        className="relative w-full max-w-2xl rounded-2xl border border-glass-border-highlight glass-prominent p-6 shadow-2xl glass-specular space-y-4"
+        className="relative w-full max-w-2xl rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-xl space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -134,9 +134,10 @@ export const AssociateAlertsModal: React.FC<AssociateAlertsModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
+            className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Close modal"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 shrink-0" />
           </button>
         </div>
 
@@ -155,7 +156,7 @@ export const AssociateAlertsModal: React.FC<AssociateAlertsModalProps> = ({
             placeholder="Search alerts by title, rule ID, or hostname..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-9 w-full rounded-lg border border-border bg-surface-elevated pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary font-mono transition-colors"
+            className="h-9 w-full rounded-lg border border-border bg-surface-elevated pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground/50 font-mono transition-colors"
           />
         </div>
 
@@ -225,16 +226,16 @@ export const AssociateAlertsModal: React.FC<AssociateAlertsModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground transition-colors"
+              className="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-elevated text-xs font-medium text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Cancel
             </button>
             <button
               onClick={handleAssociate}
               disabled={selectedIds.size === 0 || isSubmitting}
-              className="h-8 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium transition-colors flex items-center gap-1.5 disabled:opacity-50"
+              className="h-8 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <PlusCircle className="h-4 w-4" />
+              <PlusCircle className="h-4 w-4 shrink-0" />
               <span>{isSubmitting ? 'Associating...' : 'Associate Alerts'}</span>
             </button>
           </div>

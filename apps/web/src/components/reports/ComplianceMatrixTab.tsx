@@ -139,7 +139,7 @@ export const ComplianceMatrixTab: React.FC<ComplianceMatrixTabProps> = ({
               onClick={() => setSelectedFramework(fw)}
               className={`h-8 px-3.5 text-xs font-semibold rounded-lg transition-all border whitespace-nowrap ${
                 selectedFramework === fw
-                  ? 'bg-primary text-primary-foreground border-primary shadow-sm font-bold'
+                  ? 'bg-primary text-primary-foreground border-transparent shadow-sm font-bold'
                   : 'bg-background text-muted-foreground border-border hover:text-foreground hover:bg-muted'
               }`}
             >
@@ -231,11 +231,11 @@ export const ComplianceMatrixTab: React.FC<ComplianceMatrixTabProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-primary px-2 py-0.5 rounded bg-primary/10 border border-primary/20">
+                      <span className="font-mono text-xs font-bold text-primary px-2 py-0.5 rounded bg-primary/10 border border-[var(--line)]">
                         {control.control_id}
                       </span>
                       <span
-                        className={`text-[10px] font-mono px-2 py-0.5 rounded-full border flex items-center gap-1 font-bold ${statusConfig.badge}`}
+                        className={`text-[10px] font-mono px-2 py-0.5 rounded-md border flex items-center gap-1 font-bold ${statusConfig.badge}`}
                       >
                         <StatusIcon className="w-3 h-3" />
                         {statusConfig.label}

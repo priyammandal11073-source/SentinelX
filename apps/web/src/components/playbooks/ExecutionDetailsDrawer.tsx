@@ -32,55 +32,55 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
     switch (status) {
       case 'COMPLETED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" /> COMPLETED
           </span>
         );
       case 'FAILED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)] flex items-center gap-1.5">
             <XCircle className="w-3.5 h-3.5" /> FAILED
           </span>
         );
       case 'PENDING_APPROVAL':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1.5 animate-pulse">
-            <Clock className="w-3.5 h-3.5" /> PENDING APPROVAL
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5" strokeWidth={1.75} /> PENDING APPROVAL
           </span>
         );
       case 'APPROVED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-500/15 text-blue-500 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-blue-500/15 text-blue-500 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" /> APPROVED
           </span>
         );
       case 'RUNNING':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-purple-500/15 text-purple-500 dark:text-purple-400 border border-purple-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-purple-500/15 text-purple-500 dark:text-purple-400 border border-purple-500/30 flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 animate-spin" /> RUNNING
           </span>
         );
       case 'REJECTED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)] flex items-center gap-1.5">
             <XCircle className="w-3.5 h-3.5" /> REJECTED
           </span>
         );
       case 'CANCELLED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-muted text-muted-foreground border border-border flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-muted text-muted-foreground border border-border flex items-center gap-1.5">
             <AlertCircle className="w-3.5 h-3.5" /> CANCELLED
           </span>
         );
       case 'EXPIRED':
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-muted text-muted-foreground border border-border flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-muted text-muted-foreground border border-border flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5" /> EXPIRED
           </span>
         );
       default:
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-muted text-muted-foreground border border-border">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-muted text-muted-foreground border border-border">
             {status}
           </span>
         );
@@ -89,7 +89,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 overflow-hidden bg-background/80 backdrop-blur-sm">
+      <div className="fixed inset-0 z-50 overflow-hidden bg-black/50 dark:bg-black/70">
         <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
           <motion.div
             initial={{ x: '100%' }}
@@ -267,20 +267,19 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                       return (
                         <div
                           key={result.action_id || idx}
-                          className={`p-3.5 rounded-lg border space-y-2 ${
-                            isComplete
+                          className={`p-3.5 rounded-lg border space-y-2 ${isComplete
                               ? 'bg-emerald-500/5 border-emerald-500/30'
                               : isUnsupported
-                              ? 'bg-amber-500/10 border-amber-500/30'
-                              : isFailed
-                              ? 'bg-red-500/10 border-red-500/30'
-                              : 'bg-muted/20 border-border'
-                          }`}
+                                ? 'bg-amber-500/10 border-amber-500/30'
+                                : isFailed
+                                  ? 'bg-red-500/10 border-[var(--line)]'
+                                  : 'bg-muted/20 border-border'
+                            }`}
                         >
                           {/* Step Header */}
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="w-5 h-5 rounded-full bg-muted border border-border flex items-center justify-center font-mono text-[11px] font-bold text-foreground">
+                              <span className="w-5 h-5 rounded-md bg-muted border border-border flex items-center justify-center font-mono text-[11px] font-bold text-foreground">
                                 {idx + 1}
                               </span>
                               <span className="font-mono text-xs font-bold text-foreground">
@@ -305,7 +304,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                                 </span>
                               )}
                               {isFailed && (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)]">
                                   FAILED
                                 </span>
                               )}
@@ -333,7 +332,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
 
                           {/* Standard Error Message */}
                           {isFailed && (
-                            <div className="p-2.5 bg-red-500/15 border border-red-500/30 rounded-lg text-xs text-red-500 dark:text-red-400 flex items-start gap-2">
+                            <div className="p-2.5 bg-red-500/15 border border-[var(--line)] rounded-lg text-xs text-red-500 dark:text-red-400 flex items-start gap-2">
                               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                               <p className="text-[11px] leading-relaxed">{result.error}</p>
                             </div>

@@ -3,14 +3,22 @@ import * as THREE from 'three';
 import { useTheme } from '../../context/ThemeContext';
 import { useReducedMotionPreference } from '../../lib/motion';
 
-interface SocAmbientBackdropProps {
+export interface SocAmbientBackdropProps {
   scrollProgress?: number; // 0.0 to 1.0 from dashboard scroll controller
   scrollY?: number; // pixel scroll offset
+  coreX?: number;
+  coreY?: number;
+  coreZ?: number;
+  coreScale?: number;
 }
 
 export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
   scrollProgress = 0,
   scrollY = 0,
+  coreX,
+  coreY,
+  coreZ = -5,
+  coreScale = 1.0,
 }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -92,9 +100,11 @@ export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
     coreGroup.name = 'SocDetectionCore';
 
     // Positioned in upper-center-right behind the header & Active Incidents / Endpoints KPI cards
-    const baseCoreX = isMobile ? 0 : 23;
-    const baseCoreY = isMobile ? 12 : 10;
-    coreGroup.position.set(baseCoreX, baseCoreY, -5);
+    const baseCoreX = coreX !== undefined ? coreX : (isMobile ? 0 : 23);
+    const baseCoreY = coreY !== undefined ? coreY : (isMobile ? 12 : 10);
+    const baseCoreZ = coreZ !== undefined ? coreZ : -5;
+    coreGroup.position.set(baseCoreX, baseCoreY, baseCoreZ);
+    coreGroup.scale.setScalar(coreScale);
     scene.add(coreGroup);
 
     // 2A. Inner Radiant Nucleus
@@ -268,7 +278,7 @@ export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
         // Multi-Layer Parallax:
         // Layer 2: Wireframe Detection Core Sphere (y = -scrollY * 0.35 in world scale, scale = 1 + scrollYProgress * 0.18)
         coreGroup.position.y = baseCoreY - sY * 0.028;
-        const scaleFactor = 1 + p * 0.18;
+        const scaleFactor = coreScale * (1 + p * 0.18);
         coreGroup.scale.setScalar(scaleFactor);
 
         // Individual orbital ring counter-rotations
@@ -308,8 +318,9 @@ export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
       camera.updateProjectionMatrix();
       renderer.setSize(newW, newH);
       const mobile = newW < 768;
-      coreGroup.position.x = mobile ? 0 : 23;
-      coreGroup.position.y = mobile ? 12 : 10;
+      coreGroup.position.x = coreX !== undefined ? coreX : (mobile ? 0 : 23);
+      coreGroup.position.y = coreY !== undefined ? coreY : (mobile ? 12 : 10);
+      coreGroup.position.z = baseCoreZ;
     };
 
     window.addEventListener('resize', handleResize);

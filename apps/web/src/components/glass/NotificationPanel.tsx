@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { dropdownVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 import { cn } from '../../lib/utils';
+import { useLiquidGlassRef } from './LiquidGlassProvider';
 
 export interface NotificationItem {
   id: string;
@@ -76,6 +77,7 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({
 
   const isReduced = useReducedMotionPreference();
   const accessibleDropdown = getAccessibleVariants(dropdownVariants, isReduced);
+  const panelRef = useLiquidGlassRef<HTMLDivElement>('ios', isOpen);
 
   return (
     <AnimatePresence>
@@ -91,27 +93,28 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({
             animate="animate"
             exit="exit"
             style={{ transformOrigin: 'top right' }}
-            className="absolute right-4 top-16 w-80 sm:w-96 select-none"
+            className="absolute right-4 top-20 w-80 sm:w-96 select-none"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="rounded-xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden">
+            <div ref={panelRef} className="rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] shadow-[var(--glass-shadow-prominent)] overflow-hidden">
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-border px-4 py-2.5 bg-transparent">
+              <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <Bell className="h-4 w-4 text-primary" />
+                  <Bell className="h-[18px] w-[18px] text-foreground" strokeWidth={1.75} />
                   <h3 className="text-xs font-semibold text-foreground">
                     Security notifications
                   </h3>
-                  <span className="text-[10px] py-0 px-1.5 font-mono text-severity-critical bg-severity-critical/15 border border-severity-critical/30 rounded-md">
-                    2 new
+                  <span className="text-[11px] py-0 px-1.5 font-mono text-severity-critical bg-severity-critical/10 rounded-md">
+                    2 unread
                   </span>
                 </div>
                 <button
                   onClick={onClose}
-                  className="rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors"
+                  className="rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-surface-muted transition-colors"
                   title="Close"
+                  aria-label="Close notifications"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" strokeWidth={1.75} />
                 </button>
               </div>
 

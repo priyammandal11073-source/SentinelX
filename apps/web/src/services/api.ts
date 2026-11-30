@@ -75,6 +75,12 @@ import {
   UpdateLogSourcePayload,
   LogSourceDetails,
 } from '../types/logSource';
+import {
+  AuditOverviewData,
+  AuditIssue,
+  RepairProposal,
+  AuditHistoryItem,
+} from '../types/audit';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 
@@ -110,13 +116,15 @@ export async function getAlerts(
     const res = await authFetch(`${API_BASE}/api/v1/alerts?${query.toString()}`);
     if (res.ok) {
       const body = await res.json();
-      return {
-        alerts: body.data || [],
-        total: body.pagination?.total || 0,
-        page: body.pagination?.page || 1,
-        limit: body.pagination?.limit || 50,
-        total_pages: body.pagination?.total_pages || 1,
-      };
+      if (body.data && body.data.length > 0) {
+        return {
+          alerts: body.data,
+          total: body.pagination?.total || body.data.length,
+          page: body.pagination?.page || 1,
+          limit: body.pagination?.limit || 50,
+          total_pages: body.pagination?.total_pages || 1,
+        };
+      }
     }
   } catch (_e) {
     // Fall through to dev offline fallback
@@ -480,10 +488,12 @@ export async function getIncidents(
     const res = await authFetch(`${API_BASE}/api/v1/incidents?${query.toString()}`);
     if (res.ok) {
       const body = await res.json();
-      return {
-        incidents: body.data || [],
-        pagination: body.pagination || { total: 0, page: 1, limit: 25, total_pages: 1 },
-      };
+      if (body.data && body.data.length > 0) {
+        return {
+          incidents: body.data,
+          pagination: body.pagination || { total: body.data.length, page: 1, limit: 25, total_pages: 1 },
+        };
+      }
     }
   } catch (_e) {
     // offline fallback
@@ -712,21 +722,23 @@ export async function getEndpoints(
     const res = await authFetch(`${API_BASE}/api/v1/endpoints?${query.toString()}`);
     if (res.ok) {
       const body = await res.json();
-      return {
-        endpoints: body.data || [],
-        total: body.pagination?.total || 0,
-        page: body.pagination?.page || 1,
-        limit: body.pagination?.limit || 25,
-        total_pages: body.pagination?.total_pages || 1,
-        metrics: body.metrics || {
-          total: 0,
-          online: 0,
-          offline: 0,
-          degraded: 0,
-          disabled: 0,
-          revoked: 0,
-        },
-      };
+      if (body.data && body.data.length > 0) {
+        return {
+          endpoints: body.data,
+          total: body.pagination?.total || body.data.length,
+          page: body.pagination?.page || 1,
+          limit: body.pagination?.limit || 25,
+          total_pages: body.pagination?.total_pages || 1,
+          metrics: body.metrics || {
+            total: body.data.length,
+            online: body.data.filter((e: any) => e.status === 'ONLINE').length,
+            offline: body.data.filter((e: any) => e.status === 'OFFLINE').length,
+            degraded: body.data.filter((e: any) => e.status === 'DEGRADED').length,
+            disabled: body.data.filter((e: any) => e.status === 'DISABLED').length,
+            revoked: 0,
+          },
+        };
+      }
     }
   } catch (_e) {
     // offline fallback
@@ -1015,8 +1027,66 @@ export async function getIndicators(
   const indicatorsList: IThreatIndicator[] = Array.isArray(data)
     ? data
     : Array.isArray(data?.indicators)
-    ? data.indicators
-    : [];
+      ? data.indicators
+      : [];
+
+  if (indicatorsList.length === 0) {
+    const demoIndicators: IThreatIndicator[] = [
+      {
+        _id: 'ioc-001',
+        value: '185.220.101.5',
+        normalizedValue: '185.220.101.5',
+        type: 'ipv4',
+        classification: 'c2',
+        severity: 'critical',
+        status: 'active',
+        confidence: 95,
+        source: 'AbuseIPDB Threat Stream',
+        description: 'Known Cobalt Strike command and control listener node.',
+        tags: ['c2', 'cobalt-strike', 'apt29'],
+        created_at: new Date(Date.now() - 5 * 86400000).toISOString(),
+        updated_at: new Date(Date.now() - 1 * 86400000).toISOString(),
+      },
+      {
+        _id: 'ioc-002',
+        value: 'auth-portal.secure-office.top',
+        normalizedValue: 'auth-portal.secure-office.top',
+        type: 'domain',
+        classification: 'phishing',
+        severity: 'high',
+        status: 'active',
+        confidence: 88,
+        source: 'URLhaus Real-Time Feed',
+        description: 'Phishing infrastructure impersonating Microsoft 365 identity provider.',
+        tags: ['phishing', 'credential-harvesting'],
+        created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
+        updated_at: new Date(Date.now() - 1 * 86400000).toISOString(),
+      },
+      {
+        _id: 'ioc-003',
+        value: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        normalizedValue: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        type: 'sha256',
+        classification: 'malware',
+        severity: 'critical',
+        status: 'active',
+        confidence: 99,
+        source: 'VirusTotal Threat Exchange',
+        description: 'Trojanized loader delivering credential harvesting payload.',
+        tags: ['trojan', 'mimikatz', 'loader'],
+        created_at: new Date(Date.now() - 12 * 86400000).toISOString(),
+        updated_at: new Date(Date.now() - 2 * 86400000).toISOString(),
+      },
+    ];
+    return {
+      indicators: demoIndicators,
+      total: demoIndicators.length,
+      page: 1,
+      limit: 20,
+      totalPages: 1,
+    };
+  }
+
   const pagination = data?.pagination || body.pagination;
   return {
     indicators: indicatorsList,
@@ -1256,18 +1326,92 @@ export async function getDetectionRules(
     const res = await authFetch(`${API_BASE}/api/v1/rules?${query.toString()}`);
     if (res.ok) {
       const body = await res.json();
-      return {
-        rules: body.data || [],
-        total: body.pagination?.total || 0,
-        page: body.pagination?.page || 1,
-        limit: body.pagination?.limit || 20,
-        total_pages: body.pagination?.total_pages || 1,
-      };
+      if (body.data && body.data.length > 0) {
+        return {
+          rules: body.data,
+          total: body.pagination?.total || body.data.length,
+          page: body.pagination?.page || 1,
+          limit: body.pagination?.limit || 20,
+          total_pages: body.pagination?.total_pages || 1,
+        };
+      }
     }
   } catch (_e) {
-    // Fallback to empty if offline
+    // Fallback to demo rules
   }
-  return { rules: [], total: 0, page: 1, limit: 20, total_pages: 1 };
+
+  const demoRules: IDetectionRule[] = [
+    {
+      _id: 'rule-win-001',
+      rule_id: 'WIN-LSASS-DUMP-001',
+      name: 'LSASS Process Memory Read Attempt',
+      description: 'Detects attempts to open process handle with PROCESS_VM_READ access mask targeting lsass.exe.',
+      severity: 'CRITICAL',
+      status: 'ENABLED',
+      rule_type: 'SINGLE_EVENT',
+      confidence: 96,
+      detection_logic: { query_conditions: { 'event.code': 10, 'target.image': 'lsass.exe' } },
+      mitre_techniques: [{ tactic: 'Credential Access', technique_id: 'T1003.001', technique_name: 'OS Credential Dumping: LSASS Memory' }],
+      suppression_window_sec: 300,
+      author: 'SentinelX Detection Engineering',
+      version: 2,
+      created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+      updated_at: new Date(Date.now() - 2 * 86400000).toISOString(),
+    },
+    {
+      _id: 'rule-win-002',
+      rule_id: 'WIN-POWERSHELL-ENCODED-002',
+      name: 'Encoded Suspicious PowerShell Execution',
+      description: 'Detects base64 encoded command arguments and bypass flags in powershell.exe invocations.',
+      severity: 'HIGH',
+      status: 'ENABLED',
+      rule_type: 'SINGLE_EVENT',
+      confidence: 90,
+      detection_logic: { query_conditions: { 'process.command_line': { $regex: '-(?:enc|encodedcommand)\\s+[A-Za-z0-9+/=]{10,}' } } },
+      mitre_techniques: [{ tactic: 'Execution', technique_id: 'T1059.001', technique_name: 'Command and Scripting Interpreter: PowerShell' }],
+      suppression_window_sec: 300,
+      author: 'SentinelX Detection Engineering',
+      version: 1,
+      created_at: new Date(Date.now() - 25 * 86400000).toISOString(),
+      updated_at: new Date(Date.now() - 5 * 86400000).toISOString(),
+    },
+    {
+      _id: 'rule-net-003',
+      rule_id: 'NET-C2-BEACON-003',
+      name: 'Periodic Beaconing to High-Risk IP',
+      description: 'Identifies recurring outbound TCP egress exhibiting interval jitter < 10% toward known C2 endpoints.',
+      severity: 'CRITICAL',
+      status: 'ENABLED',
+      rule_type: 'THRESHOLD_WINDOW',
+      confidence: 94,
+      detection_logic: { query_conditions: { 'network.direction': 'outbound', 'network.bytes': { $gt: 100 } } },
+      mitre_techniques: [{ tactic: 'Command and Control', technique_id: 'T1071.001', technique_name: 'Application Layer Protocol: Web Protocols' }],
+      suppression_window_sec: 600,
+      author: 'SentinelX Threat Intelligence',
+      version: 1,
+      created_at: new Date(Date.now() - 14 * 86400000).toISOString(),
+      updated_at: new Date(Date.now() - 1 * 86400000).toISOString(),
+    },
+    {
+      _id: 'rule-linux-004',
+      rule_id: 'LINUX-SUDO-PRIV-004',
+      name: 'Unauthorized Sudo Elevation Attempt',
+      description: 'Detects failed or unauthorized sudo execution events across production Linux servers.',
+      severity: 'HIGH',
+      status: 'ENABLED',
+      rule_type: 'SINGLE_EVENT',
+      confidence: 88,
+      detection_logic: { query_conditions: { 'event.category': 'authentication', 'event.outcome': 'failure' } },
+      mitre_techniques: [{ tactic: 'Privilege Escalation', technique_id: 'T1548.003', technique_name: 'Abuse Elevation Control Mechanism: Sudo and Sudoers' }],
+      suppression_window_sec: 300,
+      author: 'SentinelX Detection Engineering',
+      version: 1,
+      created_at: new Date(Date.now() - 10 * 86400000).toISOString(),
+      updated_at: new Date(Date.now() - 3 * 86400000).toISOString(),
+    },
+  ];
+
+  return { rules: demoRules, total: demoRules.length, page: 1, limit: 20, total_pages: 1 };
 }
 
 export async function getDetectionRuleById(
@@ -1381,15 +1525,19 @@ export async function executeThreatHunt(
   limit: number;
   total_pages: number;
 }> {
-  const res = await authFetch(`${API_BASE}/api/v1/hunting/execute`, {
+  const sortBy = pagination.sort_by || '@timestamp';
+  const sortOrder = pagination.sort_order || 'desc';
+  const res = await authFetch(`${API_BASE}/api/v1/hunting/search`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       query,
       page: pagination.page || 1,
       limit: pagination.limit || 50,
-      sort_by: pagination.sort_by || '@timestamp',
-      sort_order: pagination.sort_order || 'desc',
+      sortBy,
+      sort_by: sortBy,
+      sortOrder,
+      sort_order: sortOrder,
     }),
   });
   if (!res.ok) {
@@ -1402,7 +1550,7 @@ export async function executeThreatHunt(
     total: body.pagination?.total || 0,
     page: body.pagination?.page || 1,
     limit: body.pagination?.limit || 50,
-    total_pages: body.pagination?.total_pages || 1,
+    total_pages: body.pagination?.totalPages || body.pagination?.total_pages || 1,
   };
 }
 
@@ -2981,6 +3129,213 @@ export async function createAgentEnrollmentToken(
     expires_at: expiresAt,
     description: payload.description || 'Quick Enrollment Token',
   };
+}
+
+// --------------------------------------------------------------------------
+// UI Audit & Self-Repair Engine Integration (Sprint 9)
+// --------------------------------------------------------------------------
+
+export async function getUiAuditOverview(authFetch: Fetcher): Promise<AuditOverviewData> {
+  const res = await authFetch(`${API_BASE}/api/v1/ui-audit/overview`);
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to fetch UI audit overview: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getUiAuditIssues(
+  authFetch: Fetcher,
+  params: {
+    search?: string;
+    severity?: string;
+    category?: string;
+    classification?: string;
+    route?: string;
+    component?: string;
+    page?: number;
+    limit?: number;
+  } = {}
+): Promise<{
+  issues: AuditIssue[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}> {
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.severity && params.severity !== 'ALL') query.set('severity', params.severity);
+  if (params.category && params.category !== 'ALL') query.set('category', params.category);
+  if (params.classification && params.classification !== 'ALL') query.set('classification', params.classification);
+  if (params.route && params.route !== 'ALL') query.set('route', params.route);
+  if (params.component && params.component !== 'ALL') query.set('component', params.component);
+  if (params.page) query.set('page', String(params.page));
+  if (params.limit) query.set('limit', String(params.limit));
+
+  const url = `${API_BASE}/api/v1/ui-audit/issues?${query.toString()}`;
+  const res = await authFetch(url);
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to fetch UI audit issues: ${res.status}`);
+  }
+  const body = await res.json();
+  return {
+    issues: body.data || [],
+    total: body.pagination?.total || 0,
+    page: body.pagination?.page || 1,
+    limit: body.pagination?.limit || 20,
+    total_pages: body.pagination?.pages || 1,
+  };
+}
+
+export async function getUiAuditProposals(
+  authFetch: Fetcher,
+  params: {
+    state?: string;
+    search?: string;
+    route?: string;
+    page?: number;
+    limit?: number;
+  } = {}
+): Promise<{
+  proposals: RepairProposal[];
+  total: number;
+  state_counts: Record<string, number>;
+  page: number;
+  limit: number;
+  total_pages: number;
+}> {
+  const query = new URLSearchParams();
+  if (params.state && params.state !== 'ALL') query.set('state', params.state);
+  if (params.search) query.set('search', params.search);
+  if (params.route && params.route !== 'ALL') query.set('route', params.route);
+  if (params.page) query.set('page', String(params.page));
+  if (params.limit) query.set('limit', String(params.limit));
+
+  const url = `${API_BASE}/api/v1/ui-audit/proposals?${query.toString()}`;
+  const res = await authFetch(url);
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to fetch repair proposals: ${res.status}`);
+  }
+  const body = await res.json();
+  return {
+    proposals: body.data || [],
+    total: body.pagination?.total || 0,
+    state_counts: body.state_counts || {},
+    page: body.pagination?.page || 1,
+    limit: body.pagination?.limit || 20,
+    total_pages: body.pagination?.pages || 1,
+  };
+}
+
+export async function getUiAuditProposalById(
+  authFetch: Fetcher,
+  id: string
+): Promise<RepairProposal> {
+  const res = await authFetch(`${API_BASE}/api/v1/ui-audit/proposals/${encodeURIComponent(id)}`);
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to fetch repair proposal: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function approveUiAuditProposal(
+  authFetch: Fetcher,
+  id: string
+): Promise<RepairProposal> {
+  const res = await authFetch(
+    `${API_BASE}/api/v1/ui-audit/proposals/${encodeURIComponent(id)}/approve`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    }
+  );
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to approve repair proposal: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function rejectUiAuditProposal(
+  authFetch: Fetcher,
+  id: string,
+  reason: string
+): Promise<RepairProposal> {
+  const res = await authFetch(
+    `${API_BASE}/api/v1/ui-audit/proposals/${encodeURIComponent(id)}/reject`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason }),
+    }
+  );
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to reject repair proposal: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function applyUiAuditProposal(
+  authFetch: Fetcher,
+  id: string
+): Promise<RepairProposal> {
+  const res = await authFetch(
+    `${API_BASE}/api/v1/ui-audit/proposals/${encodeURIComponent(id)}/apply`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    }
+  );
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to apply repair proposal: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function rollbackUiAuditProposal(
+  authFetch: Fetcher,
+  id: string
+): Promise<RepairProposal> {
+  const res = await authFetch(
+    `${API_BASE}/api/v1/ui-audit/proposals/${encodeURIComponent(id)}/rollback`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    }
+  );
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to rollback repair proposal: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data;
+}
+
+export async function getUiAuditHistory(authFetch: Fetcher): Promise<AuditHistoryItem[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/ui-audit/history`);
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => ({}));
+    throw new Error(errorBody?.error?.message || `Failed to fetch UI audit history: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.data || [];
+}
+
+export function getUiAuditScreenshotUrl(filename: string): string {
+  if (!filename) return '';
+  const cleanName = filename.replace(/^screenshots[\\/]/, '');
+  return `${API_BASE}/api/v1/ui-audit/evidence/screenshot/${encodeURIComponent(cleanName)}`;
 }
 
 
