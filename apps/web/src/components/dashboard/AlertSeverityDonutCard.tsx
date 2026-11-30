@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { ShieldAlert, ArrowRight } from 'lucide-react';
 import { useReducedMotionPreference } from '../../lib/motion';
 import { AnimatedCounter } from '../common';
@@ -111,7 +110,7 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
             {segments.map((seg) => {
               if (seg.count === 0) return null;
               return (
-                <motion.circle
+                <circle
                   key={seg.key}
                   cx={size / 2}
                   cy={size / 2}
@@ -122,10 +121,7 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
                   strokeDasharray={seg.strokeDasharray}
                   strokeDashoffset={seg.strokeDashoffset}
                   strokeLinecap="round"
-                  initial={isReduced ? { strokeDashoffset: seg.strokeDashoffset } : { strokeDashoffset: circumference }}
-                  whileInView={{ strokeDashoffset: seg.strokeDashoffset }}
-                  viewport={{ once: false }}
-                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ transition: isReduced ? 'none' : 'stroke-dashoffset 0.25s cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
               );
             })}

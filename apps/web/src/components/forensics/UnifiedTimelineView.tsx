@@ -71,7 +71,7 @@ export const UnifiedTimelineView: React.FC<UnifiedTimelineViewProps> = ({ incide
         return {
           icon: ShieldAlert,
           label: 'Alert',
-          className: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
+          className: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-[var(--line)]',
         };
       case 'security_event':
         return {
@@ -109,7 +109,7 @@ export const UnifiedTimelineView: React.FC<UnifiedTimelineViewProps> = ({ incide
   const getSeverityBadgeClass = (severity?: string) => {
     switch (severity?.toUpperCase()) {
       case 'CRITICAL':
-        return 'bg-red-500/20 text-red-600 dark:text-red-400 border-red-500/30';
+        return 'bg-red-500/20 text-red-600 dark:text-red-400 border-[var(--line)]';
       case 'HIGH':
         return 'bg-orange-500/20 text-orange-600 dark:text-orange-400 border-orange-500/30';
       case 'MEDIUM':
@@ -124,7 +124,7 @@ export const UnifiedTimelineView: React.FC<UnifiedTimelineViewProps> = ({ incide
   return (
     <div className="space-y-4">
       {/* Controls Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface-elevated/40 backdrop-blur-md p-3.5 rounded-xl border border-glass-border">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface-elevated/40 p-3.5 rounded-xl border border-glass-border">
         {/* Search */}
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -213,7 +213,7 @@ export const UnifiedTimelineView: React.FC<UnifiedTimelineViewProps> = ({ incide
 
       {/* Error state */}
       {error && (
-        <div className="p-3 text-xs bg-red-500/10 border border-red-500/30 rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
+        <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -246,7 +246,7 @@ export const UnifiedTimelineView: React.FC<UnifiedTimelineViewProps> = ({ incide
                 {/* Node icon dot */}
                 <div
                   className={cn(
-                    'absolute -left-6 top-2 h-5 w-5 -translate-x-1/2 rounded-full border flex items-center justify-center shadow-sm',
+                    'absolute -left-6 top-2 h-5 w-5 -translate-x-1/2 rounded-md border flex items-center justify-center shadow-sm',
                     badge.className
                   )}
                 >

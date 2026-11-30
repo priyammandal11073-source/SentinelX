@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Server, Laptop, Shield, Radio, Terminal, AlertTriangle } from 'lucide-react';
-import { useReducedMotionPreference } from '../../lib/motion';
 
 export interface TopologyNode {
   id: string;
@@ -90,7 +89,6 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
   onSelectHost,
   className = '',
 }) => {
-  const isReduced = useReducedMotionPreference();
   const [selectedHostId, setSelectedHostId] = useState<string>('WIN-SRV-DC01');
 
   const selectedNode = TOPOLOGY_NODES.find((n) => n.id === selectedHostId) || TOPOLOGY_NODES[0];
@@ -102,18 +100,18 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
 
   return (
     <div
-      className={`rounded-xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md p-4 sm:p-5 shadow-2xl overflow-hidden relative ${className}`}
+      className={`rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5 shadow-sm overflow-hidden relative ${className}`}
     >
       {/* Top Header Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-white/10 gap-2 text-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-[var(--line)] gap-2 text-xs">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20">
-            <Radio className="h-3.5 w-3.5 animate-pulse" />
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--card-subtle)] text-foreground border border-[var(--line)]">
+            <Radio className="h-3.5 w-3.5" strokeWidth={1.75} />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="font-semibold text-foreground">Host Topology &amp; Event Bus</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 Sub-4ms Ingest
               </span>
             </div>
@@ -124,7 +122,7 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
         </div>
 
         <div className="flex items-center gap-3 font-mono text-[11px]">
-          <div className="flex items-center gap-1.5 text-emerald-500">
+          <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             <span>Detection Core Active</span>
           </div>
@@ -172,23 +170,6 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
                   strokeWidth={isSelected ? '2.5' : '1.2'}
                   strokeDasharray={isSelected ? undefined : '3 5'}
                 />
-
-                {/* Traveling Event Data Packet */}
-                {!isReduced && isSelected && (
-                  <circle
-                    r="3.5"
-                    fill={isCritical ? '#ef4444' : '#3b82f6'}
-                    className="shadow-sm"
-                  >
-                    <animateMotion
-                      path={node.pathD}
-                      dur="2.4s"
-                      repeatCount="indefinite"
-                      keyPoints="0;1"
-                      keyTimes="0;1"
-                    />
-                  </circle>
-                )}
 
                 {/* Socket Anchor Beacon */}
                 <circle
@@ -280,14 +261,14 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
           })}
         </svg>
 
-        {/* Floating Critical Alert Trigger Badge for WIN-SRV-DC01 - Transparent Glass */}
-        <div className="absolute top-2 right-2 max-w-[240px] p-2.5 rounded-lg border border-red-500/30 bg-red-950/30 backdrop-blur-md shadow-lg text-left font-mono">
+        {/* Floating Critical Alert Trigger Badge for WIN-SRV-DC01 */}
+        <div className="absolute top-2 right-2 max-w-[240px] p-2.5 rounded-lg border border-[var(--line)] bg-[var(--card)] shadow-sm text-left font-mono">
           <div className="flex items-center justify-between text-[10px]">
-            <span className="text-red-400 font-semibold flex items-center gap-1">
-              <AlertTriangle className="h-3 w-3" />
+            <span className="text-[var(--red)] font-semibold flex items-center gap-1">
+              <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.75} />
               Critical detection
             </span>
-            <span className="px-1 py-0.2 rounded bg-red-500/20 text-red-400 text-[9px]">
+            <span className="px-1.5 py-0.5 rounded bg-red-500/10 text-[var(--red)] text-[9px] font-medium">
               T1003.001
             </span>
           </div>
@@ -301,11 +282,11 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
       </div>
 
       {/* Selected Host Inspector Drawer */}
-      <div className="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+      <div className="mt-3 pt-3 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
         <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
-          <Terminal className="h-3.5 w-3.5 text-primary" />
+          <Terminal className="h-4 w-4 text-foreground" strokeWidth={1.75} />
           <span>Inspecting host:</span>
-          <span className="text-foreground font-semibold px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/10">
+          <span className="text-foreground font-semibold px-1.5 py-0.5 rounded bg-[var(--card-subtle)] border border-[var(--line)]">
             {selectedNode.name}
           </span>
           <span className="text-[11px]">{selectedNode.os}</span>
@@ -316,7 +297,7 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
           <span className="text-muted-foreground text-[11px]">Heartbeat: <strong className="text-foreground">1s ago</strong></span>
           <span className="text-muted-foreground text-[11px]">Queue lag: <strong className="text-emerald-500">0 events</strong></span>
           <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${selectedNode.status === 'critical'
-            ? 'bg-red-500/10 text-red-400 border border-red-500/20'
+            ? 'bg-red-500/10 text-red-400 border border-[var(--line)]'
             : selectedNode.status === 'warning'
               ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
               : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'

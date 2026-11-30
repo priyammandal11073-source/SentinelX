@@ -202,7 +202,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
       animate="animate"
       exit="exit"
       onClick={onClose}
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/70 flex items-center justify-center p-4"
     >
       <motion.div
         variants={getAccessibleVariants(modalDialogVariants, isReduced)}
@@ -215,7 +215,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
         {/* Header */}
         <div className="p-6 border-b border-border bg-muted/40 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20">
+            <div className="p-2.5 rounded-xl bg-primary/10 text-primary border border-[var(--line)]">
               <Sliders className="w-5 h-5" />
             </div>
             <div>
@@ -231,16 +231,17 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5 shrink-0" />
           </button>
         </div>
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
           {jsonError && (
-            <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs flex items-center space-x-2">
+            <div className="p-4 rounded-xl bg-red-500/10 border border-[var(--line)] text-red-500 text-xs flex items-center space-x-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{jsonError}</span>
             </div>
@@ -255,7 +256,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
                 value={ruleId}
                 onChange={(e) => setRuleId(e.target.value)}
                 required
-                className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-foreground text-xs font-mono focus:border-primary focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-foreground text-xs font-mono focus:border-foreground/50 focus:outline-none"
               />
             </div>
             <div>
@@ -266,7 +267,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
                 onChange={(e) => setName(e.target.value)}
                 required
                 placeholder="e.g. LSASS Memory Injection Attempt"
-                className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-foreground text-xs focus:border-primary focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-foreground text-xs focus:border-foreground/50 focus:outline-none"
               />
             </div>
           </div>
@@ -278,7 +279,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
               placeholder="Detailed explanation of the attack behavior and remediation steps..."
-              className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-foreground text-xs focus:border-primary focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-foreground text-xs focus:border-foreground/50 focus:outline-none"
             />
           </div>
 
@@ -335,7 +336,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
                 max={100}
                 value={confidence}
                 onChange={(e) => setConfidence(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-foreground text-xs font-mono focus:border-primary focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-foreground text-xs font-mono focus:border-foreground/50 focus:outline-none"
               />
             </div>
           </div>
@@ -412,7 +413,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
               <button
                 type="button"
                 onClick={handleAddMitre}
-                className="px-3 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-medium transition"
+                className="px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Add
               </button>
@@ -433,9 +434,10 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveMitre(idx)}
-                      className="text-muted-foreground hover:text-red-500 transition"
+                      className="p-1 rounded text-muted-foreground hover:text-red-500 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                      aria-label="Remove technique"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5 shrink-0" />
                     </button>
                   </div>
                 ))}
@@ -458,7 +460,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
               value={conditionsJson}
               onChange={(e) => setConditionsJson(e.target.value)}
               rows={6}
-              className="w-full px-3 py-2 rounded-xl bg-muted/40 border border-border text-emerald-600 dark:text-emerald-400 font-mono text-xs focus:border-primary focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-muted/40 border border-border text-emerald-600 dark:text-emerald-400 font-mono text-xs focus:border-foreground/50 focus:outline-none"
             />
           </div>
 
@@ -478,7 +480,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
               onChange={(e) => setExceptionsJson(e.target.value)}
               rows={3}
               placeholder="[]"
-              className="w-full px-3 py-2 rounded-xl bg-muted/40 border border-border text-amber-500 font-mono text-xs focus:border-primary focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-muted/40 border border-border text-amber-500 font-mono text-xs focus:border-foreground/50 focus:outline-none"
             />
           </div>
 
@@ -493,7 +495,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
                 value={changeSummary}
                 onChange={(e) => setChangeSummary(e.target.value)}
                 placeholder="e.g. Refined regex pattern to suppress legitimate administrator powershell scripts"
-                className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-primary/30 text-foreground text-xs focus:border-primary focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-[var(--line)] text-foreground text-xs focus:border-foreground/50 focus:outline-none"
               />
             </div>
           )}
@@ -501,22 +503,22 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
           {/* Footer Actions */}
           <div className="pt-4 border-t border-border flex items-center justify-end space-x-3">
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.03 }}
-              whileTap={isReduced ? {} : { scale: 0.96 }}
+              whileHover={isReduced ? {} : { scale: 1.015 }}
+              whileTap={isReduced ? {} : { scale: 0.975 }}
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Cancel
             </motion.button>
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+              whileHover={isReduced ? {} : { scale: 1.015 }}
+              whileTap={isReduced ? {} : { scale: 0.975 }}
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center space-x-2 px-5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition shadow-sm disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center justify-center space-x-2 px-5 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold whitespace-nowrap select-none leading-none transition-all shadow-sm disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <Save className="w-4 h-4" />
+              <Save className="w-4 h-4 shrink-0" />
               <span>{isSubmitting ? 'Saving...' : isEditing ? 'Update & Snapshot' : 'Create Rule'}</span>
             </motion.button>
           </div>

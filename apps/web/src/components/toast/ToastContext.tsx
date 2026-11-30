@@ -105,8 +105,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const shouldRunImmediately = !isHoveredRef.current && (typeof document === 'undefined' || !document.hidden);
         const timerId = shouldRunImmediately
           ? setTimeout(() => {
-              dismissToast(id);
-            }, duration)
+            dismissToast(id);
+          }, duration)
           : null;
 
         timersRef.current.set(id, {
@@ -160,9 +160,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
             const borderColors = {
               success: 'border-status-online/30',
-              error: 'border-severity-critical/30',
+              error: 'border-[var(--line)]',
               warning: 'border-severity-medium/30',
-              info: 'border-primary/30',
+              info: 'border-[var(--line)]',
             };
 
             return (
@@ -177,12 +177,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     dismissToast(t.id);
                   }
                 }}
-                initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                initial={{ opacity: 0, y: 12, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 80, scale: 0.96, transition: { duration: 0.15, ease: [0.23, 1, 0.32, 1] } }}
-                transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                exit={{ opacity: 0, x: 40, scale: 0.97, transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] } }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className={cn(
-                  'pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border glass-prominent glass-specular shadow-2xl cursor-grab active:cursor-grabbing',
+                  'pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl border bg-[var(--card)] shadow-[var(--glass-shadow-prominent)] cursor-grab active:cursor-grabbing',
                   borderColors[t.type]
                 )}
               >
@@ -199,10 +199,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 </div>
                 <button
                   onClick={() => dismissToast(t.id)}
-                  className="text-muted-foreground hover:text-foreground transition-[transform,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.90] min-h-[24px] min-w-[24px] p-1 rounded flex items-center justify-center cursor-pointer"
+                  className="text-muted-foreground hover:text-foreground transition-[transform,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.95] min-h-[24px] min-w-[24px] p-1 rounded-md flex items-center justify-center cursor-pointer"
                   aria-label="Dismiss toast"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" strokeWidth={1.75} />
                 </button>
               </motion.div>
             );

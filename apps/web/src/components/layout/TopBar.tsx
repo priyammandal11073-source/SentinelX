@@ -8,15 +8,17 @@ import {
   LogOut,
   ChevronDown,
   Camera,
+  Terminal,
   Menu,
 } from 'lucide-react';
 import { NAV_ITEMS, NAV_SECTIONS } from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from '../../context/RouterContext';
-import { dropdownVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
+import { usePlatformSettings } from '../../context/PlatformSettingsContext';
+import { useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
-import { AnalystAvatar } from '../common/AnalystAvatar';
 import { ProfilePhotoModal } from '../common/ProfilePhotoModal';
+import { useLiquidGlassRef } from '../glass/LiquidGlassProvider';
 
 interface TopBarProps {
   activeModule: string;
@@ -28,6 +30,18 @@ interface TopBarProps {
   isScrolled?: boolean;
   onToggleMobileNav?: () => void;
   isMobileNavOpen?: boolean;
+}
+
+function getUserInitials(user: any): string {
+  if (user?.profile?.first_name) {
+    const f = user.profile.first_name[0] || '';
+    const l = user.profile.last_name?.[0] || '';
+    return (f + l).toUpperCase() || 'SA';
+  }
+  if (user?.username) {
+    return user.username.slice(0, 2).toUpperCase();
+  }
+  return 'SA';
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -43,28 +57,59 @@ export const TopBar: React.FC<TopBarProps> = ({
 }) => {
   const { user, logout } = useAuth();
   const { navigate } = useRouter();
+  const { config } = usePlatformSettings();
+
+  // Breadcrumb derivation from sidebar nav configuration
   const currentSection = NAV_SECTIONS.find((s) => s.items.some((i) => i.id === activeModule));
   const currentItem =
     currentSection?.items.find((i) => i.id === activeModule) ||
     NAV_ITEMS.find((item) => item.id === activeModule);
+
+  const rootBreadcrumb = currentSection?.id === 'system' ? 'System' : (currentSection?.title || 'Monitor');
+  const currentItemLabel = currentItem?.label || 'Dashboard';
+
+  // Keep browser document title synchronized with platform title & current module
+  useEffect(() => {
+    const titleBase = config.system_platform_title?.trim() || 'SentinelX SOC Platform';
+    document.title = `${currentItemLabel} — ${titleBase}`;
+  }, [currentItemLabel, config.system_platform_title]);
+
   const isMac = typeof window !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-  const userMenuRef = useRef<HTMLDivElement>(null);
-  const isReduced = useReducedMotionPreference();
-  const accessibleDropdown = getAccessibleVariants(dropdownVariants, isReduced);
 
+  const userMenuRef = useRef<HTMLDivElement>(null);
+  const chipButtonRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useLiquidGlassRef<HTMLElement>('chrome');
+  const isReduced = useReducedMotionPreference();
+
+  // Display user information
+  const initials = getUserInitials(user);
+  const userRole = user?.role || 'ADMIN';
+  const shortName = user?.profile?.first_name || (user?.username === 'admin' ? 'SentinelX' : (user?.username || 'SentinelX'));
+  const fullName = user?.profile?.first_name
+    ? `${user.profile.first_name} ${user.profile.last_name || ''}`.trim()
+    : (user?.username === 'admin' ? 'SentinelX Admin' : (user?.username || 'SentinelX Admin'));
+  const userEmail = user?.email || 'admin@sentinelx.local';
+
+  // Keyboard navigation & accessibility within dropdown menu
   useEffect(() => {
     if (!isUserMenuOpen) return;
+
     const handleClickOutside = (e: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
         setIsUserMenuOpen(false);
       }
     };
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsUserMenuOpen(false);
+      if (e.key === 'Escape') {
+        setIsUserMenuOpen(false);
+        chipButtonRef.current?.focus();
+      }
     };
+
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -73,335 +118,362 @@ export const TopBar: React.FC<TopBarProps> = ({
     };
   }, [isUserMenuOpen]);
 
+  const handleSignOut = async () => {
+    setIsUserMenuOpen(false);
+    await logout();
+    navigate('/');
+  };
+
   return (
     <header
+      ref={headerRef}
+      data-lg-adaptive="true"
       className={cn(
-        'flex h-14 items-center justify-between px-4 sm:px-6 z-20 select-none gap-4 transition-all duration-200',
-        isScrolled
-          ? 'bg-[#F7F6F2]/90 dark:bg-[#08090D]/90 backdrop-blur-2xl border-b border-[#E4E2DC] dark:border-[#292E3A] shadow-xs'
-          : 'bg-[#F7F6F2]/50 dark:bg-[#08090D]/50 backdrop-blur-md border-b border-transparent'
+        'relative z-20 flex h-16 min-h-[64px] items-center justify-between px-3 sm:px-5 select-none gap-2 sm:gap-4 md:gap-6 mx-2.5 mt-2 md:m-0 rounded-2xl glass-topbar transition-[border-color,background-color] duration-150',
+        isScrolled && 'border-[var(--line-strong)]'
       )}
     >
-      {/* 1. View Context & Breadcrumb with Mobile Menu Trigger */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* Mobile Hamburger Menu Trigger */}
+      {/* 1. Breadcrumb (Left, 220px fixed on desktop; compact on mobile) */}
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center gap-1 sm:gap-2 min-w-0 shrink md:w-[220px] md:shrink-0 whitespace-nowrap"
+      >
+        {/* Mobile Hamburger Menu Trigger (< 768px) */}
         <button
           type="button"
           onClick={onToggleMobileNav}
-          className="md:hidden flex h-10 w-10 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-white/[0.08] transition-colors cursor-pointer focus:outline-none -ml-1"
+          className="md:hidden flex h-10 w-10 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-[var(--sx-text)] hover:bg-[var(--card-subtle)] active:scale-95 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Open navigation menu"
           aria-expanded={isMobileNavOpen}
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-5 w-5" strokeWidth={1.75} />
         </button>
 
-        <span className="text-xs text-[#4A5160] dark:text-[#A6AFBF] font-medium font-mono hidden sm:inline">
-          {currentSection?.title || 'SentinelX'}
+        <span className="hidden sm:inline text-xs font-mono font-medium text-[var(--sx-text-label)]">
+          {rootBreadcrumb}
         </span>
-        <span className="text-[#4A5160]/40 dark:text-[#A6AFBF]/40 text-xs hidden sm:inline">/</span>
-        <span className="text-xs font-semibold text-[#20232B] dark:text-[#F4F5F8] truncate max-w-[120px] xs:max-w-none">
-          {currentItem?.label || 'Overview'}
+        <span className="hidden sm:inline text-[var(--sx-crumb-sep)] text-xs mx-1">/</span>
+        <span
+          className="text-sm font-semibold text-[var(--sx-text-strong)] truncate max-w-[92px] sm:max-w-none font-sans"
+          aria-current="page"
+        >
+          {currentItemLabel}
         </span>
-      </div>
+      </nav>
 
-      {/* 2. Focused Search Trigger */}
-      <div className="flex-1 flex justify-center max-w-md mx-2 min-w-0">
-        <motion.button
-          whileHover={{ scale: 1.015, y: -1 }}
-          whileTap={{ scale: 0.97, y: 1 }}
+      {/* 2. Focused Search Trigger (Center, max 560px) */}
+      <div className="flex-1 flex justify-center max-w-[560px] mx-auto min-w-0">
+        <button
+          type="button"
           onClick={onOpenSearch}
           className={cn(
-            'group relative flex w-full h-9 min-h-[38px] items-center justify-between gap-3 px-3.5 rounded-lg text-xs font-normal select-none cursor-pointer overflow-hidden',
-            'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25]',
-            'border border-[#E4E2DC] dark:border-[#292E3A] hover:border-[#E52D20]/40 dark:hover:border-[#F04444]/40',
-            'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
-            'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'
+            'group relative flex w-full h-10 items-center justify-between rounded-lg text-xs font-normal select-none cursor-pointer overflow-hidden whitespace-nowrap border border-[var(--line)] bg-[var(--field)]',
+            'hover:border-[var(--line-strong)] hover:bg-[var(--card-elevated)]',
+            'text-[var(--sx-text-label)] hover:text-[var(--sx-text-strong)]',
+            'transition-[border-color,background-color,color] duration-150',
+            'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'px-2.5 lg:pl-3.5 lg:pr-2 gap-3',
+            'max-lg:w-10 max-lg:px-0 max-lg:justify-center'
           )}
           title="Open Command Palette (Ctrl+K)"
           aria-label="Open Command Palette"
         >
-          <div className="flex items-center gap-2 min-w-0 transition-transform duration-150 group-hover:translate-x-0.5">
-            <Search className="h-3.5 w-3.5 shrink-0 text-[#646C7B] dark:text-[#A6AFBF] group-hover:text-primary transition-colors" />
-            <span className="truncate">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Search className="h-4 w-4 shrink-0 text-[var(--sx-text-label)] group-hover:text-[var(--sx-text-strong)] transition-colors" strokeWidth={1.75} />
+            <span className="truncate text-sm font-normal hidden lg:inline">
               Search or jump to...
             </span>
           </div>
 
-          <kbd className="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-medium bg-[#F0EFEA] dark:bg-[#171B25] text-[#646C7B] dark:text-[#A6AFBF] border border-[#E4E2DC] dark:border-white/10 shrink-0 pointer-events-none">
-            {isMac ? '⌘K' : 'Ctrl+K'}
+          <kbd className="hidden lg:inline-flex items-center gap-0.5 shrink-0 pointer-events-none">
+            {isMac ? '⌘ K' : 'Ctrl K'}
           </kbd>
-        </motion.button>
+        </button>
       </div>
 
-      {/* 3. Right Status, Controls & Profile */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* Live Ingestion Status Indicator (Rectangular with slightly rounded edges) */}
+      {/* 3. Right Status, Controls & Profile (gap 14px on desktop, compact on mobile) */}
+      <div className="flex items-center gap-1.5 sm:gap-3.5 shrink-0">
+        {/* a) Pipeline Status */}
         <div
-          className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-mono select-none border border-[#E4E2DC] dark:border-[#292E3A] bg-white/70 dark:bg-[#11141C]/80 backdrop-blur-md shadow-xs"
-          title="Event Ingestion Pipeline Health: 14.5 EPS Active"
+          className="hidden sm:flex items-center gap-2 text-xs select-none"
+          role="status"
+          aria-label="Pipeline healthy, 14.5 events per second"
+          title="Pipeline healthy, 14.5 events per second"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+          <span className="inline-flex rounded-full h-2 w-2 bg-[var(--sx-green)]" />
+          <span className="font-mono text-[13px] font-semibold text-[var(--sx-text-strong)] tracking-tight">
+            14.5
           </span>
-          <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF]">Pipeline:</span>
-          <span className="font-semibold text-[#20232B] dark:text-[#F4F5F8] tracking-tight">14.5 EPS</span>
+          <span className="font-mono text-[10px] font-medium text-[var(--sx-text-label)] hidden xl:inline">
+            EPS
+          </span>
         </div>
 
-        {/* Theme Toggle Button (Rectangular with slightly rounded edges) */}
-        <motion.button
-          whileHover={{ scale: 1.05, y: -1, rotate: 12 }}
-          whileTap={{ scale: 0.92, y: 1, rotate: -12 }}
-          onClick={onToggleTheme}
-          className={cn(
-            'group flex h-9 w-9 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg select-none cursor-pointer',
-            'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25]',
-            'border border-[#E4E2DC] dark:border-[#292E3A]',
-            'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
-            'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'
-          )}
-          title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
-          aria-label="Toggle theme"
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            {theme === 'dark' ? (
-              <motion.div
-                key="dark-sun"
-                initial={{ rotate: -90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 90, opacity: 0 }}
-                transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                className="flex items-center justify-center"
-              >
-                <Sun className="h-4 w-4 text-amber-400 transition-colors" />
-              </motion.div>
-            ) : (
-              <motion.div
-                key="light-moon"
-                initial={{ rotate: 90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: -90, opacity: 0 }}
-                transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                className="flex items-center justify-center"
-              >
-                <Moon className="h-4 w-4 text-[#20232B] transition-colors" />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.button>
+        {/* b) Divider (1px x 24px) */}
+        <div className="hidden sm:block w-px h-6 bg-[var(--sx-border)] shrink-0" aria-hidden="true" />
 
-        {/* Notifications Icon Button (Rectangular with slightly rounded edges) */}
-        <motion.button
-          whileHover={{ scale: 1.05, y: -1 }}
-          whileTap={{ scale: 0.92, y: 1 }}
+        {/* c) Notifications Bell */}
+        <button
+          type="button"
           onClick={onToggleNotifications}
           className={cn(
-            'group relative flex h-9 w-9 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg select-none cursor-pointer',
+            'group relative flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-lg select-none cursor-pointer border border-[var(--line)] bg-[var(--card-elevated)] hover:bg-[var(--card-subtle)] hover:border-[var(--line-strong)]',
             isNotificationsOpen
-              ? 'bg-[#F0EFEA] dark:bg-[#171B25] border-[#E52D20]/40 dark:border-[#F04444]/40 text-[#20232B] dark:text-[#F4F5F8]'
-              : 'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25] border border-[#E4E2DC] dark:border-[#292E3A] text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#20232B] dark:hover:text-[#F4F5F8]',
-            'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'
+              ? 'border-[var(--line-strong)] bg-[var(--card-subtle)] text-[var(--sx-text-strong)]'
+              : 'text-[var(--sx-text)] hover:text-[var(--sx-text-strong)]',
+            'transition-[background-color,border-color,color] duration-150',
+            'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'
           )}
           title="Security Notifications"
-          aria-label="Security Notifications"
+          aria-label="Notifications, unread"
+          aria-expanded={isNotificationsOpen}
         >
-          <Bell className="h-4 w-4 transition-transform duration-150 group-hover:rotate-12" />
-          <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-[#FF4545]" />
-        </motion.button>
+          <Bell className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+          <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[var(--red)] ring-2 ring-[var(--card-elevated)]" />
+        </button>
 
-        {/* Authenticated Analyst Profile with Animated Dropdown Menu (Rectangular with slightly rounded edges) */}
+        {/* d) Account Chip with Dropdown Menu (Restrained Neutral) */}
         <div ref={userMenuRef} className="relative inline-block text-left">
-          <motion.button
+          <button
+            ref={chipButtonRef}
             type="button"
-            whileHover={{ scale: 1.02, y: -1 }}
-            whileTap={{ scale: 0.97, y: 1 }}
             onClick={() => setIsUserMenuOpen((prev) => !prev)}
             className={cn(
-              'group flex h-9 min-h-[44px] items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg select-none border cursor-pointer',
-              'border-[#E4E2DC] dark:border-[#292E3A]',
-              'bg-white/70 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#171B25]',
-              'transition-[background-color,border-color] duration-150 shadow-xs focus:outline-none'
+              'group flex h-10 min-h-[40px] items-center gap-2 rounded-lg select-none cursor-pointer whitespace-nowrap pl-1.5 pr-2.5',
+              'border border-[var(--line)] bg-[var(--card-elevated)] hover:bg-[var(--card-subtle)] hover:border-[var(--line-strong)] text-foreground',
+              'transition-[border-color,background-color,transform] duration-150 active:scale-[0.98]',
+              'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'max-lg:px-0 max-lg:w-10 max-lg:justify-center'
             )}
             title="Analyst profile and account controls"
             aria-expanded={isUserMenuOpen}
             aria-haspopup="menu"
           >
-            {/* Analyst Avatar: Custom Uploaded Picture or High-Res Headshot Vector */}
-            <AnalystAvatar
-              avatarUrl={user?.profile?.avatar_url}
-              firstName={user?.profile?.first_name}
-              lastName={user?.profile?.last_name}
-              username={user?.username}
-              size="xs"
-              className="w-6 h-6 rounded-md group-hover:scale-105 transition-transform"
-            />
-
-            {/* User Details */}
-            <div className="hidden sm:flex flex-col text-left transition-transform duration-150 group-hover:translate-x-0.5">
-              <span className="text-xs font-semibold text-[#121418] dark:text-[#FFFFFF] leading-tight">
-                {user?.profile?.first_name || user?.username || 'sec_analyst'}
-              </span>
+            {/* 28px rounded avatar */}
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md overflow-hidden bg-primary text-primary-foreground">
+              {user?.profile?.avatar_url ? (
+                <img
+                  src={user.profile.avatar_url}
+                  alt={fullName}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span className="font-mono text-[11px] font-semibold">
+                  {initials}
+                </span>
+              )}
             </div>
 
-            <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-[#4A5160] dark:text-[#D4DAE8] bg-[#F0EFEA] dark:bg-white/[0.06] border border-[#E4E2DC] dark:border-white/10 rounded-md">
-              {user?.role || 'ADMIN'}
+            {/* Display name */}
+            <span className="text-xs font-medium text-foreground leading-none hidden lg:inline font-sans">
+              {shortName}
             </span>
 
+            {/* Role Tag */}
+            <span className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-mono font-medium text-muted-foreground bg-[var(--card)] border border-[var(--line)] rounded leading-none select-none">
+              {userRole}
+            </span>
+
+            {/* Chevron */}
             <motion.span
               animate={{ rotate: isUserMenuOpen ? 180 : 0 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="text-[#646C7B] dark:text-[#A6AFBF] ml-0.5"
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="text-muted-foreground hidden lg:inline-flex"
             >
-              <ChevronDown className="h-3.5 w-3.5" />
+              <ChevronDown className="h-4 w-4" strokeWidth={1.75} />
             </motion.span>
-          </motion.button>
+          </button>
 
-          {/* Animated Dropdown Menu */}
+          {/* Account Dropdown Menu (Nested radius: 16px outer / 8px padding / 8px inner rows) */}
           <AnimatePresence>
             {isUserMenuOpen && (
               <motion.div
-                variants={accessibleDropdown}
-                initial="initial"
-                animate="animate"
-                exit="exit"
+                initial={isReduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformOrigin: 'top right' }}
-                className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/95 dark:bg-[#11141C]/95 backdrop-blur-2xl shadow-2xl p-1.5 z-50 text-xs"
+                className={cn(
+                  'absolute right-0 top-[calc(100%+8px)] w-[312px] rounded-2xl z-50 overflow-hidden',
+                  'border border-[var(--line-strong)] bg-[var(--card)] shadow-[var(--glass-shadow-prominent)]'
+                )}
                 role="menu"
+                aria-label="User Account Menu"
               >
-                {/* User Summary Header with Avatar and Change Photo Trigger */}
-                <div className="px-3 py-3 border-b border-[#E4E2DC] dark:border-[#292E3A]">
-                  <div className="flex items-center gap-3">
-                    <div className="relative group/avatar cursor-pointer" onClick={() => { setIsProfileModalOpen(true); setIsUserMenuOpen(false); }}>
-                      <AnalystAvatar
-                        avatarUrl={user?.profile?.avatar_url}
-                        firstName={user?.profile?.first_name}
-                        lastName={user?.profile?.last_name}
-                        username={user?.username}
-                        size="md"
-                        className="w-11 h-11 rounded-xl"
-                      />
-                      <div className="absolute inset-0 rounded-xl bg-black/40 text-white flex items-center justify-center opacity-0 group-hover/avatar:opacity-100 transition-opacity">
-                        <Camera className="w-4 h-4" />
-                      </div>
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[#121418] dark:text-[#FFFFFF] truncate text-sm">
-                          {user?.profile?.first_name ? `${user.profile.first_name} ${user.profile.last_name || ''}` : user?.username || 'Security Analyst'}
-                        </span>
-                        <span className="px-1.5 py-0.5 text-[10px] font-mono text-primary bg-primary/10 border border-primary/20 rounded-md">
-                          {user?.role || 'ADMIN'}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#646C7B] dark:text-[#A6AFBF] truncate font-mono mt-0.5">
-                        {user?.email || 'admin@sentinelx.local'}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsProfileModalOpen(true);
-                          setIsUserMenuOpen(false);
-                        }}
-                        className="text-[11px] text-[#E52D20] dark:text-[#FF4D4D] font-mono hover:underline flex items-center gap-1 mt-1 cursor-pointer font-medium"
-                      >
-                        <Camera className="w-3 h-3" />
-                        <span>Change profile picture</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Quick actions */}
-                <div className="py-1 space-y-0.5">
-                  <motion.button
-                    whileHover={{ x: 2 }}
-                    whileTap={{ scale: 0.98 }}
+                {/* Menu Header */}
+                <div className="p-4 flex items-center gap-3">
+                  <button
+                    type="button"
                     onClick={() => {
                       setIsProfileModalOpen(true);
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[#121418] dark:text-[#FFFFFF] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors text-left cursor-pointer"
+                    className="group/avatar relative h-12 w-12 rounded-xl shrink-0 cursor-pointer border border-[var(--line)] bg-[var(--card-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label="Change profile picture"
+                    title="Change profile picture"
                   >
-                    <div className="flex items-center gap-2">
-                      <Camera className="h-3.5 w-3.5 text-primary" />
-                      <span>Upload Profile Photo</span>
-                    </div>
-                  </motion.button>
+                    {user?.profile?.avatar_url ? (
+                      <img
+                        src={user.profile.avatar_url}
+                        alt={fullName}
+                        className="h-full w-full object-cover rounded-xl"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center font-mono text-base font-semibold text-foreground">
+                        {initials}
+                      </span>
+                    )}
 
-                  <motion.button
-                    whileHover={{ x: 2 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => {
-                      onToggleTheme();
-                      setIsUserMenuOpen(false);
-                    }}
-                    className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[#121418] dark:text-[#FFFFFF] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors text-left cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2">
-                      {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-primary" />}
-                      <span>Switch to {theme === 'dark' ? 'Light' : 'Dark'} mode</span>
+                    <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-md bg-primary text-primary-foreground border border-[var(--card)]">
+                      <Camera className="h-3 w-3" strokeWidth={1.75} />
                     </div>
-                  </motion.button>
+                  </button>
 
-                  <motion.button
-                    whileHover={{ x: 2 }}
-                    whileTap={{ scale: 0.98 }}
+                  {/* User Details */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-foreground truncate font-sans">
+                        {fullName}
+                      </span>
+                      <span className="px-1.5 py-0.5 text-[10px] font-mono font-medium text-muted-foreground bg-[var(--card-elevated)] border border-[var(--line)] rounded shrink-0">
+                        {userRole}
+                      </span>
+                    </div>
+                    <p className="text-xs font-mono text-muted-foreground truncate mt-0.5">
+                      {userEmail}
+                    </p>
+                    <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                      <span className="text-[11px] font-sans text-muted-foreground truncate max-w-[155px]">
+                        {config.system_organization_name}
+                      </span>
+                      {config.mfa_enforced && (
+                        <span className="px-1.5 py-0.5 text-[10px] font-mono font-medium rounded bg-status-online/10 text-status-online border border-status-online/25 shrink-0">
+                          MFA Policy
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="h-px w-full bg-[var(--line)]" aria-hidden="true" />
+
+                {/* Actions (Appearance toggle + Command Palette) */}
+                <div className="p-2 space-y-1">
+                  <div className="flex h-10 items-center justify-between px-2 rounded-lg select-none">
+                    <div className="flex items-center gap-2.5">
+                      {theme === 'dark' ? (
+                        <Moon className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+                      ) : (
+                        <Sun className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+                      )}
+                      <span className="text-xs font-medium text-foreground font-sans">
+                        Appearance
+                      </span>
+                    </div>
+
+                    {/* Segmented Theme Toggle (Nested 10px outer / 2px pad / 8px inner) */}
+                    <div
+                      className="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)]"
+                      role="group"
+                      aria-label="Theme selection"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (theme !== 'dark') onToggleTheme();
+                        }}
+                        className={cn(
+                          'flex h-7 items-center gap-1.5 px-2.5 rounded-md text-xs font-medium cursor-pointer select-none transition-colors duration-150',
+                          theme === 'dark'
+                            ? 'bg-primary text-primary-foreground'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                        aria-pressed={theme === 'dark'}
+                      >
+                        <Moon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        <span>Dark</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (theme !== 'light') onToggleTheme();
+                        }}
+                        className={cn(
+                          'flex h-7 items-center gap-1.5 px-2.5 rounded-md text-xs font-medium cursor-pointer select-none transition-colors duration-150',
+                          theme === 'light'
+                            ? 'bg-primary text-primary-foreground'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                        aria-pressed={theme === 'light'}
+                      >
+                        <Sun className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        <span>Light</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Row 2: Command palette */}
+                  <button
+                    type="button"
                     onClick={() => {
                       if (onOpenSearch) onOpenSearch();
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[#121418] dark:text-[#FFFFFF] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors text-left cursor-pointer"
+                    className="flex h-10 w-full items-center justify-between px-2 rounded-lg hover:bg-[var(--card-subtle)] transition-colors duration-150 text-left cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    role="menuitem"
                   >
-                    <div className="flex items-center gap-2">
-                      <Search className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span>Command palette</span>
+                    <div className="flex items-center gap-2.5">
+                      <Terminal className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+                      <span className="text-xs font-medium text-foreground font-sans">
+                        Command palette
+                      </span>
                     </div>
-                    <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
-                  </motion.button>
+
+                    <kbd>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
+                  </button>
                 </div>
 
-                {/* Sign out */}
-                <div className="pt-1 border-t border-[#E4E2DC] dark:border-[#292E3A]">
-                  <motion.button
-                    whileHover={{ x: 2 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={async () => {
-                      setIsUserMenuOpen(false);
-                      await logout();
-                      navigate('/');
-                    }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-[#FF4545] hover:bg-[#FF4545]/10 transition-colors text-left font-medium cursor-pointer"
+                <div className="h-px w-full bg-[var(--line)]" aria-hidden="true" />
+
+                {/* Sign Out session */}
+                <div className="p-2">
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="flex h-10 w-full items-center gap-2.5 px-2.5 rounded-lg text-severity-critical hover:bg-severity-critical/10 transition-colors duration-150 text-left cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    role="menuitem"
                   >
-                    <LogOut className="h-3.5 w-3.5" />
-                    <span>Sign out session</span>
-                  </motion.button>
+                    <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                    <span className="text-xs font-medium font-sans">
+                      Sign out session
+                    </span>
+                  </button>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        {/* Dedicated Standalone Logout Button on TopBar */}
-        <motion.button
-          whileHover={{ scale: 1.03, y: -1 }}
-          whileTap={{ scale: 0.97, y: 1 }}
-          onClick={async () => {
-            await logout();
-            navigate('/');
-          }}
+        {/* e) Dedicated Logout Button (Clean neutral surface with semantic destructive hover) */}
+        <button
+          type="button"
+          onClick={handleSignOut}
           className={cn(
-            'group hidden sm:flex h-9 min-h-[44px] items-center gap-1.5 px-2.5 sm:px-3 rounded-lg select-none cursor-pointer',
-            'border border-rose-500/20 hover:border-rose-500/40 dark:border-rose-500/30 dark:hover:border-rose-500/50',
-            'bg-rose-500/10 hover:bg-rose-500/20 text-rose-800 dark:text-rose-400',
-            'transition-[background-color,border-color,color] duration-150 shadow-xs focus:outline-none'
+            'group flex h-10 min-h-[40px] items-center gap-2 rounded-lg select-none cursor-pointer whitespace-nowrap px-3',
+            'border border-[var(--line)] bg-[var(--card-elevated)] hover:bg-severity-critical/10 hover:border-severity-critical/30 text-foreground hover:text-severity-critical',
+            'transition-colors duration-150 active:scale-[0.98]',
+            'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'max-lg:px-0 max-lg:w-10 max-lg:justify-center'
           )}
           title="Sign out of SentinelX SOC Console"
           aria-label="Sign out"
         >
-          <LogOut className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
-          <span className="hidden sm:inline font-mono font-medium text-xs tracking-tight">Logout</span>
-        </motion.button>
+          <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+          <span className="text-xs font-medium leading-none hidden lg:inline font-sans">
+            Logout
+          </span>
+        </button>
       </div>
 
       {/* Profile Photo Upload / Customization Dialog */}

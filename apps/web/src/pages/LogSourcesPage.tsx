@@ -30,7 +30,6 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import { AnimatedSelect, SelectOption } from '../components/common/AnimatedSelect';
 import { AnimatedCounter } from '../components/common';
-import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { LogSourceStatusBadge } from '../components/log-sources/LogSourceStatusBadge';
 import { LogSourceDetailsDrawer } from '../components/log-sources/LogSourceDetailsDrawer';
 import { TableScrollContainer } from '../components/common/TableScrollContainer';
@@ -59,18 +58,6 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
       y: 0,
       scale: 1,
       transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
-
-  const cardItemVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 20, scale: 0.98 },
-    visible: (idx: number) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1], delay: idx * 0.05 },
     }),
   };
 
@@ -260,8 +247,10 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
     debouncedSearch || selectedStatus !== 'ALL' || selectedOS !== 'ALL' || selectedActivity !== 'ALL';
 
   return (
-    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200 select-none">
-      <SocAmbientBackdrop />
+    <div
+      data-sx-scene="investigate"
+      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200 select-none"
+    >
 
       {/* 1. OPERATIONAL HEADER */}
       <motion.div
@@ -275,7 +264,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
         <div className="space-y-1.5">
           {/* Eyebrow Breadcrumb Tag */}
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase font-mono border border-primary/30 bg-primary/10 text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase font-mono border border-[var(--line)] bg-primary/10 text-primary">
               <Radio className="h-3 w-3" />
               Telemetry Ingestion
             </span>
@@ -299,149 +288,103 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
 
         {/* Action Controls */}
         <div className="flex items-center gap-2.5">
-          {/* Pipeline Ingestion Status Pill */}
-          <span className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-mono font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 select-none shadow-xs">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          {/* Pipeline Ingestion Status Badge */}
+          <span className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-mono font-medium border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 select-none">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Pipeline Ingestion Active
           </span>
 
           {/* Refresh Button */}
-          <motion.button
-            whileHover={isReduced ? {} : { scale: 1.04, y: -1 }}
-            whileTap={isReduced ? {} : { scale: 0.95, y: 1 }}
+          <button
             type="button"
             onClick={() => fetchSources(true)}
             disabled={isRefreshing}
-            className="group relative overflow-hidden h-8 flex items-center gap-1.5 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-white/10 bg-white/80 dark:bg-zinc-900/80 hover:bg-white dark:hover:bg-zinc-800 text-xs font-mono font-medium text-[#181A20] dark:text-[#F4F5F8] transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+            className="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-mono font-medium text-foreground transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer active:scale-[0.98] whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             title="Refresh inventory"
           >
-            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform duration-500 group-hover:rotate-180', isRefreshing && 'animate-spin')} />
+            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground shrink-0', isRefreshing && 'animate-spin')} strokeWidth={1.75} />
             <span>Refresh</span>
-          </motion.button>
+          </button>
 
           {/* Add Log Source Button */}
-          <motion.button
-            whileHover={isReduced ? {} : { scale: 1.04, y: -1 }}
-            whileTap={isReduced ? {} : { scale: 0.95, y: 1 }}
+          <button
             type="button"
             onClick={() => setIsAddWizardOpen(true)}
-            className="group relative overflow-hidden h-8 flex items-center gap-1.5 px-4 rounded-xl bg-[#D72517] hover:bg-[#c92115] dark:bg-[#DC2626] dark:hover:bg-[#b91c1c] text-white text-xs font-semibold font-mono transition-colors shadow-xs cursor-pointer"
+            className="h-9 inline-flex items-center justify-center gap-1.5 px-5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono transition-colors duration-150 shadow-xs cursor-pointer active:scale-[0.98] whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
             <span>Add Log Source</span>
-          </motion.button>
+          </button>
         </div>
       </motion.div>
 
-      {/* 2. OPERATIONAL SUMMARY METRICS (5-COLUMN UNIFORM GRID) */}
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-        variants={sectionVariants}
-        custom={0.04}
-        className="relative z-10 grid grid-cols-2 md:grid-cols-5 gap-3"
-      >
-        {/* Metric 1: Total Log Sources */}
-        <motion.div
-          variants={cardItemVariants}
-          custom={0}
-          whileHover={isReduced ? {} : { y: -3 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="soc-card relative p-4 flex flex-col justify-between overflow-hidden group select-none"
-        >
-          <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
+      {/* 2. OPERATIONAL SUMMARY METRICS BAR (Single Surface) */}
+      <div className="relative z-10 rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm grid grid-cols-2 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
+        <div className="p-4 flex flex-col justify-between select-none">
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono">
             Total sources
           </span>
-          <div className="text-2xl font-bold font-mono text-[#20232B] dark:text-[#F4F5F8] mt-2">
+          <div className="text-2xl font-bold font-mono text-foreground mt-2 tabular-nums">
             <AnimatedCounter value={metrics.total_sources} flashOnChange />
           </div>
-          <div className="text-[11px] text-[#646C7B] dark:text-[#A6AFBF] font-mono mt-1">
+          <div className="text-[11px] text-muted-foreground font-mono mt-1">
             {metrics.active_sources} active • {metrics.inactive_sources} inactive
           </div>
-        </motion.div>
+        </div>
 
-        {/* Metric 2: Active Feeds */}
-        <motion.div
-          variants={cardItemVariants}
-          custom={1}
-          whileHover={isReduced ? {} : { y: -3 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="soc-card relative p-4 flex flex-col justify-between overflow-hidden group select-none hover:border-emerald-500/40"
-        >
-          <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
+        <div className="p-4 flex flex-col justify-between select-none">
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono">
             Active feeds
           </span>
-          <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-2">
+          <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-2 tabular-nums">
             <AnimatedCounter value={metrics.active_sources} flashOnChange />
           </div>
-          <div className="text-[11px] text-[#646C7B] dark:text-[#A6AFBF] font-mono mt-1">
+          <div className="text-[11px] text-muted-foreground font-mono mt-1">
             Streaming without dropped batches
           </div>
-        </motion.div>
+        </div>
 
-        {/* Metric 3: Degraded / Warnings */}
-        <motion.div
-          variants={cardItemVariants}
-          custom={2}
-          whileHover={isReduced ? {} : { y: -3 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="soc-card relative p-4 flex flex-col justify-between overflow-hidden group select-none hover:border-amber-500/40"
-        >
-          <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
+        <div className="p-4 flex flex-col justify-between select-none">
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono">
             System warnings
           </span>
-          <div className="text-2xl font-bold font-mono text-amber-600 dark:text-[#F5B83D] mt-2">
+          <div className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-2 tabular-nums">
             <AnimatedCounter value={metrics.warning_sources} flashOnChange />
           </div>
-          <div className="text-[11px] text-[#646C7B] dark:text-[#A6AFBF] font-mono mt-1">
+          <div className="text-[11px] text-muted-foreground font-mono mt-1">
             Delayed heartbeats or buffer spooling
           </div>
-        </motion.div>
+        </div>
 
-        {/* Metric 4: Inactive / Disabled */}
-        <motion.div
-          variants={cardItemVariants}
-          custom={3}
-          whileHover={isReduced ? {} : { y: -3 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="soc-card relative p-4 flex flex-col justify-between overflow-hidden group select-none"
-        >
-          <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
+        <div className="p-4 flex flex-col justify-between select-none">
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono">
             Inactive feeds
           </span>
-          <div className="text-2xl font-bold font-mono text-[#646C7B] dark:text-[#A6AFBF] mt-2">
+          <div className="text-2xl font-bold font-mono text-muted-foreground mt-2 tabular-nums">
             <AnimatedCounter value={metrics.inactive_sources} flashOnChange />
           </div>
-          <div className="text-[11px] text-[#646C7B] dark:text-[#A6AFBF] font-mono mt-1">
+          <div className="text-[11px] text-muted-foreground font-mono mt-1">
             Disabled by analyst or offline
           </div>
-        </motion.div>
+        </div>
 
-        {/* Metric 5: 24h Ingestion Volume & EPS */}
-        <motion.div
-          variants={cardItemVariants}
-          custom={4}
-          whileHover={isReduced ? {} : { y: -3 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="soc-card relative p-4 flex flex-col justify-between overflow-hidden group select-none"
-        >
+        <div className="p-4 flex flex-col justify-between select-none">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono">
               24h Ingestion
             </span>
-            <span className="text-[11px] font-mono font-semibold text-[#C92115] dark:text-[#F04444]">
+            <span className="text-[11px] font-mono font-semibold text-foreground tabular-nums">
               {metrics.avg_eps} EPS
             </span>
           </div>
-          <div className="text-2xl font-bold font-mono text-[#20232B] dark:text-[#F4F5F8] mt-2">
+          <div className="text-2xl font-bold font-mono text-foreground mt-2 tabular-nums">
             <AnimatedCounter value={metrics.events_ingested_24h} flashOnChange />
           </div>
-          <div className="text-[11px] text-[#646C7B] dark:text-[#A6AFBF] font-mono mt-1 truncate">
+          <div className="text-[11px] text-muted-foreground font-mono mt-1 truncate">
             Normalized CES telemetry
           </div>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
 
       {/* 3. SEARCH & FILTER TOOLBAR */}
       <motion.div
@@ -461,7 +404,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search by source name, channel, hostname, ID..."
-              className="h-9 w-full rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 pl-10 pr-3 text-xs text-[#20232B] dark:text-[#F4F5F8] placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:outline-none focus:border-[#E52D20] dark:focus:border-[#F04444] font-mono transition-colors"
+              className="h-9 w-full rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 pl-10 pr-3 text-xs text-[#20232B] dark:text-[#F4F5F8] placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:outline-none focus:border-foreground/50 font-mono transition-colors"
             />
           </div>
 
@@ -508,10 +451,11 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             <button
               type="button"
               onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-              className="h-9 w-9 rounded-xl flex items-center justify-center border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#4A5160] dark:text-[#A6AFBF] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] transition-colors cursor-pointer"
+              className="h-9 w-9 rounded-lg inline-flex items-center justify-center border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#4A5160] dark:text-[#A6AFBF] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               title={`Sort ${sortOrder === 'asc' ? 'Descending' : 'Ascending'}`}
+              aria-label="Toggle sort order"
             >
-              <ArrowUpDown className="h-3.5 w-3.5" />
+              <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
             </button>
           </div>
         </div>
@@ -527,7 +471,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
               setSelectedActivity('ALL');
               setPage(1);
             }}
-            className="text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium cursor-pointer"
+            className="text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium cursor-pointer inline-flex items-center whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
           >
             Reset filters
           </button>
@@ -536,12 +480,12 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
 
       {/* ERROR MESSAGE */}
       {error && (
-        <div className="soc-card relative z-10 border-red-500/30 bg-red-500/10 p-4 text-xs text-[#C92115] dark:text-[#FF4545] font-medium font-mono flex items-center justify-between">
+        <div className="soc-card relative z-10 border-[var(--line)] bg-red-500/10 p-4 text-xs text-[#C92115] dark:text-[#FF4545] font-medium font-mono flex items-center justify-between">
           <span>{error}</span>
           <button
             type="button"
             onClick={() => fetchSources()}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#D72517] hover:bg-[#c92115] text-white cursor-pointer transition-colors"
+            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#D72517] hover:bg-[#c92115] text-white cursor-pointer inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
           >
             Retry
           </button>
@@ -559,13 +503,13 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
       >
         {isLoading ? (
           <div className="p-12 text-center space-y-3 font-mono">
-            <RefreshCw className="h-6 w-6 animate-spin text-[#E52D20] dark:text-[#F04444] mx-auto" />
+            <RefreshCw className="h-6 w-6 animate-spin text-[#E52D20] dark:text-[#F04444] mx-auto shrink-0" />
             <p className="text-xs text-[#646C7B] dark:text-[#A6AFBF]">Loading log source inventory...</p>
           </div>
         ) : sources.length === 0 ? (
           <div className="p-16 text-center space-y-3 font-mono">
             <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-[#E4E2DC]/50 dark:bg-white/[0.04] text-[#646C7B] dark:text-[#A6AFBF]">
-              <Radio className="h-6 w-6" />
+              <Radio className="h-6 w-6 shrink-0" />
             </div>
             <h3 className="text-sm font-bold text-[#181A20] dark:text-[#F4F5F8]">
               No Log Sources Found
@@ -578,9 +522,9 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             <button
               type="button"
               onClick={() => setIsAddWizardOpen(true)}
-              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#D72517] hover:bg-[#c92115] dark:bg-[#DC2626] dark:hover:bg-[#b91c1c] text-white transition-colors cursor-pointer"
+              className="mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#D72517] hover:bg-[#c92115] dark:bg-[#DC2626] dark:hover:bg-[#b91c1c] text-white active:scale-[0.975] transition-all cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4 shrink-0" />
               <span>Register New Source</span>
             </button>
           </div>
@@ -588,7 +532,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
           <TableScrollContainer ariaLabel="Log sources table">
             <table className="w-full text-left text-xs border-collapse font-mono">
               <thead>
-                <tr className="border-b border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE] dark:bg-[#12151D] text-[11px] font-semibold text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
+                <tr className="border-b border-[var(--line)] bg-[var(--card-subtle)] text-[11px] font-semibold text-muted-foreground uppercase tracking-wider font-mono">
                   <th className="py-3 px-4">Source & Channel</th>
                   <th className="py-3 px-4">Host & Platform</th>
                   <th className="py-3 px-4">Status</th>
@@ -608,7 +552,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                       {/* 1. Source Name & Channel */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary border border-[var(--line)]">
                             <Radio className="h-4 w-4" />
                           </div>
                           <div className="min-w-0">
@@ -680,10 +624,11 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                           <button
                             type="button"
                             onClick={() => setActiveDrawerSourceId(src.source_id)}
-                            className="h-8 w-8 rounded-lg flex items-center justify-center text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#181A20] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+                            className="h-8 w-8 rounded-lg flex items-center justify-center text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#181A20] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                             title="Inspect Details"
+                            aria-label="Inspect Details"
                           >
-                            <Eye className="h-3.5 w-3.5" />
+                            <Eye className="h-3.5 w-3.5 shrink-0" />
                           </button>
 
                           {/* Quick Status Toggle */}
@@ -691,14 +636,15 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                             type="button"
                             onClick={(e) => handleToggleSource(src, e)}
                             className={cn(
-                              'h-8 w-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer',
+                              'h-8 w-8 rounded-lg flex items-center justify-center active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-primary',
                               src.is_enabled
                                 ? 'text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#181A20] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.08]'
                                 : 'text-emerald-500 hover:bg-emerald-500/10'
                             )}
                             title={src.is_enabled ? 'Disable Source' : 'Enable Source'}
+                            aria-label={src.is_enabled ? 'Disable Source' : 'Enable Source'}
                           >
-                            <Power className="h-3.5 w-3.5" />
+                            <Power className="h-3.5 w-3.5 shrink-0" />
                           </button>
 
                           {/* Overflow Menu */}
@@ -708,24 +654,25 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                               onClick={() =>
                                 setActionMenuOpenId(actionMenuOpenId === src.id ? null : src.id)
                               }
-                              className="h-8 w-8 rounded-lg flex items-center justify-center text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#181A20] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+                              className="h-8 w-8 rounded-lg flex items-center justify-center text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#181A20] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                               title="More Options"
+                              aria-label="More Options"
                             >
-                              <MoreVertical className="h-3.5 w-3.5" />
+                              <MoreVertical className="h-3.5 w-3.5 shrink-0" />
                             </button>
 
                             {/* Dropdown Menu */}
                             {actionMenuOpenId === src.id && (
-                              <div className="absolute right-0 top-full mt-1 w-44 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white dark:bg-[#12151D] shadow-xl py-1 z-30 text-xs font-mono">
+                              <div className="absolute right-0 top-full mt-1 w-44 rounded-xl border border-[var(--line)] bg-[var(--card-elevated)] backdrop-blur-md shadow-xl py-1 z-30 text-xs font-mono">
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setActionMenuOpenId(null);
                                     setActiveDrawerSourceId(src.source_id);
                                   }}
-                                  className="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-[#F2EFE9] dark:hover:bg-[#1A1F2B] text-[#20232B] dark:text-[#D4DAE8] cursor-pointer"
+                                  className="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-[#F2EFE9] dark:hover:bg-[#1A1F2B] text-[#20232B] dark:text-[#D4DAE8] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 >
-                                  <Eye className="h-3.5 w-3.5" />
+                                  <Eye className="h-3.5 w-3.5 shrink-0" />
                                   <span>View details</span>
                                 </button>
 
@@ -736,9 +683,9 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                                       setActionMenuOpenId(null);
                                       onNavigate('events', { search: src.channel });
                                     }}
-                                    className="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-[#F2EFE9] dark:hover:bg-[#1A1F2B] text-[#20232B] dark:text-[#D4DAE8] cursor-pointer"
+                                    className="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-[#F2EFE9] dark:hover:bg-[#1A1F2B] text-[#20232B] dark:text-[#D4DAE8] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                   >
-                                    <ExternalLink className="h-3.5 w-3.5" />
+                                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                                     <span>Query events</span>
                                   </button>
                                 )}
@@ -752,9 +699,9 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                                     setDeletingSource(src);
                                     setIsDeleteModalOpen(true);
                                   }}
-                                  className="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 cursor-pointer"
+                                  className="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                                 >
-                                  <Trash2 className="h-3.5 w-3.5" />
+                                  <Trash2 className="h-3.5 w-3.5 shrink-0" />
                                   <span>Remove source</span>
                                 </button>
                               </div>
@@ -786,10 +733,11 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="h-8 w-8 rounded-lg flex items-center justify-center border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#181A20] dark:text-[#F4F5F8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                className="h-8 w-8 rounded-lg flex items-center justify-center border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#181A20] dark:text-[#F4F5F8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 title="Previous page"
+                aria-label="Previous page"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4 shrink-0" />
               </button>
 
               <span className="px-2 text-xs font-medium text-[#181A20] dark:text-[#F4F5F8]">
@@ -800,10 +748,11 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="h-8 w-8 rounded-lg flex items-center justify-center border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#181A20] dark:text-[#F4F5F8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                className="h-8 w-8 rounded-lg flex items-center justify-center border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#181A20] dark:text-[#F4F5F8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 title="Next page"
+                aria-label="Next page"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4 shrink-0" />
               </button>
             </div>
           </div>

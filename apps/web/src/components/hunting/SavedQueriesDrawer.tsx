@@ -70,7 +70,7 @@ export const SavedQueriesDrawer: React.FC<SavedQueriesDrawerProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm flex justify-end animate-fadeIn">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 flex justify-end animate-fadeIn">
       <div className="w-full max-w-lg bg-card border-l border-border h-full flex flex-col shadow-2xl text-foreground">
         {/* Drawer Header */}
         <div className="p-6 border-b border-border bg-muted/40 flex items-center justify-between">
@@ -104,7 +104,7 @@ export const SavedQueriesDrawer: React.FC<SavedQueriesDrawerProps> = ({
               placeholder="Search saved queries or tags..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground/50"
             />
           </div>
         </div>
@@ -128,7 +128,7 @@ export const SavedQueriesDrawer: React.FC<SavedQueriesDrawerProps> = ({
                   onSelectQuery(item.query, item.name);
                   onClose();
                 }}
-                className="p-4 rounded-xl bg-card border border-border hover:border-primary/50 cursor-pointer transition space-y-2 group shadow-sm"
+                className="p-4 rounded-xl bg-card border border-border hover:border-[var(--glass-border-highlight)] cursor-pointer transition space-y-2 group shadow-sm"
               >
                 <div className="flex items-start justify-between">
                   <div>

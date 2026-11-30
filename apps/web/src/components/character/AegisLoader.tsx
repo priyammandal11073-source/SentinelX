@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { AegisCharacter } from './AegisCharacter';
 import { useReducedMotionPreference } from '../../lib/motion';
 
@@ -32,24 +31,16 @@ export const AegisLoader: React.FC<AegisLoaderProps> = ({
       role="status"
       aria-live="polite"
     >
-      {/* Container with ambient glow */}
+      {/* Container */}
       <div className="relative flex items-center justify-center">
-        {/* Ambient Red Glow */}
         <div
-          className="absolute w-28 h-28 rounded-full bg-[#F43F5E]/15 blur-2xl pointer-events-none"
-          aria-hidden="true"
+          className={
+            !isReduced
+              ? 'absolute inset-0 -m-3 rounded-full border border-dashed border-[var(--line-strong)] animate-spin pointer-events-none'
+              : 'absolute inset-0 -m-3 rounded-full border border-dashed border-[var(--line)] pointer-events-none'
+          }
+          style={!isReduced ? { animationDuration: '2s' } : undefined}
         />
-
-        {/* Rotating Concentric Ring Accent */}
-        {!isReduced ? (
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
-            className="absolute inset-0 -m-3 rounded-full border border-dashed border-[#F43F5E]/30 pointer-events-none"
-          />
-        ) : (
-          <div className="absolute inset-0 -m-3 rounded-full border border-dashed border-[#F43F5E]/30 pointer-events-none" />
-        )}
 
         {/* AEGIS Character Loader Graphic */}
         <div className={sizeDimensions}>
@@ -60,17 +51,12 @@ export const AegisLoader: React.FC<AegisLoaderProps> = ({
       {/* Text feedback */}
       <div className="mt-4 space-y-1">
         <div className="flex items-center justify-center gap-2">
-          <span className="relative flex h-2 w-2">
-            {!isReduced && (
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75" />
-            )}
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10B981]" />
-          </span>
-          <span className="text-xs font-mono font-bold tracking-wider text-[#F43F5E]">
+          <span className="inline-flex rounded-full h-2 w-2 bg-status-online" />
+          <span className="text-xs font-mono font-semibold text-foreground">
             {label}
           </span>
         </div>
-        <p className="text-[11px] font-mono text-[#646C7B] dark:text-[#9CA3AF] max-w-xs">
+        <p className="text-xs font-mono text-muted-foreground max-w-xs">
           {sublabel}
         </p>
       </div>

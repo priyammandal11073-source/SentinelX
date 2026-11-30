@@ -83,7 +83,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
           exit={{ opacity: 0 }}
           transition={{ duration: isReduced ? 0 : 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 bg-neutral-950/75 backdrop-blur-sm"
+          className="fixed inset-0 bg-neutral-950/75"
         />
 
         {/* Modal Dialog Content */}
@@ -107,7 +107,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
                   <span
                     className={cn(
                       'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider',
-                      issueSeverity === 'CRITICAL' && 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20',
+                      issueSeverity === 'CRITICAL' && 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-[var(--line)]',
                       issueSeverity === 'HIGH' && 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20',
                       issueSeverity === 'MEDIUM' && 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20',
                       issueSeverity === 'LOW' && 'bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 border border-neutral-500/20'
@@ -130,9 +130,9 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
             <button
               onClick={onClose}
               aria-label="Close Evidence Modal"
-              className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 inline-flex items-center justify-center transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5 shrink-0" />
             </button>
           </div>
 
@@ -176,15 +176,15 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
                   <span>Captured Screen State</span>
                   <button
                     onClick={() => setIsZoomed(!isZoomed)}
-                    className="flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                   >
                     {isZoomed ? (
                       <>
-                        <Minimize2 className="w-3 h-3" /> Fit to Container
+                        <Minimize2 className="w-3 h-3 shrink-0" /> Fit to Container
                       </>
                     ) : (
                       <>
-                        <Maximize2 className="w-3 h-3" /> Expand Full Resolution
+                        <Maximize2 className="w-3 h-3 shrink-0" /> Expand Full Resolution
                       </>
                     )}
                   </button>
@@ -234,15 +234,15 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
                   <span>Target DOM Selector</span>
                   <button
                     onClick={() => copyToClipboard(evidence.selector!, 'selector')}
-                    className="flex items-center gap-1 text-[11px] text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
+                    className="inline-flex items-center justify-center gap-1 text-[11px] text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                   >
                     {copiedField === 'selector' ? (
                       <>
-                        <Check className="w-3 h-3 text-emerald-500" /> Copied
+                        <Check className="w-3 h-3 text-emerald-500 shrink-0" /> Copied
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3 h-3" /> Copy Selector
+                        <Copy className="w-3 h-3 shrink-0" /> Copy Selector
                       </>
                     )}
                   </button>
@@ -260,15 +260,15 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
                   <span>DOM Markup Snippet</span>
                   <button
                     onClick={() => copyToClipboard(evidence.html_snippet!, 'html')}
-                    className="flex items-center gap-1 text-[11px] text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
+                    className="inline-flex items-center justify-center gap-1 text-[11px] text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                   >
                     {copiedField === 'html' ? (
                       <>
-                        <Check className="w-3 h-3 text-emerald-500" /> Copied
+                        <Check className="w-3 h-3 text-emerald-500 shrink-0" /> Copied
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3 h-3" /> Copy Snippet
+                        <Copy className="w-3 h-3 shrink-0" /> Copy Snippet
                       </>
                     )}
                   </button>
@@ -308,7 +308,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
           <div className="p-4 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 flex justify-end shrink-0">
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 transition-colors shadow-sm"
+              className="px-4 py-2 rounded-xl text-xs font-medium border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 shadow-sm"
             >
               Close Viewer
             </button>

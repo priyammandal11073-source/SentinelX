@@ -35,7 +35,7 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
       </div>
 
       {/* 2. Historical Runs Table */}
-      <div className="rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md shadow-xs overflow-hidden">
+      <div className="rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-[var(--card)] shadow-xs overflow-hidden">
         <div className="p-4 border-b border-[#E4E2DC] dark:border-[#292E3A] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <History className="w-4 h-4 text-neutral-500" />

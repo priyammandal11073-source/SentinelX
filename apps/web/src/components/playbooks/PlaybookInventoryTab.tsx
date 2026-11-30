@@ -98,7 +98,7 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
   const getSeverityBadgeClass = (sev: string) => {
     switch (sev) {
       case 'CRITICAL':
-        return 'bg-red-500/15 text-red-500 dark:text-red-400 border-red-500/30';
+        return 'bg-red-500/15 text-red-500 dark:text-red-400 border-[var(--line)]';
       case 'HIGH':
         return 'bg-orange-500/15 text-orange-500 dark:text-orange-400 border-orange-500/30';
       case 'MEDIUM':
@@ -178,18 +178,17 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
             className="group relative overflow-hidden h-9 px-2.5 bg-card hover:bg-muted text-muted-foreground hover:text-foreground rounded-lg border border-border transition-colors shadow-sm cursor-pointer"
             title="Refresh playbooks"
           >
-            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
             <RefreshCw className={`h-3.5 w-3.5 relative z-10 ${isLoading ? 'animate-spin' : ''}`} />
           </motion.button>
 
           <motion.button
-            whileHover={{ scale: 1.03, y: -1 }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={{ scale: 1.015 }}
+            whileTap={{ scale: 0.975 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
             onClick={onCreatePlaybook}
-            className="group relative overflow-hidden h-9 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+            className="group relative overflow-hidden h-9 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-lg inline-flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
-            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-            <Plus className="h-3.5 w-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+            <Plus className="h-3.5 w-3.5 shrink-0 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
             <span className="relative z-10">New Playbook</span>
           </motion.button>
         </div>
@@ -198,7 +197,7 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
       {/* Grid of Playbooks */}
       {filtered.length === 0 ? (
         <div className="p-12 text-center rounded-xl border border-border bg-card shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-primary/20 mx-auto flex items-center justify-center mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-[var(--line)] mx-auto flex items-center justify-center mb-3">
             <Workflow className="w-6 h-6" />
           </div>
           <h4 className="text-sm font-bold text-foreground mb-1">No Response Playbooks Found</h4>
@@ -226,7 +225,7 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 className={`p-4 rounded-xl border flex flex-col justify-between transition-all bg-card shadow-sm hover:shadow-md ${
                   isEnabled
-                    ? 'border-border hover:border-primary/40'
+                    ? 'border-border hover:border-[var(--glass-border-highlight)]'
                     : 'border-border/60 opacity-65'
                 }`}
               >
@@ -235,7 +234,7 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20">
+                        <span className="font-mono text-[11px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-[var(--line)]">
                           {pb.playbook_id}
                         </span>
                         <span className="font-mono text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
@@ -253,7 +252,7 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                         onChange={() => handleToggleEnabled(pb, isEnabled)}
                         className="sr-only peer"
                       />
-                      <div className="w-8 h-4 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
+                      <div className="w-8 h-4 bg-muted peer-focus:outline-none rounded-md peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-sm after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
                     </label>
                   </div>
 
@@ -337,14 +336,14 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                   </div>
 
                   <motion.button
-                    whileHover={{ scale: 1.03, y: -1 }}
-                    whileTap={{ scale: 0.95 }}
+                    whileHover={{ scale: 1.015 }}
+                    whileTap={{ scale: 0.975 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                     disabled={!isEnabled}
                     onClick={() => onTriggerPlaybook(pb)}
-                    className="group relative overflow-hidden h-8 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                    className="group relative overflow-hidden h-8 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-30 disabled:pointer-events-none inline-flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                   >
-                    <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                    <Play className="w-3 h-3 fill-current relative z-10 transition-transform duration-200 group-hover:scale-110" />
+                    <Play className="w-3 h-3 shrink-0 fill-current relative z-10 transition-transform duration-200 group-hover:scale-110" />
                     <span className="relative z-10">Run Playbook</span>
                   </motion.button>
                 </div>

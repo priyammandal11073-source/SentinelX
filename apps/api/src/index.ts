@@ -33,6 +33,7 @@ import { getActiveRulesInternalHandler } from './controllers/ruleController.js';
 import { requireInternalServiceKey } from './middleware/internalAuth.js';
 import { initSocketServer, getSocketServer } from './services/socketService.js';
 import { startStaleAgentSweeper, stopStaleAgentSweeper } from './services/agentService.js';
+import { getPublicPlatformConfig } from './services/settingsRuntimeService.js';
 
 const app = express();
 
@@ -89,6 +90,14 @@ app.use('/api/v1/ui-audit', uiAuditRouter);
 
 // Inter-service endpoints (Section 3 of API_DESIGN.md)
 app.get('/internal/rules/active', requireDatabaseReady, requireInternalServiceKey, getActiveRulesInternalHandler);
+app.get('/internal/config', requireDatabaseReady, requireInternalServiceKey, async (_req: Request, res: Response, next) => {
+  try {
+    const config = await getPublicPlatformConfig();
+    res.status(200).json({ success: true, data: config });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Catch-all for undefined routes
 app.use((req: Request, res: Response) => {

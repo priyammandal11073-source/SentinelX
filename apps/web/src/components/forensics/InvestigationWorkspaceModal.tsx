@@ -90,7 +90,7 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md overflow-hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 overflow-hidden"
       onClick={onClose}
     >
       <motion.div
@@ -98,13 +98,13 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
         initial="initial"
         animate="animate"
         exit="exit"
-        className="relative w-full max-w-7xl h-[94vh] rounded-2xl border border-glass-border-highlight bg-surface/95 dark:bg-[#08090D]/95 shadow-2xl overflow-hidden flex flex-col backdrop-blur-xl"
+        className="relative w-full max-w-7xl h-[94vh] rounded-2xl border border-glass-border-highlight bg-surface/95 dark:bg-[#08090D]/95 shadow-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border bg-surface-elevated/40 dark:bg-[#11141C]/80 px-6 py-3.5 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl p-2.5 bg-primary/10 text-primary border border-primary/20 shrink-0">
+            <div className="rounded-xl p-2.5 bg-primary/10 text-primary border border-[var(--line)] shrink-0">
               <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
@@ -129,10 +129,11 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
+              className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               title="Close Workspace"
+              aria-label="Close Workspace"
             >
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5 shrink-0" />
             </button>
           </div>
         </div>
@@ -147,14 +148,21 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  'flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-all whitespace-nowrap',
+                  'relative inline-flex items-center justify-center gap-2 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap select-none leading-none transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                   isActive
-                    ? 'border-primary text-primary bg-primary/5'
-                    : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-surface-elevated/40'
+                    ? 'text-primary bg-primary/5'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-surface-elevated/40'
                 )}
               >
-                <Icon className={cn('h-4 w-4', isActive ? 'text-primary' : 'text-muted-foreground')} />
+                <Icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-primary' : 'text-muted-foreground')} />
                 <span>{tab.label}</span>
+                {isActive && (
+                  <motion.div
+                    layoutId="investigation-tab-indicator"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
+                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                  />
+                )}
               </button>
             );
           })}
@@ -168,7 +176,7 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
               <p>Initializing Forensic Investigation Workspace...</p>
             </div>
           ) : error ? (
-            <div className="p-4 rounded-xl border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+            <div className="p-4 rounded-xl border border-[var(--line)] bg-red-500/10 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -261,11 +269,11 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                       <button
                         onClick={() => setActiveTab('timeline')}
-                        className="bg-surface-elevated/40 hover:bg-surface-elevated/70 p-4 rounded-xl border border-glass-border text-left space-y-1 transition-all group"
+                        className="bg-surface-elevated/40 hover:bg-surface-elevated/70 p-4 rounded-xl border border-glass-border text-left space-y-1 transition-all group active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <div className="flex items-center justify-between">
-                          <Clock className="h-5 w-5 text-primary" />
-                          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+                          <Clock className="h-5 w-5 text-primary shrink-0" />
+                          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform shrink-0" />
                         </div>
                         <h4 className="text-xs font-semibold text-foreground pt-1">
                           Unified Timeline
@@ -277,11 +285,11 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
 
                       <button
                         onClick={() => setActiveTab('evidence')}
-                        className="bg-surface-elevated/40 hover:bg-surface-elevated/70 p-4 rounded-xl border border-glass-border text-left space-y-1 transition-all group"
+                        className="bg-surface-elevated/40 hover:bg-surface-elevated/70 p-4 rounded-xl border border-glass-border text-left space-y-1 transition-all group active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <div className="flex items-center justify-between">
-                          <FileCheck2 className="h-5 w-5 text-emerald-500" />
-                          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+                          <FileCheck2 className="h-5 w-5 text-emerald-500 shrink-0" />
+                          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform shrink-0" />
                         </div>
                         <h4 className="text-xs font-semibold text-foreground pt-1">
                           Evidence Locker
@@ -293,11 +301,11 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
 
                       <button
                         onClick={() => setActiveTab('processes')}
-                        className="bg-surface-elevated/40 hover:bg-surface-elevated/70 p-4 rounded-xl border border-glass-border text-left space-y-1 transition-all group"
+                        className="bg-surface-elevated/40 hover:bg-surface-elevated/70 p-4 rounded-xl border border-glass-border text-left space-y-1 transition-all group active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <div className="flex items-center justify-between">
-                          <Cpu className="h-5 w-5 text-amber-500" />
-                          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+                          <Cpu className="h-5 w-5 text-amber-500 shrink-0" />
+                          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform shrink-0" />
                         </div>
                         <h4 className="text-xs font-semibold text-foreground pt-1">
                           Process Investigation

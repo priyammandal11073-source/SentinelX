@@ -50,7 +50,7 @@ export const UiAuditDiffViewer: React.FC<UiAuditDiffViewerProps> = ({ diff, clas
               className={cn(
                 'flex items-start px-2 py-0.5 text-[11px] leading-relaxed transition-colors font-mono select-text',
                 lineType === 'add' && 'bg-emerald-950/40 text-emerald-300 border-l-2 border-emerald-500',
-                lineType === 'del' && 'bg-rose-950/40 text-rose-300 border-l-2 border-rose-500',
+                lineType === 'del' && 'bg-rose-950/40 text-rose-300 border-l-2 border-border',
                 lineType === 'chunk' && 'bg-cyan-950/30 text-cyan-400 font-semibold',
                 lineType === 'file' && 'text-neutral-400 font-semibold',
                 lineType === 'normal' && 'text-neutral-300'

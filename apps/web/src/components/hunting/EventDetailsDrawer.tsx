@@ -43,7 +43,7 @@ export const EventDetailsDrawer: React.FC<EventDetailsDrawerProps> = ({
       animate="animate"
       exit="exit"
       onClick={onClose}
-      className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm flex justify-end"
+      className="fixed inset-0 z-50 overflow-hidden bg-black/60 flex justify-end"
     >
       <motion.div
         variants={getAccessibleVariants(drawerPanelVariants, isReduced)}
@@ -60,7 +60,7 @@ export const EventDetailsDrawer: React.FC<EventDetailsDrawerProps> = ({
               <span className="font-mono text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground font-medium border border-border">
                 {event.event_id || 'CES-EVENT'}
               </span>
-              <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-medium font-mono">
+              <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-[var(--line)] font-medium font-mono">
                 {event.event?.action || 'event'}
               </span>
               <span className="text-xs text-muted-foreground">

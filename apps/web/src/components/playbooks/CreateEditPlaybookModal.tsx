@@ -200,7 +200,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-150">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 animate-in fade-in duration-150">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -211,7 +211,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30 shrink-0">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary border border-primary/20">
+              <div className="p-2 rounded-lg bg-primary/10 text-primary border border-[var(--line)]">
                 <Workflow className="w-5 h-5" />
               </div>
               <div>
@@ -227,15 +227,16 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors"
+              className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              aria-label="Close modal"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5 shrink-0" />
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto flex-1">
             {errorMsg && (
-              <div className="p-3 text-xs bg-red-500/10 border border-red-500/20 rounded-lg text-red-500 dark:text-red-400 flex items-center gap-2">
+              <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-lg text-red-500 dark:text-red-400 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -369,11 +370,10 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                     return (
                       <div
                         key={act.action_id || idx}
-                        className={`p-3 rounded-lg border flex items-center justify-between gap-3 ${
-                          isSensitive
-                            ? 'bg-amber-500/5 border-amber-500/30'
-                            : 'bg-muted/30 border-border'
-                        }`}
+                        className={`p-3 rounded-lg border flex items-center justify-between gap-3 ${isSensitive
+                          ? 'bg-amber-500/5 border-amber-500/30'
+                          : 'bg-muted/30 border-border'
+                          }`}
                       >
                         <div className="flex items-center gap-3">
                           <span className="w-6 h-6 rounded-md bg-muted border border-border flex items-center justify-center font-mono text-xs text-foreground font-bold shrink-0">
@@ -390,7 +390,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                                 </span>
                               )}
                               {isIsolate && (
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/15 text-red-500 dark:text-red-300 border border-red-500/30 font-semibold">
+                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/15 text-red-500 dark:text-red-300 border border-[var(--line)] font-semibold">
                                   Agent Unsupported
                                 </span>
                               )}
@@ -412,24 +412,27 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                             type="button"
                             disabled={idx === 0}
                             onClick={() => handleMoveAction(idx, 'up')}
-                            className="p-1 rounded text-muted-foreground hover:text-foreground disabled:opacity-20 transition-colors"
+                            className="p-1 rounded text-muted-foreground hover:text-foreground disabled:opacity-20 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            aria-label="Move action up"
                           >
-                            <ArrowUp className="w-3.5 h-3.5" />
+                            <ArrowUp className="w-3.5 h-3.5 shrink-0" />
                           </button>
                           <button
                             type="button"
                             disabled={idx === actions.length - 1}
                             onClick={() => handleMoveAction(idx, 'down')}
-                            className="p-1 rounded text-muted-foreground hover:text-foreground disabled:opacity-20 transition-colors"
+                            className="p-1 rounded text-muted-foreground hover:text-foreground disabled:opacity-20 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            aria-label="Move action down"
                           >
-                            <ArrowDown className="w-3.5 h-3.5" />
+                            <ArrowDown className="w-3.5 h-3.5 shrink-0" />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleRemoveAction(idx)}
-                            className="p-1 rounded text-red-500 hover:text-red-600 hover:bg-red-500/10 transition-colors ml-1"
+                            className="p-1 rounded text-red-500 hover:text-red-600 hover:bg-red-500/10 active:scale-[0.94] transition-all ml-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                            aria-label="Remove action"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3.5 h-3.5 shrink-0" />
                           </button>
                         </div>
                       </div>
@@ -452,14 +455,14 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                   />
                 </div>
                 <motion.button
-                  whileHover={{ scale: 1.03, y: -1 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.015 }}
+                  whileTap={{ scale: 0.975 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                   type="button"
                   onClick={handleAddAction}
-                  className="group relative overflow-hidden h-9 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                  className="group relative overflow-hidden h-9 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-lg inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors shadow-sm cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                  <Plus className="w-3.5 h-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+                  <Plus className="w-3.5 h-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110 shrink-0" />
                   <span className="relative z-10">Add Action</span>
                 </motion.button>
               </div>
@@ -468,23 +471,23 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
             {/* Footer / Buttons */}
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
               <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.96 }}
+                whileHover={{ scale: 1.015 }}
+                whileTap={{ scale: 0.975 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                 type="button"
                 onClick={onClose}
-                className="group relative overflow-hidden h-9 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                className="group relative overflow-hidden h-9 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors cursor-pointer rounded-lg border border-border bg-card hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
                 <span className="relative z-10">Cancel</span>
               </motion.button>
               <motion.button
-                whileHover={{ scale: 1.03, y: -1 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.015 }}
+                whileTap={{ scale: 0.975 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                 type="submit"
                 disabled={isSubmitting}
-                className="group relative overflow-hidden h-9 px-4 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex items-center gap-2 transition-all shadow-sm disabled:opacity-50 cursor-pointer"
+                className="group relative overflow-hidden h-9 px-4 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-all shadow-sm disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
                 <span className="relative z-10">
                   {isSubmitting ? 'Saving...' : isEditing ? 'Update Playbook' : 'Create Playbook'}
                 </span>

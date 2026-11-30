@@ -5,6 +5,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from '../../context/RouterContext';
 import { BrandLogo } from '../common/BrandLogo';
+import { useLiquidGlassRef } from '../glass/LiquidGlassProvider';
 
 export const LandingNavbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
@@ -14,6 +15,7 @@ export const LandingNavbar: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('overview');
   const isProgrammaticScrollRef = useRef<number>(0);
+  const headerRef = useLiquidGlassRef<HTMLElement>('chrome');
 
   const navLinks = [
     { label: 'Overview', href: '#overview' },
@@ -73,13 +75,14 @@ export const LandingNavbar: React.FC = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,padding] duration-200 ease-out ${
-        isScrolled
-          ? 'bg-background/90 dark:bg-[#070709]/85 backdrop-blur-xl border-b border-border/80 dark:border-white/[0.08] shadow-xs py-3'
-          : 'bg-background/60 dark:bg-[#070709]/50 backdrop-blur-md border-b border-border/50 dark:border-white/[0.05] py-3.5'
-      }`}
+      ref={headerRef}
+      data-lg-adaptive="true"
+      className={`fixed top-3 inset-x-3 sm:inset-x-6 z-50 mx-auto max-w-7xl rounded-2xl glass-topbar transition-[border-color,padding] duration-200 ease-out ${isScrolled
+        ? 'py-2.5 border-[var(--line-strong)]'
+        : 'py-3'
+        }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="px-3.5 sm:px-6">
         <div className="flex items-center justify-between">
           {/* Brand Logo & Wordmark */}
           <a
@@ -87,15 +90,14 @@ export const LandingNavbar: React.FC = () => {
             onClick={(e) => handleLinkClick(e, '#overview')}
             className="flex items-center gap-2.5 group focus:outline-none"
           >
-            <div className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] backdrop-blur-sm text-primary transition-colors group-hover:border-primary/40">
+            <div className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--card-subtle)]">
               <BrandLogo variant="icon" size={18} priority className="shrink-0" />
-              <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-foreground">
-                Sentinel<span className="text-primary">X</span>
+              <span className="text-sm font-semibold tracking-tight text-foreground">
+                Sentinel<span className="text-[var(--red)]">X</span>
               </span>
-              <span className="text-[10px] font-mono text-muted-foreground border-l border-border/80 dark:border-white/10 pl-2">
+              <span className="text-[11px] font-mono text-muted-foreground border-l border-[var(--line)] pl-2">
                 v1.0
               </span>
             </div>
@@ -110,11 +112,10 @@ export const LandingNavbar: React.FC = () => {
                   key={link.label}
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors select-none cursor-pointer ${
-                    isActive
-                      ? 'text-foreground font-semibold bg-black/10 dark:bg-white/[0.08] shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/[0.04]'
-                  }`}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors select-none cursor-pointer ${isActive
+                    ? 'text-foreground font-semibold bg-[var(--card-subtle)]'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-[var(--card-elevated)]'
+                    }`}
                 >
                   {link.label}
                 </a>
@@ -123,11 +124,11 @@ export const LandingNavbar: React.FC = () => {
           </nav>
 
           {/* Right Action Bar */}
-          <div className="hidden sm:flex items-center gap-3">
-            {/* Operational Status Pill */}
-            <div className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-md text-[11px] font-mono text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 animate-pulse shadow-[0_0_8px_#ff3322]" />
-              <span>DEFENCE CORE • ONLINE</span>
+          <div className="hidden sm:flex items-center gap-2.5">
+            {/* Operational Status */}
+            <div className="hidden lg:flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--line)] bg-[var(--card-elevated)] text-[11px] font-mono text-muted-foreground">
+              <span className="h-1.5 w-1.5 rounded-full bg-status-online shrink-0" />
+              <span>Defense core • Online</span>
             </div>
 
             {/* GitHub Repository Link */}
@@ -135,7 +136,7 @@ export const LandingNavbar: React.FC = () => {
               href="https://github.com/priyam11073/SentinelX"
               target="_blank"
               rel="noreferrer noopener"
-              className="flex h-9 w-9 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-md text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/[0.08] transition-colors focus:outline-none"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--card-elevated)] text-muted-foreground hover:text-foreground hover:bg-[var(--card-subtle)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               title="View on GitHub"
               aria-label="View on GitHub"
             >
@@ -145,60 +146,39 @@ export const LandingNavbar: React.FC = () => {
             </a>
 
             {/* Theme Toggle Button */}
-            <motion.button
-              whileTap={{ scale: 0.96 }}
-              transition={{ duration: 0.12, ease: [0.23, 1, 0.32, 1] }}
+            <button
+              type="button"
               onClick={toggleTheme}
-              className="flex h-9 w-9 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.03] backdrop-blur-md text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/[0.08] transition-colors focus:outline-none cursor-pointer"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--card-elevated)] text-foreground hover:bg-[var(--card-subtle)] hover:border-[var(--line-strong)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer select-none"
               title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
               aria-label="Toggle theme"
             >
-              <AnimatePresence mode="wait" initial={false}>
-                {theme === 'dark' ? (
-                  <motion.div
-                    key="dark-sun"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.12 }}
-                  >
-                    <Sun className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="light-moon"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.12 }}
-                  >
-                    <Moon className="h-3.5 w-3.5 text-foreground" />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.button>
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              ) : (
+                <Moon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              )}
+            </button>
 
             {/* Primary Action Button */}
             {isAuthenticated ? (
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.12, ease: [0.23, 1, 0.32, 1] }}
+              <button
+                type="button"
                 onClick={() => navigate('/dashboard')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+                className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 border border-transparent transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span>SOC Console</span>
-                <ArrowRight className="h-3 w-3" />
-              </motion.button>
+                <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              </button>
             ) : (
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.12, ease: [0.23, 1, 0.32, 1] }}
+              <button
+                type="button"
                 onClick={() => navigate('/login')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] backdrop-blur-md hover:bg-surface dark:hover:bg-white/[0.08] text-foreground transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 border border-transparent transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Terminal className="h-3.5 w-3.5 text-primary" />
+                <Terminal className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                 <span>Analyst Sign In</span>
-              </motion.button>
+              </button>
             )}
           </div>
 
@@ -206,18 +186,18 @@ export const LandingNavbar: React.FC = () => {
           <div className="flex md:hidden items-center gap-2">
             <button
               onClick={toggleTheme}
-              className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] text-muted-foreground cursor-pointer focus:outline-none"
+              className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--card-elevated)] text-foreground hover:bg-[var(--card-subtle)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 transition-colors"
               aria-label="Toggle theme"
             >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === 'dark' ? <Sun className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} /> : <Moon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />}
             </button>
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] text-foreground cursor-pointer focus:outline-none"
+              className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--card-elevated)] text-foreground hover:bg-[var(--card-subtle)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 transition-colors"
               aria-label="Toggle navigation menu"
               aria-expanded={isMobileMenuOpen}
             >
-              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {isMobileMenuOpen ? <X className="h-5 w-5 shrink-0" strokeWidth={1.75} /> : <Menu className="h-5 w-5 shrink-0" strokeWidth={1.75} />}
             </button>
           </div>
         </div>
@@ -230,8 +210,8 @@ export const LandingNavbar: React.FC = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="md:hidden border-t border-border/80 dark:border-white/10 bg-background/95 dark:bg-[#08080a]/95 backdrop-blur-xl px-4 py-4 space-y-3"
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="md:hidden border-t border-[var(--line)] bg-[var(--card)] px-4 py-4 space-y-3 rounded-b-2xl"
           >
             <nav className="flex flex-col space-y-1">
               {navLinks.map((link) => {
@@ -241,11 +221,10 @@ export const LandingNavbar: React.FC = () => {
                     key={link.label}
                     href={link.href}
                     onClick={(e) => handleLinkClick(e, link.href)}
-                    className={`flex items-center px-3.5 h-11 min-h-[44px] text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-                      isActive
-                        ? 'text-foreground font-semibold bg-black/10 dark:bg-white/[0.08]'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/[0.06]'
-                    }`}
+                    className={`flex items-center px-3.5 h-11 min-h-[44px] text-xs font-medium rounded-lg transition-colors cursor-pointer ${isActive
+                      ? 'text-foreground font-semibold bg-black/10 dark:bg-white/[0.08]'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/[0.06]'
+                      }`}
                   >
                     {link.label}
                   </a>
@@ -270,10 +249,10 @@ export const LandingNavbar: React.FC = () => {
                     setIsMobileMenuOpen(false);
                     navigate('/dashboard');
                   }}
-                  className="flex items-center justify-center gap-1.5 h-11 min-h-[44px] rounded-lg bg-primary text-primary-foreground text-xs font-semibold cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 h-11 min-h-[44px] rounded-lg bg-primary text-primary-foreground text-[13px] font-semibold cursor-pointer active:scale-[0.98] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] leading-none select-none"
                 >
                   <span>Launch SOC Console</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                 </button>
               ) : (
                 <button
@@ -281,9 +260,9 @@ export const LandingNavbar: React.FC = () => {
                     setIsMobileMenuOpen(false);
                     navigate('/login');
                   }}
-                  className="flex items-center justify-center gap-1.5 h-11 min-h-[44px] rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-semibold cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 h-11 min-h-[44px] rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-[var(--fg)] text-[13px] font-semibold cursor-pointer active:scale-[0.98] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] leading-none select-none"
                 >
-                  <Terminal className="h-4 w-4" />
+                  <Terminal className="h-4 w-4 shrink-0 text-[var(--red)]" />
                   <span>Analyst Sign In</span>
                 </button>
               )}

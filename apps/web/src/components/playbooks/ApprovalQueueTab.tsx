@@ -281,27 +281,26 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                       onClick={() => openDecisionModal('CANCEL', item)}
                       className="group relative overflow-hidden h-8 px-3 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors border border-border cursor-pointer"
                     >
-                      <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
                       <span className="relative z-10">Cancel Execution</span>
                     </motion.button>
                     <motion.button
-                      whileHover={{ scale: 1.03, y: -1 }}
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={{ scale: 1.015 }}
+                      whileTap={{ scale: 0.975 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       onClick={() => openDecisionModal('REJECT', item)}
-                      className="group relative overflow-hidden h-8 px-3.5 text-xs font-semibold text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+                      className="group relative overflow-hidden h-8 px-3.5 text-xs font-semibold text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 border border-[var(--line)] rounded-lg transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                     >
-                      <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                      <X className="w-3.5 h-3.5 relative z-10" />
+                      <X className="w-3.5 h-3.5 shrink-0 relative z-10" />
                       <span className="relative z-10">Reject</span>
                     </motion.button>
                     <motion.button
-                      whileHover={{ scale: 1.03, y: -1 }}
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={{ scale: 1.015 }}
+                      whileTap={{ scale: 0.975 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       onClick={() => openDecisionModal('APPROVE', item)}
-                      className="group relative overflow-hidden h-8 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+                      className="group relative overflow-hidden h-8 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-all shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                     >
-                      <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                      <Check className="w-3.5 h-3.5 relative z-10" />
+                      <Check className="w-3.5 h-3.5 shrink-0 relative z-10" />
                       <span className="relative z-10">Approve & Run</span>
                     </motion.button>
                   </div>
@@ -315,7 +314,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
       {/* Decision Rationale Modal */}
       {decisionModal.isOpen && decisionModal.execution && (
         <AnimatePresence>
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 animate-in fade-in duration-150">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -350,7 +349,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
               </div>
 
               {decisionError && (
-                <div className="p-2.5 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-400">
+                <div className="p-2.5 bg-red-500/10 border border-[var(--line)] rounded-lg text-xs text-red-400">
                   {decisionError}
                 </div>
               )}

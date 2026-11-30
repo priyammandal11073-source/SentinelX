@@ -98,7 +98,7 @@ export const ReportHistoryTab: React.FC<ReportHistoryTabProps> = ({
         </div>
       ) : filteredReports.length === 0 ? (
         <div className="p-12 text-center text-muted-foreground bg-card border border-border rounded-xl shadow-sm space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mx-auto mb-1">
+          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-[var(--line)] flex items-center justify-center mx-auto mb-1">
             <FileText className="w-6 h-6" />
           </div>
           <h4 className="text-sm font-bold text-foreground">No Reports Found</h4>
@@ -177,7 +177,7 @@ export const ReportHistoryTab: React.FC<ReportHistoryTabProps> = ({
                           disabled={
                             downloadingId === report.report_id && downloadingFormat === 'pdf'
                           }
-                          className="px-2 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-500 dark:text-red-400 border border-red-500/30 text-[10px] font-mono font-bold transition-all flex items-center gap-1"
+                          className="px-2 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-500 dark:text-red-400 border border-[var(--line)] text-[10px] font-mono font-bold transition-all flex items-center gap-1"
                           title="Download standalone binary PDF"
                         >
                           <Download className="w-2.5 h-2.5" />
@@ -247,7 +247,7 @@ export const ReportHistoryTab: React.FC<ReportHistoryTabProps> = ({
 
       {/* SHA-256 Integrity Modal */}
       {selectedReportForChecksum && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
           <div className="w-full max-w-lg p-5 rounded-2xl bg-card border border-border shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">

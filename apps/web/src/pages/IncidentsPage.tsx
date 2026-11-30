@@ -28,6 +28,7 @@ import {
 import { IAnalyst } from '../types/alert';
 import { getIncidents, getAnalysts } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { usePlatformSettings } from '../context/PlatformSettingsContext';
 import { useSocket } from '../context/SocketContext';
 import { IncidentSeverityBadge } from '../components/incidents/IncidentSeverityBadge';
 import { IncidentStatusBadge } from '../components/incidents/IncidentStatusBadge';
@@ -38,12 +39,12 @@ import { useToast } from '../components/toast/ToastContext';
 import { AnimatedSelect } from '../components/common/AnimatedSelect';
 import { AnimatedCounter } from '../components/common';
 import { useReducedMotionPreference } from '../lib/motion';
-import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { TableScrollContainer } from '../components/common/TableScrollContainer';
 import { cn } from '../lib/utils';
 
 export const IncidentsPage: React.FC = () => {
   const { authFetch } = useAuth();
+  const { formatTimestamp } = usePlatformSettings();
   const { onIncidentNew, onIncidentStatus, onIncidentAssignment, onIncidentUpdated, isConnected } =
     useSocket();
   const { toast } = useToast();
@@ -61,50 +62,6 @@ export const IncidentsPage: React.FC = () => {
       transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
     }),
   };
-
-  const cardItemVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 20, scale: 0.98 },
-    visible: (idx: number) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1], delay: idx * 0.05 },
-    }),
-  };
-
-  // Track parent scroll container (<main> in AppShell) for ambient parallax
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
-  const [scrollY, setScrollY] = useState<number>(0);
-
-  useEffect(() => {
-    const scrollContainer = document.querySelector('main') || window;
-    const handleScroll = () => {
-      let progress = 0;
-      let yOffset = 0;
-      if (scrollContainer instanceof HTMLElement) {
-        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
-        yOffset = scrollTop;
-        const maxScroll = scrollHeight - clientHeight;
-        if (maxScroll > 0) {
-          progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
-        }
-      } else {
-        yOffset = window.scrollY;
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        if (maxScroll > 0) {
-          progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        }
-      }
-      setScrollProgress(progress);
-      setScrollY(yOffset);
-    };
-
-    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => scrollContainer.removeEventListener('scroll', handleScroll);
-  }, []);
 
   // Listing state
   const [incidents, setIncidents] = useState<IIncident[]>([]);
@@ -255,257 +212,135 @@ export const IncidentsPage: React.FC = () => {
   const containedCount = incidents.filter((i) => i.status === 'CONTAINED').length;
 
   return (
-    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200">
-      <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
+    <div
+      data-sx-scene="respond"
+      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
+    >
 
       {/* Top Header */}
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-        variants={sectionVariants}
-        custom={0}
-        className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E4E2DC] dark:border-[#292E3A] pb-6"
-      >
+      {/* Header */}
+      <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--line)] pb-6">
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono tracking-widest uppercase bg-[#FFF0ED] dark:bg-[#F04444]/10 text-[#C92115] dark:text-[#F04444] border border-[#E52D20]/20 dark:border-[#F04444]/30 font-semibold shadow-xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E52D20] dark:bg-[#F04444] animate-pulse" />
-              DETECTION & TRIAGE // INCIDENTS
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="text-xs font-mono font-medium text-muted-foreground">
+              Incident Response
             </span>
             <span
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-mono font-medium border select-none shadow-xs',
+                'inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-mono font-medium border select-none',
                 isConnected
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  : 'border-[#E52D20]/30 bg-[#E52D20]/10 text-[#C92115] dark:text-[#F04444]'
+                  ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  : 'border-red-500/25 bg-red-500/10 text-[var(--red)]'
               )}
             >
-              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-[#E52D20]')} />
+              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-[var(--red)]')} />
               {isConnected ? 'Real-time SOC sync' : 'Polling sync'}
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#20232B] dark:text-[#F4F5F8]">
-            Incident Management <span className="text-[#646C7B] dark:text-[#A6AFBF] font-normal">&amp; Investigation.</span>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Incident Management &amp; Investigation
           </h1>
-          <p className="text-xs sm:text-sm text-[#4A5160] dark:text-[#D4DAE8] mt-1 font-mono">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1 font-mono">
             Declare, group, investigate, contain, and remediate multi-stage security incidents.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <motion.button
-            whileHover={isReduced ? {} : { scale: 1.04, y: -1 }}
-            whileTap={isReduced ? {} : { scale: 0.95, y: 1 }}
+          <button
             onClick={async () => {
               await fetchIncidents();
               toast.info('Incidents queue refreshed');
             }}
             disabled={isLoading}
-            className="group relative overflow-hidden h-9 px-4 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] transition-colors disabled:opacity-50 flex items-center gap-2 shadow-xs cursor-pointer"
+            className="h-9 px-4 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-medium text-foreground inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             title="Refresh incidents"
           >
-            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-            <RefreshCw className={cn('h-3.5 w-3.5 text-[#646C7B] dark:text-[#A6AFBF] transition-transform duration-500 group-hover:rotate-180', isLoading && 'animate-spin')} />
-            <span className="transition-transform duration-150 group-hover:translate-x-0.5">Refresh</span>
-          </motion.button>
+            <RefreshCw className={cn('h-4 w-4 text-muted-foreground shrink-0', isLoading && 'animate-spin')} strokeWidth={1.75} />
+            <span>Refresh</span>
+          </button>
 
-          <motion.button
-            whileHover={isReduced ? {} : { scale: 1.04, y: -1 }}
-            whileTap={isReduced ? {} : { scale: 0.95, y: 1 }}
+          <button
             onClick={() => setShowCreateModal(true)}
-            className="group relative overflow-hidden h-9 px-4 rounded-xl bg-[#D72517] hover:bg-[#c92115] dark:bg-[#DC2626] dark:hover:bg-[#b91c1c] text-white text-xs font-medium shadow-md shadow-[#D72517]/20 dark:shadow-[#DC2626]/25 transition-colors flex items-center gap-2 cursor-pointer"
+            className="h-9 px-5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold shadow-xs inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
           >
-            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-            <PlusCircle className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
-            <span className="transition-transform duration-150 group-hover:translate-x-0.5">Declare incident</span>
-          </motion.button>
+            <PlusCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+            <span>Declare incident</span>
+          </button>
         </div>
-      </motion.div>
+      </div>
 
-      {/* Metrics Cards Grid with Staggered Entrance & Interactive Hover */}
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-        variants={sectionVariants}
-        custom={0.04}
-        className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
-      >
-        {/* Metric 1: Total Incidents */}
-        <motion.div
-          variants={cardItemVariants}
-          custom={0}
-          whileHover={isReduced ? {} : { y: -3 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="soc-card relative p-5 flex flex-col justify-between overflow-hidden group select-none"
-        >
+      {/* Metrics Bar (Single coherent section) */}
+      <div className="relative z-10 rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--line)] overflow-hidden">
+        <div className="p-4 sm:p-5 flex flex-col justify-between select-none">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
+            <span className="text-xs font-medium text-muted-foreground font-mono">
               Total incidents
             </span>
-            <div className="rounded-lg p-2 bg-[#F0EFEA] dark:bg-[#171B25] text-[#646C7B] dark:text-[#A6AFBF] border border-[#E4E2DC] dark:border-[#292E3A] group-hover:scale-105 transition-transform">
-              <ShieldAlert className="h-4 w-4" />
-            </div>
+            <ShieldAlert className="h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.75} />
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-bold font-mono tracking-tight text-[#20232B] dark:text-[#F4F5F8]">
+          <div className="mt-2.5">
+            <span className="text-3xl font-bold font-mono tracking-tight text-foreground tabular-nums">
               <AnimatedCounter value={totalIncidents} />
             </span>
-            {/* Inline Micro Sparkline */}
-            <div className="w-16 h-6 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
-              <svg viewBox="0 0 64 24" className="w-full h-full overflow-visible">
-                <motion.path
-                  d="M 2,18 L 14,14 L 26,16 L 38,10 L 50,12 L 62,4"
-                  fill="none"
-                  stroke="#646C7B"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  initial={isReduced ? { pathLength: 1 } : { pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                />
-              </svg>
-            </div>
           </div>
-          <p className="mt-1 text-[11px] text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+          <p className="mt-1.5 text-[11px] text-muted-foreground font-mono">
             All-time SOC incidents declared
           </p>
-        </motion.div>
+        </div>
 
-        {/* Metric 2: Active P1 / Critical */}
-        <motion.div
-          variants={cardItemVariants}
-          custom={1}
-          whileHover={isReduced ? {} : { y: -3 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="soc-card relative p-5 flex flex-col justify-between overflow-hidden group select-none hover:border-[#E52D20]/40 dark:hover:border-[#F04444]/40"
-        >
+        <div className="p-4 sm:p-5 flex flex-col justify-between select-none">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
+            <span className="text-xs font-medium text-muted-foreground font-mono">
               Critical &amp; P1 incidents
             </span>
-            <div className="rounded-lg p-2 bg-red-500/10 text-[#E52D20] dark:text-[#F04444] border border-[#E52D20]/20 dark:border-[#F04444]/30 group-hover:scale-105 transition-transform">
-              <AlertTriangle className="h-4 w-4" />
-            </div>
+            <AlertTriangle className="h-[18px] w-[18px] text-[var(--red)]" strokeWidth={1.75} />
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-bold font-mono tracking-tight text-[#E52D20] dark:text-[#FF4545]">
+          <div className="mt-2.5">
+            <span className="text-3xl font-bold font-mono tracking-tight text-[var(--red)] tabular-nums">
               <AnimatedCounter value={activeP1Count} />
             </span>
-            {/* Inline Micro Sparkline */}
-            <div className="w-16 h-6 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
-              <svg viewBox="0 0 64 24" className="w-full h-full overflow-visible">
-                <motion.path
-                  d="M 2,20 L 14,16 L 26,18 L 38,8 L 50,14 L 62,2"
-                  fill="none"
-                  stroke="#FF4545"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  initial={isReduced ? { pathLength: 1 } : { pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-                />
-              </svg>
-            </div>
           </div>
-          <div className="mt-1 flex items-center justify-between text-[11px] font-mono">
-            <span className="text-[#646C7B] dark:text-[#A6AFBF]">Mandatory SLA &lt; 15m</span>
-            <span className="text-[#C92115] dark:text-[#F04444] font-semibold">Active SLA</span>
+          <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono">
+            <span className="text-muted-foreground">Mandatory SLA &lt; 15m</span>
+            <span className="text-[var(--red)] font-semibold">Active SLA</span>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Metric 3: Active Forensics */}
-        <motion.div
-          variants={cardItemVariants}
-          custom={2}
-          whileHover={isReduced ? {} : { y: -3 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="soc-card relative p-5 flex flex-col justify-between overflow-hidden group select-none hover:border-amber-500/40"
-        >
+        <div className="p-4 sm:p-5 flex flex-col justify-between select-none">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
+            <span className="text-xs font-medium text-muted-foreground font-mono">
               Under investigation
             </span>
-            <div className="rounded-lg p-2 bg-amber-500/10 text-amber-600 dark:text-[#F5B83D] border border-amber-500/20 group-hover:scale-105 transition-transform">
-              <Clock className="h-4 w-4" />
-            </div>
+            <Clock className="h-[18px] w-[18px] text-amber-600 dark:text-amber-400" strokeWidth={1.75} />
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-bold font-mono tracking-tight text-[#20232B] dark:text-[#F4F5F8]">
+          <div className="mt-2.5">
+            <span className="text-3xl font-bold font-mono tracking-tight text-foreground tabular-nums">
               <AnimatedCounter value={investigatingCount} />
             </span>
-            {/* Inline Micro Sparkline */}
-            <div className="w-16 h-6 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
-              <svg viewBox="0 0 64 24" className="w-full h-full overflow-visible">
-                <motion.path
-                  d="M 2,16 L 14,12 L 26,14 L 38,6 L 50,10 L 62,4"
-                  fill="none"
-                  stroke="#F5B83D"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  initial={isReduced ? { pathLength: 1 } : { pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                />
-              </svg>
-            </div>
           </div>
-          <p className="mt-1 text-[11px] text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+          <p className="mt-1.5 text-[11px] text-muted-foreground font-mono">
             Active forensic analysis underway
           </p>
-        </motion.div>
+        </div>
 
-        {/* Metric 4: Contained */}
-        <motion.div
-          variants={cardItemVariants}
-          custom={3}
-          whileHover={isReduced ? {} : { y: -3 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="soc-card relative p-5 flex flex-col justify-between overflow-hidden group select-none hover:border-emerald-500/40"
-        >
+        <div className="p-4 sm:p-5 flex flex-col justify-between select-none">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
+            <span className="text-xs font-medium text-muted-foreground font-mono">
               Threats contained
             </span>
-            <div className="rounded-lg p-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 group-hover:scale-105 transition-transform">
-              <CheckCircle2 className="h-4 w-4" />
-            </div>
+            <CheckCircle2 className="h-[18px] w-[18px] text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-bold font-mono tracking-tight text-[#20232B] dark:text-[#F4F5F8]">
+          <div className="mt-2.5">
+            <span className="text-3xl font-bold font-mono tracking-tight text-foreground tabular-nums">
               <AnimatedCounter value={containedCount} />
             </span>
-            {/* Inline Micro Sparkline */}
-            <div className="w-16 h-6 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
-              <svg viewBox="0 0 64 24" className="w-full h-full overflow-visible">
-                <motion.path
-                  d="M 2,12 L 14,8 L 26,10 L 38,14 L 50,6 L 62,2"
-                  fill="none"
-                  stroke="#27C58B"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  initial={isReduced ? { pathLength: 1 } : { pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
-                />
-              </svg>
-            </div>
           </div>
-          <p className="mt-1 text-[11px] text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+          <p className="mt-1.5 text-[11px] text-muted-foreground font-mono">
             Isolated endpoints awaiting remediation
           </p>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
 
       {/* Filter and Search Bar */}
       <motion.div
@@ -524,7 +359,7 @@ export const IncidentsPage: React.FC = () => {
             placeholder="Search by incident ID, title, description, hostname, or user..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="h-9 w-full rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 pl-10 pr-8 text-xs text-[#20232B] dark:text-[#F4F5F8] placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:outline-none focus:border-[#E52D20] dark:focus:border-[#F04444] font-mono transition-colors"
+            className="h-9 w-full rounded-lg glass-input pl-10 pr-8 text-xs text-[#20232B] dark:text-[#F4F5F8] placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] font-mono"
           />
           {searchInput && (
             <button
@@ -543,34 +378,25 @@ export const IncidentsPage: React.FC = () => {
             <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] font-mono mr-1">
               Severity:
             </span>
-            <div className="relative flex items-center p-1 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/70 dark:bg-[#08090D]/70 select-none shadow-xs">
+            <div className="relative flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] select-none">
               {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => {
                 const isSelected = selectedSeverity === sev;
                 return (
-                  <motion.button
+                  <button
                     key={sev}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.95 }}
                     onClick={() => {
                       setSelectedSeverity(sev);
                       setPage(1);
                     }}
                     className={cn(
-                      'relative z-10 rounded-lg px-3 py-1 text-[11px] font-mono font-medium transition-colors duration-150 select-none cursor-pointer',
+                      'relative rounded-lg px-3 py-1 text-[11px] font-mono font-medium inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]',
                       isSelected
-                        ? 'text-white font-semibold'
-                        : 'text-[#4A5160] dark:text-[#A6AFBF] hover:text-[#20232B] dark:hover:text-[#F4F5F8]'
+                        ? 'bg-primary text-primary-foreground font-semibold'
+                        : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
-                    {isSelected && (
-                      <motion.div
-                        layoutId="incidents-sev-indicator"
-                        className="absolute inset-0 z-[-1] rounded-lg bg-[#D72517] dark:bg-[#DC2626] shadow-xs"
-                        transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                      />
-                    )}
                     {sev === 'ALL' ? 'All' : sev}
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
@@ -641,10 +467,10 @@ export const IncidentsPage: React.FC = () => {
             {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
-                className="flex items-center gap-1 text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium"
+                className="inline-flex items-center gap-1 text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium cursor-pointer whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
               >
-                <X className="h-3 w-3" />
-                Reset
+                <X className="h-3 w-3 shrink-0" />
+                <span>Reset</span>
               </button>
             )}
           </div>
@@ -729,7 +555,7 @@ export const IncidentsPage: React.FC = () => {
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={handleResetFilters}
-                className="rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 px-4 py-2 text-xs text-[#20232B] dark:text-[#F4F5F8] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors cursor-pointer"
+                className="rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-[var(--card)] px-4 py-2 text-xs text-[#20232B] dark:text-[#F4F5F8] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors cursor-pointer"
               >
                 Clear all filters
               </motion.button>
@@ -839,7 +665,7 @@ export const IncidentsPage: React.FC = () => {
 
                       {/* Linked Alerts */}
                       <td className="px-5 py-3.5 whitespace-nowrap font-mono text-xs">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-[#F0EFEA] dark:bg-[#171B25] px-2.5 py-0.5 text-[#20232B] dark:text-[#F4F5F8] border border-[#E4E2DC] dark:border-[#292E3A]">
+                        <span className="inline-flex items-center gap-1 rounded-sm bg-[#F0EFEA] dark:bg-[#171B25] px-2.5 py-0.5 text-[#20232B] dark:text-[#F4F5F8] border border-[#E4E2DC] dark:border-[#292E3A]">
                           <Layers className="h-3 w-3 text-[#E52D20] dark:text-[#F04444]" />
                           <span>{inc.alert_ids?.length ?? 0} alerts</span>
                         </span>
@@ -873,7 +699,7 @@ export const IncidentsPage: React.FC = () => {
                       {/* Assignee */}
                       <td className="px-5 py-3.5 whitespace-nowrap font-mono text-xs">
                         {assigneeName ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-[#F0EFEA] dark:bg-[#171B25] px-2.5 py-0.5 text-[#20232B] dark:text-[#F4F5F8] border border-[#E4E2DC] dark:border-[#292E3A] font-medium">
+                          <span className="inline-flex items-center gap-1 rounded-sm bg-[#F0EFEA] dark:bg-[#171B25] px-2.5 py-0.5 text-[#20232B] dark:text-[#F4F5F8] border border-[#E4E2DC] dark:border-[#292E3A] font-medium">
                             <UserIcon className="h-3 w-3 text-[#E52D20] dark:text-[#F04444]" />
                             {assigneeName}
                           </span>
@@ -884,44 +710,35 @@ export const IncidentsPage: React.FC = () => {
 
                       {/* Declared timestamp */}
                       <td className="px-5 py-3.5 whitespace-nowrap text-[#646C7B] dark:text-[#A6AFBF] font-mono text-xs">
-                        <span className="font-medium text-[#20232B] dark:text-[#F4F5F8]" title={new Date(inc.created_at).toLocaleString()}>
-                          {new Date(inc.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        <span className="font-medium text-[#20232B] dark:text-[#F4F5F8]" title={formatTimestamp(inc.created_at)}>
+                          {formatTimestamp(inc.created_at)}
                         </span>
-                        <div className="text-[10px] text-[#646C7B] dark:text-[#A6AFBF]">
-                          {new Date(inc.created_at).toLocaleDateString()}
-                        </div>
                       </td>
 
                       {/* Action */}
                       <td className="px-5 py-3.5 whitespace-nowrap text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          <motion.button
-                            whileHover={isReduced ? {} : { scale: 1.04, y: -1 }}
-                            whileTap={isReduced ? {} : { scale: 0.95 }}
+                          <button
                             onClick={(e) => {
                               e.stopPropagation();
                               setForensicsIncidentId(inc.incident_id);
                             }}
-                            className="group relative overflow-hidden h-7 px-2.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 text-xs font-semibold text-primary transition-colors shadow-xs cursor-pointer flex items-center gap-1"
+                            className="h-7 px-2.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-semibold text-foreground inline-flex items-center justify-center gap-1 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                             title="Open Digital Forensics Workspace"
                           >
-                            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                            <Cpu className="h-3 w-3 relative z-10 transition-transform duration-200 group-hover:scale-110" />
-                            <span className="relative z-10">Forensics</span>
-                          </motion.button>
+                            <Cpu className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                            <span>Forensics</span>
+                          </button>
 
-                          <motion.button
-                            whileHover={isReduced ? {} : { scale: 1.04, x: 2 }}
-                            whileTap={isReduced ? {} : { scale: 0.95 }}
+                          <button
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedIncidentId(inc.incident_id);
                             }}
-                            className="group relative overflow-hidden h-7 px-3 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] transition-colors shadow-xs cursor-pointer"
+                            className="h-7 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-medium text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                           >
-                            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                            <span className="relative z-10">Details</span>
-                          </motion.button>
+                            <span>Details</span>
+                          </button>
                         </div>
                       </td>
                     </motion.tr>
@@ -934,41 +751,35 @@ export const IncidentsPage: React.FC = () => {
 
         {/* Pagination Controls */}
         {!isLoading && !error && totalIncidents > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA]/40 dark:bg-[#171B25]/40 px-5 py-3 text-xs text-[#4A5160] dark:text-[#A6AFBF]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[var(--line)] bg-[var(--card-subtle)]/40 px-5 py-3 text-xs text-muted-foreground">
             <div>
-              Showing <span className="font-mono text-[#20232B] dark:text-[#F4F5F8] font-medium">{(page - 1) * limit + 1}</span> to{' '}
-              <span className="font-mono text-[#20232B] dark:text-[#F4F5F8] font-medium">{Math.min(page * limit, totalIncidents)}</span> of{' '}
-              <span className="font-mono text-[#20232B] dark:text-[#F4F5F8] font-medium">{totalIncidents}</span> incidents
+              Showing <span className="font-mono text-foreground font-medium tabular-nums">{(page - 1) * limit + 1}</span> to{' '}
+              <span className="font-mono text-foreground font-medium tabular-nums">{Math.min(page * limit, totalIncidents)}</span> of{' '}
+              <span className="font-mono text-foreground font-medium tabular-nums">{totalIncidents}</span> incidents
             </div>
 
             <div className="flex items-center gap-2">
-              <motion.button
-                whileHover={page <= 1 ? {} : { scale: 1.04, x: -2 }}
-                whileTap={page <= 1 ? {} : { scale: 0.95 }}
+              <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="group relative overflow-hidden h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
+                className="h-8 inline-flex items-center justify-center gap-1 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-medium text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               >
-                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                <ChevronLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
-                <span className="relative z-10">Prev</span>
-              </motion.button>
+                <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <span>Prev</span>
+              </button>
 
-              <span className="px-2 font-mono text-xs text-[#20232B] dark:text-[#F4F5F8] font-medium">
+              <span className="px-2 font-mono text-xs text-foreground font-medium tabular-nums">
                 Page {page} of {totalPages}
               </span>
 
-              <motion.button
-                whileHover={page >= totalPages ? {} : { scale: 1.04, x: 2 }}
-                whileTap={page >= totalPages ? {} : { scale: 0.95 }}
+              <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="group relative overflow-hidden h-8 flex items-center gap-1 px-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] text-xs font-medium text-[#20232B] dark:text-[#F4F5F8] disabled:opacity-40 transition-colors shadow-xs cursor-pointer"
+                className="h-8 inline-flex items-center justify-center gap-1 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-medium text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               >
-                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                <span className="relative z-10">Next</span>
-                <ChevronRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-              </motion.button>
+                <span>Next</span>
+                <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              </button>
             </div>
           </div>
         )}

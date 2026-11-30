@@ -38,14 +38,14 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
         );
       case 'FAILED':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)] flex items-center gap-1.5">
             <XCircle className="w-3.5 h-3.5" /> FAILED
           </span>
         );
       case 'PENDING_APPROVAL':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1.5 animate-pulse">
-            <Clock className="w-3.5 h-3.5" /> PENDING APPROVAL
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5" strokeWidth={1.75} /> PENDING APPROVAL
           </span>
         );
       case 'APPROVED':
@@ -62,7 +62,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
         );
       case 'REJECTED':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)] flex items-center gap-1.5">
             <XCircle className="w-3.5 h-3.5" /> REJECTED
           </span>
         );
@@ -89,7 +89,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 overflow-hidden bg-background/80 backdrop-blur-sm">
+      <div className="fixed inset-0 z-50 overflow-hidden bg-black/50 dark:bg-black/70">
         <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
           <motion.div
             initial={{ x: '100%' }}
@@ -267,15 +267,14 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                       return (
                         <div
                           key={result.action_id || idx}
-                          className={`p-3.5 rounded-lg border space-y-2 ${
-                            isComplete
+                          className={`p-3.5 rounded-lg border space-y-2 ${isComplete
                               ? 'bg-emerald-500/5 border-emerald-500/30'
                               : isUnsupported
-                              ? 'bg-amber-500/10 border-amber-500/30'
-                              : isFailed
-                              ? 'bg-red-500/10 border-red-500/30'
-                              : 'bg-muted/20 border-border'
-                          }`}
+                                ? 'bg-amber-500/10 border-amber-500/30'
+                                : isFailed
+                                  ? 'bg-red-500/10 border-[var(--line)]'
+                                  : 'bg-muted/20 border-border'
+                            }`}
                         >
                           {/* Step Header */}
                           <div className="flex items-center justify-between">
@@ -305,7 +304,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                                 </span>
                               )}
                               {isFailed && (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)]">
                                   FAILED
                                 </span>
                               )}
@@ -333,7 +332,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
 
                           {/* Standard Error Message */}
                           {isFailed && (
-                            <div className="p-2.5 bg-red-500/15 border border-red-500/30 rounded-lg text-xs text-red-500 dark:text-red-400 flex items-start gap-2">
+                            <div className="p-2.5 bg-red-500/15 border border-[var(--line)] rounded-lg text-xs text-red-500 dark:text-red-400 flex items-start gap-2">
                               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                               <p className="text-[11px] leading-relaxed">{result.error}</p>
                             </div>

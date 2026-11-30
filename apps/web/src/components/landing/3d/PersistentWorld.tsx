@@ -252,16 +252,9 @@ export const PersistentWorld: React.FC = () => {
   if (!hasWebGL) {
     return (
       <div
-        className="fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-background flex items-center justify-center"
+        className="fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-[var(--bg)] flex items-center justify-center"
         aria-hidden="true"
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_35%,rgba(255,51,34,0.12),transparent_75%)]" />
-        <div className="w-80 h-80 rounded-full border border-primary/20 flex items-center justify-center opacity-40">
-          <div className="w-56 h-56 rounded-full border border-primary/30 flex items-center justify-center">
-            <div className="w-32 h-32 rounded-full border border-primary/40 bg-primary/5 animate-pulse" />
-          </div>
-        </div>
-      </div>
+      />
     );
   }
 

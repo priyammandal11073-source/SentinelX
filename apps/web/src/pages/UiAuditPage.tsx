@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
-import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { useReducedMotionPreference } from '../lib/motion';
 
 import {
@@ -45,39 +44,6 @@ export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigat
   const { authFetch } = useAuth();
   const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
-
-  // Ambient 60fps parallax scroll tracking matching Dashboard
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
-  const [scrollY, setScrollY] = useState<number>(0);
-
-  useEffect(() => {
-    const scrollContainer = document.querySelector('main') || window;
-
-    const handleScroll = () => {
-      let progress = 0;
-      let yOffset = 0;
-      if (scrollContainer instanceof HTMLElement) {
-        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
-        yOffset = scrollTop;
-        const maxScroll = scrollHeight - clientHeight;
-        if (maxScroll > 0) {
-          progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
-        }
-      } else {
-        yOffset = window.scrollY;
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        if (maxScroll > 0) {
-          progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        }
-      }
-      setScrollProgress(progress);
-      setScrollY(yOffset);
-    };
-
-    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => scrollContainer.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const sectionVariants = {
     hidden: isReduced
@@ -281,8 +247,10 @@ export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigat
     overview?.proposals_summary?.state_counts?.AWAITING_APPROVAL || 0;
 
   return (
-    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200">
-      <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
+    <div
+      data-sx-scene="core"
+      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
+    >
 
       {/* Header with real-time indicators and tab bar */}
       <motion.div
@@ -306,7 +274,7 @@ export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigat
 
       {/* Global Error Banner */}
       {error && (
-        <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-center justify-between">
+        <div className="p-4 rounded-xl border border-[var(--line)] bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <AlertOctagon className="w-5 h-5 shrink-0" />
             <span>{error}</span>
@@ -323,9 +291,9 @@ export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigat
 
       {/* Loading Skeleton */}
       {isLoading ? (
-        <div className="rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md p-16 text-center space-y-4">
-          <Loader2 className="w-8 h-8 text-[#E52D20] dark:text-[#F04444] animate-spin mx-auto" />
-          <p className="text-xs text-[#4A5160] dark:text-[#D4DAE8] font-mono">
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-16 text-center space-y-4">
+          <Loader2 className="w-8 h-8 text-foreground animate-spin mx-auto" strokeWidth={1.75} />
+          <p className="text-xs text-muted-foreground font-mono">
             Loading UI self-audit telemetry, WCAG validation matrix, and repair proposals...
           </p>
         </div>

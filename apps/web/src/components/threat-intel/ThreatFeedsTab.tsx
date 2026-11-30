@@ -152,7 +152,7 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
       <div className="soc-card rounded-xl border border-[#E4E2DC] dark:border-white/10 p-5 sm:p-6 shadow-xs space-y-4 select-none">
         <div>
           <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-            <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-primary/10 text-primary border border-primary/20">
+            <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-primary/10 text-primary border border-[var(--line)]">
               <Upload className="h-3.5 w-3.5" />
             </span>
             Offline-First Local Threat Feed Importer
@@ -375,7 +375,7 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
                         <FileCode className="h-4 w-4 text-muted-foreground" />
                         {feed.name}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-primary/10 text-primary border border-primary/20">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-primary/10 text-primary border border-[var(--line)]">
                         {feed.format}
                       </span>
                       <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-muted text-muted-foreground">

@@ -166,6 +166,7 @@ export const ArchitectureFlowSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="architecture"
+      data-sx-scene="detect"
       style={{ perspective: 1200 }}
       className="scroll-mt-20 py-20 md:py-28 relative overflow-hidden text-left lg:min-h-[175vh]"
     >
@@ -188,8 +189,8 @@ export const ArchitectureFlowSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 relative z-10 lg:sticky lg:top-24">
         {/* Section Header with Parallax Float */}
         <motion.div style={{ y: headerY, opacity: headerOpacity }} className="max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-medium border border-border/80 dark:border-white/10 bg-surface-elevated/80 dark:bg-white/[0.03] backdrop-blur-md text-secondary-foreground">
-            <Workflow className="h-3.5 w-3.5 text-primary shrink-0" />
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-muted-foreground">
+            <Workflow className="h-3.5 w-3.5 text-foreground shrink-0" strokeWidth={1.75} />
             <span>Architecture & data flow</span>
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight">
@@ -211,16 +212,16 @@ export const ArchitectureFlowSection: React.FC = () => {
           {!isReducedMotion && (
             <button
               onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border/80 dark:border-white/10 bg-surface-elevated/80 dark:bg-white/[0.03] backdrop-blur-md hover:bg-surface-elevated dark:hover:bg-white/[0.08] text-foreground transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-foreground transition-colors duration-150 cursor-pointer active:scale-[0.98] leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             >
               {isAutoPlaying ? (
                 <>
-                  <Pause className="h-3 w-3 text-muted-foreground" />
+                  <Pause className="h-3 w-3 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                   <span>Pause stream</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-3 w-3 text-primary" />
+                  <Play className="h-3 w-3 shrink-0 text-foreground" strokeWidth={1.75} />
                   <span>Cycle pipeline</span>
                 </>
               )}
@@ -287,20 +288,13 @@ export const ArchitectureFlowSection: React.FC = () => {
                       setSelectedStageId(stage.id);
                       setIsAutoPlaying(false);
                     }}
-                    className={`relative flex flex-col text-left p-3.5 rounded-lg border transition-colors select-none ${isSelected
-                      ? 'border-primary/60 bg-surface/90 dark:bg-white/[0.06] backdrop-blur-md shadow-lg'
-                      : 'border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.02] backdrop-blur-md hover:bg-surface-elevated/90 dark:hover:bg-white/[0.06]'
+                    className={`relative flex flex-col text-left p-3.5 rounded-xl border transition-colors duration-150 select-none cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${isSelected
+                      ? 'border-[var(--fg)]/40 bg-[var(--card)] shadow-sm'
+                      : 'border-[var(--line)] bg-[var(--card)]/70 hover:bg-[var(--card-subtle)]'
                       }`}
                   >
-                    {isSelected && (
-                      <motion.div
-                        layoutId="active-stage-indicator"
-                        className="absolute inset-0 rounded-lg border-2 border-primary/70 pointer-events-none"
-                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                      />
-                    )}
                     <div className="flex items-center justify-between w-full mb-3">
-                      <span className={`text-[11px] font-mono tabular-nums ${isSelected ? 'text-primary font-semibold' : 'text-muted-foreground'
+                      <span className={`text-[11px] font-mono tabular-nums ${isSelected ? 'text-foreground font-semibold' : 'text-muted-foreground'
                         }`}>
                         0{stage.id}
                       </span>
@@ -308,7 +302,7 @@ export const ArchitectureFlowSection: React.FC = () => {
                         }`} />
                     </div>
 
-                    <div className={`flex h-8 w-8 items-center justify-center rounded-md border mb-3 transition-colors ${isSelected ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border/70 dark:border-white/10 bg-surface-elevated/80 dark:bg-white/[0.04] text-muted-foreground'
+                    <div className={`flex h-8 w-8 items-center justify-center rounded-lg border mb-3 transition-colors ${isSelected ? 'border-transparent bg-primary text-primary-foreground' : 'border-[var(--line)] bg-[var(--card-subtle)] text-muted-foreground'
                       }`}>
                       <Icon className="h-4 w-4" />
                     </div>
@@ -332,17 +326,17 @@ export const ArchitectureFlowSection: React.FC = () => {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="rounded-xl border border-border/80 dark:border-white/10 bg-surface/85 dark:bg-white/[0.025] backdrop-blur-md p-6 sm:p-8 text-left shadow-2xl relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-border/60 before:to-transparent dark:before:via-white/10"
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:p-8 text-left shadow-sm relative"
             >
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border/70 dark:border-white/10">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[var(--line)]">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 backdrop-blur-sm text-primary border border-primary/20">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--card-subtle)] text-foreground border border-[var(--line)]">
                     <activeStage.icon className="h-5 w-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-medium text-primary">Pipeline Step {activeStage.id}</span>
+                      <span className="text-xs font-mono font-medium text-foreground">Pipeline Step {activeStage.id}</span>
                       <span className="text-xs font-mono text-muted-foreground">•</span>
                       <span className="text-xs font-mono text-muted-foreground">{activeStage.tech}</span>
                     </div>
@@ -353,9 +347,9 @@ export const ArchitectureFlowSection: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="px-3 py-1.5 rounded-md border border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.02] backdrop-blur-md text-left">
+                  <div className="px-3 py-1.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] text-left">
                     <span className="text-[10px] font-mono text-muted-foreground block">Latency ceiling</span>
-                    <span className="text-xs font-mono font-semibold text-emerald-500 tabular-nums">{activeStage.latency}</span>
+                    <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{activeStage.latency}</span>
                   </div>
                 </div>
               </div>
@@ -367,9 +361,9 @@ export const ArchitectureFlowSection: React.FC = () => {
                     {activeStage.description}
                   </p>
 
-                  <div className="p-4 rounded-lg border border-border/70 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.02] backdrop-blur-md space-y-1">
-                    <span className="text-xs font-mono font-semibold text-emerald-500 flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
+                  <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-1">
+                    <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                      <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                       Operational invariant guarantee
                     </span>
                     <p className="text-xs text-muted-foreground leading-relaxed">

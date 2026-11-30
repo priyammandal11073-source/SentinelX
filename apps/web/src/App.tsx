@@ -1,9 +1,13 @@
 import React from 'react';
 import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
+import { PlatformSettingsProvider } from './context/PlatformSettingsContext';
+import { PreferencesProvider, usePreferences } from './context/PreferencesContext';
 import { SocketProvider } from './context/SocketContext';
 import { ToastProvider } from './components/toast/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { SentinelXHudHost } from './components/background';
+import { LiquidGlassProvider } from './components/glass/LiquidGlassProvider';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AppShell } from './components/layout/AppShell';
@@ -98,17 +102,35 @@ export const AppContent: React.FC = () => {
   );
 };
 
+const MotionConfiguredApp: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { preferences } = usePreferences();
+  return (
+    <MotionConfig reducedMotion={preferences.motionPreference === 'reduced' ? 'always' : 'user'}>
+      {children}
+    </MotionConfig>
+  );
+};
+
 export const App: React.FC = () => {
   return (
-    <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <AuthProvider>
-          <RouterProvider>
-            <AppContent />
-          </RouterProvider>
-        </AuthProvider>
-      </ThemeProvider>
-    </MotionConfig>
+    <ThemeProvider>
+      <LiquidGlassProvider>
+        <div className="relative z-[1] min-h-screen">
+          <AuthProvider>
+            <PlatformSettingsProvider>
+              <PreferencesProvider>
+                <MotionConfiguredApp>
+                  <RouterProvider>
+                    <SentinelXHudHost />
+                    <AppContent />
+                  </RouterProvider>
+                </MotionConfiguredApp>
+              </PreferencesProvider>
+            </PlatformSettingsProvider>
+          </AuthProvider>
+        </div>
+      </LiquidGlassProvider>
+    </ThemeProvider>
   );
 };
 

@@ -1,5 +1,4 @@
 import React from 'react';
-import { useReducedMotionPreference } from '../../lib/motion';
 
 export interface LivePulseProps {
   color?: 'emerald' | 'red' | 'amber' | 'blue' | 'indigo' | 'purple';
@@ -56,19 +55,11 @@ export const LivePulse: React.FC<LivePulseProps> = ({
   className = '',
   label,
 }) => {
-  const isReduced = useReducedMotionPreference();
   const colorStyles = COLOR_MAP[color] || COLOR_MAP.emerald;
   const sizeStyles = SIZE_MAP[size] || SIZE_MAP.sm;
 
   return (
     <span className={`relative inline-flex items-center justify-center shrink-0 ${className}`}>
-      {!isReduced && (
-        <span
-          className={`absolute rounded-full animate-ping opacity-75 ${colorStyles.ring} ${sizeStyles.ring}`}
-          style={{ animationDuration: '2.5s' }}
-          aria-hidden="true"
-        />
-      )}
       <span
         className={`relative inline-block rounded-full ${colorStyles.dot} ${sizeStyles.dot}`}
       />

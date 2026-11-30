@@ -17,7 +17,7 @@ export const IncidentPriorityBadge: React.FC<IncidentPriorityBadgeProps> = ({
 
   const styleMap: Record<IncidentPriority, { bg: string; dot: string }> = {
     P1: {
-      bg: 'bg-severity-critical/15 text-severity-critical border-severity-critical/30',
+      bg: 'bg-severity-critical/15 text-severity-critical border-[var(--line)]',
       dot: 'bg-severity-critical',
     },
     P2: {
@@ -25,7 +25,7 @@ export const IncidentPriorityBadge: React.FC<IncidentPriorityBadgeProps> = ({
       dot: 'bg-severity-high',
     },
     P3: {
-      bg: 'bg-primary/15 text-primary border-primary/30',
+      bg: 'bg-primary/15 text-primary border-[var(--line)]',
       dot: 'bg-primary',
     },
     P4: {
@@ -46,7 +46,7 @@ export const IncidentPriorityBadge: React.FC<IncidentPriorityBadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-md font-mono font-medium border select-none',
+        'inline-flex items-center gap-1.5 rounded-sm font-mono font-medium border select-none',
         size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-xs',
         current.bg,
         className

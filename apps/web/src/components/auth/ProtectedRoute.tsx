@@ -35,11 +35,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
         aria-label="Resolving security session"
       >
         <div className="flex flex-col items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-elevated border border-border text-primary shadow-sm">
-            <BrandLogo variant="icon" size={24} className="animate-pulse shrink-0" priority />
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--card)] border border-[var(--line)]">
+            <BrandLogo variant="icon" size={24} className="shrink-0" priority />
           </div>
           <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
             <span>Resolving security session...</span>
           </div>
         </div>
@@ -56,7 +56,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (requiredRole && role !== 'ADMIN' && role !== requiredRole) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background p-6">
-        <div className="max-w-md rounded-lg border border-severity-critical/30 bg-surface p-6 text-center shadow-lg">
+        <div className="max-w-md rounded-lg border border-[var(--line)] bg-surface p-6 text-center shadow-lg">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-severity-critical/15 text-severity-critical mb-4">
             <ShieldAlert className="h-6 w-6" />
           </div>
@@ -82,7 +82,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     if (!hasPerm) {
       return (
         <div className="flex h-screen w-screen items-center justify-center bg-background p-6">
-          <div className="max-w-md rounded-lg border border-severity-critical/30 bg-surface p-6 text-center shadow-lg">
+          <div className="max-w-md rounded-lg border border-[var(--line)] bg-surface p-6 text-center shadow-lg">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-severity-critical/15 text-severity-critical mb-4">
               <ShieldAlert className="h-6 w-6" />
             </div>

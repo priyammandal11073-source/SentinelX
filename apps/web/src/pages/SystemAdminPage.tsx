@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
-import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
 import { useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
@@ -50,35 +49,6 @@ export const SystemAdminPage: React.FC = () => {
   const { authFetch } = useAuth();
   const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
-
-  // Scroll tracking for SocAmbientBackdrop 60fps parallax
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
-  const [scrollY, setScrollY] = useState<number>(0);
-
-  useEffect(() => {
-    const scrollContainer = document.querySelector('main') || window;
-    const handleScroll = () => {
-      let progress = 0;
-      let yOffset = 0;
-      if (scrollContainer instanceof HTMLElement) {
-        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
-        yOffset = scrollTop;
-        const maxScroll = scrollHeight - clientHeight;
-        if (maxScroll > 0) progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
-      } else {
-        const docElem = document.documentElement;
-        yOffset = window.scrollY;
-        const maxScroll = docElem.scrollHeight - window.innerHeight;
-        if (maxScroll > 0) progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      }
-      setScrollProgress(progress);
-      setScrollY(yOffset);
-    };
-
-    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => scrollContainer.removeEventListener('scroll', handleScroll);
-  }, []);
 
   // Active Tab: 'users' | 'roles' | 'health' | 'audit'
   const [activeTab, setActiveTab] = useState<'users' | 'roles' | 'health' | 'audit'>('users');
@@ -266,9 +236,10 @@ export const SystemAdminPage: React.FC = () => {
   const auditEntriesCount = auditPagination.total || auditLogs.length;
 
   return (
-    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200">
-      {/* Real-time 3D Ambient Backdrop with 60fps parallax */}
-      <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
+    <div
+      data-sx-scene="core"
+      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
+    >
 
       <div className="relative z-10 max-w-7xl mx-auto w-full space-y-6 sm:space-y-8">
         {/* Page Header */}
@@ -288,7 +259,7 @@ export const SystemAdminPage: React.FC = () => {
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Platform Administration
               </h1>
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
+              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-[var(--line)]">
                 Governance
               </span>
             </div>
@@ -298,22 +269,19 @@ export const SystemAdminPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            <motion.button
-              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+            <button
               onClick={() => {
                 fetchUsers(userPagination.page);
                 fetchRolesAndCatalog();
                 fetchHealth();
                 fetchAuditLogs(auditPagination.page);
               }}
-              className="group relative overflow-hidden h-9 px-3.5 rounded-lg border border-border bg-card/80 hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+              className="h-9 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               title="Refresh Administration Data"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-              <RefreshCw className="h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180" />
+              <RefreshCw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               <span>Refresh</span>
-            </motion.button>
+            </button>
           </div>
         </motion.div>
 
@@ -389,121 +357,79 @@ export const SystemAdminPage: React.FC = () => {
         </motion.div>
 
         {/* Sub-Navigation Tabs */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={sectionVariants}
-          custom={0.12}
-        >
-          <div className="relative inline-flex items-center p-1 rounded-xl border border-border/80 dark:border-white/10 bg-card/70 dark:bg-zinc-900/70 backdrop-blur-sm select-none shadow-xs flex-wrap gap-1">
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.95 }}
+        <div>
+          <div className="relative inline-flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] select-none flex-wrap gap-1">
+            <button
               onClick={() => setActiveTab('users')}
               className={cn(
-                "relative z-10 rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer select-none whitespace-nowrap",
+                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
                 activeTab === 'users'
-                  ? "text-white font-semibold"
+                  ? "bg-primary text-primary-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {activeTab === 'users' && (
-                <motion.div
-                  layoutId="admin-nav-pill"
-                  className="absolute inset-0 z-[-1] rounded-lg bg-[#D72517] dark:bg-[#DC2626] shadow-xs"
-                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                />
-              )}
-              <Users className="h-4 w-4" />
+              <Users className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>Users & Directory</span>
               <span className={cn(
                 "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
-                activeTab === 'users' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
+                activeTab === 'users' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
               )}>
                 {totalUsersCount}
               </span>
-            </motion.button>
+            </button>
 
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.95 }}
+            <button
               onClick={() => setActiveTab('roles')}
               className={cn(
-                "relative z-10 rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer select-none whitespace-nowrap",
+                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
                 activeTab === 'roles'
-                  ? "text-white font-semibold"
+                  ? "bg-primary text-primary-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {activeTab === 'roles' && (
-                <motion.div
-                  layoutId="admin-nav-pill"
-                  className="absolute inset-0 z-[-1] rounded-lg bg-[#D72517] dark:bg-[#DC2626] shadow-xs"
-                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                />
-              )}
-              <Shield className="h-4 w-4" />
+              <Shield className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>Roles & Permissions</span>
               <span className={cn(
                 "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
-                activeTab === 'roles' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
+                activeTab === 'roles' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
               )}>
                 {totalRolesCount}
               </span>
-            </motion.button>
+            </button>
 
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.95 }}
+            <button
               onClick={() => setActiveTab('health')}
               className={cn(
-                "relative z-10 rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer select-none whitespace-nowrap",
+                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
                 activeTab === 'health'
-                  ? "text-white font-semibold"
+                  ? "bg-primary text-primary-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {activeTab === 'health' && (
-                <motion.div
-                  layoutId="admin-nav-pill"
-                  className="absolute inset-0 z-[-1] rounded-lg bg-[#D72517] dark:bg-[#DC2626] shadow-xs"
-                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                />
-              )}
-              <Server className="h-4 w-4" />
+              <Server className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>Service Health & Storage</span>
-            </motion.button>
+            </button>
 
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.95 }}
+            <button
               onClick={() => setActiveTab('audit')}
               className={cn(
-                "relative z-10 rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 flex items-center gap-2 cursor-pointer select-none whitespace-nowrap",
+                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
                 activeTab === 'audit'
-                  ? "text-white font-semibold"
+                  ? "bg-primary text-primary-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {activeTab === 'audit' && (
-                <motion.div
-                  layoutId="admin-nav-pill"
-                  className="absolute inset-0 z-[-1] rounded-lg bg-[#D72517] dark:bg-[#DC2626] shadow-xs"
-                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                />
-              )}
-              <Terminal className="h-4 w-4" />
+              <Terminal className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>Security Audit Explorer</span>
               <span className={cn(
                 "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
-                activeTab === 'audit' ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
+                activeTab === 'audit' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
               )}>
                 {auditEntriesCount}
               </span>
-            </motion.button>
+            </button>
           </div>
-        </motion.div>
+        </div>
 
         {/* Tab Content Panes */}
         <div className="relative">

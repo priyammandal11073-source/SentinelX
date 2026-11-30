@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   Sliders,
   Palette,
@@ -17,11 +17,15 @@ import {
   Sparkles,
   Info,
   KeyRound,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import { useTheme } from '../context/ThemeContext';
-import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
+import { usePreferences, AnalystPreferences } from '../context/PreferencesContext';
+import { usePlatformSettings } from '../context/PlatformSettingsContext';
+import { playAlertChime } from '../lib/audio';
 import { useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
 
@@ -43,26 +47,12 @@ type SettingsSection =
   | 'retention'
   | 'notifications';
 
-interface AnalystPreferences {
-  density: 'comfortable' | 'compact';
-  sidebarState: 'expanded' | 'collapsed';
-  motionPreference: 'standard' | 'reduced';
-  tableStriping: boolean;
-  soundEnabled: boolean;
-}
-
-const DEFAULT_PREFERENCES: AnalystPreferences = {
-  density: 'comfortable',
-  sidebarState: 'expanded',
-  motionPreference: 'standard',
-  tableStriping: true,
-  soundEnabled: true,
-};
-
 export const SettingsPage: React.FC = () => {
   const { authFetch, user } = useAuth();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
+  const { preferences, updatePreferences } = usePreferences();
+  const { applyPlatformConfigPatch, refreshPlatformConfig } = usePlatformSettings();
   const isReduced = useReducedMotionPreference();
 
   const isAdmin = user?.role === 'ADMIN';
@@ -77,17 +67,6 @@ export const SettingsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Local Analyst Preferences (stored per user in localStorage)
-  const prefKey = useMemo(() => `sentinelx_prefs_${user?.id || 'guest'}`, [user?.id]);
-  const [preferences, setPreferences] = useState<AnalystPreferences>(() => {
-    try {
-      const stored = localStorage.getItem(prefKey);
-      return stored ? { ...DEFAULT_PREFERENCES, ...JSON.parse(stored) } : DEFAULT_PREFERENCES;
-    } catch {
-      return DEFAULT_PREFERENCES;
-    }
-  });
-
   // Secret Key Edit Modal State
   const [isSecretKeyModalOpen, setIsSecretKeyModalOpen] = useState(false);
   const [newSecretKey, setNewSecretKey] = useState('');
@@ -96,35 +75,6 @@ export const SettingsPage: React.FC = () => {
   const [isRetentionModalOpen, setIsRetentionModalOpen] = useState(false);
   const [retentionSummary, setRetentionSummary] = useState<RetentionSummaryData | null>(null);
   const [isRetentionLoading, setIsRetentionLoading] = useState(false);
-
-  // Scroll tracking for SocAmbientBackdrop 60fps parallax
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
-  const [scrollY, setScrollY] = useState<number>(0);
-
-  useEffect(() => {
-    const scrollContainer = document.querySelector('main') || window;
-    const handleScroll = () => {
-      let progress = 0;
-      let yOffset = 0;
-      if (scrollContainer instanceof HTMLElement) {
-        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
-        yOffset = scrollTop;
-        const maxScroll = scrollHeight - clientHeight;
-        if (maxScroll > 0) progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
-      } else {
-        const docElem = document.documentElement;
-        yOffset = window.scrollY;
-        const maxScroll = docElem.scrollHeight - window.innerHeight;
-        if (maxScroll > 0) progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      }
-      setScrollProgress(progress);
-      setScrollY(yOffset);
-    };
-
-    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => scrollContainer.removeEventListener('scroll', handleScroll);
-  }, []);
 
   // Fetch Global System Settings from Backend
   const fetchSettings = useCallback(async () => {
@@ -191,6 +141,9 @@ export const SettingsPage: React.FC = () => {
       setFormValues(valMap);
       setInitialFormValues(valMap);
 
+      applyPlatformConfigPatch(valMap);
+      refreshPlatformConfig().catch(() => { });
+
       toast.success(
         `Successfully applied and persisted ${updates.length} configuration parameter(s)`,
         'Settings Saved'
@@ -204,14 +157,8 @@ export const SettingsPage: React.FC = () => {
 
   // Save Analyst Personal Preferences
   const handleUpdatePreferences = (partial: Partial<AnalystPreferences>) => {
-    const updated = { ...preferences, ...partial };
-    setPreferences(updated);
-    try {
-      localStorage.setItem(prefKey, JSON.stringify(updated));
-      toast.success('Analyst interface preferences saved', 'Preferences Updated');
-    } catch {
-      // Ignored
-    }
+    updatePreferences(partial);
+    toast.success('Analyst interface preferences applied', 'Preferences Updated');
   };
 
   // Retention Dry Run Analysis
@@ -249,21 +196,9 @@ export const SettingsPage: React.FC = () => {
 
   // Play Test Audio Chime
   const handleTestAudioChime = () => {
-    try {
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, audioCtx.currentTime); // A5
-      osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.35); // A4
-      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.35);
+    if (playAlertChime('high')) {
       toast.info('Auditory alert chime played successfully', 'Sound Check');
-    } catch {
+    } else {
       toast.warning('Web Audio API not supported in this browser environment', 'Audio Unavailable');
     }
   };
@@ -279,24 +214,22 @@ export const SettingsPage: React.FC = () => {
   ] as const;
 
   return (
-    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 pb-20 transition-colors duration-200">
-      {/* Real-time 3D Ambient Backdrop with 60fps parallax */}
-      <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
+    <div
+      data-sx-scene="core"
+      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 pb-20 transition-colors duration-200"
+    >
 
       <div className="relative z-10 max-w-7xl mx-auto w-full space-y-6">
         {/* Header with Title and Unsaved Action Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--line)] pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <Sliders className="h-5 w-5" />
+              <div className="p-2 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)] text-foreground">
+                <Sliders className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </div>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Application Settings
               </h1>
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
-                Configuration
-              </span>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
               Configure platform behavior, detection engine parameters, ingestion thresholds, data retention policies, and analyst preferences.
@@ -306,51 +239,43 @@ export const SettingsPage: React.FC = () => {
           {/* Action Bar (Save / Discard) */}
           <div className="flex items-center gap-2 self-start sm:self-center">
             {hasUnsavedChanges && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 animate-pulse">
-                <AlertTriangle className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.75} />
                 Unsaved Changes
               </span>
             )}
 
             {hasUnsavedChanges && (
-              <motion.button
-                whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-                whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+              <button
                 onClick={handleDiscardChanges}
                 disabled={isSaving}
-                className="group relative overflow-hidden h-9 px-3.5 rounded-lg border border-border bg-card/80 hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+                className="h-9 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 disabled:opacity-50 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               >
-                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                <RotateCcw className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-rotate-90" />
+                <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                 <span>Reset</span>
-              </motion.button>
+              </button>
             )}
 
-            <motion.button
-              whileHover={isReduced || !hasUnsavedChanges || isSaving || !isAdmin ? {} : { scale: 1.03, y: -1 }}
-              whileTap={isReduced || !hasUnsavedChanges || isSaving || !isAdmin ? {} : { scale: 0.96, y: 1 }}
+            <button
               onClick={handleSaveSettings}
               disabled={!hasUnsavedChanges || isSaving || !isAdmin}
               className={cn(
-                "group relative overflow-hidden h-9 px-4 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm",
+                "h-9 px-5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
                 hasUnsavedChanges && isAdmin
-                  ? 'bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer'
-                  : 'bg-muted text-muted-foreground cursor-not-allowed border border-border'
+                  ? 'bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer active:scale-[0.98]'
+                  : 'bg-[var(--card-subtle)] text-muted-foreground cursor-not-allowed border border-[var(--line)]'
               )}
             >
-              {hasUnsavedChanges && isAdmin && (
-                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-              )}
-              <Save className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110" />
+              <Save className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
-            </motion.button>
+            </button>
           </div>
         </div>
 
         {/* Non-Admin Notice Banner */}
         {!isAdmin && (
-          <div className="p-3.5 rounded-xl border border-blue-500/20 bg-blue-500/5 text-blue-600 dark:text-blue-400 flex items-start gap-3 text-xs">
-            <Info className="h-4 w-4 mt-0.5 shrink-0" />
+          <div className="p-3.5 rounded-2xl border border-blue-500/20 bg-blue-500/5 text-blue-600 dark:text-blue-400 flex items-start gap-3 text-xs">
+            <Info className="h-4 w-4 mt-0.5 shrink-0" strokeWidth={1.75} />
             <div>
               <span className="font-semibold">Analyst Mode: </span>
               Global platform parameters are displayed in read-only mode and require administrative privileges to modify. Your personal interface appearance, density, and sound preferences can be customized freely.
@@ -361,55 +286,48 @@ export const SettingsPage: React.FC = () => {
         {/* Master-Detail Settings Layout */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Navigation Category Sidebar (4 cols on desktop) */}
-          <nav className="md:col-span-4 lg:col-span-3 rounded-2xl border border-border bg-card/60 backdrop-blur-md p-2 space-y-1 shadow-sm">
+          <nav className="md:col-span-4 lg:col-span-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-2 space-y-1 shadow-sm">
             {navCategories.map((cat) => {
               const Icon = cat.icon;
               const isActive = activeSection === cat.id;
               return (
-                <motion.button
+                <button
                   key={cat.id}
-                  whileHover={isReduced ? {} : { x: 2 }}
-                  whileTap={isReduced ? {} : { scale: 0.98 }}
                   onClick={() => setActiveSection(cat.id as SettingsSection)}
                   className={cn(
-                    "group relative overflow-hidden w-full flex items-start gap-3 p-3 rounded-xl text-left transition-colors cursor-pointer select-none",
+                    "relative w-full flex items-start gap-3 p-3 rounded-lg text-left transition-colors duration-150 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
                     isActive
-                      ? "text-primary font-semibold"
-                      : "hover:bg-muted/60 text-muted-foreground hover:text-foreground"
+                      ? "bg-primary text-primary-foreground font-semibold"
+                      : "hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                  {isActive && (
-                    <motion.div
-                      layoutId="settings-nav-pill"
-                      className="absolute inset-0 z-0 rounded-xl bg-primary/10 border border-primary/25 dark:bg-white/[0.06] dark:border-white/10"
-                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                    />
-                  )}
-                  <div className="relative z-10 flex items-start gap-3 w-full">
-                    <Icon className={cn("h-4 w-4 mt-0.5 shrink-0 transition-transform duration-200 group-hover:scale-110", isActive ? "text-primary" : "")} />
+                  <div className="flex items-start gap-3 w-full">
+                    <Icon className="h-4 w-4 mt-0.5 shrink-0" strokeWidth={1.75} />
                     <div className="min-w-0 flex-1">
                       <div className="text-xs sm:text-sm leading-tight flex items-center gap-1.5">
                         <span>{cat.label}</span>
                         {cat.id === 'appearance' && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-muted font-normal text-muted-foreground">
+                          <span className={cn(
+                            "text-[10px] px-1.5 py-0.5 rounded font-normal",
+                            isActive ? "bg-white/15 text-primary-foreground" : "bg-[var(--card-subtle)] text-muted-foreground"
+                          )}>
                             Local
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-muted-foreground/80 mt-0.5 truncate">
+                      <p className={cn("text-[11px] mt-0.5 truncate", isActive ? "opacity-80" : "text-muted-foreground/80")}>
                         {cat.description}
                       </p>
                     </div>
                   </div>
-                </motion.button>
+                </button>
               );
             })}
           </nav>
 
           {/* Active Settings Panel (8 cols on desktop) */}
-          <div className="md:col-span-8 lg:col-span-9 rounded-2xl border border-border bg-card/60 backdrop-blur-md p-6 shadow-sm min-h-[500px]">
-            <AnimatePresence mode="wait">
+          <div className="md:col-span-8 lg:col-span-9 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-sm min-h-[500px]">
+            <div key={activeSection}>
               {/* 1. GENERAL CONFIGURATION */}
               {activeSection === 'general' && (
                 <motion.div
@@ -560,7 +478,7 @@ export const SettingsPage: React.FC = () => {
                 >
                   <div>
                     <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                      <Palette className="h-4 w-4 text-primary" />
+                      <Palette className="h-[18px] w-[18px] text-foreground" strokeWidth={1.75} />
                       Analyst Interface & Appearance
                     </h2>
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -574,133 +492,101 @@ export const SettingsPage: React.FC = () => {
                       <label className="block text-xs font-semibold text-foreground mb-2">
                         Theme Mode
                       </label>
-                      <div className="grid grid-cols-2 gap-4 max-w-md">
-                        <motion.button
-                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
-                          whileTap={isReduced ? {} : { scale: 0.96 }}
+                      <div className="grid grid-cols-2 gap-3 max-w-md">
+                        <button
                           onClick={() => setTheme('dark')}
-                          className={`group relative overflow-hidden p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 cursor-pointer ${
-                            theme === 'dark'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
-                              : 'border-border bg-card hover:bg-muted text-muted-foreground'
-                          }`}
+                          className={`p-3 rounded-lg border text-left transition-colors duration-150 flex items-center gap-3 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${theme === 'dark'
+                            ? 'border-[var(--fg)] bg-primary text-primary-foreground font-semibold'
+                            : 'border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-foreground'
+                            }`}
                         >
-                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                          <div className="h-5 w-5 rounded-md bg-[#08090D] border border-border flex items-center justify-center text-xs shrink-0">
-                            🌙
+                          <div className="h-6 w-6 rounded-md bg-[#0B0D11] border border-white/15 flex items-center justify-center shrink-0">
+                            <Moon className="h-3.5 w-3.5 text-zinc-200" strokeWidth={1.75} />
                           </div>
-                          <div className="relative z-10">
-                            <div className="text-xs font-bold text-foreground">Dark Operations</div>
-                            <div className="text-[11px] text-muted-foreground">SOC Low-light mode</div>
+                          <div>
+                            <div className="text-xs font-semibold">Dark Operations</div>
+                            <div className={theme === 'dark' ? 'text-[11px] opacity-80' : 'text-[11px] text-muted-foreground'}>SOC Low-light mode</div>
                           </div>
-                        </motion.button>
+                        </button>
 
-                        <motion.button
-                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
-                          whileTap={isReduced ? {} : { scale: 0.96 }}
+                        <button
                           onClick={() => setTheme('light')}
-                          className={`group relative overflow-hidden p-3.5 rounded-xl border text-left transition-all flex items-center gap-3 cursor-pointer ${
-                            theme === 'light'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
-                              : 'border-border bg-card hover:bg-muted text-muted-foreground'
-                          }`}
+                          className={`p-3 rounded-lg border text-left transition-colors duration-150 flex items-center gap-3 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${theme === 'light'
+                            ? 'border-[var(--fg)] bg-primary text-primary-foreground font-semibold'
+                            : 'border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-foreground'
+                            }`}
                         >
-                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                          <div className="h-5 w-5 rounded-md bg-[#F7F6F2] border border-border flex items-center justify-center text-xs shrink-0">
-                            ☀️
+                          <div className="h-6 w-6 rounded-md bg-[#F4F5F8] border border-black/15 flex items-center justify-center shrink-0">
+                            <Sun className="h-3.5 w-3.5 text-zinc-800" strokeWidth={1.75} />
                           </div>
-                          <div className="relative z-10">
-                            <div className="text-xs font-bold text-foreground">Light High-Contrast</div>
-                            <div className="text-[11px] text-muted-foreground">Bright ambient daylight</div>
+                          <div>
+                            <div className="text-xs font-semibold">Light Neutral</div>
+                            <div className={theme === 'light' ? 'text-[11px] opacity-80' : 'text-[11px] text-muted-foreground'}>Bright ambient daylight</div>
                           </div>
-                        </motion.button>
+                        </button>
                       </div>
                     </div>
 
                     {/* Table Density */}
-                    <div className="pt-2 border-t border-border">
+                    <div className="pt-4 border-t border-[var(--line)]">
                       <label className="block text-xs font-semibold text-foreground mb-2">
                         Interface Table Density
                       </label>
-                      <div className="grid grid-cols-2 gap-4 max-w-md">
-                        <motion.button
-                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
-                          whileTap={isReduced ? {} : { scale: 0.96 }}
+                      <div className="grid grid-cols-2 gap-3 max-w-md">
+                        <button
                           onClick={() => handleUpdatePreferences({ density: 'comfortable' })}
-                          className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                            preferences.density === 'comfortable'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
-                              : 'border-border bg-card hover:bg-muted text-muted-foreground'
-                          }`}
+                          className={`p-3 rounded-lg border text-left transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${preferences.density === 'comfortable'
+                            ? 'border-[var(--fg)] bg-primary text-primary-foreground font-semibold'
+                            : 'border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-foreground'
+                            }`}
                         >
-                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                          <div className="relative z-10">
-                            <div className="text-xs font-bold text-foreground">Comfortable</div>
-                            <div className="text-[11px] text-muted-foreground">Standard spacing & padding</div>
-                          </div>
-                        </motion.button>
+                          <div className="text-xs font-semibold">Comfortable</div>
+                          <div className={preferences.density === 'comfortable' ? 'text-[11px] opacity-80' : 'text-[11px] text-muted-foreground'}>Standard spacing & padding</div>
+                        </button>
 
-                        <motion.button
-                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
-                          whileTap={isReduced ? {} : { scale: 0.96 }}
+                        <button
                           onClick={() => handleUpdatePreferences({ density: 'compact' })}
-                          className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                            preferences.density === 'compact'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
-                              : 'border-border bg-card hover:bg-muted text-muted-foreground'
-                          }`}
+                          className={`p-3 rounded-lg border text-left transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${preferences.density === 'compact'
+                            ? 'border-[var(--fg)] bg-primary text-primary-foreground font-semibold'
+                            : 'border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-foreground'
+                            }`}
                         >
-                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                          <div className="relative z-10">
-                            <div className="text-xs font-bold text-foreground">Compact SOC</div>
-                            <div className="text-[11px] text-muted-foreground">Dense high-throughput view</div>
-                          </div>
-                        </motion.button>
+                          <div className="text-xs font-semibold">Compact SOC</div>
+                          <div className={preferences.density === 'compact' ? 'text-[11px] opacity-80' : 'text-[11px] text-muted-foreground'}>Dense high-throughput view</div>
+                        </button>
                       </div>
                     </div>
 
-                    {/* Motion & Visual Physics */}
-                    <div className="pt-2 border-t border-border">
+                    {/* Motion Preferences */}
+                    <div className="pt-4 border-t border-[var(--line)]">
                       <label className="block text-xs font-semibold text-foreground mb-2">
-                        Motion & Fluid Physics
+                        Motion & Transitions
                       </label>
-                      <div className="grid grid-cols-2 gap-4 max-w-md">
-                        <motion.button
-                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
-                          whileTap={isReduced ? {} : { scale: 0.96 }}
+                      <div className="grid grid-cols-2 gap-3 max-w-md">
+                        <button
                           onClick={() => handleUpdatePreferences({ motionPreference: 'standard' })}
-                          className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                            preferences.motionPreference === 'standard'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
-                              : 'border-border bg-card hover:bg-muted text-muted-foreground'
-                          }`}
+                          className={`p-3 rounded-lg border text-left transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${preferences.motionPreference === 'standard'
+                            ? 'border-[var(--fg)] bg-primary text-primary-foreground font-semibold'
+                            : 'border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-foreground'
+                            }`}
                         >
-                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                          <div className="relative z-10">
-                            <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                              <Sparkles className="h-3.5 w-3.5 text-primary" />
-                              <span>Standard Motion</span>
-                            </div>
-                            <div className="text-[11px] text-muted-foreground">Physics springs & ambient depth</div>
+                          <div className="text-xs font-semibold flex items-center gap-1.5">
+                            <Sparkles className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                            <span>Standard Motion</span>
                           </div>
-                        </motion.button>
+                          <div className={preferences.motionPreference === 'standard' ? 'text-[11px] opacity-80' : 'text-[11px] text-muted-foreground'}>Restrained UI transitions</div>
+                        </button>
 
-                        <motion.button
-                          whileHover={isReduced ? {} : { scale: 1.02, y: -1 }}
-                          whileTap={isReduced ? {} : { scale: 0.96 }}
+                        <button
                           onClick={() => handleUpdatePreferences({ motionPreference: 'reduced' })}
-                          className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                            preferences.motionPreference === 'reduced'
-                              ? 'border-primary bg-primary/10 text-primary font-semibold shadow-xs'
-                              : 'border-border bg-card hover:bg-muted text-muted-foreground'
-                          }`}
+                          className={`p-3 rounded-lg border text-left transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${preferences.motionPreference === 'reduced'
+                            ? 'border-[var(--fg)] bg-primary text-primary-foreground font-semibold'
+                            : 'border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-foreground'
+                            }`}
                         >
-                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                          <div className="relative z-10">
-                            <div className="text-xs font-bold text-foreground">Reduced Motion</div>
-                            <div className="text-[11px] text-muted-foreground">Instant non-animated transitions</div>
-                          </div>
-                        </motion.button>
+                          <div className="text-xs font-semibold">Reduced Motion</div>
+                          <div className={preferences.motionPreference === 'reduced' ? 'text-[11px] opacity-80' : 'text-[11px] text-muted-foreground'}>Instant non-animated transitions</div>
+                        </button>
                       </div>
                     </div>
 
@@ -714,6 +600,22 @@ export const SettingsPage: React.FC = () => {
                         checked={preferences.tableStriping}
                         onChange={(checked) => handleUpdatePreferences({ tableStriping: checked })}
                         ariaLabel="Zebra Row Striping"
+                        size="md"
+                      />
+                    </div>
+
+                    {/* Sidebar Default State */}
+                    <div className="pt-2 border-t border-border flex items-center justify-between max-w-md">
+                      <div>
+                        <div className="text-xs font-semibold text-foreground">Collapse Navigation Rail</div>
+                        <div className="text-[11px] text-muted-foreground">Syncs sidebar layout across sessions (or toggle with Ctrl+B)</div>
+                      </div>
+                      <MotionSwitch
+                        checked={preferences.sidebarState === 'collapsed'}
+                        onChange={(checked) =>
+                          handleUpdatePreferences({ sidebarState: checked ? 'collapsed' : 'expanded' })
+                        }
+                        ariaLabel="Collapse Navigation Rail"
                         size="md"
                       />
                     </div>
@@ -1058,16 +960,18 @@ export const SettingsPage: React.FC = () => {
                         </div>
 
                         {isAdmin && (
-                          <button
+                          <motion.button
+                            whileHover={isReduced ? {} : { scale: 1.015 }}
+                            whileTap={isReduced ? {} : { scale: 0.975 }}
                             onClick={() => {
                               setNewSecretKey('');
                               setIsSecretKeyModalOpen(true);
                             }}
-                            className="h-9 px-3 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+                            className="h-9 px-3 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none shadow-sm cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                           >
-                            <KeyRound className="h-3.5 w-3.5" />
+                            <KeyRound className="h-3.5 w-3.5 shrink-0" />
                             <span>Change Key</span>
-                          </button>
+                          </motion.button>
                         )}
                       </div>
                       <span className="text-[11px] text-muted-foreground mt-1.5 block">
@@ -1101,14 +1005,14 @@ export const SettingsPage: React.FC = () => {
 
                     {isAdmin && (
                       <motion.button
-                        whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-                        whileTap={isReduced ? {} : { scale: 0.95 }}
+                        whileHover={isReduced ? {} : { scale: 1.015 }}
+                        whileTap={isReduced ? {} : { scale: 0.975 }}
                         onClick={handleRunRetentionDryRun}
                         disabled={isRetentionLoading}
-                        className="group relative overflow-hidden h-9 px-3.5 rounded-lg border border-primary/20 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+                        className="group relative overflow-hidden h-9 px-3.5 rounded-lg border border-[var(--line)] bg-primary/10 hover:bg-primary/20 text-primary text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors shadow-sm disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                       >
                         <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                        <Database className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-12" />
+                        <Database className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-12 shrink-0" />
                         <span>{isRetentionLoading ? 'Analyzing...' : 'Retention Analysis (Dry Run)'}</span>
                       </motion.button>
                     )}
@@ -1233,6 +1137,7 @@ export const SettingsPage: React.FC = () => {
                       <MotionSwitch
                         checked={Boolean(formValues.notifications_enabled ?? true)}
                         onChange={(checked) => handleSettingChange('notifications_enabled', checked)}
+                        disabled={!isAdmin || isLoading}
                         ariaLabel="Real-Time In-App Alert Banners"
                         size="md"
                       />
@@ -1245,6 +1150,7 @@ export const SettingsPage: React.FC = () => {
                       <AnimatedSelect
                         value={formValues.notifications_min_severity ?? 'HIGH'}
                         onChange={(val) => handleSettingChange('notifications_min_severity', val)}
+                        disabled={!isAdmin || isLoading}
                         options={[
                           { value: 'LOW', label: 'LOW (All alert events)' },
                           { value: 'MEDIUM', label: 'MEDIUM (Medium, High & Critical)' },
@@ -1275,17 +1181,14 @@ export const SettingsPage: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <motion.button
-                          whileHover={isReduced ? {} : { scale: 1.05 }}
-                          whileTap={isReduced ? {} : { scale: 0.95 }}
+                        <button
                           type="button"
                           onClick={handleTestAudioChime}
-                          className="group relative overflow-hidden h-7 px-2.5 rounded-md border border-border bg-muted/60 hover:bg-muted text-[11px] font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors cursor-pointer"
+                          className="h-7 px-2.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-[11px] font-semibold text-muted-foreground hover:text-foreground inline-flex items-center justify-center gap-1 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                         >
-                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                          <Volume2 className="h-3 w-3 transition-transform duration-200 group-hover:scale-110" />
+                          <Volume2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                           <span>Test</span>
-                        </motion.button>
+                        </button>
 
                         <MotionSwitch
                           checked={preferences.soundEnabled}
@@ -1298,18 +1201,18 @@ export const SettingsPage: React.FC = () => {
                   </div>
                 </motion.div>
               )}
-            </AnimatePresence>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Change Sensitive Key Modal */}
       {isSecretKeyModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <KeyRound className="h-5 w-5" />
+              <div className="p-2 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)] text-foreground">
+                <KeyRound className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </div>
               <h3 className="text-base font-bold text-foreground">Rotate Detection Shared Key</h3>
             </div>
@@ -1324,23 +1227,18 @@ export const SettingsPage: React.FC = () => {
                 value={newSecretKey}
                 onChange={(e) => setNewSecretKey(e.target.value)}
                 placeholder="sk_live_sentinelx_..."
-                className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] text-xs font-mono text-foreground focus:outline-none focus:border-[var(--fg)]"
               />
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">
-              <motion.button
-                whileHover={isReduced ? {} : { scale: 1.03 }}
-                whileTap={isReduced ? {} : { scale: 0.96 }}
+              <button
                 onClick={() => setIsSecretKeyModalOpen(false)}
-                className="group relative overflow-hidden h-9 px-4 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+                className="h-9 px-4 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-semibold text-muted-foreground hover:text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               >
-                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
                 <span>Cancel</span>
-              </motion.button>
-              <motion.button
-                whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-                whileTap={isReduced ? {} : { scale: 0.95 }}
+              </button>
+              <button
                 onClick={() => {
                   if (!newSecretKey.trim()) {
                     toast.error('API key cannot be empty', 'Validation Error');
@@ -1350,11 +1248,10 @@ export const SettingsPage: React.FC = () => {
                   setIsSecretKeyModalOpen(false);
                   toast.success('Updated detection API key staged. Click Save Changes to commit.', 'Key Staged');
                 }}
-                className="group relative overflow-hidden h-9 px-4 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold cursor-pointer shadow-sm"
+                className="h-9 px-4 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               >
-                <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
                 <span>Stage Key</span>
-              </motion.button>
+              </button>
             </div>
           </div>
         </div>

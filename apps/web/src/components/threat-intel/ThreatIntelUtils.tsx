@@ -41,7 +41,7 @@ export function getSeverityBadge(severity: IndicatorSeverity) {
   switch (severity) {
     case 'critical':
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-red-500/15 text-red-500 border border-red-500/30">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-red-500/15 text-red-500 border border-[var(--line)]">
           <ShieldAlert className="h-3 w-3" />
           Critical
         </span>
@@ -79,8 +79,8 @@ export function getStatusBadge(status: IndicatorStatus) {
   switch (status) {
     case 'active':
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Active
         </span>
       );
@@ -92,7 +92,7 @@ export function getStatusBadge(status: IndicatorStatus) {
       );
     case 'revoked':
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-red-500/10 text-red-400 border border-red-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-red-500/10 text-red-400 border border-[var(--line)]">
           <Ban className="h-3 w-3" />
           Revoked
         </span>
@@ -110,13 +110,13 @@ export function getStatusBadge(status: IndicatorStatus) {
 export function getClassificationColor(classification: IndicatorClassification): string {
   switch (classification) {
     case 'malware':
-      return 'text-red-400 bg-red-500/10 border-red-500/20';
+      return 'text-red-400 bg-red-500/10 border-[var(--line)]';
     case 'c2':
       return 'text-purple-400 bg-purple-500/10 border-purple-500/20';
     case 'phishing':
       return 'text-amber-400 bg-amber-500/10 border-amber-500/20';
     case 'ransomware':
-      return 'text-rose-400 bg-rose-500/10 border-rose-500/20';
+      return 'text-rose-400 bg-rose-500/10 border-[var(--line)]';
     case 'scanner':
       return 'text-blue-400 bg-blue-500/10 border-blue-500/20';
     case 'suspicious':

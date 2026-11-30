@@ -101,7 +101,7 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-150">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 animate-in fade-in duration-150">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -126,15 +126,16 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors"
+              className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label="Close modal"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5 shrink-0" />
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 space-y-5">
             {errorMsg && (
-              <div className="p-3 text-xs bg-red-500/10 border border-red-500/20 rounded-lg text-red-500 dark:text-red-400 flex items-center gap-2">
+              <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-lg text-red-500 dark:text-red-400 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -152,7 +153,7 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="p-3.5 bg-primary/10 border border-primary/20 rounded-lg text-primary text-xs flex items-start gap-3">
+              <div className="p-3.5 bg-primary/10 border border-[var(--line)] rounded-lg text-primary text-xs flex items-start gap-3">
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold">Autonomous Execution Safe</p>
@@ -177,7 +178,7 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
                     onClick={() => setTargetType(type)}
                     className={`h-9 px-3 rounded-lg text-xs font-semibold border flex items-center justify-center gap-2 transition-colors ${
                       targetType === type
-                        ? 'bg-primary/10 border-primary text-primary font-bold'
+                        ? 'bg-primary/10 border-[var(--glass-border-highlight)] text-primary font-bold'
                         : 'bg-background border-border text-muted-foreground hover:text-foreground hover:bg-muted'
                     }`}
                   >
@@ -288,18 +289,18 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-9 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                className="h-9 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer rounded-lg border border-border bg-card hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={`h-9 px-5 text-xs font-bold rounded-lg flex items-center gap-2 transition-all shadow-sm ${
+                className={`h-9 px-5 text-xs font-bold rounded-lg inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   playbook.is_sensitive
                     ? 'bg-amber-600 hover:bg-amber-500 text-white'
                     : 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                } ${isSubmitting ? 'opacity-50 cursor-not-allowed' : 'active:scale-[0.98]'}`}
+                } ${isSubmitting ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
               >
                 {isSubmitting ? (
                   <>

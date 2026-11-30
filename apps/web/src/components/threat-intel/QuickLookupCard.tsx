@@ -75,7 +75,7 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
         <div>
           <h3 className="text-sm font-bold tracking-tight text-foreground flex items-center gap-2">
-            <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-primary/10 text-primary border border-primary/20">
+            <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-primary/10 text-primary border border-[var(--line)]">
               <Search className="h-3.5 w-3.5" />
             </span>
             Instant IOC Reputation & Observable Lookup
@@ -96,7 +96,7 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
               if (hasSearched) setHasSearched(false);
             }}
             placeholder="e.g. 198.51.100.44, evil-phish.net, mimikatz.exe, or SHA-256 hash..."
-            className="w-full h-10 rounded-xl border border-border/80 bg-background/80 px-3.5 pr-9 text-xs font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all shadow-inner"
+            className="w-full h-10 rounded-xl border border-border/80 bg-background/80 px-3.5 pr-9 text-xs font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-foreground/30 focus:border-foreground/50 transition-all shadow-inner"
           />
           {query && (
             <button
@@ -134,7 +134,7 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
 
       {/* Error state */}
       {error && (
-        <div className="mt-3 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-xs text-red-400 flex items-center gap-2">
+        <div className="mt-3 p-3 rounded-xl border border-[var(--line)] bg-red-500/10 text-xs text-red-400 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -152,7 +152,7 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
             className="mt-4"
           >
             {result ? (
-              <div className="rounded-xl border border-red-500/40 bg-red-500/10 dark:bg-red-950/20 p-4 shadow-sm">
+              <div className="rounded-xl border border-[var(--line)] bg-red-500/10 dark:bg-red-950/20 p-4 shadow-sm">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <div className="p-2.5 rounded-xl bg-red-500/20 text-red-500 shrink-0 mt-0.5 shadow-xs">

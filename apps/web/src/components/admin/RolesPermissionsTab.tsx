@@ -69,13 +69,13 @@ export const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({
           </p>
         </div>
         <motion.button
-          whileHover={{ scale: 1.03, y: -1 }}
-          whileTap={{ scale: 0.95 }}
+          whileHover={{ scale: 1.015 }}
+          whileTap={{ scale: 0.975 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
           onClick={onOpenCreate}
-          className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto cursor-pointer"
+          className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
-          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-          <Plus className="h-3.5 w-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+          <Plus className="h-3.5 w-3.5 shrink-0 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
           <span className="relative z-10">Create Role</span>
         </motion.button>
       </div>
@@ -90,8 +90,8 @@ export const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({
               onClick={() => setSelectedRoleId(r._id)}
               className={`p-4 rounded-xl border cursor-pointer transition-all flex flex-col justify-between space-y-3 ${
                 isSelected
-                  ? 'border-primary bg-primary/5 shadow-md ring-1 ring-primary/30'
-                  : 'border-border bg-card hover:border-primary/40 hover:bg-muted/30 shadow-sm'
+                  ? 'border-[var(--glass-border-highlight)] bg-primary/5 shadow-md'
+                  : 'border-border bg-card hover:border-[var(--glass-border-highlight)] hover:bg-muted/30 shadow-sm'
               }`}
             >
               <div>
@@ -244,7 +244,7 @@ export const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({
 
       {/* Delete Confirmation Modal */}
       {roleToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200">
           <div className="bg-card border border-border w-full max-w-md rounded-xl shadow-2xl p-6 space-y-4">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-destructive/10 text-destructive">

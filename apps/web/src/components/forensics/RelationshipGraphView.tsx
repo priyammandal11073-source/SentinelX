@@ -203,7 +203,7 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
   return (
     <div className="space-y-4">
       {/* Top Controls & Node Toggles */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface-elevated/40 backdrop-blur-md p-3.5 rounded-xl border border-glass-border">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface-elevated/40 p-3.5 rounded-xl border border-glass-border">
         {/* Type Filter Pills */}
         <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
           <span className="text-muted-foreground mr-1 flex items-center gap-1">
@@ -272,7 +272,7 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
       </div>
 
       {error && (
-        <div className="p-3 text-xs bg-red-500/10 border border-red-500/30 rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
+        <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -357,15 +357,14 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
                     }}
                     className="cursor-pointer group"
                   >
-                    {/* Pulsing ring for selected / incident */}
+                    {/* Static focus ring for selected / incident */}
                     {(isSelected || isCentral) && (
                       <circle
                         r={isCentral ? 26 : 20}
                         fill="none"
                         stroke={color}
-                        strokeWidth="2"
-                        opacity="0.4"
-                        className="animate-ping"
+                        strokeWidth="1.5"
+                        opacity="0.35"
                       />
                     )}
 
@@ -400,7 +399,7 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
-              className="absolute right-3 top-3 bottom-3 w-72 rounded-xl bg-surface-elevated/95 backdrop-blur-md border border-glass-border p-4 shadow-xl overflow-y-auto text-xs space-y-3 z-10"
+              className="absolute right-3 top-3 bottom-3 w-72 rounded-xl bg-surface-elevated/95 border border-glass-border p-4 shadow-xl overflow-y-auto text-xs space-y-3 z-10"
             >
               <div className="flex items-center justify-between border-b border-border pb-2">
                 <span className="font-mono text-[10px] font-bold uppercase text-primary">
@@ -454,7 +453,7 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
         </AnimatePresence>
 
         {/* Graph Legend */}
-        <div className="absolute left-3 bottom-3 bg-surface-elevated/90 backdrop-blur-md border border-glass-border rounded-lg p-2.5 text-[10px] font-mono text-muted-foreground flex items-center gap-4">
+        <div className="absolute left-3 bottom-3 bg-surface-elevated/90 border border-glass-border rounded-lg p-2.5 text-[10px] font-mono text-muted-foreground flex items-center gap-4">
           <div className="flex items-center gap-1.5">
             <span className="w-5 h-0.5 bg-sky-400 inline-block" />
             <span>Confirmed Edge</span>

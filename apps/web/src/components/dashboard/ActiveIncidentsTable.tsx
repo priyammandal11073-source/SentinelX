@@ -25,63 +25,63 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
     incidents.length > 0
       ? incidents
       : [
-          {
-            _id: 'inc-001',
-            incident_id: 'INC-2026-004',
-            title: 'Credential Access Attempt on Active Directory Domain Controller',
-            severity: 'CRITICAL',
-            status: 'INVESTIGATING',
-            priority: 'P1',
-            created_at: new Date(Date.now() - 40 * 60 * 1000).toISOString(),
-            updated_at: new Date(Date.now() - 8 * 60 * 1000).toISOString(),
-            alerts_count: 3,
-            affected_endpoints: ['WIN-SRV-DC01'],
-            assigned_to: { id: 'usr-01', username: 'priyam11073', full_name: 'Priyam Mandal' } as any,
-            description: 'LSASS memory injection blocked by SentinelX kernel driver.',
-          } as any,
-          {
-            _id: 'inc-002',
-            incident_id: 'INC-2026-003',
-            title: 'High-Volume Outbound Data Exfiltration to Unknown CIDR',
-            severity: 'HIGH',
-            status: 'OPEN',
-            priority: 'P2',
-            created_at: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
-            updated_at: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
-            alerts_count: 5,
-            affected_endpoints: ['PROD-DB-CLUSTER-01'],
-            assigned_to: { id: 'usr-02', username: 'admin', full_name: 'Platform Admin' } as any,
-            description: 'Unusual egress pattern detected exceeding baseline by 450%.',
-          } as any,
-          {
-            _id: 'inc-003',
-            incident_id: 'INC-2026-002',
-            title: 'Multiple Failed Root Login Attempts followed by Sudo Spawn',
-            severity: 'MEDIUM',
-            status: 'CONTAINED',
-            priority: 'P3',
-            created_at: new Date(Date.now() - 240 * 60 * 1000).toISOString(),
-            updated_at: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-            alerts_count: 2,
-            affected_endpoints: ['K8S-INGRESS-GW'],
-            assigned_to: { id: 'usr-01', username: 'priyam11073', full_name: 'Priyam Mandal' } as any,
-            description: 'Brute-force attack isolated via automated IP quarantine.',
-          } as any,
-          {
-            _id: 'inc-004',
-            incident_id: 'INC-2026-001',
-            title: 'Unsigned Kernel Driver Installation Request Blocked',
-            severity: 'LOW',
-            status: 'RESOLVED',
-            priority: 'P4',
-            created_at: new Date(Date.now() - 480 * 60 * 1000).toISOString(),
-            updated_at: new Date(Date.now() - 180 * 60 * 1000).toISOString(),
-            alerts_count: 1,
-            affected_endpoints: ['SECENG-WS01'],
-            assigned_to: { id: 'usr-02', username: 'admin', full_name: 'Platform Admin' } as any,
-            description: 'Driver signature verification enforced by host endpoint agent.',
-          } as any,
-        ];
+        {
+          _id: 'inc-001',
+          incident_id: 'INC-2026-004',
+          title: 'Credential Access Attempt on Active Directory Domain Controller',
+          severity: 'CRITICAL',
+          status: 'INVESTIGATING',
+          priority: 'P1',
+          created_at: new Date(Date.now() - 40 * 60 * 1000).toISOString(),
+          updated_at: new Date(Date.now() - 8 * 60 * 1000).toISOString(),
+          alerts_count: 3,
+          affected_endpoints: ['WIN-SRV-DC01'],
+          assigned_to: { id: 'usr-01', username: 'priyam11073', full_name: 'Priyam Mandal' } as any,
+          description: 'LSASS memory injection blocked by SentinelX kernel driver.',
+        } as any,
+        {
+          _id: 'inc-002',
+          incident_id: 'INC-2026-003',
+          title: 'High-Volume Outbound Data Exfiltration to Unknown CIDR',
+          severity: 'HIGH',
+          status: 'OPEN',
+          priority: 'P2',
+          created_at: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
+          updated_at: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
+          alerts_count: 5,
+          affected_endpoints: ['PROD-DB-CLUSTER-01'],
+          assigned_to: { id: 'usr-02', username: 'admin', full_name: 'Platform Admin' } as any,
+          description: 'Unusual egress pattern detected exceeding baseline by 450%.',
+        } as any,
+        {
+          _id: 'inc-003',
+          incident_id: 'INC-2026-002',
+          title: 'Multiple Failed Root Login Attempts followed by Sudo Spawn',
+          severity: 'MEDIUM',
+          status: 'CONTAINED',
+          priority: 'P3',
+          created_at: new Date(Date.now() - 240 * 60 * 1000).toISOString(),
+          updated_at: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+          alerts_count: 2,
+          affected_endpoints: ['K8S-INGRESS-GW'],
+          assigned_to: { id: 'usr-01', username: 'priyam11073', full_name: 'Priyam Mandal' } as any,
+          description: 'Brute-force attack isolated via automated IP quarantine.',
+        } as any,
+        {
+          _id: 'inc-004',
+          incident_id: 'INC-2026-001',
+          title: 'Unsigned Kernel Driver Installation Request Blocked',
+          severity: 'LOW',
+          status: 'RESOLVED',
+          priority: 'P4',
+          created_at: new Date(Date.now() - 480 * 60 * 1000).toISOString(),
+          updated_at: new Date(Date.now() - 180 * 60 * 1000).toISOString(),
+          alerts_count: 1,
+          affected_endpoints: ['SECENG-WS01'],
+          assigned_to: { id: 'usr-02', username: 'admin', full_name: 'Platform Admin' } as any,
+          description: 'Driver signature verification enforced by host endpoint agent.',
+        } as any,
+      ];
 
   const filteredIncidents = sampleIncidents.filter((inc) => {
     if (filter === 'ALL') return true;
@@ -91,7 +91,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
   const getPriorityBadge = (priority: string) => {
     switch (priority) {
       case 'P1':
-        return 'bg-[#FF4545]/10 text-[#FF4545] border-[#FF4545]/30 font-bold';
+        return 'bg-[#FF4545]/10 text-[#FF4545] border-[var(--line)] font-bold';
       case 'P2':
         return 'bg-[#FF762E]/10 text-[#FF762E] border-[#FF762E]/30 font-bold';
       case 'P3':
@@ -109,7 +109,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
         return 'bg-amber-500/10 text-amber-500 border-amber-500/30';
       case 'OPEN':
       case 'NEW':
-        return 'bg-red-500/10 text-red-500 border-red-500/30';
+        return 'bg-red-500/10 text-red-500 border-[var(--line)]';
       case 'CONTAINED':
         return 'bg-sky-500/10 text-sky-500 border-sky-500/30';
       case 'RESOLVED':
@@ -131,10 +131,10 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
   return (
     <div className={cn('soc-card space-y-4', className)}>
       {/* Header Row: Title & Filter Tabs & View All Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 dark:border-white/[0.06] pb-3.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--line)] pb-3.5">
         <div>
           <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-[#E52D20] dark:text-[#F04444]" />
+            <ShieldAlert className="w-[18px] h-[18px] text-[var(--red)]" strokeWidth={1.75} />
             <span>Active Incidents &amp; Triage Queue</span>
           </h3>
           <p className="text-xs text-muted-foreground font-mono mt-0.5">
@@ -143,45 +143,36 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-auto">
-          {/* Status Filter Tabs (Rectangular with slightly rounded edges) */}
-          <div className="relative flex items-center p-0.5 rounded-lg border border-border/80 dark:border-white/10 bg-surface-elevated/80 dark:bg-zinc-900/80 text-xs font-mono">
+          {/* Status Filter Tabs */}
+          <div className="relative flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] text-xs font-mono">
             {(['ALL', 'OPEN', 'INVESTIGATING', 'CONTAINED'] as const).map((tab) => {
               const isActive = filter === tab;
               return (
-                <motion.button
+                <button
                   key={tab}
-                  whileTap={{ scale: 0.95 }}
-                  whileHover={{ scale: 1.02 }}
                   onClick={() => setFilter(tab)}
                   className={cn(
-                    'relative z-10 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors duration-150 cursor-pointer',
+                    'relative px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap select-none leading-none inline-flex items-center justify-center transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]',
                     isActive
-                      ? 'text-white font-semibold'
+                      ? 'bg-primary text-primary-foreground font-semibold'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  {isActive && (
-                    <motion.div
-                      layoutId="active-incidents-table-tab"
-                      className="absolute inset-0 rounded-md bg-[#E52D20] dark:bg-[#F04444] shadow-xs -z-10"
-                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                    />
-                  )}
                   {tab === 'ALL' ? 'All' : tab.charAt(0) + tab.slice(1).toLowerCase()}
-                </motion.button>
+                </button>
               );
             })}
           </div>
 
           {onNavigateIncidents && (
             <motion.button
-              whileHover={{ scale: 1.04, y: -1 }}
-              whileTap={{ scale: 0.95, y: 1 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.975 }}
               onClick={onNavigateIncidents}
-              className="group h-7 px-3 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated text-xs font-medium text-foreground flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+              className="group h-7 px-3 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated text-xs font-medium text-foreground inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none transition-all duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
-              <span className="transition-transform duration-150 group-hover:translate-x-0.5">Incidents</span>
-              <ArrowRight className="h-3 w-3 text-muted-foreground transition-transform duration-150 group-hover:translate-x-1 group-hover:text-primary" />
+              <span className="leading-none">Incidents</span>
+              <ArrowRight className="h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />
             </motion.button>
           )}
         </div>
@@ -194,7 +185,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
       >
         <table className="w-full text-left text-xs font-mono border-collapse min-w-[700px]">
           <thead>
-            <tr className="border-b border-border/60 dark:border-white/[0.06] text-muted-foreground uppercase text-[10px] tracking-wider">
+            <tr className="border-b border-border/60 dark:border-white/[0.06] text-muted-foreground text-[11px] font-medium">
               <th className="py-2.5 px-3 font-semibold">ID</th>
               <th className="py-2.5 px-3 font-semibold">Incident Title</th>
               <th className="py-2.5 px-3 font-semibold">Priority</th>
@@ -209,12 +200,12 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
               const assignedName =
                 typeof inc.assigned_to === 'object' && inc.assigned_to
                   ? (inc.assigned_to as any).full_name ||
-                    (inc.assigned_to.profile
-                      ? `${inc.assigned_to.profile.first_name || ''} ${inc.assigned_to.profile.last_name || ''}`.trim() || inc.assigned_to.username
-                      : inc.assigned_to.username)
+                  (inc.assigned_to.profile
+                    ? `${inc.assigned_to.profile.first_name || ''} ${inc.assigned_to.profile.last_name || ''}`.trim() || inc.assigned_to.username
+                    : inc.assigned_to.username)
                   : typeof inc.assigned_to === 'string'
-                  ? inc.assigned_to
-                  : 'Unassigned';
+                    ? inc.assigned_to
+                    : 'Unassigned';
 
               const initial = assignedName.charAt(0).toUpperCase();
 
@@ -284,10 +275,10 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
                   {/* Actions (Click & Slide Button) */}
                   <td className="py-3 px-3 text-right">
                     <motion.button
-                      whileHover={{ scale: 1.05, x: 2 }}
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.975 }}
                       onClick={() => onInvestigateIncident?.(inc)}
-                      className="px-2.5 py-1 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated hover:text-[#E52D20] dark:hover:text-[#F04444] text-[11px] font-medium text-foreground transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated hover:text-[#E52D20] dark:hover:text-[#F04444] text-[11px] font-medium text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     >
                       Investigate
                     </motion.button>

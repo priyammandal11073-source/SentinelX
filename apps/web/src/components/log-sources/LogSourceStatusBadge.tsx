@@ -41,7 +41,7 @@ export const LogSourceStatusBadge: React.FC<LogSourceStatusBadgeProps> = ({
     ERROR: {
       label: 'Error',
       containerClass:
-        'bg-rose-500/15 text-[#E52D20] dark:text-[#F04444] border-rose-500/30 shadow-xs',
+        'bg-rose-500/15 text-[#E52D20] dark:text-[#F04444] border-[var(--line)] shadow-xs',
       dotClass: 'bg-rose-500',
       pingClass: 'bg-rose-400',
       showPing: true,
@@ -57,23 +57,13 @@ export const LogSourceStatusBadge: React.FC<LogSourceStatusBadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-mono font-medium border select-none transition-colors',
+        'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-[11px] font-mono font-medium border select-none transition-colors',
         config.containerClass,
         className
       )}
     >
       {showDot && (
-        <span className="relative flex h-1.5 w-1.5">
-          {config.showPing && (
-            <span
-              className={cn(
-                'animate-ping absolute inline-flex h-full w-full rounded-full opacity-75',
-                config.pingClass
-              )}
-            />
-          )}
-          <span className={cn('relative inline-flex rounded-full h-1.5 w-1.5', config.dotClass)} />
-        </span>
+        <span className={cn('inline-flex rounded-full h-1.5 w-1.5 shrink-0', config.dotClass)} />
       )}
       <span>{config.label}</span>
     </span>

@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import {
   RefreshCw,
   Clock,
@@ -54,25 +53,17 @@ export const UiAuditHeader: React.FC<UiAuditHeaderProps> = ({
       {/* Top Banner & Status Bar */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
         <div className="space-y-1.5">
-          {/* Eyebrow: Crisp rectangular box with slightly rounded edges */}
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-red-500/20 bg-red-500/10 text-[11px] font-mono font-semibold tracking-wider text-[#E52D20] dark:text-[#F04444] uppercase shadow-xs">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E52D20] dark:bg-[#F04444] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E52D20] dark:bg-[#F04444]" />
-            </span>
-            <span>HUMAN-IN-THE-LOOP // SELF-REPAIR ENGINE</span>
+          <div className="text-xs font-mono font-medium text-muted-foreground">
+            Continuous Verification &amp; Self-Repair
           </div>
 
           {/* Heading */}
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#181A20] dark:text-[#F4F5F8]">
-            UI Self-Audit &amp;{' '}
-            <span className="text-[#E52D20] dark:text-[#F04444]">
-              Repair Center.
-            </span>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            UI Self-Audit &amp; Repair Center
           </h1>
 
           {/* Subtitle */}
-          <p className="text-xs sm:text-sm text-[#4A5160] dark:text-[#D4DAE8] font-mono max-w-3xl">
+          <p className="text-xs sm:text-sm text-muted-foreground font-mono max-w-3xl">
             Continuous WCAG 2.2 AA inspection, layout bounding verification, component-aware issue intelligence, and cryptographic self-repair workflows.
           </p>
         </div>
@@ -82,85 +73,83 @@ export const UiAuditHeader: React.FC<UiAuditHeaderProps> = ({
           {/* Posture Badge */}
           <div
             className={cn(
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono font-medium transition-colors select-none shadow-xs',
+              'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono font-medium transition-colors select-none',
               hasCriticalOrHigh
-                ? 'bg-rose-500/10 border-rose-500/20 text-[#E52D20] dark:text-[#F04444]'
-                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                ? 'bg-rose-500/10 border-red-500/25 text-[var(--red)]'
+                : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-400'
             )}
           >
             {hasCriticalOrHigh ? (
               <>
-                <AlertTriangle className="w-3.5 h-3.5" />
+                <AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>Action Required</span>
               </>
             ) : (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5" />
+                <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>Zero Critical Defects</span>
               </>
             )}
           </div>
 
           {/* Last Run Timestamp */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md text-[#4A5160] dark:text-[#D4DAE8] text-xs font-mono shadow-xs">
-            <Clock className="w-3.5 h-3.5 text-neutral-400" />
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] text-muted-foreground text-xs font-mono">
+            <Clock className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>{formattedTimestamp}</span>
           </div>
 
           {/* Refresh Button */}
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.95 }}
+          <button
             onClick={onRefresh}
             disabled={isRefreshing}
             aria-label="Refresh UI Audit Data"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:bg-white dark:hover:bg-[#11141C] text-[#181A20] dark:text-[#F4F5F8] text-xs font-mono font-medium transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-foreground text-xs font-mono font-medium whitespace-nowrap select-none transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
           >
-            <RefreshCw className={cn('w-3.5 h-3.5', isRefreshing && 'animate-spin text-[#E52D20] dark:text-[#F04444]')} />
-            <span>Refresh</span>
-          </motion.button>
+            <RefreshCw className={cn('w-3.5 h-3.5 shrink-0', isRefreshing && 'animate-spin')} strokeWidth={1.75} />
+            <span className="leading-none">Refresh</span>
+          </button>
         </div>
       </div>
 
-      {/* Navigation Tabs - matching Dashboard segmented tab switcher */}
+      {/* Navigation Tabs */}
       <div
         role="tablist"
         aria-label="Audit Center Navigation Tabs"
-        className="relative flex flex-wrap items-center p-1 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md text-xs font-mono select-none shadow-xs gap-1"
+        className="relative flex flex-wrap items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] text-xs font-mono select-none gap-1"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
-            <motion.button
+            <button
               key={tab.id}
               role="tab"
               aria-selected={isActive}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.96 }}
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                'relative z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-mono font-medium transition-colors duration-150 focus:outline-none cursor-pointer',
+                'relative inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium whitespace-nowrap select-none leading-none transition-colors duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] cursor-pointer',
                 isActive
-                  ? 'bg-white dark:bg-white/10 text-[#C92115] dark:text-white font-semibold shadow-xs border border-[#E4E2DC] dark:border-white/10'
-                  : 'text-[#4A5160] dark:text-[#D4DAE8] hover:text-[#181A20] dark:hover:text-[#F4F5F8]'
+                  ? 'bg-primary text-primary-foreground font-semibold'
+                  : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span>{tab.label}</span>
-              {typeof tab.badge === 'number' && tab.badge > 0 && (
-                <span
-                  className={cn(
-                    'px-1.5 py-0.5 rounded-md text-[10px] font-bold font-mono shrink-0',
-                    isActive
-                      ? 'bg-[#E52D20]/15 dark:bg-[#F04444]/20 text-[#C92115] dark:text-[#F04444]'
-                      : 'bg-[#E4E2DC]/60 dark:bg-neutral-800 text-[#4A5160] dark:text-[#D4DAE8]'
-                  )}
-                >
-                  {tab.badge}
-                </span>
-              )}
-            </motion.button>
+              <span className="inline-flex items-center gap-2">
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="leading-none">{tab.label}</span>
+                {typeof tab.badge === 'number' && tab.badge > 0 && (
+                  <span
+                    className={cn(
+                      'px-1.5 py-0.5 rounded-md text-[10px] font-bold font-mono shrink-0',
+                      isActive
+                        ? 'bg-white/15 text-primary-foreground'
+                        : 'bg-[var(--card)] text-muted-foreground'
+                    )}
+                  >
+                    {tab.badge}
+                  </span>
+                )}
+              </span>
+            </button>
           );
         })}
       </div>

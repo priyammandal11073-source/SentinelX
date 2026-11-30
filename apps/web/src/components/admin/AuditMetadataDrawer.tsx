@@ -25,7 +25,7 @@ export const AuditMetadataDrawer: React.FC<AuditMetadataDrawerProps> = ({
       animate="animate"
       exit="exit"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex justify-end bg-black/60"
     >
       <motion.div
         variants={getAccessibleVariants(drawerPanelVariants, isReduced)}

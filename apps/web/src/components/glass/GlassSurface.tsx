@@ -9,24 +9,18 @@ export interface GlassSurfaceProps extends React.HTMLAttributes<HTMLDivElement> 
   tint?: GlassTint;
   specular?: boolean;
   glow?: boolean;
+  interactive?: boolean;
   as?: React.ElementType;
 }
 
 const TINT_CLASSES: Record<GlassTint, string> = {
   none: '',
-  primary: 'border-primary/25 bg-primary/[0.04]',
-  critical: 'border-severity-critical/30 bg-severity-critical/[0.05]',
-  warning: 'border-severity-medium/30 bg-severity-medium/[0.05]',
-  online: 'border-status-online/30 bg-status-online/[0.05]',
+  primary: 'bg-primary/[0.06]',
+  critical: 'bg-severity-critical/[0.06]',
+  warning: 'bg-severity-medium/[0.06]',
+  online: 'bg-status-online/[0.06]',
 };
 
-const GLOW_CLASSES: Record<GlassTint, string> = {
-  none: '',
-  primary: '',
-  critical: '',
-  warning: '',
-  online: '',
-};
 
 const VARIANT_CLASSES: Record<GlassVariant, string> = {
   subtle: 'glass-subtle',
@@ -43,8 +37,9 @@ export const GlassSurface = React.forwardRef<HTMLDivElement, GlassSurfaceProps>(
     {
       variant = 'regular',
       tint = 'none',
-      specular = true,
-      glow = false,
+      specular: _specular = false,
+      glow: _glow = false,
+      interactive = false,
       as: Component = 'div',
       className,
       children,
@@ -56,11 +51,10 @@ export const GlassSurface = React.forwardRef<HTMLDivElement, GlassSurfaceProps>(
       <Component
         ref={ref}
         className={cn(
-          'relative rounded-xl transition-[transform,opacity,box-shadow,border-color,background-color] duration-fast ease-enter',
+          'relative rounded-2xl transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
           VARIANT_CLASSES[variant],
           TINT_CLASSES[tint],
-          glow && GLOW_CLASSES[tint],
-          specular && 'glass-specular',
+          interactive && 'cursor-pointer hover:border-[var(--line-strong)] active:scale-[0.99]',
           className
         )}
         {...props}

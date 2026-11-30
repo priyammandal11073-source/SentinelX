@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import {
   CheckCircle2,
   AlertOctagon,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { AuditOverviewData } from '../../types/audit';
 import { TableScrollContainer } from '../common/TableScrollContainer';
+import { useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 interface UiAuditOverviewTabProps {
@@ -26,6 +28,7 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
   onSelectSeverityFilter,
   onSelectProposalStateFilter,
 }) => {
+  const isReduced = useReducedMotionPreference();
   if (!overview || !overview.available || !overview.summary) {
     return (
       <div className="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-800 p-12 text-center space-y-3">
@@ -65,22 +68,22 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
       {/* 1. Top KPI Summary Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {/* Total Checks */}
-        <div className="soc-card relative flex flex-col justify-between overflow-hidden select-none p-4 sm:p-5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md shadow-xs">
+        <div className="soc-card relative flex flex-col justify-between overflow-hidden select-none p-4 sm:p-5 rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center border border-border/80 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.04] shadow-xs shrink-0 text-blue-500">
-              <Layers className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-blue-500">
+              <Layers className="w-[18px] h-[18px]" strokeWidth={1.75} />
             </div>
-            <div className="text-xs sm:text-sm font-semibold text-[#4A5160] dark:text-[#D4DAE8] tracking-tight">
+            <div className="text-xs sm:text-sm font-semibold text-muted-foreground tracking-tight">
               Total Automated Checks
             </div>
           </div>
           <div className="mt-3 flex items-baseline justify-between gap-2">
-            <div className="text-3xl font-bold tracking-tight text-[#181A20] dark:text-[#F4F5F8] font-mono">
+            <div className="text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums">
               {s.total_checks?.toLocaleString()}
             </div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#E4E2DC]/60 dark:border-white/[0.06] text-[11px] font-mono text-[#646C7B] dark:text-[#A6AFBF] flex items-center gap-1.5">
-            <span className="text-emerald-500 font-semibold">{s.total_passed} passed</span>
+          <div className="mt-3 pt-2 border-t border-[var(--line)] text-[11px] font-mono text-muted-foreground flex items-center gap-1.5">
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{s.total_passed} passed</span>
             <span>•</span>
             <span>{s.total_failed} anomalies</span>
           </div>
@@ -89,25 +92,25 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
         {/* Actionable Deduplicated Issues */}
         <div
           onClick={() => onNavigateTab('issues')}
-          className="soc-card relative flex flex-col justify-between overflow-hidden select-none p-4 sm:p-5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md shadow-xs cursor-pointer hover:border-[#E52D20]/40 dark:hover:border-[#F04444]/40 transition-colors group"
+          className="soc-card relative flex flex-col justify-between overflow-hidden select-none p-4 sm:p-5 rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm cursor-pointer hover:bg-[var(--card-subtle)]/40 transition-colors duration-150 group"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center border border-border/80 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.04] shadow-xs shrink-0 text-amber-500">
-                <ShieldAlert className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-amber-500">
+                <ShieldAlert className="w-[18px] h-[18px]" strokeWidth={1.75} />
               </div>
-              <div className="text-xs sm:text-sm font-semibold text-[#4A5160] dark:text-[#D4DAE8] tracking-tight">
+              <div className="text-xs sm:text-sm font-semibold text-muted-foreground tracking-tight">
                 Actionable UI Issues
               </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:text-[#E52D20] dark:group-hover:text-[#F04444] transition-colors" />
+            <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={1.75} />
           </div>
           <div className="mt-3 flex items-baseline justify-between gap-2">
-            <div className="text-3xl font-bold tracking-tight text-[#181A20] dark:text-[#F4F5F8] font-mono">
+            <div className="text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums">
               {s.deduplicated_issues || 0}
             </div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#E4E2DC]/60 dark:border-white/[0.06] text-[11px] font-mono text-[#646C7B] dark:text-[#A6AFBF]">
+          <div className="mt-3 pt-2 border-t border-[var(--line)] text-[11px] font-mono text-muted-foreground">
             <span>Compressed from {s.total_occurrences || s.total_issues} raw findings</span>
           </div>
         </div>
@@ -119,26 +122,24 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             onNavigateTab('proposals');
           }}
           className={cn(
-            'soc-card relative flex flex-col justify-between overflow-hidden select-none p-4 sm:p-5 rounded-xl border bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md shadow-xs cursor-pointer transition-colors group',
-            awaitingCount > 0
-              ? 'border-amber-500/40 hover:border-amber-500/70'
-              : 'border-[#E4E2DC] dark:border-[#292E3A] hover:border-[#E52D20]/40 dark:hover:border-[#F04444]/40'
+            'soc-card relative flex flex-col justify-between overflow-hidden select-none p-4 sm:p-5 rounded-2xl border bg-[var(--card)] shadow-sm cursor-pointer hover:bg-[var(--card-subtle)]/40 transition-colors duration-150 group',
+            awaitingCount > 0 ? 'border-amber-500/40' : 'border-[var(--line)]'
           )}
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center border border-border/80 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.04] shadow-xs shrink-0 text-amber-500">
-              <Wrench className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-amber-500">
+              <Wrench className="w-[18px] h-[18px]" strokeWidth={1.75} />
             </div>
-            <div className="text-xs sm:text-sm font-semibold text-[#4A5160] dark:text-[#D4DAE8] tracking-tight">
+            <div className="text-xs sm:text-sm font-semibold text-muted-foreground tracking-tight">
               Awaiting Approval
             </div>
           </div>
           <div className="mt-3 flex items-baseline justify-between gap-2">
-            <div className="text-3xl font-bold tracking-tight text-[#181A20] dark:text-[#F4F5F8] font-mono">
+            <div className="text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums">
               {awaitingCount}
             </div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#E4E2DC]/60 dark:border-white/[0.06] text-[11px] font-mono text-[#646C7B] dark:text-[#A6AFBF]">
+          <div className="mt-3 pt-2 border-t border-[var(--line)] text-[11px] font-mono text-muted-foreground">
             <span>{pSummary.total} total candidate proposal(s)</span>
           </div>
         </div>
@@ -149,22 +150,22 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             onSelectProposalStateFilter('VERIFIED');
             onNavigateTab('proposals');
           }}
-          className="soc-card relative flex flex-col justify-between overflow-hidden select-none p-4 sm:p-5 rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 backdrop-blur-md shadow-xs cursor-pointer hover:border-emerald-500/40 transition-colors group"
+          className="soc-card relative flex flex-col justify-between overflow-hidden select-none p-4 sm:p-5 rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm cursor-pointer hover:bg-[var(--card-subtle)]/40 transition-colors duration-150 group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center border border-border/80 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.04] shadow-xs shrink-0 text-emerald-500">
-              <CheckCircle2 className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-emerald-500">
+              <CheckCircle2 className="w-[18px] h-[18px]" strokeWidth={1.75} />
             </div>
-            <div className="text-xs sm:text-sm font-semibold text-[#4A5160] dark:text-[#D4DAE8] tracking-tight">
+            <div className="text-xs sm:text-sm font-semibold text-muted-foreground tracking-tight">
               Verified Repairs
             </div>
           </div>
           <div className="mt-3 flex items-baseline justify-between gap-2">
-            <div className="text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 font-mono">
+            <div className="text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
               {verifiedCount}
             </div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#E4E2DC]/60 dark:border-white/[0.06] text-[11px] font-mono text-[#646C7B] dark:text-[#A6AFBF]">
+          <div className="mt-3 pt-2 border-t border-[var(--line)] text-[11px] font-mono text-muted-foreground">
             <span>{appliedCount} currently applied to disk</span>
           </div>
         </div>
@@ -180,104 +181,116 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {/* Critical */}
-          <button
+          <motion.button
+            whileHover={isReduced ? undefined : { scale: 1.02, y: -1 }}
+            whileTap={isReduced ? undefined : { scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 28 }}
             onClick={() => {
               onSelectSeverityFilter('CRITICAL');
               onNavigateTab('issues');
             }}
             className={cn(
-              'p-3.5 rounded-xl border text-left transition-all shadow-xs cursor-pointer',
+              'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               criticalCount > 0
-                ? 'border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/15'
+                ? 'border-[var(--line)] bg-rose-500/10 hover:bg-rose-500/15'
                 : 'border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider font-mono">
+              <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400 font-mono">
                 Critical
               </span>
-              <AlertOctagon className="w-4 h-4 text-rose-500" />
+              <AlertOctagon className="w-4 h-4 text-rose-500 shrink-0" />
             </div>
             <div className="text-2xl font-bold text-[#181A20] dark:text-[#F4F5F8] mt-1 font-mono">
               {criticalCount}
             </div>
             <div className="text-[10px] text-[#646C7B] dark:text-[#A6AFBF] font-mono mt-0.5">Fatal crashes, blank pages</div>
-          </button>
+          </motion.button>
 
           {/* High */}
-          <button
+          <motion.button
+            whileHover={isReduced ? undefined : { scale: 1.02, y: -1 }}
+            whileTap={isReduced ? undefined : { scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 28 }}
             onClick={() => {
               onSelectSeverityFilter('HIGH');
               onNavigateTab('issues');
             }}
             className={cn(
-              'p-3.5 rounded-xl border text-left transition-all shadow-xs cursor-pointer',
+              'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               highCount > 0
                 ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/15'
                 : 'border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider font-mono">
+              <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400 font-mono">
                 High
               </span>
-              <AlertTriangle className="w-4 h-4 text-amber-500" />
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
             </div>
             <div className="text-2xl font-bold text-[#181A20] dark:text-[#F4F5F8] mt-1 font-mono">
               {highCount}
             </div>
             <div className="text-[10px] text-[#646C7B] dark:text-[#A6AFBF] font-mono mt-0.5">Layout overlaps, WCAG AA breaches</div>
-          </button>
+          </motion.button>
 
           {/* Medium */}
-          <button
+          <motion.button
+            whileHover={isReduced ? undefined : { scale: 1.02, y: -1 }}
+            whileTap={isReduced ? undefined : { scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 28 }}
             onClick={() => {
               onSelectSeverityFilter('MEDIUM');
               onNavigateTab('issues');
             }}
             className={cn(
-              'p-3.5 rounded-xl border text-left transition-all shadow-xs cursor-pointer',
+              'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               mediumCount > 0
                 ? 'border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/15'
                 : 'border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider font-mono">
+              <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400 font-mono">
                 Medium
               </span>
-              <Info className="w-4 h-4 text-blue-500" />
+              <Info className="w-4 h-4 text-blue-500 shrink-0" />
             </div>
             <div className="text-2xl font-bold text-[#181A20] dark:text-[#F4F5F8] mt-1 font-mono">
               {mediumCount}
             </div>
             <div className="text-[10px] text-[#646C7B] dark:text-[#A6AFBF] font-mono mt-0.5">Target sizes &lt;24px, contrast</div>
-          </button>
+          </motion.button>
 
           {/* Low / Usability */}
-          <button
+          <motion.button
+            whileHover={isReduced ? undefined : { scale: 1.02, y: -1 }}
+            whileTap={isReduced ? undefined : { scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 28 }}
             onClick={() => {
               onSelectSeverityFilter('LOW');
               onNavigateTab('issues');
             }}
             className={cn(
-              'p-3.5 rounded-xl border text-left transition-all shadow-xs cursor-pointer',
+              'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               lowCount > 0
                 ? 'border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 hover:border-neutral-400'
                 : 'border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-[#4A5160] dark:text-[#D4DAE8] uppercase tracking-wider font-mono">
+              <span className="text-[11px] font-medium text-[#4A5160] dark:text-[#D4DAE8] font-mono">
                 Low / Usability
               </span>
-              <CheckCircle2 className="w-4 h-4 text-neutral-400" />
+              <CheckCircle2 className="w-4 h-4 text-neutral-400 shrink-0" />
             </div>
             <div className="text-2xl font-bold text-[#181A20] dark:text-[#F4F5F8] mt-1 font-mono">
               {lowCount}
             </div>
             <div className="text-[10px] text-[#646C7B] dark:text-[#A6AFBF] font-mono mt-0.5">WCAG AAA target advisories &lt;44px</div>
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -310,14 +323,14 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
               onNavigateTab('proposals');
             }}
             className={cn(
-              'p-3 rounded-lg border text-center transition-colors shadow-xs cursor-pointer',
+              'p-3 rounded-lg border text-center transition-all duration-150 active:scale-[0.98] select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               awaitingCount > 0
                 ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20'
                 : 'border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-neutral-900/40'
             )}
           >
-            <div className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider font-mono">
-              Awaiting Approval
+            <div className="text-[10px] font-medium text-amber-600 dark:text-amber-400 font-mono">
+              Awaiting approval
             </div>
             <div className="text-lg font-bold text-[#181A20] dark:text-[#F4F5F8] mt-0.5 font-mono">
               {awaitingCount}
@@ -329,9 +342,9 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
               onSelectProposalStateFilter('APPROVED');
               onNavigateTab('proposals');
             }}
-            className="p-3 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-neutral-900/40 text-center hover:border-blue-500/40 transition-colors shadow-xs cursor-pointer"
+            className="p-3 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-neutral-900/40 text-center hover:border-blue-500/40 transition-all duration-150 active:scale-[0.98] select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
-            <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider font-mono">
+            <div className="text-[10px] font-medium text-blue-600 dark:text-blue-400 font-mono">
               Approved
             </div>
             <div className="text-lg font-bold text-[#181A20] dark:text-[#F4F5F8] mt-0.5 font-mono">
@@ -344,10 +357,10 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
               onSelectProposalStateFilter('APPLIED');
               onNavigateTab('proposals');
             }}
-            className="p-3 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-neutral-900/40 text-center hover:border-emerald-500/40 transition-colors shadow-xs cursor-pointer"
+            className="p-3 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-neutral-900/40 text-center hover:border-emerald-500/40 transition-all duration-150 active:scale-[0.98] select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
-            <div className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider font-mono">
-              Applied (Backup Active)
+            <div className="text-[10px] font-medium text-cyan-600 dark:text-cyan-400 font-mono">
+              Applied (Backup active)
             </div>
             <div className="text-lg font-bold text-[#181A20] dark:text-[#F4F5F8] mt-0.5 font-mono">
               {appliedCount}
@@ -359,9 +372,9 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
               onSelectProposalStateFilter('VERIFIED');
               onNavigateTab('proposals');
             }}
-            className="p-3 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-neutral-900/40 text-center hover:border-emerald-500/40 transition-colors shadow-xs cursor-pointer"
+            className="p-3 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-neutral-900/40 text-center hover:border-emerald-500/40 transition-all duration-150 active:scale-[0.98] select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
-            <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider font-mono">
+            <div className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 font-mono">
               Verified
             </div>
             <div className="text-lg font-bold text-[#181A20] dark:text-[#F4F5F8] mt-0.5 font-mono">
@@ -376,8 +389,8 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             }}
             className="p-3 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-neutral-900/40 text-center hover:border-neutral-400 transition-colors col-span-2 sm:col-span-1 shadow-xs cursor-pointer"
           >
-            <div className="text-[10px] font-bold text-[#646C7B] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
-              Manual Review
+            <div className="text-[10px] font-medium text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+              Manual review
             </div>
             <div className="text-lg font-bold text-[#181A20] dark:text-[#F4F5F8] mt-0.5 font-mono">
               {manualReviewCount}

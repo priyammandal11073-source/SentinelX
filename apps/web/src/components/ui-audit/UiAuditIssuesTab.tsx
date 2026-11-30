@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { motion } from 'motion/react';
 import {
   Search,
   X,
@@ -133,7 +134,7 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
     switch (severity) {
       case 'CRITICAL':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-[var(--line)]">
             <AlertOctagon className="w-3 h-3" />
             CRITICAL
           </span>
@@ -206,9 +207,10 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 active:scale-95 transition-all p-0.5 rounded inline-flex items-center justify-center focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                aria-label="Clear issues search"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5 shrink-0" />
               </button>
             )}
           </div>
@@ -217,9 +219,9 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
           {hasActiveFilters && (
             <button
               onClick={handleClearFilters}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-[0.975] whitespace-nowrap select-none leading-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5 shrink-0" />
               <span>Reset Filters</span>
             </button>
           )}
@@ -230,20 +232,30 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
           {/* Severity Pills */}
           <div className="flex items-center gap-1 mr-2">
             <span className="text-[11px] font-medium text-neutral-400 mr-1">Severity:</span>
-            {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const).map((sev) => (
-              <button
-                key={sev}
-                onClick={() => onSelectSeverityFilter(sev)}
-                className={cn(
-                  'px-2.5 py-1 rounded-lg text-xs font-medium transition-colors',
-                  selectedSeverityFilter === sev
-                    ? 'bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900'
-                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
-                )}
-              >
-                {sev === 'ALL' ? 'All' : sev}
-              </button>
-            ))}
+            {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const).map((sev) => {
+              const isSelected = selectedSeverityFilter === sev;
+              return (
+                <button
+                  key={sev}
+                  onClick={() => onSelectSeverityFilter(sev)}
+                  className={cn(
+                    'relative px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.98] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 cursor-pointer',
+                    isSelected
+                      ? 'text-white dark:text-neutral-900 font-semibold'
+                      : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
+                  )}
+                >
+                  {isSelected && (
+                    <motion.div
+                      layoutId="ui-audit-issues-sev-pill"
+                      className="absolute inset-0 rounded-lg bg-neutral-900 dark:bg-neutral-100 shadow-xs z-0"
+                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    />
+                  )}
+                  <span className="relative z-10">{sev === 'ALL' ? 'All' : sev}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Category Dropdown */}
@@ -311,10 +323,10 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
           {onNavigateToProposals && (
             <button
               onClick={onNavigateToProposals}
-              className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 font-medium"
+              className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline font-medium select-none whitespace-nowrap active:scale-[0.98] transition-transform rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <span>View Repair Proposals</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             </button>
           )}
         </div>
@@ -335,7 +347,7 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
           {hasActiveFilters && (
             <button
               onClick={handleClearFilters}
-              className="px-3 py-1.5 text-xs font-medium rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 transition-colors"
+              className="px-3 py-1.5 text-xs font-medium rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Reset Filters
             </button>
@@ -450,10 +462,10 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
                           {primaryEvidence ? (
                             <button
                               onClick={() => onInspectEvidence(primaryEvidence, issue.title, issue.severity)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 border border-blue-200 dark:border-blue-900/60 transition-colors"
+                              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 border border-blue-200 dark:border-blue-900/60 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                               title="Inspect DOM snippet, selector & visual capture"
                             >
-                              <Eye className="w-3.5 h-3.5" />
+                              <Eye className="w-3.5 h-3.5 shrink-0" />
                               <span>Evidence</span>
                             </button>
                           ) : (
@@ -486,16 +498,17 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
                                       </h4>
                                       <button
                                         onClick={() => handleCopySelector(issue.id, issue.selector!)}
-                                        className="text-[11px] text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 flex items-center gap-1"
+                                        className="inline-flex items-center justify-center gap-1 text-[11px] text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                                        aria-label="Copy selector"
                                       >
                                         {copiedSelectorId === issue.id ? (
                                           <>
-                                            <Check className="w-3 h-3 text-emerald-500" />
+                                            <Check className="w-3 h-3 text-emerald-500 shrink-0" />
                                             <span className="text-emerald-500">Copied</span>
                                           </>
                                         ) : (
                                           <>
-                                            <Copy className="w-3 h-3" />
+                                            <Copy className="w-3 h-3 shrink-0" />
                                             <span>Copy Selector</span>
                                           </>
                                         )}
@@ -573,7 +586,7 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
                                     <button
                                       key={idx}
                                       onClick={() => onInspectEvidence(ev, `${issue.title} (${ev.viewport || 'Viewport ' + (idx + 1)})`, issue.severity)}
-                                      className="text-xs px-2.5 py-1 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#11141C] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors font-mono"
+                                      className="text-xs px-2.5 py-1 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#11141C] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                     >
                                       {ev.viewport || `Occurrence ${idx + 1}`}
                                     </button>

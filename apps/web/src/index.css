@@ -5,206 +5,344 @@
 @tailwind utilities;
 
 @layer base {
+
+  /* ==========================================================================
+     SentinelX Restrained Neutral Design Tokens
+     Light: #F4F5F8 | Dark: Near-black #0B0D11 | Brand Red: Semantic/Brand only
+     ========================================================================== */
+  :root,
+  [data-theme="dark"],
+  .dark {
+    --bg: #0B0D11;
+    --fg: #F2F4F8;
+    --muted: #9BA3B4;
+    --lg-tint: 1;
+    --lg-ref: 0;
+    --card: rgba(18, 21, 27, 0.58);
+    --card-elevated: rgba(24, 28, 36, 0.68);
+    --card-subtle: rgba(21, 25, 33, 0.48);
+    --line: rgba(255, 255, 255, 0.10);
+    --line-strong: rgba(255, 255, 255, 0.17);
+    --red: #E5484D;
+    --tag: #F26469;
+
+    --lg-wash: none;
+    --lg-rim: none;
+
+    /* Aliases for Login & Panel compatibility */
+    --panel: var(--card);
+    --text: var(--fg);
+    --mute: var(--muted);
+    --field: rgba(15, 18, 24, 0.52);
+    --red2: #C93036;
+    --glow: rgba(255, 255, 255, 0.12);
+  }
+
+  :root[data-theme="light"],
+  :root:not(.dark):not([data-theme="dark"]) {
+    --bg: #F4F5F8;
+    --fg: #111318;
+    --muted: #525968;
+    --lg-tint: 1;
+    --lg-ref: 0;
+    --card: rgba(255, 255, 255, 0.66);
+    --card-elevated: rgba(248, 249, 251, 0.74);
+    --card-subtle: rgba(236, 238, 242, 0.52);
+    --line: rgba(17, 19, 24, 0.10);
+    --line-strong: rgba(17, 19, 24, 0.18);
+    --red: #D72517;
+    --tag: #B71C30;
+
+    --lg-wash: none;
+    --lg-rim: none;
+
+    --panel: var(--card);
+    --text: var(--fg);
+    --mute: var(--muted);
+    --field: rgba(255, 255, 255, 0.62);
+    --red2: #A61528;
+    --glow: rgba(17, 19, 24, 0.08);
+  }
+
   :root {
-    /* --- Light Theme Base (Refined Warm Ivory & Editorial Obsidian) --- */
-    --background: 48 18% 96%;           /* #f7f6f2 (Refined warm ivory background) */
-    --foreground: 224 15% 15%;          /* #20232b (Deep editorial charcoal primary text) */
-    --surface: 0 0% 100%;               /* #ffffff (Crisp surface white) */
-    --surface-elevated: 50 15% 93%;     /* #f0efea (Secondary background / raised controls) */
-    --muted: 45 13% 88%;                /* #e4e2dc (Soft neutral border & muted tone) */
-    --muted-foreground: 219 12% 38%;     /* #555e6d (Calibrated muted text, WCAG AA >= 4.5:1) */
-    --border: 45 13% 88%;               /* #e4e2dc (Clean neutral border) */
-    --input: 45 13% 88%;                /* #e4e2dc */
-    --ring: 4 82% 47%;                  /* #d72517 (SentinelX threat red, WCAG AA) */
+    /* --- Light Theme Base (#F4F5F8) --- */
+    --background: 225 20% 97% / 0.58;
+    --foreground: 223 17% 8%;
+    --surface: 0 0% 100% / 0.66;
+    --surface-elevated: 220 23% 98% / 0.74;
+    --surface-muted: 220 17% 93%;
+    --muted-foreground: 220 11% 34%;
+    --border: 220 14% 89%;
+    --input: 220 14% 88% / 0.58;
+    --ring: 223 20% 14%;
 
-    /* --- Semantic Text Tokens (Light Mode - WCAG 2.2 AA & AAA Compliant) --- */
-    --text-primary: 224 15% 12%;         /* #121418 (Crisp deep obsidian) */
-    --text-secondary: 221 13% 33%;       /* #4a5160 (High contrast 8:1) */
-    --text-muted: 219 10% 44%;           /* #646c7b (High contrast 5.8:1) */
-    --text-disabled: 220 10% 60%;        /* #8f98a8 */
-    --text-interactive: 4 82% 47%;       /* #d72517 */
-    --text-interactive-hover: 4 80% 42%; /* #c92115 */
-    --text-link: 4 82% 47%;              /* #d72517 */
-    --text-link-hover: 4 80% 42%;        /* #c92115 */
-    --text-placeholder: 219 10% 44%;      /* #646c7b */
+    /* --- Semantic Text Tokens (Light Mode - WCAG 2.2 AA Compliant) --- */
+    --text-primary: 223 17% 8%;
+    --text-secondary: 220 11% 36%;
+    --text-muted: 220 10% 45%;
+    --text-disabled: 220 10% 58%;
+    --text-interactive: 223 20% 12%;
+    --text-interactive-hover: 223 22% 8%;
+    --text-link: 223 20% 12%;
+    --text-link-hover: 223 22% 8%;
+    --text-placeholder: 220 10% 48%;
 
-    /* --- Brand & Primary Accent --- */
-    --primary: 4 82% 47%;               /* #d72517 (SentinelX threat red, WCAG AA >= 4.5:1 with white) */
-    --primary-foreground: 0 0% 100%;    /* #ffffff */
-    --secondary: 50 15% 93%;            /* #f0efea */
-    --secondary-foreground: 224 15% 15%;/* #20232b */
+    /* --- Primary Dark Interactive Accent (Restrained Neutral) --- */
+    --primary: 223 20% 12%;
+    /* #181B22 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 17% 93%;
+    --secondary-foreground: 223 17% 8%;
 
     /* --- Semantic Severity Tokens (Light Mode - Calibrated Ocular-Comfort Solid Tones) --- */
-    --severity-critical: 4 78% 51%;     /* #e52d20 */
-    --severity-high: 24 92% 42%;        /* #c2410c */
-    --severity-medium: 38 88% 36%;      /* #a16207 */
-    --severity-low: 217 88% 50%;        /* #1f6feb */
-    --severity-info: 217 88% 50%;       /* #1f6feb */
+    --severity-critical: 4 78% 47%;
+    --severity-high: 24 90% 42%;
+    --severity-medium: 38 88% 36%;
+    --severity-low: 217 84% 48%;
+    --severity-info: 217 84% 48%;
 
     /* --- Operational Status Tokens (Light Mode) --- */
-    --status-online: 162 76% 35%;       /* #159b72 (Refined success emerald) */
-    --status-offline: 4 78% 51%;        /* #e52d20 */
-    --status-degraded: 38 88% 36%;      /* #a16207 */
+    --status-online: 160 74% 34%;
+    --status-offline: 4 78% 47%;
+    --status-degraded: 38 88% 36%;
 
-    /* --- Text Selection Tokens: Light Mode --- */
-    --selection-bg: #e52d20;
-    --selection-fg: #ffffff;
+    /* --- Text Selection Tokens --- */
+    --selection-bg: #181B22;
+    --selection-fg: #FFFFFF;
 
-    /* --- Clean Raised Surface Tokens: Light Mode --- */
-    --glass-bg-subtle: rgba(253, 252, 249, 0.85);
-    --glass-bg-regular: rgba(253, 252, 249, 0.94);
-    --glass-bg-prominent: #fdfcf9;
-    --glass-bg-interactive: rgba(253, 252, 249, 0.90);
-    --glass-bg-interactive-hover: #ffffff;
-    --glass-bg-pill: rgba(234, 232, 225, 0.90);
-    --glass-border: rgba(40, 35, 30, 0.08);
-    --glass-border-highlight: rgba(40, 35, 30, 0.14);
-    --glass-border-pill: rgba(40, 35, 30, 0.10);
-    --glass-border-pill-hover: rgba(40, 35, 30, 0.18);
+    /* --- Translucent Surface & Border Tokens (Light Mode, HUD Visible Through Cards) --- */
+    --glass-bg-subtle: rgba(236, 238, 242, 0.50);
+    --glass-bg-regular: rgba(255, 255, 255, 0.66);
+    --glass-bg-prominent: rgba(255, 255, 255, 0.84);
+    --glass-bg-interactive: rgba(248, 249, 251, 0.64);
+    --glass-bg-interactive-hover: rgba(236, 238, 242, 0.76);
+    --glass-bg-pill: rgba(248, 249, 251, 0.60);
+    --glass-border: var(--line);
+    --glass-border-highlight: var(--line-strong);
+    --glass-border-pill: var(--line);
+    --glass-border-pill-hover: var(--line-strong);
     --glass-specular-pill: transparent;
     --glass-specular-pill-hover: transparent;
-    --glass-solid-backing: #f5f4ef;
-    --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.90);
-    --glass-shadow-subtle: 0 1px 3px 0 rgba(40, 35, 30, 0.04), 0 1px 2px 0 rgba(40, 35, 30, 0.02);
-    --glass-shadow-regular: 0 4px 12px -2px rgba(40, 35, 30, 0.06), 0 2px 4px -1px rgba(40, 35, 30, 0.03);
-    --glass-shadow-prominent: 0 16px 36px -4px rgba(40, 35, 30, 0.08), 0 6px 16px -2px rgba(40, 35, 30, 0.04);
-    --glass-shadow-interactive: 0 1px 3px 0 rgba(40, 35, 30, 0.04);
-    --glass-shadow-pill: 0 1px 2px 0 rgba(40, 35, 30, 0.04);
+    --glass-solid-backing: rgba(255, 255, 255, 0.80);
+    --glass-highlight: none;
+    --glass-shadow-subtle: 0 1px 2px rgba(17, 19, 24, 0.04);
+    --glass-shadow-regular: 0 1px 3px rgba(17, 19, 24, 0.05), 0 4px 12px -2px rgba(17, 19, 24, 0.04);
+    --glass-shadow-prominent: 0 8px 24px -4px rgba(17, 19, 24, 0.10), 0 2px 6px -1px rgba(17, 19, 24, 0.05);
+    --glass-shadow-interactive: 0 1px 2px rgba(17, 19, 24, 0.05);
+    --glass-shadow-pill: 0 1px 2px rgba(17, 19, 24, 0.04);
 
-    /* --- SentinelX Unslop Motion Design Tokens --- */
-    --motion-duration-instant: 120ms;
+    /* --- SentinelX Purposeful Motion Tokens (150-250ms ease-out) --- */
+    --motion-duration-instant: 150ms;
     --motion-duration-fast: 180ms;
-    --motion-duration-standard: 250ms;
-    --motion-duration-page: 300ms;
-    --motion-duration-max: 400ms;
+    --motion-duration-standard: 220ms;
+    --motion-duration-page: 220ms;
+    --motion-duration-max: 250ms;
 
     --motion-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
     --motion-ease-exit: cubic-bezier(0.22, 1, 0.36, 1);
     --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
     --motion-ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
 
-    /* --- Centralized SOC Dashboard Tokens: Light Mode (SentinelX Editorial Ivory) --- */
-    --soc-bg: #F7F6F2;
-    --soc-card: #FFFFFF;
-    --soc-card-elevated: #F0EFEA;
-    --soc-card-hover: #F0EFEA;
-    --soc-border: #DCD9D0;
-    --soc-text-primary: #121418;
-    --soc-text-secondary: #4A5160;
-    --soc-text-muted: #646C7B;
-    --soc-red: #C92115;
-    --soc-red-tint: #FFF0ED;
+    /* --- Centralized SOC Dashboard Tokens: Light Mode --- */
+    --soc-bg: transparent;
+    --soc-card: rgba(255, 255, 255, 0.66);
+    --soc-card-elevated: rgba(248, 249, 251, 0.74);
+    --soc-card-hover: rgba(244, 245, 248, 0.68);
+    --soc-border: var(--line);
+    --soc-text-primary: var(--fg);
+    --soc-text-secondary: var(--muted);
+    --soc-text-muted: #6B7280;
+    --soc-red: var(--red);
+    --soc-red-tint: rgba(215, 37, 23, 0.08);
     --soc-sev-critical: #C92115;
-    --soc-sev-high: #E05C12;
-    --soc-sev-medium: #B87D0E;
-    --soc-sev-low: #2563EB;
-    --soc-sev-success: #159B72;
+    --soc-sev-high: #C2410C;
+    --soc-sev-medium: #A16207;
+    --soc-sev-low: #1D4ED8;
+    --soc-sev-success: #15803D;
+
+    /* --- Sidebar Tokens (Light Mode) --- */
+    --sx-sidebar-bg: rgba(255, 255, 255, 0.70);
+    --sx-border: var(--line);
+    --sx-node-bg: rgba(244, 245, 248, 0.56);
+    --sx-node-ring: var(--line-strong);
+    --sx-card-bg: rgba(255, 255, 255, 0.66);
+
+    --sx-text: #4B5260;
+    --sx-text-strong: #111318;
+    --sx-text-label: #6B7280;
+    --sx-text-system: #4B5260;
+
+    --sx-accent: var(--red);
+    --sx-amber: #A16207;
+    --sx-red-text: var(--tag);
+    --sx-green: #15803D;
+
+    --sx-spine-base: rgba(17, 19, 24, 0.12);
+
+    --sx-w-expanded: 260px;
+    --sx-w-collapsed: 72px;
+    --sx-header-h: 64px;
+
+    /* --- Top Bar Tokens (Light Mode) --- */
+    --sx-bg-bar-top: rgba(255, 255, 255, 0.70);
+    --sx-bg-bar-bottom: rgba(255, 255, 255, 0.70);
+    --sx-field-bg: rgba(244, 245, 248, 0.56);
+    --sx-field-ring: var(--line);
+    --sx-kbd-bg: rgba(236, 238, 242, 0.75);
+    --sx-text-muted: #525968;
+    --sx-crumb-sep: rgba(82, 89, 104, 0.45);
+
+    --sx-on-accent: #FFFFFF;
+    --sx-on-accent-tint: rgba(255, 255, 255, 0.20);
+
+    --sx-menu-bg: rgba(255, 255, 255, 0.88);
+    --sx-menu-border: var(--line-strong);
+    --sx-menu-active: rgba(236, 238, 242, 0.76);
+
+    --sx-topbar-h: 64px;
+    --sx-radius: 12px;
   }
 
-  .dark {
-    /* --- Centralized SOC Dashboard Tokens: Dark Mode (High-Contrast Primary SOC Console) --- */
-    --soc-bg: #08090D;
-    --soc-card: #11141C;
-    --soc-card-elevated: #171B25;
-    --soc-card-hover: #1C202B;
-    --soc-border: #2E3442;
-    --soc-text-primary: #FFFFFF;
-    --soc-text-secondary: #D4DAE8;
-    --soc-text-muted: #A6AFBF;
-    --soc-red: #FF4D4D;
-    --soc-red-tint: rgba(255, 77, 77, 0.15);
-    --soc-sev-critical: #FF4D4D;
-    --soc-sev-high: #FF8533;
-    --soc-sev-medium: #FFC043;
-    --soc-sev-low: #5C9EFF;
+  .dark,
+  :root[data-theme="dark"] {
+    /* --- Sidebar & Top Bar Tokens (Dark Mode Translucent Obsidian) --- */
+    --sx-sidebar-bg: rgba(16, 19, 25, 0.64);
+    --sx-border: var(--line);
+    --sx-node-bg: rgba(24, 28, 36, 0.56);
+    --sx-node-ring: var(--line-strong);
+    --sx-card-bg: rgba(18, 21, 27, 0.58);
+
+    --sx-text: #A1A8B6;
+    --sx-text-strong: #F2F4F8;
+    --sx-text-label: #788091;
+    --sx-text-system: #A1A8B6;
+    --sx-text-muted: #9BA3B4;
+    --sx-crumb-sep: rgba(155, 163, 180, 0.40);
+    --sx-red-text: var(--tag);
+    --sx-green: #34D399;
+    --sx-amber: #F5B73B;
+    --sx-accent: var(--red);
+
+    --sx-spine-base: rgba(255, 255, 255, 0.12);
+
+    --sx-bg-bar-top: rgba(16, 19, 25, 0.64);
+    --sx-bg-bar-bottom: rgba(16, 19, 25, 0.64);
+    --sx-field-bg: rgba(11, 13, 17, 0.54);
+    --sx-field-ring: rgba(255, 255, 255, 0.14);
+    --sx-kbd-bg: rgba(255, 255, 255, 0.08);
+
+    --sx-on-accent: #FFFFFF;
+    --sx-on-accent-tint: rgba(255, 255, 255, 0.16);
+
+    --sx-menu-bg: rgba(22, 26, 34, 0.88);
+    --sx-menu-border: var(--line-strong);
+    --sx-menu-active: rgba(29, 34, 44, 0.78);
+
+    /* --- Centralized SOC Dashboard Tokens: Dark Mode --- */
+    --soc-bg: transparent;
+    --soc-card: rgba(18, 21, 27, 0.58);
+    --soc-card-elevated: rgba(24, 28, 36, 0.68);
+    --soc-card-hover: rgba(28, 33, 42, 0.68);
+    --soc-border: var(--line);
+    --soc-text-primary: var(--fg);
+    --soc-text-secondary: var(--muted);
+    --soc-text-muted: #788091;
+    --soc-red: var(--red);
+    --soc-red-tint: rgba(229, 72, 77, 0.14);
+    --soc-sev-critical: #F26469;
+    --soc-sev-high: #FB923C;
+    --soc-sev-medium: #FBBF24;
+    --soc-sev-low: #60A5FA;
     --soc-sev-success: #34D399;
-    /* --- Dark Theme Base (True Pitch Black & Obsidian Nocturnal Canvas - Zero Navy Blue) --- */
-    --background: 0 0% 0%;              /* #000000 (Pure pitch black) */
-    --foreground: 0 0% 96%;             /* #f5f5f5 (Primary crisp text, 21:1 contrast) */
-    --surface: 0 0% 4%;                 /* #0a0a0a (Deep obsidian card surface) */
-    --surface-elevated: 0 0% 7%;        /* #121212 (Raised controls / inputs) */
-    --muted: 0 0% 11%;                  /* #1c1c1c (Muted elements / hover step) */
-    --muted-foreground: 0 0% 55%;       /* #8c8c8c (Muted metadata) */
-    --border: 0 0% 12%;                 /* #1f1f1f (Subtle hairline border) */
-    --input: 0 0% 7%;                   /* #121212 */
-    --ring: 4 95% 58%;                  /* #ff3322 (Cinematic Vermilion ring) */
 
-    /* --- Semantic Text Tokens (Dark Mode - Pure Black & Obsidian) --- */
-    --text-primary: 0 0% 100%;          /* #ffffff */
-    --text-secondary: 220 15% 85%;       /* #d4dae8 (High contrast 12:1) */
-    --text-muted: 219 14% 70%;          /* #a6afbf (High contrast 8:1) */
-    --text-disabled: 0 0% 45%;          /* #737373 */
-    --text-interactive: 0 0% 100%;      /* #ffffff */
-    --text-interactive-hover: 4 95% 65%;/* #ff4d4d */
-    --text-link: 4 95% 65%;             /* #ff4d4d */
-    --text-link-hover: 4 95% 75%;       /* #ff7366 */
-    --text-placeholder: 219 14% 70%;     /* #a6afbf */
+    /* --- Dark Theme Base (#0B0D11) --- */
+    --background: 220 21% 7% / 0.54;
+    --foreground: 220 23% 96%;
+    --surface: 220 20% 9% / 0.58;
+    --surface-elevated: 220 19% 12% / 0.68;
+    --surface-muted: 220 18% 15%;
+    --muted-foreground: 220 14% 68%;
+    --border: 220 15% 18%;
+    --input: 220 19% 11% / 0.54;
+    --ring: 220 20% 82%;
 
-    /* --- Brand & Primary Accent: Cinematic Vermilion Red --- */
-    --primary: 4 90% 46%;               /* #df1a0c (Cinematic Threat Red, WCAG AA >= 4.5:1 with white) */
-    --primary-foreground: 0 0% 100%;    /* #ffffff */
-    --secondary: 0 0% 7%;               /* #121212 */
-    --secondary-foreground: 0 0% 96%;   /* #f5f5f5 */
+    /* --- Semantic Text Tokens (Dark Mode) --- */
+    --text-primary: 220 23% 96%;
+    --text-secondary: 220 14% 66%;
+    --text-muted: 220 12% 52%;
+    --text-disabled: 220 10% 38%;
+    --text-interactive: 220 23% 94%;
+    --text-interactive-hover: 0 0% 100%;
+    --text-link: 220 23% 94%;
+    --text-link-hover: 0 0% 100%;
+    --text-placeholder: 220 12% 52%;
 
-    /* --- Semantic Severity Tokens (Dark Mode - High-Contrast Solid Tones) --- */
-    --severity-critical: 356 93% 63%;   /* #f85149 */
-    --severity-high: 25 88% 59%;        /* #f0883e */
-    --severity-medium: 41 72% 48%;      /* #d29922 */
-    --severity-low: 212 100% 67%;       /* #58a6ff */
-    --severity-info: 212 100% 67%;      /* #58a6ff */
+    /* --- Brand & Primary Accent (Dark Mode High-Contrast Neutral) --- */
+    --primary: 220 20% 92%;
+    /* #E7E9EF */
+    --primary-foreground: 220 21% 6%;
+    --secondary: 220 18% 14% / 0.65;
+    --secondary-foreground: 220 23% 96%;
+
+    /* --- Semantic Severity Tokens (Dark Mode) --- */
+    --severity-critical: 357 86% 64%;
+    --severity-high: 25 90% 60%;
+    --severity-medium: 42 88% 55%;
+    --severity-low: 212 95% 68%;
+    --severity-info: 212 95% 68%;
 
     /* --- Operational Status Tokens (Dark Mode) --- */
-    --status-online: 130 50% 49%;       /* #3fb950 */
-    --status-offline: 356 93% 63%;      /* #f85149 */
-    --status-degraded: 41 72% 48%;      /* #d29922 */
+    --status-online: 158 64% 52%;
+    --status-offline: 357 86% 64%;
+    --status-degraded: 42 88% 55%;
 
     /* --- Text Selection Tokens: Dark Mode --- */
-    --selection-bg: #ff3322;
-    --selection-fg: #ffffff;
+    --selection-bg: #E5484D;
+    --selection-fg: #FFFFFF;
 
-    /* --- Liquid Glass Raised Surface Tokens: Pure Black Dark Mode --- */
-    --glass-bg-subtle: rgba(10, 10, 10, 0.75);
-    --glass-bg-regular: rgba(14, 14, 14, 0.85);
-    --glass-bg-prominent: rgba(18, 18, 18, 0.92);
-    --glass-bg-interactive: rgba(18, 18, 18, 0.82);
-    --glass-bg-interactive-hover: rgba(26, 26, 26, 0.95);
-    --glass-bg-pill: rgba(18, 18, 18, 0.88);
-    --glass-border: rgba(255, 255, 255, 0.08);
-    --glass-border-highlight: rgba(255, 255, 255, 0.16);
-    --glass-border-pill: rgba(255, 255, 255, 0.10);
-    --glass-border-pill-hover: rgba(255, 255, 255, 0.18);
+    /* --- Translucent Surface & Border Tokens: Dark Mode --- */
+    --glass-bg-subtle: rgba(21, 25, 33, 0.48);
+    --glass-bg-regular: rgba(18, 21, 27, 0.58);
+    --glass-bg-prominent: rgba(22, 26, 34, 0.84);
+    --glass-bg-interactive: rgba(23, 27, 35, 0.58);
+    --glass-bg-interactive-hover: rgba(29, 34, 44, 0.74);
+    --glass-bg-pill: rgba(23, 27, 35, 0.56);
+    --glass-border: var(--line);
+    --glass-border-highlight: var(--line-strong);
+    --glass-border-pill: var(--line);
+    --glass-border-pill-hover: var(--line-strong);
     --glass-specular-pill: transparent;
     --glass-specular-pill-hover: transparent;
-    --glass-solid-backing: #000000;
-    --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
-    --glass-shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.70);
-    --glass-shadow-regular: 0 4px 16px -2px rgba(0, 0, 0, 0.80);
-    --glass-shadow-prominent: 0 16px 36px -4px rgba(0, 0, 0, 0.95);
-    --glass-shadow-interactive: 0 2px 8px -1px rgba(0, 0, 0, 0.70);
-    --glass-shadow-pill: 0 1px 3px 0 rgba(0, 0, 0, 0.60);
+    --glass-solid-backing: rgba(15, 18, 24, 0.78);
+    --glass-highlight: none;
+    --glass-shadow-subtle: none;
+    --glass-shadow-regular: none;
+    --glass-shadow-prominent: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+    --glass-shadow-interactive: none;
+    --glass-shadow-pill: none;
   }
 
   /* --- Global Text Selection Rules (High-Contrast, Visible Everywhere) --- */
   ::selection {
-    background-color: var(--selection-bg, #2563eb) !important;
+    background-color: var(--selection-bg, #FF2B45) !important;
     color: var(--selection-fg, #ffffff) !important;
     text-shadow: none !important;
   }
 
   ::-moz-selection {
-    background-color: var(--selection-bg, #2563eb) !important;
+    background-color: var(--selection-bg, #FF2B45) !important;
     color: var(--selection-fg, #ffffff) !important;
     text-shadow: none !important;
   }
 
   .dark ::selection {
-    background-color: #3b82f6 !important;
+    background-color: var(--red, #FF2B45) !important;
     color: #ffffff !important;
     text-shadow: none !important;
   }
 
   .dark ::-moz-selection {
-    background-color: #3b82f6 !important;
+    background-color: var(--red, #FF2B45) !important;
     color: #ffffff !important;
     text-shadow: none !important;
   }
@@ -225,7 +363,7 @@
   div::selection,
   td::selection,
   th::selection {
-    background-color: #2563eb !important;
+    background-color: var(--red, #FF2B45) !important;
     color: #ffffff !important;
   }
 
@@ -244,28 +382,42 @@
   .dark div::selection,
   .dark td::selection,
   .dark th::selection {
-    background-color: #3b82f6 !important;
+    background-color: var(--red, #FF2B45) !important;
     color: #ffffff !important;
   }
 
-  html, body {
-    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  html {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: 'Inter', system-ui, sans-serif;
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
+    background-color: transparent !important;
+    background-image: none !important;
+    color: var(--fg);
+    font-family: 'Inter', system-ui, sans-serif;
     font-weight: 400;
     font-feature-settings: "rlig" 1, "calt" 1, "tnum" 1;
     overflow-x: hidden;
   }
 
   /* Disciplined typography hierarchy - Unslop craft weights */
-  p, span, div, li, dd {
+  p,
+  span,
+  div,
+  li,
+  dd {
     font-weight: 400;
   }
 
-  table, td, input, textarea, select, code {
+  table,
+  td,
+  input,
+  textarea,
+  select,
+  code {
     font-weight: 400;
   }
 
@@ -273,53 +425,34 @@
      SentinelX Universal Motion System - Buttons, Switches & Dropdowns
      ========================================================================== */
 
-  /* Universal Button Spring & Elevation Micro-interactions */
+  /* Universal Button & Control Micro-interactions (Purposeful ease-out, zero hover-jump) */
   button:not(:disabled) {
-    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
-                box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1),
-                background-color 150ms ease,
-                border-color 150ms ease,
-                color 150ms ease,
-                opacity 150ms ease;
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out,
+      opacity 150ms ease-out;
   }
-  button:not(:disabled):hover {
-    transform: translateY(-1px);
-  }
+
   button:not(:disabled):active {
-    transform: translateY(1px) scale(0.98);
+    transform: scale(0.98);
   }
 
   /* Universal Switches & Checkbox Toggles Micro-interactions */
   input[type="checkbox"]:not(:disabled) {
-    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
-                box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1),
-                background-color 150ms ease;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out;
     cursor: pointer;
-  }
-  input[type="checkbox"]:not(:disabled):hover {
-    transform: scale(1.08);
-  }
-  input[type="checkbox"]:not(:disabled):active {
-    transform: scale(0.92);
   }
 
   /* Universal Native Dropdown Uniformity & Micro-interactions */
   select:not(:disabled) {
-    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
-                border-color 150ms ease,
-                background-color 150ms ease,
-                box-shadow 150ms ease;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out;
     cursor: pointer;
-  }
-  select:not(:disabled):hover {
-    transform: translateY(-1px);
-  }
-  select:not(:disabled):active {
-    transform: scale(0.99);
   }
 
   /* Accessibility: Prefers Reduced Motion */
   @media (prefers-reduced-motion: reduce) {
+
     button:not(:disabled),
     input[type="checkbox"]:not(:disabled),
     select:not(:disabled) {
@@ -357,11 +490,22 @@
     box-shadow: 0 1px 0 1px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
-  label, strong, b, th, dt, button, [role="button"] {
+  label,
+  strong,
+  b,
+  th,
+  dt,
+  button,
+  [role="button"] {
     font-weight: 500;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-weight: 600;
     letter-spacing: -0.01em;
   }
@@ -390,8 +534,19 @@
 
   /* Accessible focus indicators */
   :focus-visible {
-    outline: 2px solid hsl(var(--ring));
+    outline: 2px solid var(--fg);
     outline-offset: 2px;
+  }
+
+  /* Ensure touch targets >= 44px on coarse pointer screens without bloating dense desktop controls */
+  @media (pointer: coarse) {
+
+    button:not(.sx-dense-control),
+    a[role="button"],
+    [role="button"]:not(.sx-dense-control) {
+      min-height: 44px;
+      min-width: 44px;
+    }
   }
 
   /* Universal modern sleek scrollbar */
@@ -436,19 +591,17 @@
     height: 0 !important;
   }
 
-  /* --- Clean Solid Canvas (Zero Radial Blobs or Washes) --- */
+  /* --- Transparent Body over Fixed HUD Canvas (Solid html fallback behind z-[-1]) --- */
   :root:not(.dark) body,
-  html:not(.dark) body {
-    background-color: hsl(var(--background));
-    background-image: none;
+  html:not(.dark) body,
+  html.dark body,
+  .dark body {
+    background-color: transparent !important;
+    background-image: none !important;
   }
 
-  html.dark body,
-  html.dark,
-  .dark body,
-  .dark {
-    background-color: hsl(var(--background)) !important;
-    background-image: none !important;
+  html {
+    background-color: var(--bg) !important;
   }
 
   /* Accessible Placeholder Defaults (WCAG 2.2 AA) */
@@ -459,303 +612,325 @@
   }
 }
 
+@layer components {
+
+  .lg,
+  .lg-surface,
+  .glass-subtle,
+  .glass-regular,
+  .glass-prominent,
+  .glass-card,
+  .soc-card,
+  .sx-card,
+  .glass-interactive,
+  .glass-pill,
+  .glass-floating,
+  .glass-sidebar,
+  .glass-topbar,
+  .sx-pill-btn {
+    position: relative;
+  }
+}
+
 @layer utilities {
-  /* Subtle glass surface: secondary panels, tabs, headers */
+
+  /* Restrained Neutral Card & Container Primitives (One Surface Per Section, 16px Outer / 8px Inner) */
+  .lg {
+    transition: border-color 180ms ease-out,
+      background-color 180ms ease-out,
+      color 180ms ease-out;
+  }
+
+  .dark .lg {
+    transition: border-color 180ms ease-out,
+      background-color 180ms ease-out,
+      color 180ms ease-out;
+  }
+
+  .lg.lg-pressable.lg-pressed {
+    transform: scale(0.985);
+  }
+
+  /* Subtle raised surface: secondary containers, groups */
   .glass-subtle {
-    background: var(--glass-bg-subtle);
-    backdrop-filter: blur(14px) saturate(180%);
-    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    background-color: var(--glass-bg-subtle);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow-subtle);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
 
-  /* Regular glass surface: standard cards, dashboards, asset items */
+  /* Regular surface: standard cards, dashboards, asset panels */
   .glass-regular {
-    background: var(--glass-bg-regular);
-    backdrop-filter: blur(20px) saturate(190%);
-    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    background-color: var(--glass-bg-regular);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow-regular);
+    backdrop-filter: blur(8px) saturate(1.1);
+    -webkit-backdrop-filter: blur(8px) saturate(1.1);
   }
 
-  /* Prominent glass surface: primary dialogs, modals, nav bars, command palette */
+  /* Prominent surface: dialogs, modals, command palette, popovers */
   .glass-prominent {
-    background: var(--glass-bg-prominent);
-    backdrop-filter: blur(28px) saturate(210%);
-    -webkit-backdrop-filter: blur(28px) saturate(210%);
+    background-color: var(--glass-bg-prominent);
     border: 1px solid var(--glass-border-highlight);
     box-shadow: var(--glass-shadow-prominent);
+    backdrop-filter: blur(12px) saturate(1.15);
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
   }
 
-  /* Admin Dashboard V2 Glassmorphic Bento Card */
-  .glass-card {
-    border-radius: 1rem;
+  /* Standardized Section Card (16px radius, translucent surface showing HUD graphics) */
+  .glass-card,
+  .soc-card,
+  .sx-card {
+    border-radius: 16px;
     padding: 1.25rem;
-    border: 1px solid #E4E2DC;
-    background: rgba(255, 255, 255, 0.90);
-    backdrop-filter: blur(14px) saturate(180%);
-    -webkit-backdrop-filter: blur(14px) saturate(180%);
-    box-shadow: 0 4px 20px -2px rgba(40, 35, 30, 0.05), 0 2px 6px -1px rgba(40, 35, 30, 0.03);
-    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease-out, border-color 0.22s ease-out;
+    border: 1px solid var(--line);
+    background-color: var(--card);
+    box-shadow: var(--glass-shadow-regular);
+    backdrop-filter: blur(8px) saturate(1.1);
+    -webkit-backdrop-filter: blur(8px) saturate(1.1);
+    transition: border-color 180ms ease-out, background-color 180ms ease-out;
   }
-  .dark .glass-card {
-    border: 1px solid #292E3A;
-    background: rgba(17, 20, 28, 0.85);
-    backdrop-filter: blur(20px) saturate(190%);
-    -webkit-backdrop-filter: blur(20px) saturate(190%);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+
+  .dark .glass-card,
+  .dark .soc-card,
+  .dark .sx-card {
+    border: 1px solid var(--line);
+    background-color: var(--card);
+    box-shadow: none;
   }
+
+  /* Translucent backing for Tailwind var(--card) sections across all routes */
+  [class*="bg-[var(--card)"] {
+    backdrop-filter: blur(8px) saturate(1.1);
+    -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  }
+
   @media (min-width: 640px) {
-    .glass-card {
+
+    .glass-card,
+    .soc-card,
+    .sx-card {
       padding: 1.5rem;
     }
   }
 
-  /* Premium SOC Dashboard Dedicated Card (Dual Theme Support) */
-  .soc-card {
-    border-radius: 1rem;
-    padding: 1.25rem;
-    border: 1px solid #E4E2DC;
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    box-shadow: 0 6px 24px rgba(32, 35, 43, 0.05);
-    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease-out, border-color 0.22s ease-out;
-  }
-  .dark .soc-card {
-    border: 1px solid #292E3A;
-    background: rgba(17, 20, 28, 0.80);
-    backdrop-filter: blur(24px) saturate(190%);
-    -webkit-backdrop-filter: blur(24px) saturate(190%);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
-  }
-  @media (min-width: 640px) {
-    .soc-card {
-      padding: 1.5rem;
-    }
-  }
-  .soc-card:hover {
-    border-color: rgba(229, 45, 32, 0.35);
-  }
-  .dark .soc-card:hover {
-    border-color: rgba(240, 68, 68, 0.35);
-  }
-  @media (min-width: 640px) {
-    .glass-card {
-      padding: 1.5rem;
-    }
+  .soc-card:hover,
+  .sx-card:hover,
+  .glass-card:hover {
+    border-color: var(--line-strong);
   }
 
-  /* Interactive glass surface: buttons, cards with hover, clickable rows */
+  /* Rounded rectangular Action & Theme Button (8px control radius) */
+  .sx-pill-btn {
+    border-radius: 8px;
+    background-color: var(--card);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    box-shadow: var(--glass-shadow-pill);
+    transition: border-color 150ms ease-out, background-color 150ms ease-out, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sx-pill-btn:hover {
+    border-color: var(--line-strong);
+    background-color: var(--card-elevated);
+  }
+
+  /* Interactive neutral control surface */
   .glass-interactive {
-    background: var(--glass-bg-interactive);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    background-color: var(--glass-bg-interactive);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow-interactive);
-    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease-out, border-color 0.18s ease-out, background-color 0.18s ease-out, color 0.18s ease-out;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .glass-interactive:hover {
-    background: var(--glass-bg-interactive-hover);
+    background-color: var(--glass-bg-interactive-hover);
     border-color: var(--glass-border-highlight);
-    box-shadow: var(--glass-shadow-regular);
-    transform: translateY(-1px);
   }
 
   .glass-interactive:active {
-    transform: scale(0.97);
-    box-shadow: var(--glass-shadow-subtle);
+    transform: scale(0.985);
   }
 
-  /* Standardized Segmented & Control Pill - 8px radius on the 4px grid */
+  /* Standardized Segmented & Control Button - 8px radius */
   .glass-pill {
-    background: var(--glass-bg-pill);
+    background-color: var(--glass-bg-pill);
     border: 1px solid var(--glass-border-pill);
     box-shadow: var(--glass-shadow-pill);
     border-radius: 8px;
-    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.12s ease-out, background 0.12s ease-out, color 0.12s ease-out;
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
   }
 
   .glass-pill:hover {
     border-color: var(--glass-border-pill-hover);
-    background: var(--glass-bg-interactive-hover);
+    background-color: var(--glass-bg-interactive-hover);
   }
 
   .glass-pill:active {
     transform: scale(0.98);
   }
 
-  /* Safety override: when .glass-pill is combined with bg-primary or active toggles */
+  /* Primary interactive dark accent buttons (white text in light, near-black text on #E7E9EF in dark) */
   .glass-pill.bg-primary,
   button.bg-primary,
   button[class~="bg-primary"] {
-    background: hsl(var(--primary)) !important;
-    color: #ffffff !important;
-    border-color: hsl(var(--primary)) !important;
+    background-color: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
+    border-color: transparent !important;
   }
 
   .dark .glass-pill.bg-primary,
   .dark button.bg-primary,
   .dark button[class~="bg-primary"] {
-    background: hsl(var(--primary)) !important;
-    color: #ffffff !important;
-    border-color: hsl(var(--primary)) !important;
+    background-color: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
+    border-color: transparent !important;
   }
 
   .glass-pill.bg-primary *,
   button.bg-primary *,
   button[class~="bg-primary"] * {
-    color: #ffffff !important;
+    color: hsl(var(--primary-foreground)) !important;
   }
 
-  /* Quiet Nocturnal Sidebar Base Shell */
+  /* Neutral Translucent Sidebar Rail */
   .glass-sidebar {
-    background: #0a0a0c;
-    border-right: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow-subtle);
+    background-color: var(--sx-sidebar-bg);
+    border: 1px solid var(--line);
+    box-shadow: var(--glass-shadow-regular);
+    backdrop-filter: blur(10px) saturate(1.12);
+    -webkit-backdrop-filter: blur(10px) saturate(1.12);
   }
 
-  :root:not(.dark) .glass-sidebar {
-    background: #f7f9fc;
-    border-right: 1px solid var(--glass-border);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-  }
-
-  /* Quiet Nocturnal Top Navigation Bar */
+  /* Neutral Translucent Top Navigation Dock */
   .glass-topbar {
-    background: rgba(5, 5, 6, 0.85);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border-bottom: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow-subtle);
+    background-color: var(--sx-bg-bar-top);
+    border: 1px solid var(--line);
+    box-shadow: var(--glass-shadow-regular);
+    backdrop-filter: blur(10px) saturate(1.12);
+    -webkit-backdrop-filter: blur(10px) saturate(1.12);
   }
 
-  :root:not(.dark) .glass-topbar {
-    background: rgba(247, 249, 252, 0.88);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    border-bottom: 1px solid var(--glass-border);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-  }
-
-  /* Disciplined Sidebar Navigation Active Item (Clean surface step) */
+  /* Disciplined Sidebar Navigation Active Item (Restrained Neutral) */
   .glass-sidebar-active {
-    background: rgba(255, 255, 255, 0.08) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-    color: #ffffff !important;
-    border-radius: 8px !important;
-  }
-
-  :root:not(.dark) .glass-sidebar-active {
-    background: #ffffff !important;
-    border: 1px solid rgba(20, 27, 40, 0.10) !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    background: var(--card-elevated) !important;
+    border: 1px solid var(--line-strong) !important;
+    box-shadow: none !important;
     color: hsl(var(--foreground)) !important;
     border-radius: 8px !important;
+  }
+
+  .dark .glass-sidebar-active {
+    background: rgba(28, 33, 44, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #F2F4F8 !important;
   }
 
   :root:not(.dark) .glass-sidebar-active * {
     color: hsl(var(--foreground)) !important;
   }
 
-  :root:not(.dark) .glass-sidebar-active svg {
-    color: hsl(var(--primary)) !important;
-  }
-
   /* Floating surface: high-prominence dialogs, command palette */
   .glass-floating {
-    background: var(--glass-bg-prominent);
+    background-color: var(--glass-bg-prominent);
     border: 1px solid var(--glass-border-highlight);
-    box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--glass-shadow-prominent);
+    backdrop-filter: blur(12px) saturate(1.15);
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
   }
 
-  /* High contrast solid backing for dense forensic event logs and JSON inspectors */
+  /* High contrast backing for dense forensic event logs and JSON inspectors */
   .glass-solid-backing {
     background: var(--glass-solid-backing);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
     border: 1px solid var(--glass-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
-  /* Glass container: group related buttons, pills, or tabs seamlessly */
+  /* Container for grouped segmented controls (16px outer / 8px inner or 12px / 4px / 8px) */
   .glass-container {
-    background: var(--glass-bg-subtle);
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    background-color: var(--glass-bg-subtle);
     border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
 
-  /* Specular top highlight edge: authentic Apple Liquid Glass physical edge refraction */
-  .glass-specular {
-    box-shadow: 
-      var(--glass-shadow-regular),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.10),
-      inset 0 -1px 0 0 rgba(0, 0, 0, 0.35);
+  /* Remove decorative conic-gradient rim pseudo-elements across surfaces */
+  .lg::after,
+  .lg-surface::after,
+  .glass-specular::after,
+  .glass-card::after,
+  .soc-card::after,
+  .sx-card::after,
+  .glass-regular::after,
+  .glass-prominent::after,
+  .glass-sidebar::after,
+  .glass-topbar::after {
+    content: none !important;
   }
 
-  :root:not(.dark) .glass-specular {
-    box-shadow: 
-      var(--glass-shadow-regular),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.90),
-      inset 0 -1px 0 0 rgba(0, 0, 0, 0.04);
-  }
-
-  /* Glass input fields */
+  /* Clean neutral input fields */
   .glass-input {
-    background: var(--glass-bg-subtle);
-    backdrop-filter: blur(12px) saturate(160%);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    background: var(--field);
     border: 1px solid var(--glass-border);
     color: hsl(var(--foreground));
-    transition: border-color 0.18s ease-out, box-shadow 0.18s ease-out, background-color 0.18s ease-out, color 0.18s ease-out;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
   }
 
   .glass-input:focus {
-    background: var(--glass-bg-regular);
-    border-color: hsl(var(--ring));
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25), var(--glass-highlight);
+    background: var(--card);
+    border-color: var(--line-strong);
+    box-shadow: 0 0 0 2px var(--glow);
     outline: none;
   }
 
-  /* Glass table header & row styling */
+  /* Clean table header & row styling */
   .glass-table-header {
-    background: var(--glass-bg-subtle);
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    background: var(--card-subtle);
     border-bottom: 1px solid var(--glass-border);
     color: hsl(var(--text-secondary));
   }
 
   .glass-table-row {
-    transition: background 0.15s ease;
+    transition: background-color 150ms ease-out;
     border-bottom: 1px solid var(--glass-border);
   }
 
   .glass-table-row:hover {
-    background: var(--glass-bg-interactive);
+    background: var(--card-elevated);
   }
 }
 
 /* Accessibility Fallbacks: Solid surfaces when backdrop-filter is unsupported */
 @supports not (backdrop-filter: blur(10px)) {
+
+  .lg,
+  .lg[data-lg-refracting],
+  .lg-surface,
   .glass-subtle,
   .glass-regular,
   .glass-prominent,
+  .glass-card,
+  .soc-card,
+  .sx-card,
   .glass-interactive,
   .glass-pill,
   .glass-floating,
+  .glass-sidebar,
+  .glass-topbar,
   .glass-solid-backing,
   .glass-container,
   .glass-input,
   .glass-table-header {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    background-image: none !important;
   }
 
-  :root {
+  :root,
+  :root[data-theme="light"] {
+    --card: #ffffff;
     --glass-bg-subtle: #f4f4f6;
     --glass-bg-regular: #ffffff;
     --glass-bg-prominent: #ffffff;
@@ -763,53 +938,83 @@
     --glass-bg-interactive-hover: #e2e5eb;
     --glass-bg-pill: #f4f4f6;
     --glass-solid-backing: #ffffff;
+    --sx-sidebar-bg: #ffffff;
+    --sx-bg-bar-top: #ffffff;
   }
 
-  .dark {
-    --glass-bg-subtle: #0a0a0c;
-    --glass-bg-regular: #111113;
-    --glass-bg-prominent: #141416;
-    --glass-bg-interactive: #18181b;
-    --glass-bg-interactive-hover: #222226;
-    --glass-bg-pill: #18181b;
-    --glass-solid-backing: #050506;
+  .dark,
+  :root[data-theme="dark"] {
+    --card: #16171e;
+    --glass-bg-subtle: #111218;
+    --glass-bg-regular: #16171e;
+    --glass-bg-prominent: #1a1b24;
+    --glass-bg-interactive: #1c1e28;
+    --glass-bg-interactive-hover: #252734;
+    --glass-bg-pill: #1c1e28;
+    --glass-solid-backing: #0c0d12;
+    --sx-sidebar-bg: #14151c;
+    --sx-bg-bar-top: #14151c;
   }
 }
 
 /* Accessibility Fallbacks: Reduced Transparency User Preference */
 @media (prefers-reduced-transparency: reduce) {
+
+  .lg,
+  .lg[data-lg-refracting],
+  .lg-surface,
   .glass-subtle,
   .glass-regular,
   .glass-prominent,
+  .glass-card,
+  .soc-card,
+  .sx-card,
   .glass-interactive,
   .glass-pill,
   .glass-floating,
+  .glass-sidebar,
+  .glass-topbar,
   .glass-solid-backing,
   .glass-container,
   .glass-input,
-  .glass-table-header {
+  .glass-table-header,
+  [class*="bg-[var(--card)"] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
 
-  :root {
-    --glass-bg-subtle: #f4f4f6;
-    --glass-bg-regular: #ffffff;
-    --glass-bg-prominent: #ffffff;
-    --glass-bg-interactive: #ebeef3;
-    --glass-bg-interactive-hover: #e2e5eb;
-    --glass-bg-pill: #f4f4f6;
-    --glass-solid-backing: #ffffff;
+  :root,
+  :root[data-theme="light"] {
+    --card: rgba(255, 255, 255, 0.72);
+    --card-elevated: rgba(248, 249, 251, 0.78);
+    --card-subtle: rgba(240, 242, 246, 0.60);
+    --soc-card: rgba(255, 255, 255, 0.72);
+    --glass-bg-subtle: rgba(240, 242, 246, 0.60);
+    --glass-bg-regular: rgba(255, 255, 255, 0.72);
+    --glass-bg-prominent: rgba(255, 255, 255, 0.86);
+    --glass-bg-interactive: rgba(240, 242, 246, 0.70);
+    --glass-bg-interactive-hover: rgba(232, 235, 241, 0.80);
+    --glass-bg-pill: rgba(244, 245, 248, 0.68);
+    --glass-solid-backing: rgba(255, 255, 255, 0.84);
+    --sx-sidebar-bg: rgba(255, 255, 255, 0.74);
+    --sx-bg-bar-top: rgba(255, 255, 255, 0.74);
   }
 
-  .dark {
-    --glass-bg-subtle: #0a0a0c;
-    --glass-bg-regular: #111113;
-    --glass-bg-prominent: #141416;
-    --glass-bg-interactive: #18181b;
-    --glass-bg-interactive-hover: #222226;
-    --glass-bg-pill: #18181b;
-    --glass-solid-backing: #050506;
+  .dark,
+  :root[data-theme="dark"] {
+    --card: rgba(18, 21, 27, 0.64);
+    --card-elevated: rgba(24, 28, 36, 0.74);
+    --card-subtle: rgba(21, 25, 33, 0.56);
+    --soc-card: rgba(18, 21, 27, 0.64);
+    --glass-bg-subtle: rgba(21, 25, 33, 0.56);
+    --glass-bg-regular: rgba(18, 21, 27, 0.64);
+    --glass-bg-prominent: rgba(22, 26, 34, 0.84);
+    --glass-bg-interactive: rgba(23, 27, 35, 0.64);
+    --glass-bg-interactive-hover: rgba(29, 34, 44, 0.78);
+    --glass-bg-pill: rgba(23, 27, 35, 0.62);
+    --glass-solid-backing: rgba(15, 18, 24, 0.80);
+    --sx-sidebar-bg: rgba(16, 19, 25, 0.68);
+    --sx-bg-bar-top: rgba(16, 19, 25, 0.68);
   }
 }
 
@@ -819,6 +1024,7 @@
     opacity: 0;
     transform: translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -830,6 +1036,7 @@
   0% {
     background-color: rgba(248, 81, 73, 0.15);
   }
+
   100% {
     background-color: transparent;
   }
@@ -840,6 +1047,7 @@
   0% {
     transform: translateX(-100%);
   }
+
   100% {
     transform: translateX(100%);
   }
@@ -861,70 +1069,71 @@
   animation: none;
 }
 
-/* Skeleton loader component */
+/* Static clean skeleton placeholder (zero infinite shimmer loops) */
 .skeleton-box {
   position: relative;
   overflow: hidden;
-  background-color: rgba(148, 163, 184, 0.12);
+  background-color: rgba(17, 19, 24, 0.08);
   border-radius: 8px;
 }
 
-.skeleton-box::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.12) 50%,
-    transparent 100%
-  );
-  animation: skeleton-shimmer-sweep 1.6s infinite ease-in-out;
-}
-
 .dark .skeleton-box {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: rgba(255, 255, 255, 0.06);
 }
 
-.dark .skeleton-box::after {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.06) 50%,
-    transparent 100%
-  );
-}
-
-.stagger-1 { animation-delay: 0ms; }
-.stagger-2 { animation-delay: 50ms; }
-.stagger-3 { animation-delay: 100ms; }
-.stagger-4 { animation-delay: 150ms; }
-.stagger-5 { animation-delay: 200ms; }
-
-/* Micro-interaction Spring Press - targeted GPU properties only */
+/* Micro-interaction Spring Press - purposeful GPU properties only */
+button:not(:disabled),
 .glass-interactive,
 .glass-pill {
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.18s ease-out,
-              border-color 0.18s ease-out,
-              background-color 0.18s ease-out;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.15s ease-out,
+    background-color 0.15s ease-out,
+    color 0.15s ease-out;
 }
 
-.glass-interactive:active,
-.glass-pill:active {
-  transform: scale(0.97);
+button:not(:disabled):active,
+.glass-interactive:active:not(:disabled),
+.glass-pill:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
-/* Dynamic GPU layer optimization: only during hover, never permanent */
-.glass-interactive:hover,
-.glass-pill:hover {
-  will-change: transform;
+button:disabled,
+.glass-interactive:disabled,
+.glass-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none !important;
 }
 
-.glass-interactive:not(:hover),
-.glass-pill:not(:hover) {
-  will-change: auto;
+button:focus-visible,
+.glass-interactive:focus-visible,
+.glass-pill:focus-visible {
+  outline: none;
+}
+
+/* Universal Button Text & Icon Alignment Baseline */
+button {
+  vertical-align: middle;
+}
+
+button:not([class*="leading-"]) {
+  line-height: 1;
+}
+
+/* Reduced-motion non-interference */
+@media (prefers-reduced-motion: reduce) {
+
+  button:not(:disabled),
+  button:not(:disabled):hover,
+  button:not(:disabled):active,
+  .glass-interactive:active:not(:disabled),
+  .glass-pill:active:not(:disabled) {
+    transform: none !important;
+    transition: opacity 0.15s ease-out, background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out !important;
+  }
 }
 
 /* Battery saving: pause non-essential animations when tab is in background */
@@ -936,71 +1145,20 @@ html.tab-inactive *,
 /* Guard against layout thrashing: restrict transition-all utility to GPU and non-layout properties */
 @layer utilities {
   .transition-all {
-    transition-property: transform, opacity, box-shadow, border-color, background-color, color !important;
+    transition-property: transform, opacity, border-color, background-color, color !important;
   }
 
-  /* --- SentinelX Motion Graphics & Telemetry Keyframes --- */
-  @keyframes dashFlow {
-    from {
-      stroke-dashoffset: 48;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes radarSweep {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes pulseRadarRing {
-    0% {
-      r: 30;
-      opacity: 0.8;
-      stroke-width: 2;
-    }
-    50% {
-      opacity: 0.3;
-    }
-    100% {
-      r: 140;
-      opacity: 0;
-      stroke-width: 0.5;
-    }
-  }
-
-  @keyframes pipelinePulse {
-    0%, 100% {
-      opacity: 0.3;
-      transform: scale(0.96);
-    }
-    50% {
-      opacity: 0.9;
-      transform: scale(1.04);
-    }
-  }
-
-  .animate-flow {
-    animation: dashFlow 2.4s linear infinite;
-  }
-
-  .animate-flow-fast {
-    animation: dashFlow 1.4s linear infinite;
-  }
-
+  /* Looping SVG flow / radar animations disabled for restrained operational clarity */
+  .animate-flow,
+  .animate-flow-fast,
   .animate-radar-sweep {
-    transform-origin: 400px 230px;
-    animation: radarSweep 14s linear infinite;
+    animation: none !important;
   }
 }
 
 /* Accessibility Fallbacks: WCAG 2.3.3 Compliant Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   ::before,
   ::after {
@@ -1026,3 +1184,63 @@ html.tab-inactive *,
   }
 }
 
+/* Analyst Settings Preferences: Runtime Motion, Density & Zebra Striping */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] ::before,
+html[data-motion="reduced"] ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-motion="reduced"] .animate-radar,
+html[data-motion="reduced"] .animate-threat-pulse,
+html[data-motion="reduced"] .animate-card-reveal,
+html[data-motion="reduced"] .animate-alert-highlight,
+html[data-motion="reduced"] .animate-flow,
+html[data-motion="reduced"] .animate-flow-fast,
+html[data-motion="reduced"] .animate-radar-sweep,
+html[data-motion="reduced"] .skeleton-box::after {
+  animation: none !important;
+}
+
+html[data-density="compact"] main.sentinelx-3d-main table th,
+html[data-density="compact"] main.sentinelx-3d-main table td {
+  padding-top: 0.42rem !important;
+  padding-bottom: 0.42rem !important;
+}
+
+html[data-density="compact"] main.sentinelx-3d-main .glass-card,
+html[data-density="compact"] main.sentinelx-3d-main .glass-regular,
+html[data-density="compact"] main.sentinelx-3d-main .glass-subtle {
+  --sx-density-pad: 0.75rem;
+}
+
+html[data-density="compact"] main.sentinelx-3d-main .space-y-6 {
+  row-gap: 1rem;
+}
+
+html[data-table-striping="true"] table tbody tr:nth-child(even) {
+  background-color: rgba(15, 23, 42, 0.032);
+}
+
+html.dark[data-table-striping="true"] table tbody tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.026);
+}
+
+/* Transparent workspace shell so fixed SentinelXHUD scrolling canvas remains visible behind cards */
+.sentinelx-3d-shell,
+.dark .sentinelx-3d-shell {
+  background-color: transparent !important;
+}
+
+.sentinelx-3d-main {
+  scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sentinelx-3d-main>div>.-m-6 {
+  background-color: transparent !important;
+}

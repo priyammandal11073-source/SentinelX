@@ -57,13 +57,13 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
       case 'ACTIVE':
         return (
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             ACTIVE
           </span>
         );
       case 'LOCKED':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-rose-500/10 text-rose-500 border border-rose-500/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-rose-500/10 text-rose-500 border border-[var(--line)]">
             <Lock className="h-3 w-3" />
             LOCKED
           </span>
@@ -128,13 +128,13 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
         </div>
 
         <motion.button
-          whileHover={{ scale: 1.03, y: -1 }}
-          whileTap={{ scale: 0.95 }}
+          whileHover={{ scale: 1.015 }}
+          whileTap={{ scale: 0.975 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
           onClick={onOpenCreate}
-          className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto cursor-pointer"
+          className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
-          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-          <UserPlus className="h-3.5 w-3.5 relative z-10 transition-transform duration-200 group-hover:scale-110" />
+          <UserPlus className="h-3.5 w-3.5 shrink-0 relative z-10 transition-transform duration-200 group-hover:scale-110" />
           <span className="relative z-10">Provision User</span>
         </motion.button>
       </div>
@@ -143,7 +143,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
       <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-muted/40 border-b border-border text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            <thead className="bg-muted/40 border-b border-border text-[11px] font-medium text-muted-foreground">
               <tr>
                 <th className="py-3 px-4">User</th>
                 <th className="py-3 px-4">Corporate Email</th>
@@ -186,7 +186,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                     >
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="h-8 w-8 rounded-full bg-primary/10 text-primary font-bold text-[11px] flex items-center justify-center border border-primary/20 shrink-0">
+                          <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary font-bold text-[11px] flex items-center justify-center border border-[var(--line)] shrink-0">
                             {initials || 'U'}
                           </div>
                           <div>
@@ -206,11 +206,10 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
 
                       <td className="py-3 px-4">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border ${
-                            isAdmin
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border ${isAdmin
                               ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
                               : 'bg-muted text-muted-foreground border-border'
-                          }`}
+                            }`}
                         >
                           <Shield className="h-3 w-3" />
                           {u.role_id?.display_name || u.role_id?.name || 'Unassigned'}

@@ -216,8 +216,8 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
     typeof incident?.assigned_to === 'object' && incident?.assigned_to
       ? incident.assigned_to._id
       : typeof incident?.assigned_to === 'string'
-      ? incident.assigned_to
-      : 'unassigned';
+        ? incident.assigned_to
+        : 'unassigned';
 
   const isReduced = useReducedMotionPreference();
   const accessibleBackdrop = getAccessibleVariants(modalBackdropVariants, isReduced);
@@ -229,7 +229,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
       initial="initial"
       animate="animate"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 sm:p-6 overflow-y-auto"
       onClick={onClose}
     >
       <motion.div
@@ -237,7 +237,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
         initial="initial"
         animate="animate"
         exit="exit"
-        className="relative w-full max-w-5xl rounded-2xl border border-glass-border-highlight glass-prominent shadow-2xl glass-specular overflow-hidden my-auto max-h-[92vh] flex flex-col"
+        className="relative w-full max-w-5xl rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Header */}
@@ -268,25 +268,26 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowForensicsModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-all shadow-sm"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary border border-[var(--line)] hover:bg-primary/20 transition-all shadow-sm active:scale-[0.975] whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               title="Launch Unified Forensics Workspace"
             >
-              <Cpu className="h-3.5 w-3.5" />
+              <Cpu className="h-3.5 w-3.5 shrink-0" />
               <span>Forensic Workspace</span>
             </button>
 
             <button
               onClick={onClose}
-              className="h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground transition-colors"
+              className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label="Close modal"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4 shrink-0" />
             </button>
           </div>
         </div>
 
         {/* Global Error Notice */}
         {(actionError || error) && (
-          <div className="mx-6 mt-3 rounded-xl border border-severity-high/40 bg-severity-high/10 backdrop-blur-md p-2.5 text-xs text-severity-high flex items-center justify-between">
+          <div className="mx-6 mt-3 rounded-xl border border-severity-high/40 bg-severity-high/10 p-2.5 text-xs text-severity-high flex items-center justify-between">
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{actionError || error}</span>
@@ -296,9 +297,9 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                 setActionError(null);
                 setError(null);
               }}
-              className="text-muted-foreground hover:text-foreground"
+              className="p-1 rounded text-muted-foreground hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5 shrink-0" />
             </button>
           </div>
         )}
@@ -325,13 +326,13 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <>
                     <button
                       onClick={() => handleTransitionStatus('OPEN')}
-                      className="rounded-lg bg-sky-600/15 dark:bg-sky-600/20 text-sky-600 dark:text-sky-300 border border-sky-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-sky-600/30 transition-all shadow-sm"
+                      className="rounded-lg bg-sky-600/15 dark:bg-sky-600/20 text-sky-600 dark:text-sky-300 border border-sky-500/30 px-2.5 py-1 font-bold hover:bg-sky-600/30 transition-all shadow-sm active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                     >
                       Acknowledge / Open
                     </button>
                     <button
                       onClick={() => handleTransitionStatus('INVESTIGATING')}
-                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm"
+                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                     >
                       Start Investigation
                     </button>
@@ -342,19 +343,19 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <>
                     <button
                       onClick={() => handleTransitionStatus('INVESTIGATING')}
-                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm"
+                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                     >
                       Begin Forensics
                     </button>
                     <button
                       onClick={() => handleTransitionStatus('CONTAINED')}
-                      className="rounded-lg bg-purple-600/15 dark:bg-purple-600/20 text-purple-600 dark:text-purple-300 border border-purple-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-purple-600/30 transition-all shadow-sm"
+                      className="rounded-lg bg-purple-600/15 dark:bg-purple-600/20 text-purple-600 dark:text-purple-300 border border-purple-500/30 px-2.5 py-1 font-bold hover:bg-purple-600/30 transition-all shadow-sm active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
                     >
                       Contain Threat
                     </button>
                     <button
                       onClick={() => setStatusPrompt('RESOLVED')}
-                      className="rounded-lg bg-emerald-600/15 dark:bg-emerald-600/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-emerald-600/30 transition-all shadow-sm"
+                      className="rounded-lg bg-emerald-600/15 dark:bg-emerald-600/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-1 font-bold hover:bg-emerald-600/30 transition-all shadow-sm active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                     >
                       Resolve Incident
                     </button>
@@ -365,19 +366,19 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <>
                     <button
                       onClick={() => handleTransitionStatus('CONTAINED')}
-                      className="rounded-lg bg-purple-600/15 dark:bg-purple-600/20 text-purple-600 dark:text-purple-300 border border-purple-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-purple-600/30 transition-all shadow-sm"
+                      className="rounded-lg bg-purple-600/15 dark:bg-purple-600/20 text-purple-600 dark:text-purple-300 border border-purple-500/30 px-2.5 py-1 font-bold hover:bg-purple-600/30 transition-all shadow-sm active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
                     >
                       Isolate / Contain
                     </button>
                     <button
                       onClick={() => setStatusPrompt('RESOLVED')}
-                      className="rounded-lg bg-emerald-600/15 dark:bg-emerald-600/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-emerald-600/30 transition-all shadow-sm"
+                      className="rounded-lg bg-emerald-600/15 dark:bg-emerald-600/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-1 font-bold hover:bg-emerald-600/30 transition-all shadow-sm active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                     >
                       Resolve
                     </button>
                     <button
                       onClick={() => setStatusPrompt('CLOSED')}
-                      className="glass-interactive rounded-lg border border-glass-border px-2.5 py-1 font-bold text-muted-foreground hover:text-foreground transition-all shadow-sm"
+                      className="glass-interactive rounded-lg border border-glass-border px-2.5 py-1 font-bold text-muted-foreground hover:text-foreground transition-all shadow-sm inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       Close (False Alarm)
                     </button>
@@ -388,13 +389,13 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <>
                     <button
                       onClick={() => handleTransitionStatus('INVESTIGATING')}
-                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm"
+                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                     >
                       Resume Analysis
                     </button>
                     <button
                       onClick={() => setStatusPrompt('RESOLVED')}
-                      className="rounded-lg bg-emerald-600/15 dark:bg-emerald-600/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-emerald-600/30 transition-all shadow-sm"
+                      className="rounded-lg bg-emerald-600/15 dark:bg-emerald-600/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-1 font-bold hover:bg-emerald-600/30 transition-all shadow-sm active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                     >
                       Resolve Incident
                     </button>
@@ -405,15 +406,15 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <>
                     <button
                       onClick={() => setStatusPrompt('CLOSED')}
-                      className="glass-interactive rounded-lg border border-glass-border px-2.5 py-1 font-bold text-foreground transition-all shadow-sm"
+                      className="glass-interactive rounded-lg border border-glass-border px-2.5 py-1 font-bold text-foreground transition-all shadow-sm inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       Finalize Closure
                     </button>
                     <button
                       onClick={() => setStatusPrompt('REOPEN')}
-                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm flex items-center gap-1"
+                      className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm inline-flex items-center justify-center gap-1 active:scale-[0.975] whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" />
+                      <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                       Reopen
                     </button>
                   </>
@@ -422,9 +423,9 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                 {incident.status === 'CLOSED' && (
                   <button
                     onClick={() => setStatusPrompt('REOPEN')}
-                    className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 backdrop-blur-md px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm flex items-center gap-1"
+                    className="rounded-lg bg-amber-600/15 dark:bg-amber-600/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 px-2.5 py-1 font-bold hover:bg-amber-600/30 transition-all shadow-sm inline-flex items-center justify-center gap-1 active:scale-[0.975] whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
+                    <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                     Reopen Incident
                   </button>
                 )}
@@ -457,17 +458,21 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   animate={{ opacity: 1, height: 'auto', y: 0 }}
                   exit={{ opacity: 0, height: 0, y: -6 }}
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden border-b border-glass-border bg-glass-subtle/70 backdrop-blur-md p-4 space-y-2 text-xs"
+                  className="overflow-hidden border-b border-glass-border bg-glass-subtle/70 p-4 space-y-2 text-xs"
                 >
                   <div className="flex items-center justify-between font-semibold text-foreground">
                     <span>
                       {statusPrompt === 'REOPEN'
                         ? 'Reopen Incident Justification'
                         : statusPrompt === 'RESOLVED'
-                        ? 'Mandatory Resolution Rationale'
-                        : 'Mandatory Incident Closure Rationale'}
+                          ? 'Mandatory Resolution Rationale'
+                          : 'Mandatory Incident Closure Rationale'}
                     </span>
-                    <button onClick={() => setStatusPrompt(null)} className="text-muted-foreground hover:text-foreground">
+                    <button
+                      onClick={() => setStatusPrompt(null)}
+                      className="inline-flex items-center justify-center p-1 rounded-md text-muted-foreground hover:text-foreground active:scale-[0.92] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      aria-label="Close status justification prompt"
+                    >
                       <X className="h-4 w-4" />
                     </button>
                   </div>
@@ -485,7 +490,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <div className="flex justify-end gap-2">
                     <button
                       onClick={() => setStatusPrompt(null)}
-                      className="glass-interactive rounded-lg border border-glass-border px-2.5 py-1 text-xs text-foreground active:scale-[0.98]"
+                      className="glass-interactive rounded-lg border border-glass-border px-2.5 py-1 text-xs text-foreground active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       Cancel
                     </button>
@@ -502,7 +507,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                         }
                       }}
                       disabled={isSubmittingStatus || !statusNote.trim()}
-                      className="rounded-lg bg-primary px-3 py-1 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-50 shadow-sm active:scale-[0.98]"
+                      className="rounded-lg bg-primary px-3 py-1 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-50 shadow-sm active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {isSubmittingStatus ? 'Submitting...' : 'Confirm'}
                     </button>
@@ -538,7 +543,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
                     className={cn(
-                      'relative flex items-center gap-2 px-4 py-2.5 transition-colors select-none',
+                      'relative inline-flex items-center justify-center gap-2 px-4 py-2.5 transition-colors select-none leading-none active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                       isActive
                         ? 'text-foreground font-semibold'
                         : 'text-muted-foreground hover:text-foreground'
@@ -614,7 +619,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                         ) : (
                           incident.affected_users.map((u, idx) => (
                             <div key={idx} className="glass-interactive flex items-center gap-2 rounded-xl border border-glass-border/40 px-2.5 py-1.5 text-xs font-mono text-foreground">
-                              <span className="h-1.5 w-1.5 rounded-full bg-severity-high shadow-glass-glow-critical" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-severity-high" />
                               <span>{u}</span>
                             </div>
                           ))
@@ -648,8 +653,8 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
 
                   {/* Threat Intelligence Correlated IOCs */}
                   {alerts.some((a) => a.threat_intel_matches && a.threat_intel_matches.length > 0) && (
-                    <div className="glass-subtle rounded-2xl border border-red-500/30 bg-red-500/5 p-4 space-y-3 shadow-glass-subtle">
-                      <div className="flex items-center justify-between border-b border-red-500/20 pb-2">
+                    <div className="glass-subtle rounded-2xl border border-[var(--line)] bg-red-500/5 p-4 space-y-3 shadow-glass-subtle">
+                      <div className="flex items-center justify-between border-b border-[var(--line)] pb-2">
                         <span className="text-xs font-semibold text-red-500 dark:text-red-400 flex items-center gap-1.5">
                           <ShieldAlert className="h-4 w-4" />
                           Threat Intelligence Correlated Observables
@@ -662,11 +667,11 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                           .map((ioc: any, idx: number) => (
                             <div
                               key={idx}
-                              className="rounded-xl border border-border bg-card/80 p-2.5 text-xs font-mono space-y-1"
+                              className="rounded-xl border border-border bg-[var(--card)] p-2.5 text-xs font-mono space-y-1"
                             >
                               <div className="flex items-center justify-between">
                                 <span className="font-bold text-foreground truncate">{ioc.value}</span>
-                                <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold text-red-400 bg-red-500/15 border border-red-500/30">
+                                <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold text-red-400 bg-red-500/15 border border-[var(--line)]">
                                   {ioc.severity}
                                 </span>
                               </div>
@@ -690,7 +695,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                       <button
                         onClick={handleSaveContainment}
                         disabled={isSavingContainment}
-                        className="glass-interactive rounded-xl border border-glass-border px-3 py-1 text-xs text-foreground font-medium hover:text-primary transition-all disabled:opacity-50"
+                        className="glass-interactive rounded-xl border border-glass-border px-3 py-1 text-xs text-foreground font-medium hover:text-primary transition-all disabled:opacity-50 inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {isSavingContainment ? 'Saving...' : 'Save Notes'}
                       </button>
@@ -720,9 +725,9 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                     </div>
                     <button
                       onClick={() => setShowAssociateModal(true)}
-                      className="flex items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/20 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/30 transition-all shadow-glass-glow-primary"
+                      className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none rounded-xl border border-[var(--line)] bg-primary/20 px-3.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/30 active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                     >
-                      <PlusCircle className="h-4 w-4" />
+                      <PlusCircle className="h-4 w-4 shrink-0" />
                       <span>Associate More Alerts</span>
                     </button>
                   </div>
@@ -756,7 +761,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                                 <div className="flex items-center gap-2">
                                   <div className="font-medium text-foreground line-clamp-1">{al.title}</div>
                                   {al.threat_intel_matches && al.threat_intel_matches.length > 0 && (
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-red-500/15 text-red-400 border border-[var(--line)] shrink-0">
                                       {al.threat_intel_matches.length} IOC
                                     </span>
                                   )}
@@ -776,8 +781,9 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                               <td className="px-4 py-3 whitespace-nowrap text-right">
                                 <button
                                   onClick={() => handleRemoveAlert(al.alert_id)}
-                                  className="text-muted-foreground hover:text-severity-high transition-colors p-1"
+                                  className="inline-flex items-center justify-center p-1 rounded-lg text-muted-foreground hover:text-severity-high hover:bg-severity-high/10 active:scale-[0.92] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                   title="Remove from incident"
+                                  aria-label="Remove alert from incident"
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </button>
@@ -800,7 +806,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-glass-border">
                     {incident.timeline.map((entry, idx) => (
                       <div key={idx} className="relative">
-                        <div className="absolute -left-6 top-1 h-3 w-3 rounded-full border-2 border-primary bg-background shadow-glass-glow-primary" />
+                        <div className="absolute -left-6 top-1 h-3 w-3 rounded-full border-2 border-foreground/40 bg-background" />
                         <div className="glass-subtle rounded-xl border border-glass-border p-3.5 space-y-1 shadow-glass-subtle">
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-semibold text-foreground">{entry.title}</span>
@@ -867,15 +873,15 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                       placeholder="Document IP addresses, suspicious parent-child process chains, payload hashes, or next containment actions..."
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
-                      className="glass-input w-full rounded-xl px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 leading-relaxed"
+                      className="glass-input w-full rounded-xl px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-foreground/30 leading-relaxed"
                     />
                     <div className="flex justify-end">
                       <button
                         type="submit"
                         disabled={isSubmittingComment || !newComment.trim()}
-                        className="flex items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/20 backdrop-blur-md px-4 py-1.5 text-xs font-semibold text-primary hover:bg-primary/30 transition-all disabled:opacity-50 shadow-glass-glow-primary"
+                        className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none rounded-xl border border-[var(--line)] bg-primary/20 px-4 py-1.5 text-xs font-semibold text-primary hover:bg-primary/30 active:scale-[0.975] transition-all disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                       >
-                        <Send className="h-3.5 w-3.5" />
+                        <Send className="h-3.5 w-3.5 shrink-0" />
                         <span>{isSubmittingComment ? 'Posting...' : 'Post Finding'}</span>
                       </button>
                     </div>

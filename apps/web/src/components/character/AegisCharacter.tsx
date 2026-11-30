@@ -1,6 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
-import { useReducedMotionPreference } from '../../lib/motion';
 
 export type AegisVariant = 'hero' | 'compact' | 'loader' | 'badge';
 
@@ -19,7 +17,6 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
   showRings = true,
   showTelemetry = true,
 }) => {
-  const isReduced = useReducedMotionPreference();
   const isDark = theme === 'dark';
 
   // SentinelX SOC Color Scheme
@@ -112,70 +109,28 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
             ========================================================================= */}
         {showRings && !isLoader && !isBadge && (
           <g transform="translate(250, 270)" opacity={isDark ? 0.75 : 0.6}>
-            {/* Outer Concentric Tilted Ring (60s rotation) */}
-            {!isReduced ? (
-              <motion.g
-                animate={{ rotate: 360 }}
-                transition={{ duration: 54, repeat: Infinity, ease: 'linear' }}
-              >
-                <ellipse
-                  rx="220"
-                  ry="78"
-                  transform="rotate(-28)"
-                  fill="none"
-                  stroke={crimsonAccent}
-                  strokeWidth="1.2"
-                  strokeOpacity={0.25}
-                  strokeDasharray="14 18 36 12"
-                />
-                <circle cx="220" cy="0" r="3" fill={crimsonAccent} />
-                <circle cx="-220" cy="0" r="2" fill={emeraldAccent} />
-              </motion.g>
-            ) : (
-              <ellipse
-                rx="220"
-                ry="78"
-                transform="rotate(-28)"
-                fill="none"
-                stroke={crimsonAccent}
-                strokeWidth="1.2"
-                strokeOpacity={0.25}
-                strokeDasharray="14 18 36 12"
-              />
-            )}
+            <ellipse
+              rx="220"
+              ry="78"
+              transform="rotate(-28)"
+              fill="none"
+              stroke={crimsonAccent}
+              strokeWidth="1.2"
+              strokeOpacity={0.25}
+              strokeDasharray="14 18 36 12"
+            />
+            <ellipse
+              rx="185"
+              ry="64"
+              transform="rotate(38)"
+              fill="none"
+              stroke={emeraldAccent}
+              strokeWidth="1.2"
+              strokeOpacity={0.3}
+              strokeDasharray="22 16 48 14"
+            />
 
-            {/* Middle Counter-Rotating Ring */}
-            {!isReduced ? (
-              <motion.g
-                animate={{ rotate: -360 }}
-                transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-              >
-                <ellipse
-                  rx="185"
-                  ry="64"
-                  transform="rotate(38)"
-                  fill="none"
-                  stroke={emeraldAccent}
-                  strokeWidth="1.2"
-                  strokeOpacity={0.3}
-                  strokeDasharray="22 16 48 14"
-                />
-                <circle cx="185" cy="0" r="2.5" fill={emeraldAccent} />
-              </motion.g>
-            ) : (
-              <ellipse
-                rx="185"
-                ry="64"
-                transform="rotate(38)"
-                fill="none"
-                stroke={emeraldAccent}
-                strokeWidth="1.2"
-                strokeOpacity={0.3}
-                strokeDasharray="22 16 48 14"
-              />
-            )}
-
-            {/* Inner Fast Telemetry Compass */}
+            {/* Inner Telemetry Compass */}
             <circle
               r="140"
               fill="none"
@@ -187,7 +142,7 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
         )}
 
         {/* =========================================================================
-            LAYER 2: AMBIENT TELEMETRY DATA PARTICLES & NODES
+            LAYER 2: TELEMETRY NODES
             ========================================================================= */}
         {showTelemetry && !isLoader && !isBadge && (
           <g opacity={0.65}>
@@ -200,13 +155,9 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
         )}
 
         {/* =========================================================================
-            LAYER 3: AEGIS CHARACTER CHASSIS & ARMOR (Smooth Infinite Levitating Float)
+            LAYER 3: AEGIS CHARACTER CHASSIS & ARMOR
             ========================================================================= */}
-        <motion.g
-          animate={isReduced ? {} : { y: [-7, 7, -7] }}
-          transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
-          filter="url(#aegis-body-shadow)"
-        >
+        <g filter="url(#aegis-body-shadow)">
           {/* Ambient Core Backlight Radiance */}
           <circle cx="250" cy="270" r="110" fill="url(#aegis-core-radial)" opacity={0.35} />
 
@@ -425,7 +376,7 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
                 filter="url(#aegis-visor-filter)"
               />
 
-              {/* Core Hot White/Crimson Laser Filament */}
+              {/* Core Visor Filament */}
               <path
                 d="M 205 148 L 241 145 L 259 145 L 295 148"
                 stroke="#FFFFFF"
@@ -433,29 +384,6 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
                 strokeLinecap="round"
                 opacity={0.9}
               />
-
-              {/* Dynamic Horizontal Scanning Laser Glare (Respects Reduced Motion) */}
-              {!isReduced && (
-                <motion.rect
-                  x="200"
-                  y="142"
-                  width="20"
-                  height="12"
-                  rx="4"
-                  fill="#FFFFFF"
-                  opacity={0.8}
-                  filter="url(#aegis-visor-filter)"
-                  animate={{
-                    x: [200, 280, 200],
-                    opacity: [0.3, 0.9, 0.3],
-                  }}
-                  transition={{
-                    duration: 3.6,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }}
-                />
-              )}
             </g>
 
             {/* Rebreather Faceplate & Tactical Jawline */}
@@ -480,7 +408,7 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
               fill={crimsonAccent}
             />
           </g>
-        </motion.g>
+        </g>
 
         {/* =========================================================================
             LAYER 4: HUD STATUS TELEMETRY LABELS

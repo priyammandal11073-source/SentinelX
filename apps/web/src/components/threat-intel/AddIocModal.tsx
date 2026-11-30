@@ -131,7 +131,7 @@ export const AddIocModal: React.FC<AddIocModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 animate-in fade-in duration-150">
       <div className="relative w-full max-w-lg rounded-xl border border-border bg-card shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-5 py-4 bg-muted/30">
@@ -141,16 +141,17 @@ export const AddIocModal: React.FC<AddIocModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Close modal"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 shrink-0" />
           </button>
         </div>
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
           {error && (
-            <div className="p-3 rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 flex items-center gap-2">
+            <div className="p-3 rounded-lg border border-[var(--line)] bg-red-500/10 text-red-400 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -321,26 +322,26 @@ export const AddIocModal: React.FC<AddIocModalProps> = ({
           {/* Footer Actions */}
           <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
             <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={{ scale: 1.015 }}
+              whileTap={{ scale: 0.975 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="button"
               onClick={onClose}
-              className="group relative overflow-hidden h-9 px-4 rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+              className="group relative overflow-hidden h-9 px-4 rounded-lg border border-border bg-background hover:bg-muted text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
               <span className="relative z-10">Cancel</span>
             </motion.button>
             <motion.button
-              whileHover={{ scale: 1.03, y: -1 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.015 }}
+              whileTap={{ scale: 0.975 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="submit"
               disabled={isSubmitting}
-              className="group relative overflow-hidden h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm cursor-pointer"
+              className="group relative overflow-hidden h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors disabled:opacity-50 shadow-sm cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
               {isSubmitting ? (
                 <>
-                  <div className="h-3.5 w-3.5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin relative z-10" />
+                  <div className="h-3.5 w-3.5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin relative z-10 shrink-0" />
                   <span className="relative z-10">Saving...</span>
                 </>
               ) : (

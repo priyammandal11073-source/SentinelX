@@ -307,21 +307,19 @@ export const FoxHead3D: React.FC<FoxHead3DProps> = ({
       className={`relative w-full h-full min-h-[380px] flex items-center justify-center overflow-hidden ${className}`}
       aria-label="SentinelX Cyber Fox Guardian"
     >
-      {/* 1. ROCK-SOLID HIGH-RESOLUTION CYBER FOX VISUAL (Always rendered, zero blank state) */}
+      {/* 1. 3D CYBER FOX FALLBACK VISUAL (Interactive mouse tilt only, zero looping float) */}
       <motion.div
         animate={
           isReduced
             ? undefined
             : {
-                y: [-4, 4, -4],
-                rotateX: mouseTilt.x,
-                rotateY: mouseTilt.y,
-              }
+              rotateX: mouseTilt.x,
+              rotateY: mouseTilt.y,
+            }
         }
         transition={{
-          duration: isReduced ? 0 : 4.5,
-          repeat: Infinity,
-          ease: 'easeInOut',
+          duration: isReduced ? 0 : 0.2,
+          ease: [0.22, 1, 0.36, 1],
         }}
         className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none p-4"
         style={{
@@ -331,7 +329,7 @@ export const FoxHead3D: React.FC<FoxHead3DProps> = ({
         <img
           src="/assets/fox_guardian_3d.png"
           alt="SentinelX Cyber Fox Guardian"
-          className="max-h-[88%] max-w-[88%] object-contain select-none drop-shadow-[0_20px_40px_rgba(244,63,94,0.35)] filter brightness-105"
+          className="max-h-[88%] max-w-[88%] object-contain select-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.22)]"
           draggable={false}
         />
       </motion.div>

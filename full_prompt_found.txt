@@ -1,0 +1,310 @@
+<USER_REQUEST>
+# SentinelX — Full Application UI Unslop, Design Refinement & MP4 Showcase
+
+**Project:** `E:\Projects\SentinelX`  
+**Branch:** `feature/oauth-security-and-infrastructure`
+
+## Objective
+
+Perform a complete application-wide UI audit and refinement using the installed **Unslop skill**, then create a polished MP4 video demonstrating the improvements.
+
+The goal is to make SentinelX look and feel like a professionally designed cybersecurity SOC/SIEM product.
+
+Remove generic AI-generated UI patterns, visual clutter, inconsistent styling, unnecessary decoration, and artificial design choices while preserving SentinelX's identity and functionality.
+
+This is a refinement of the existing application, not a complete redesign.
+
+## 1. Mandatory skill usage
+
+Before implementation:
+
+1. Locate and read the installed Unslop skill and its instructions.
+2. Read the Emil Design Engineering skill.
+3. Consult relevant frontend engineering, accessibility, and motion skills.
+4. Inspect the existing SentinelX design system and Dashboard reference.
+5. Follow the actual guidance from these skills.
+
+Do not begin by applying a generic design template.
+
+## 2. Remove AI-generated design patterns
+
+Audit the entire application for:
+
+- Generic gradients and gradient text.
+- Excessive glassmorphism and translucent panels.
+- Unnecessary glowing borders and neon effects.
+- Excessive shadows and decorative outlines.
+- Repetitive cards where simpler layouts would work better.
+- Oversized headings and unnecessary uppercase labels.
+- Excessive letter spacing.
+- Repetitive eyebrow headings and decorative captions.
+- Unnecessary icons and decorative symbols.
+- Emoji used as interface decoration.
+- Generic empty states and placeholder-looking sections.
+- Excessive rounded pills and capsule-shaped controls.
+- Inconsistent border radii.
+- Unnecessary animations and distracting hover effects.
+- Artificially symmetrical layouts.
+- Excessive whitespace or cramped content.
+- Inconsistent alignment and typography.
+
+Remove or refine these patterns only when they genuinely weaken the interface.
+
+Preserve meaningful cybersecurity visualizations, threat indicators, charts, and status information.
+
+## 3. Preserve SentinelX's visual identity
+
+Use the existing Dashboard as the primary visual reference.
+
+Maintain:
+- SentinelX's red, black, and neutral visual identity.
+- Consistent light and dark themes.
+- Clear typography hierarchy.
+- Consistent spacing and alignment.
+- Rounded-rectangle components.
+- Restrained use of borders and shadows.
+- Proper separation between navigation, content, and controls.
+
+The interface should feel like a serious security operations platform, not a generic SaaS template.
+
+Do not make every page identical. Maintain shared design principles while respecting each page's purpose.
+
+## 4. Refine every application area
+
+Audit and refine:
+
+- Landing page.
+- Login and authentication.
+- Dashboard.
+- Alerts and incidents.
+- Endpoints and log sources.
+- Threat intelligence.
+- Detection rules.
+- Events.
+- MITRE ATT&CK.
+- Playbooks.
+- Reports and compliance.
+- Administration.
+- Settings.
+- UI Audit and repair dashboard.
+- All modals, drawers, dropdowns, tables, forms, and shared components.
+
+## 5. Information hierarchy and usability
+
+- Make important information easier to identify.
+- Remove redundant headings and labels.
+- Improve table density and readability.
+- Align page headers and action areas.
+- Make primary actions visually clear.
+- Reduce unnecessary nested cards.
+- Improve empty, loading, error, and success states.
+- Keep cybersecurity data readable.
+- Do not hide useful information to achieve minimalism.
+
+## 6. Motion and interaction refinement
+
+Use the installed motion skill.
+
+- Preserve useful existing animations.
+- Restore animations that were accidentally removed.
+- Keep button and switch interactions consistent.
+- Use motion to communicate state changes.
+- Avoid decorative animation without a purpose.
+- Respect reduced-motion preferences.
+- Prevent layout shifts and interaction jitter.
+
+Do not apply an identical animation preset to every component.
+
+## 7. Responsive and accessibility refinement
+
+Test desktop, tablet, and mobile layouts.
+
+Inspect:
+- Text alignment and wrapping.
+- Button and icon positioning.
+- Table overflow.
+- Navigation behaviour.
+- Modal dimensions.
+- Form spacing.
+- Touch targets.
+- Keyboard navigation.
+- Focus visibility.
+- Light/dark contrast.
+- Reduced-motion behaviour.
+
+Follow WCAG 2.2 AA requirements where applicable.
+
+## 8. Implementation rules
+
+- Inspect before modifying.
+- Prefer shared component fixes over page-specific workarounds.
+- Avoid unnecessary dependencies.
+- Do not replace the existing frontend architecture.
+- Do not change authentication, APIs, database logic, or business functionality.
+- Do not remove useful features or data.
+- Do not introduce mock content or fake functionality.
+- Do not modify unrelated backend files.
+- Do not perform Git operations.
+- Do not automatically apply cosmetic changes without evaluating usability.
+
+Make changes in manageable groups and validate as you progress.
+
+## 9. Visual verification
+
+Use Playwright to inspect the actual running application.
+
+Test all 16 existing routes across:
+
+**Viewports**
+- Desktop: 1920×1080 and 1440×900.
+- Tablet: 768×1024.
+- Mobile: 390×844.
+
+**Themes**
+- Light.
+- Dark.
+
+Inspect representative modal, dropdown, form, table, and interaction states.
+
+Capture before-and-after screenshots for meaningful changes.
+
+Do not claim a route or state was verified unless it was actually inspected.
+
+## 10. Create a professional MP4 video
+
+After completing and validating the UI refinements, create an actual MP4 video demonstrating the updated SentinelX application.
+
+**Video purpose:** A polished product walkthrough suitable for a portfolio, project presentation, and demonstration.
+
+### Video requirements
+
+- Format: MP4.
+- Resolution: 1920×1080.
+- Frame rate: 30 FPS.
+- Aspect ratio: 16:9.
+- Encoding: H.264.
+- Audio: Optional subtle background music, only if legally available. No music is required.
+- Target duration: approximately 2–3 minutes.
+
+### Suggested video sequence
+
+1. **Opening (0–10 seconds)**
+   - SentinelX branding.
+   - Product name and short description.
+   - Clean introduction.
+
+2. **Landing page (10–30 seconds)**
+   - Show the refined landing page.
+   - Demonstrate scrolling and meaningful interactions.
+   - Show its visual identity and motion.
+
+3. **Authentication (30–40 seconds)**
+   - Demonstrate the login interface.
+   - Show button and input interactions without exposing credentials.
+
+4. **Dashboard (40–70 seconds)**
+   - Show the main dashboard.
+   - Demonstrate cards, charts, navigation, and interactive controls.
+
+5. **Security operations (70–120 seconds)**
+   - Show representative Alerts, Incidents, Endpoints, Threat Intelligence, Detection Rules, MITRE ATT&CK, and Playbooks pages.
+   - Demonstrate relevant controls and interactions.
+   - Keep the presentation concise.
+
+6. **UI Audit and administration (120–145 seconds)**
+   - Show the UI Audit dashboard.
+   - Show Settings and Administration.
+
+7. **Theme and responsive demonstration (145–165 seconds)**
+   - Demonstrate light and dark modes.
+   - Show a mobile or tablet layout.
+
+8. **Closing (165–180 seconds)**
+   - Return to SentinelX branding.
+   - Display a clean closing screen.
+
+Adjust the duration naturally if the actual demonstration requires more or less time.
+
+### Recording and editing guidelines
+
+- Record the real application running in the browser using Playwright or another suitable local recording tool.
+- Capture actual interactions rather than static screenshots alone.
+- Use smooth, controlled cursor movement.
+- Keep transitions clean and restrained.
+- Avoid rapid scrolling, accidental clicks, browser errors, and awkward pauses.
+- Hide browser developer tools, debugging panels, and unnecessary desktop UI.
+- Do not expose credentials, access tokens, personal information, or secrets.
+- Use actual application data that is safe to display.
+- Do not fabricate application functionality or present mock interactions as real.
+- Do not use screenshots stretched into video to simulate interaction.
+- Use a video editing tool such as FFmpeg if available.
+- Verify the final MP4 plays correctly and has the expected resolution, frame rate, duration, and encoding.
+
+### Before-and-after comparison
+
+If a baseline recording or screenshots can be captured before changes, include a brief comparison of the original and refined interface.
+
+Clearly label the two versions.
+
+Do not reconstruct an imaginary original interface if no reliable baseline exists.
+
+### Output files
+
+Save the deliverables in:
+
+`E:\Projects\SentinelX\artifacts\ui-unslop\`
+
+Expected files:
+
+- `SentinelX-UI-Showcase.mp4`
+- `before-after/` — comparison screenshots, if available.
+- `screenshots/` — final UI evidence.
+- `recording-report.md` — routes, states, and recording details.
+
+Do not commit generated videos, screenshots, or evidence unless explicitly requested.
+
+## 11. Final quality gate
+
+Run:
+- Frontend typecheck.
+- Production build.
+- Existing UI audit tests.
+- Existing repair workflow tests.
+- Responsive overflow checks.
+- Accessibility checks.
+
+Verify the final MP4 by inspecting its metadata and playing or decoding it.
+
+If recording or encoding fails, report the exact issue. Do not create a fake MP4 or claim a video was generated when it was not.
+
+## 12. Final report
+
+Provide:
+
+1. Unslop skill instructions consulted.
+2. Major visual problems identified.
+3. AI-generated design patterns removed or refined.
+4. Shared components improved.
+5. Pages and routes covered.
+6. Motion and interaction changes.
+7. Accessibility and responsive results.
+8. Before-and-after screenshots.
+9. Typecheck, build, and test results.
+10. MP4 file path, duration, resolution, and encoding.
+11. Remaining issues and unverified areas.
+
+The final result should look deliberately designed, technically consistent, and recognizably SentinelX.
+
+**Do not interpret "unslop the whole app" as permission to strip away the product's personality. Remove poor design decisions while preserving useful features, visualizations, and the established SentinelX identity.**
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-22T22:55:05+05:30.
+
+The user's current state is as follows:
+Other open documents:
+- e:\Projects\SentinelX\README.md (LANGUAGE_UNSPECIFIED)
+- e:\Projects\SentinelX\apps\api\.env (LANGUAGE_UNSPECIFIED)
+- e:\Projects\SentinelX\services\detection\app\models\event.py (LANGUAGE_UNSPECIFIED)
+- c:\Users\priya\.gemini\config\skills\web-design-guidelines\SKILL.md (LANGUAGE_UNSPECIFIED)
+- e:\Projects\SentinelX\apps\web\src\components\character\AegisCharacter.tsx (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>

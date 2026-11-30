@@ -22,7 +22,6 @@ import { IDetectionRule, RuleFilterParams, RuleStatus } from '../types/detection
 import { RuleDetailsDrawer } from '../components/detection-rules/RuleDetailsDrawer';
 import { RuleEditorModal } from '../components/detection-rules/RuleEditorModal';
 import { RuleTestModal } from '../components/detection-rules/RuleTestModal';
-import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
 import { AnimatedSelect } from '../components/common';
 import { useReducedMotionPreference } from '../lib/motion';
@@ -37,35 +36,6 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
   const { authFetch } = useAuth();
   const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
-
-  // Scroll tracking for SocAmbientBackdrop 60fps parallax
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
-  const [scrollY, setScrollY] = useState<number>(0);
-
-  useEffect(() => {
-    const scrollContainer = document.querySelector('main') || window;
-    const handleScroll = () => {
-      let progress = 0;
-      let yOffset = 0;
-      if (scrollContainer instanceof HTMLElement) {
-        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
-        yOffset = scrollTop;
-        const maxScroll = scrollHeight - clientHeight;
-        if (maxScroll > 0) progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
-      } else {
-        const docElem = document.documentElement;
-        yOffset = window.scrollY;
-        const maxScroll = docElem.scrollHeight - window.innerHeight;
-        if (maxScroll > 0) progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      }
-      setScrollProgress(progress);
-      setScrollY(yOffset);
-    };
-
-    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => scrollContainer.removeEventListener('scroll', handleScroll);
-  }, []);
 
   // Data state
   const [rules, setRules] = useState<IDetectionRule[]>([]);
@@ -151,7 +121,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
   const getSeverityBadge = (sev: string) => {
     switch (sev) {
       case 'CRITICAL':
-        return 'bg-red-500/15 text-red-500 dark:text-red-400 border-red-500/30';
+        return 'bg-red-500/15 text-red-500 dark:text-red-400 border-[var(--line)]';
       case 'HIGH':
         return 'bg-orange-500/15 text-orange-500 dark:text-orange-400 border-orange-500/30';
       case 'MEDIUM':
@@ -164,9 +134,10 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
   };
 
   return (
-    <div className="-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200">
-      {/* Real-time 3D Detection Core Ambient Backdrop */}
-      <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
+    <div
+      data-sx-scene="detect"
+      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
+    >
 
       <div className="relative z-10 max-w-7xl mx-auto w-full space-y-6 sm:space-y-8">
         {/* Page Header */}
@@ -193,35 +164,30 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center">
-            <motion.button
-              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+            <button
               onClick={() => fetchRules()}
-              className="group relative overflow-hidden h-9 px-3 rounded-lg border border-border bg-card/80 hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+              className="h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               title="Refresh Rules"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
               <RefreshCw
                 className={cn(
-                  "h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180",
+                  "h-3.5 w-3.5 shrink-0",
                   isLoading && "animate-spin"
                 )}
+                strokeWidth={1.75}
               />
               <span className="hidden sm:inline">Refresh</span>
-            </motion.button>
-            <motion.button
-              whileHover={isReduced ? {} : { scale: 1.03, y: -1 }}
-              whileTap={isReduced ? {} : { scale: 0.96, y: 1 }}
+            </button>
+            <button
               onClick={() => {
                 setRuleToEdit(null);
                 setIsEditorOpen(true);
               }}
-              className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-              <Plus className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+              <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>Create Rule</span>
-            </motion.button>
+            </button>
           </div>
         </motion.div>
 
@@ -303,22 +269,15 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
         </motion.div>
 
         {/* Filters Bar */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={sectionVariants}
-          custom={0.12}
-          className="p-4 rounded-2xl bg-card border border-border shadow-sm backdrop-blur-md flex flex-wrap items-center gap-3"
-        >
+        <div className="p-4 rounded-2xl bg-[var(--card)] border border-[var(--line)] shadow-sm flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} />
             <input
               type="text"
               placeholder="Filter by rule name, ID, or description..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-muted/50 border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition"
+              className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)] text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[var(--fg)] transition"
             />
           </div>
 
@@ -366,32 +325,25 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
               size="sm"
             />
           </div>
-        </motion.div>
+        </div>
 
         {/* Rules Table */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={sectionVariants}
-          custom={0.18}
-          className="rounded-2xl bg-card border border-border overflow-hidden shadow-sm backdrop-blur-md"
-        >
+        <div className="rounded-2xl bg-[var(--card)] border border-[var(--line)] overflow-hidden shadow-sm">
           {isLoading ? (
             <div className="p-12 text-center text-muted-foreground text-xs">
-              <RefreshCw className="w-6 h-6 mx-auto mb-2 animate-spin text-primary" />
+              <RefreshCw className="w-6 h-6 mx-auto mb-2 animate-spin text-foreground" strokeWidth={1.75} />
               Loading detection rules catalog...
             </div>
           ) : rules.length === 0 ? (
             <div className="p-12 text-center text-muted-foreground text-xs">
-              <Cpu className="w-8 h-8 mx-auto mb-2 opacity-40" />
+              <Cpu className="w-8 h-8 mx-auto mb-2 opacity-40" strokeWidth={1.75} />
               No detection rules matching current filters.
             </div>
           ) : (
             <TableScrollContainer ariaLabel="Detection rules table">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-border bg-muted/40 text-muted-foreground">
+                  <tr className="border-b border-[var(--line)] bg-[var(--card-subtle)]/60 text-muted-foreground">
                     <th className="py-3 px-4 font-semibold">Rule Name & ID</th>
                     <th className="py-3 px-4 font-semibold">Severity</th>
                     <th className="py-3 px-4 font-semibold">Type</th>
@@ -402,29 +354,25 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                     <th className="py-3 px-4 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60">
+                <tbody className="divide-y divide-[var(--line)]">
                   {rules.map((rule) => (
-                    <motion.tr
+                    <tr
                       key={rule._id}
-                      layout="position"
-                      initial={{ opacity: 0, y: 3 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => setSelectedRule(rule)}
-                      className="hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors group"
+                      className="hover:bg-[var(--card-subtle)]/50 cursor-pointer transition-colors group"
                     >
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                        <div className="font-semibold text-foreground">
                           {rule.name}
                         </div>
                         <div className="flex items-center space-x-2 text-[11px] text-muted-foreground mt-0.5">
-                          <span className="font-mono text-primary font-medium">{rule.rule_id}</span>
+                          <span className="font-mono font-medium">{rule.rule_id}</span>
                           <span>•</span>
                           <span>{rule.author || 'System'}</span>
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className={`px-2 py-0.5 rounded border text-[11px] font-semibold ${getSeverityBadge(rule.severity)}`}>
+                        <span className={`px-2 py-0.5 rounded-lg border text-[11px] font-semibold ${getSeverityBadge(rule.severity)}`}>
                           {rule.severity}
                         </span>
                       </td>
@@ -434,22 +382,18 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                         </span>
                       </td>
                       <td className="py-3.5 px-4">
-                        <motion.button
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
+                        <button
                           type="button"
                           onClick={(e) => handleToggleStatus(rule, e)}
-                          className={`group relative overflow-hidden px-2.5 py-0.5 rounded text-[11px] font-semibold border transition cursor-pointer ${
-                            rule.status === 'ENABLED'
+                          className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border transition-colors duration-150 cursor-pointer inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${rule.status === 'ENABLED'
                               ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
                               : rule.status === 'TESTING'
-                              ? 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30 hover:bg-purple-500/25'
-                              : 'bg-muted text-muted-foreground border-border hover:bg-muted/80'
-                          }`}
+                                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25'
+                                : 'bg-[var(--card-subtle)] text-muted-foreground border-[var(--line)] hover:bg-[var(--card)]'
+                            }`}
                         >
-                          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-                          <span className="relative z-10">{rule.status}</span>
-                        </motion.button>
+                          <span>{rule.status}</span>
+                        </button>
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="flex flex-wrap gap-1">
@@ -457,7 +401,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                             rule.mitre_techniques.slice(0, 2).map((t, idx) => (
                               <span
                                 key={idx}
-                                className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono text-[10px]"
+                                className="px-1.5 py-0.5 rounded bg-[var(--card-subtle)] text-muted-foreground font-mono text-[10px]"
                               >
                                 {t.technique_id}
                               </span>
@@ -473,57 +417,54 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-mono text-[11px] font-semibold">
+                        <span className="px-2 py-0.5 rounded-lg bg-[var(--card-subtle)] text-foreground border border-[var(--line)] font-mono text-[11px] font-semibold">
                           v{rule.version || 1}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-foreground">
+                      <td className="py-3.5 px-4 font-mono text-foreground tabular-nums">
                         {rule.execution_stats?.trigger_count || 0}
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end space-x-2" onClick={(e) => e.stopPropagation()}>
-                          <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.95 }}
+                          <button
                             onClick={() => {
                               setRuleToTest(rule);
                               setIsTestModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition cursor-pointer"
+                            className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition-colors cursor-pointer inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                             title="Dry-Run Test"
+                            aria-label="Dry-Run Test"
                           >
-                            <Play className="w-3.5 h-3.5" />
-                          </motion.button>
-                          <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.95 }}
+                            <Play className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                          </button>
+                          <button
                             onClick={() => {
                               setRuleToEdit(rule);
                               setIsEditorOpen(true);
                             }}
-                            className="p-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 transition cursor-pointer"
+                            className="p-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                             title="Edit Rule"
+                            aria-label="Edit Rule"
                           >
-                            <Edit className="w-3.5 h-3.5" />
-                          </motion.button>
-                          <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.95 }}
+                            <Edit className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                          </button>
+                          <button
                             onClick={() => setSelectedRule(rule)}
-                            className="p-1.5 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition cursor-pointer"
+                            className="p-1.5 rounded-lg bg-[var(--card-subtle)] hover:bg-[var(--card)] border border-[var(--line)] text-muted-foreground hover:text-foreground transition-colors cursor-pointer inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                             title="View Details"
+                            aria-label="View Details"
                           >
-                            <Eye className="w-3.5 h-3.5" />
-                          </motion.button>
+                            <Eye className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                          </button>
                         </div>
                       </td>
-                    </motion.tr>
+                    </tr>
                   ))}
                 </tbody>
               </table>
             </TableScrollContainer>
           )}
-        </motion.div>
+        </div>
       </div>
 
       {/* Slide-over Drawer */}

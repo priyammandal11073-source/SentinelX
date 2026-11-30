@@ -45,7 +45,7 @@ const ProcessNodeItem: React.FC<ProcessNodeItemProps> = ({ node, level, searchFi
         className={cn(
           'group relative flex items-start gap-2.5 p-2.5 rounded-xl border transition-all text-xs',
           node.is_malicious
-            ? 'bg-rose-500/10 border-rose-500/30 dark:bg-rose-950/20'
+            ? 'bg-rose-500/10 border-[var(--line)] dark:bg-rose-950/20'
             : node.incomplete_parent
             ? 'bg-amber-500/10 border-amber-500/30 dark:bg-amber-950/20'
             : 'bg-surface-elevated/60 border-glass-border hover:border-glass-border-highlight'
@@ -71,7 +71,7 @@ const ProcessNodeItem: React.FC<ProcessNodeItemProps> = ({ node, level, searchFi
           className={cn(
             'p-1.5 rounded-lg border shrink-0 mt-0.5',
             node.is_malicious
-              ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border-rose-500/30'
+              ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border-[var(--line)]'
               : 'bg-surface text-primary border-border'
           )}
         >
@@ -96,7 +96,7 @@ const ProcessNodeItem: React.FC<ProcessNodeItemProps> = ({ node, level, searchFi
             )}
 
             {node.is_malicious && (
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-[var(--line)]">
                 <ShieldAlert className="h-3 w-3" />
                 SUSPICIOUS
               </span>
@@ -212,7 +212,7 @@ export const ProcessTreeView: React.FC<ProcessTreeViewProps> = ({ incidentId }) 
   return (
     <div className="space-y-4">
       {/* Control bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface-elevated/40 backdrop-blur-md p-3.5 rounded-xl border border-glass-border">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface-elevated/40 p-3.5 rounded-xl border border-glass-border">
         {/* Search */}
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -269,7 +269,7 @@ export const ProcessTreeView: React.FC<ProcessTreeViewProps> = ({ incidentId }) 
       </div>
 
       {error && (
-        <div className="p-3 text-xs bg-red-500/10 border border-red-500/30 rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
+        <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>

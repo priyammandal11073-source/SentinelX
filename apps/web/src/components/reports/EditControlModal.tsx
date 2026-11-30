@@ -55,12 +55,12 @@ export const EditControlModal: React.FC<EditControlModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 animate-in fade-in duration-150">
       <div className="w-full max-w-lg rounded-2xl bg-card border border-border shadow-2xl overflow-hidden flex flex-col">
         {/* Modal Header */}
         <div className="p-5 border-b border-border flex items-center justify-between bg-muted/30">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-primary/10 border border-primary/20 text-primary">
+            <div className="p-2 rounded-lg bg-primary/10 border border-[var(--line)] text-primary">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -80,9 +80,10 @@ export const EditControlModal: React.FC<EditControlModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted transition-colors"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Close modal"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4 shrink-0" />
           </button>
         </div>
 
@@ -179,17 +180,17 @@ export const EditControlModal: React.FC<EditControlModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isSaving}
-                className="h-9 px-3.5 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold"
+                className="h-9 px-3.5 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-all shadow-sm active:scale-[0.98] flex items-center gap-1.5 disabled:opacity-50"
+                className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-sm disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Save className="w-3.5 h-3.5" />
-                {isSaving ? 'Saving...' : 'Save Mapping'}
+                <Save className="w-3.5 h-3.5 shrink-0" />
+                <span>{isSaving ? 'Saving...' : 'Save Mapping'}</span>
               </button>
             </div>
           </div>

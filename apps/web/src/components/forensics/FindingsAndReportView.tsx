@@ -258,12 +258,12 @@ ${f.description}`
   return (
     <div className="space-y-4">
       {/* Subtab Navigation Bar */}
-      <div className="flex items-center justify-between gap-3 bg-surface-elevated/40 backdrop-blur-md p-3.5 rounded-xl border border-glass-border">
+      <div className="flex items-center justify-between gap-3 bg-surface-elevated/40 p-3.5 rounded-xl border border-glass-border">
         <div className="flex items-center bg-surface/80 rounded-lg p-0.5 border border-border text-xs">
           <button
             onClick={() => setActiveSubTab('findings')}
             className={cn(
-              'px-3 py-1.5 rounded-md font-semibold transition-colors flex items-center gap-1.5',
+              'px-3 py-1.5 rounded-md font-semibold transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none active:scale-[0.98]',
               activeSubTab === 'findings'
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'
@@ -278,7 +278,7 @@ ${f.description}`
               fetchReport();
             }}
             className={cn(
-              'px-3 py-1.5 rounded-md font-semibold transition-colors flex items-center gap-1.5',
+              'px-3 py-1.5 rounded-md font-semibold transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none active:scale-[0.98]',
               activeSubTab === 'dossier'
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'
@@ -292,7 +292,7 @@ ${f.description}`
         {activeSubTab === 'findings' ? (
           <button
             onClick={handleOpenAdd}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-sm"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-sm"
           >
             <Plus className="h-3.5 w-3.5" />
             Document Finding
@@ -301,21 +301,21 @@ ${f.description}`
           <div className="flex items-center gap-2">
             <button
               onClick={handleDownloadJson}
-              className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg bg-surface border border-border text-foreground hover:bg-surface-elevated transition-colors"
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-1 text-xs rounded-lg bg-surface border border-border text-foreground hover:bg-surface-elevated whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all"
             >
               <Download className="h-3 w-3" />
               JSON
             </button>
             <button
               onClick={handleDownloadMarkdown}
-              className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg bg-surface border border-border text-foreground hover:bg-surface-elevated transition-colors"
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-1 text-xs rounded-lg bg-surface border border-border text-foreground hover:bg-surface-elevated whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all"
             >
               <Download className="h-3 w-3" />
               Markdown
             </button>
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-sm"
+              className="inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-sm"
             >
               <Printer className="h-3.5 w-3.5" />
               Print / Export PDF
@@ -325,7 +325,7 @@ ${f.description}`
       </div>
 
       {error && (
-        <div className="p-3 text-xs bg-red-500/10 border border-red-500/30 rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
+        <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -390,14 +390,14 @@ ${f.description}`
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       onClick={() => handleOpenEdit(f)}
-                      className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
+                      className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                       title="Edit Finding"
                     >
                       <Edit2 className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(f.finding_id)}
-                      className="p-1 rounded text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                      className="p-1.5 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                       title="Delete Finding"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -413,7 +413,7 @@ ${f.description}`
                 <div className="pt-2 border-t border-border/40 flex items-center justify-between text-[11px] font-mono text-muted-foreground flex-wrap gap-2">
                   <div className="flex items-center gap-2">
                     {f.mitre_technique_id && (
-                      <span className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-[var(--line)] text-[10px]">
                         MITRE {f.mitre_technique_id}
                         {f.mitre_technique_name ? `: ${f.mitre_technique_name}` : ''}
                       </span>
@@ -563,7 +563,7 @@ ${f.description}`
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Chain of Custody & Legal Attestation
             </h3>
-            <blockquote className="border-l-2 border-primary pl-3 py-1 text-muted-foreground italic text-xs leading-relaxed">
+            <blockquote className="border-l-2 border-foreground/40 pl-3 py-1 text-muted-foreground italic text-xs leading-relaxed">
               "{report.chain_of_custody_statement.statement}"
             </blockquote>
             <p className="text-right font-mono text-[11px] text-foreground font-semibold pt-2">
@@ -576,7 +576,7 @@ ${f.description}`
       {/* Add / Edit Finding Modal */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -692,14 +692,14 @@ ${f.description}`
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-3 py-1.5 rounded-lg border border-border text-muted-foreground hover:bg-surface transition-colors"
+                    className="px-3 py-1.5 rounded-lg border border-border text-muted-foreground hover:bg-surface whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-4 py-1.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
+                    className="px-4 py-1.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-sm cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? 'Saving...' : editingFinding ? 'Update Finding' : 'Create Finding'}
                   </button>

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { BatchIngestPayloadSchema, ingestEventBatch, querySecurityEvents } from '../services/ingestionService.js';
+import { getSettingNumber } from '../services/settingsRuntimeService.js';
 import { ApiError } from '../utils/errors.js';
 
 export async function ingestEventsHandler(req: Request, res: Response, next: NextFunction) {
@@ -15,10 +16,11 @@ export async function ingestEventsHandler(req: Request, res: Response, next: Nex
       );
     }
 
-    // Check raw events array length before parsing to provide exact error code
-    if (Array.isArray(req.body?.events) && req.body.events.length > 100) {
+    // Dynamic max batch limit from SystemSetting (falls back to 100 when unconfigured)
+    const maxBatchSize = await getSettingNumber('ingestion_max_batch_size', 100, 50, 2000);
+    if (Array.isArray(req.body?.events) && req.body.events.length > maxBatchSize) {
       throw ApiError.badRequest(
-        'Batch size exceeded. Maximum allowed events per batch is 100',
+        `Batch size exceeded. Maximum allowed events per batch is ${maxBatchSize}`,
         'BATCH_SIZE_EXCEEDED'
       );
     }

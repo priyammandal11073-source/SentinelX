@@ -237,32 +237,30 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
           <button
             disabled={isExporting}
             onClick={() => handleExport('csv')}
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+            className="h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none active:scale-[0.98] transition-colors duration-150 cursor-pointer disabled:opacity-50"
             title="Export CSV"
           >
-            <Download className={`h-3.5 w-3.5 ${isExporting ? 'animate-bounce' : ''}`} />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span className="hidden sm:inline">Export</span> CSV
           </button>
 
           <button
             disabled={isExporting}
             onClick={() => handleExport('json')}
-            className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+            className="h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none active:scale-[0.98] transition-colors duration-150 cursor-pointer disabled:opacity-50"
             title="Export JSON"
           >
-            <Download className={`h-3.5 w-3.5 ${isExporting ? 'animate-bounce' : ''}`} />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span className="hidden sm:inline">Export</span> JSON
           </button>
 
-          <motion.button
-            whileHover={isReduced ? {} : { scale: 1.03 }}
-            whileTap={isReduced ? {} : { scale: 0.97 }}
+          <button
             onClick={onOpenAddModal}
-            className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+            className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98]"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-4 w-4" strokeWidth={1.75} />
             <span>Add IOC</span>
-          </motion.button>
+          </button>
         </div>
       </div>
 
@@ -275,7 +273,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3 px-4 rounded-xl bg-primary/10 border border-primary/30 text-xs font-mono shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3 px-4 rounded-xl bg-primary/10 border border-[var(--line)] text-xs font-mono shadow-sm">
               <div className="flex items-center gap-2">
                 <span className="font-bold text-primary">
                   {selectedIds.length} indicator(s) selected
@@ -307,7 +305,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                 <button
                   disabled={isBulkActing}
                   onClick={handleBulkDelete}
-                  className="h-8 px-3 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+                  className="h-8 px-3 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-[var(--line)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none active:scale-[0.975] cursor-pointer transition-all disabled:opacity-50"
                   title="Bulk Delete Selected Indicators"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -337,7 +335,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
               whileHover={isReduced ? {} : { scale: 1.03 }}
               whileTap={isReduced ? {} : { scale: 0.97 }}
               onClick={onOpenAddModal}
-              className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary/15 text-primary border border-primary/30 text-xs font-semibold hover:bg-primary/25 transition-colors cursor-pointer"
+              className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary/15 text-primary border border-[var(--line)] text-xs font-semibold hover:bg-primary/25 transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Create First Indicator</span>
@@ -384,9 +382,8 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => onSelectIndicator(ioc)}
-                      className={`hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors group ${
-                        selectedIds.includes(ioc._id) ? 'bg-primary/5 dark:bg-primary/10' : ''
-                      }`}
+                      className={`hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors group ${selectedIds.includes(ioc._id) ? 'bg-primary/5 dark:bg-primary/10' : ''
+                        }`}
                     >
                       <td className="py-3 px-3 text-center" onClick={(e) => e.stopPropagation()}>
                         <button
@@ -459,11 +456,10 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
 
                       <td className="py-3 px-3 text-center">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded-md font-mono text-[11px] font-bold ${
-                            ioc.matchCount > 0
-                              ? 'bg-red-500/15 text-red-400 border border-red-500/30'
+                          className={`inline-block px-2 py-0.5 rounded-md font-mono text-[11px] font-bold ${ioc.matchCount > 0
+                              ? 'bg-red-500/15 text-red-400 border border-[var(--line)]'
                               : 'bg-muted text-muted-foreground'
-                          }`}
+                            }`}
                         >
                           {ioc.matchCount}
                         </span>
@@ -482,7 +478,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                               e.stopPropagation();
                               onSelectIndicator(ioc);
                             }}
-                            className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                            className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                             title="View Dossier"
                           >
                             <Eye className="h-3.5 w-3.5" />
@@ -492,7 +488,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                               e.stopPropagation();
                               onDeleteIndicator(ioc._id, ioc.value);
                             }}
-                            className="p-1 rounded-md hover:bg-red-500/15 text-muted-foreground hover:text-red-400 transition-colors cursor-pointer"
+                            className="p-1 rounded-md hover:bg-red-500/15 text-muted-foreground hover:text-red-400 inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                             title="Delete IOC"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -551,7 +547,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                       Conf: {ioc.confidence}%
                     </span>
                     {ioc.matchCount > 0 && (
-                      <span className="text-[10px] font-mono text-red-400 bg-red-500/15 border border-red-500/30 px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] font-mono text-red-400 bg-red-500/15 border border-[var(--line)] px-1.5 py-0.5 rounded">
                         {ioc.matchCount} Matches
                       </span>
                     )}

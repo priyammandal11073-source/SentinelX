@@ -20,27 +20,27 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
   const maxTrendValue = Math.max(...trends.map((t) => t.total), 1);
 
   return (
-    <div className="glass-card flex flex-col justify-between h-full space-y-6">
+    <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm flex flex-col justify-between h-full space-y-6">
       {/* Header Left + Header Right Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-white/5 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
               Security Event &amp; Alert Volume
             </h3>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               +12.4% vs window
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Real-time telemetry triage &amp; automated detection engine velocity
           </p>
         </div>
 
-        {/* Right Controls: Segmented Pill Switcher + View Alerts Button */}
+        {/* Right Controls: Segmented Switcher + View Alerts Button */}
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* Segmented Time-Range Pill Switcher */}
-          <div className="flex items-center p-1 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-100/70 dark:bg-white/5 text-xs font-mono select-none">
+          {/* Segmented Time-Range Switcher */}
+          <div className="flex items-center p-1 rounded-xl bg-[var(--card-subtle)] border border-[var(--line)] text-xs font-mono select-none">
             {(['24h', '7d', '30d'] as const).map((r) => {
               const isSelected = timeRange === r;
               return (
@@ -48,10 +48,10 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
                   key={r}
                   onClick={() => onTimeRangeChange(r)}
                   className={cn(
-                    'relative px-3 py-1 text-xs font-medium rounded-lg transition-all duration-150',
+                    'relative px-3 py-1 text-xs font-medium rounded-lg transition-colors duration-150 cursor-pointer',
                     isSelected
-                      ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950 font-semibold shadow-xs'
-                      : 'text-slate-500 dark:text-zinc-400 hover:text-foreground'
+                      ? 'bg-primary text-primary-foreground font-semibold'
+                      : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
                   {r}
@@ -63,10 +63,10 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
           {onViewAlerts && (
             <button
               onClick={onViewAlerts}
-              className="h-8 px-3 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-zinc-800/80 hover:bg-slate-50 dark:hover:bg-zinc-700 text-xs font-medium text-foreground flex items-center gap-1.5 transition-all shadow-xs"
+              className="h-8 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-medium text-foreground flex items-center gap-1.5 transition-colors duration-150 cursor-pointer"
             >
               <span>View Alerts</span>
-              <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+              <ArrowRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
             </button>
           )}
         </div>
@@ -76,9 +76,9 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
       <div className="relative flex-1 min-h-[220px] sm:min-h-[260px] flex flex-col justify-end pt-4 pb-2">
         {/* Subtle Horizontal Dashed Grid Lines */}
         <div className="absolute inset-x-0 inset-y-4 flex flex-col justify-between pointer-events-none opacity-40 dark:opacity-20">
-          <div className="border-b border-dashed border-slate-300 dark:border-white/20 w-full" />
-          <div className="border-b border-dashed border-slate-300 dark:border-white/20 w-full" />
-          <div className="border-b border-dashed border-slate-300 dark:border-white/20 w-full" />
+          <div className="border-b border-dashed border-[var(--line)] w-full" />
+          <div className="border-b border-dashed border-[var(--line)] w-full" />
+          <div className="border-b border-dashed border-[var(--line)] w-full" />
         </div>
 
         {trends.length > 0 ? (
@@ -94,10 +94,10 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
                 >
                   {/* Hover Micro-Card Tooltip */}
                   <div className="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center z-30 pointer-events-none">
-                    <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-2.5 shadow-xl text-[10px] font-mono whitespace-nowrap space-y-1">
+                    <div className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-2.5 shadow-md text-[10px] font-mono whitespace-nowrap space-y-1">
                       <div className="font-semibold text-foreground text-[11px]">{t.timestamp}</div>
                       <div className="text-sky-500 font-medium">{t.total} total detections</div>
-                      <div className="flex items-center gap-2 text-slate-500 dark:text-zinc-400 pt-1 border-t border-slate-100 dark:border-white/10">
+                      <div className="flex items-center gap-2 text-muted-foreground pt-1 border-t border-[var(--line)]">
                         <span className="text-rose-500 font-semibold">Crit: {t.CRITICAL}</span>
                         <span>&bull;</span>
                         <span className="text-amber-500 font-semibold">High: {t.HIGH}</span>
@@ -118,7 +118,7 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
                       className={cn(
                         'w-full rounded-t-lg transition-colors duration-200 cursor-pointer',
                         isPeak
-                          ? 'bg-sky-500 shadow-[0_0_12px_rgba(14,165,233,0.5)]'
+                          ? 'bg-sky-500'
                           : 'bg-sky-500/85 hover:bg-sky-400 group-hover:bg-sky-500'
                       )}
                     />

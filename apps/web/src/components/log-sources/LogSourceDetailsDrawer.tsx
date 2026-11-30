@@ -171,7 +171,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs cursor-pointer"
+          className="fixed inset-0 bg-black/60 cursor-pointer"
           aria-hidden="true"
         />
 
@@ -188,7 +188,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
           {/* 1. Header */}
           <div className="flex items-center justify-between border-b border-[#E4E2DC] dark:border-[#1E222B] px-6 py-4 shrink-0 bg-[#F7F5EE]/60 dark:bg-[#12151D]/60">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 shadow-xs">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-[var(--line)] shadow-xs">
                 <Radio className="h-5 w-5" />
               </div>
               <div className="truncate">
@@ -210,7 +210,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#646C7B] hover:text-[#181A20] dark:text-[#A6AFBF] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#646C7B] hover:text-[#181A20] dark:text-[#A6AFBF] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] active:scale-95 transition-all cursor-pointer"
                 aria-label="Close details"
               >
                 <X className="h-4 w-4" />
@@ -236,7 +236,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                   className={cn(
                     'group relative flex items-center gap-2 py-3 px-3 text-xs font-mono font-medium border-b-2 transition-colors cursor-pointer select-none',
                     isActive
-                      ? 'border-[#E52D20] text-[#E52D20] dark:border-[#F04444] dark:text-[#F04444] font-semibold'
+                      ? 'border-foreground text-[#E52D20] dark:text-[#F04444] font-semibold'
                       : 'border-transparent text-[#646C7B] dark:text-[#8E97A8] hover:text-[#181A20] dark:hover:text-[#F4F5F8]'
                   )}
                 >
@@ -266,7 +266,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                 <RefreshCw className="h-6 w-6 animate-spin text-primary" />
               </div>
             ) : error ? (
-              <div className="p-4 rounded-xl border border-rose-300 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-center gap-2">
+              <div className="p-4 rounded-xl border border-[var(--line)] bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -284,7 +284,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                           : details.status === 'WARNING'
                           ? 'bg-amber-500/5 border-amber-500/20 text-amber-800 dark:text-amber-300'
                           : details.status === 'ERROR'
-                          ? 'bg-rose-500/5 border-rose-500/20 text-rose-800 dark:text-rose-300'
+                          ? 'bg-rose-500/5 border-[var(--line)] text-rose-800 dark:text-rose-300'
                           : 'bg-slate-500/5 border-slate-500/20 text-slate-700 dark:text-slate-300'
                       )}
                     >
@@ -344,7 +344,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                           <span>Connected Endpoint</span>
                         </div>
                         {details.endpoint?.is_isolated && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-[var(--line)]">
                             ISOLATED
                           </span>
                         )}
@@ -486,7 +486,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                           details.filter_rules.included_event_ids.map((code) => (
                             <span
                               key={code}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium border border-primary/20 bg-primary/10 text-primary dark:text-white"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium border border-[var(--line)] bg-primary/10 text-primary dark:text-white"
                             >
                               <span>{code}</span>
                               {EVENT_ID_LABELS[code] && (
@@ -509,7 +509,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                         <button
                           type="button"
                           onClick={handleCopyJson}
-                          className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 hover:text-white whitespace-nowrap select-none leading-none active:scale-95 transition-all cursor-pointer"
                         >
                           {isCopied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                           <span>{isCopied ? 'Copied' : 'Copy'}</span>
@@ -632,7 +632,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                   disabled={isToggling}
                   onClick={handleToggleStatus}
                   className={cn(
-                    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:opacity-50',
+                    'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer disabled:opacity-50',
                     details.is_enabled
                       ? 'border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#181A20] dark:text-[#D4DAE8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B]'
                       : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20'
@@ -647,7 +647,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => onEdit(details)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#181A20] dark:text-[#D4DAE8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#181A20] dark:text-[#D4DAE8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer"
                 >
                   <Edit className="h-3.5 w-3.5" />
                   <span>Edit Config</span>
@@ -656,7 +656,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => onDelete(details)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-rose-500/30 bg-rose-500/10 text-[#E52D20] dark:text-[#F04444] hover:bg-rose-500/20 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--line)] bg-rose-500/10 text-[#E52D20] dark:text-[#F04444] hover:bg-rose-500/20 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Remove</span>
