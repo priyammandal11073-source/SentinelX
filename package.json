@@ -22,6 +22,7 @@
     "audit:repair:test": "python tools/audit_engine/test_repair_workflow.py",
     "db:seed": "npm run db:seed --workspace=@sentinelx/api",
     "db:indexes": "npm run db:indexes --workspace=@sentinelx/api",
+    "admin:update": "npm run admin:update --workspace=@sentinelx/api",
     "docker:db:up": "docker compose -f docker-compose.db.yml up -d",
     "docker:db:down": "docker compose -f docker-compose.db.yml down",
     "docker:up": "docker compose up -d",
