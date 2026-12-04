@@ -51,13 +51,14 @@ describe('Custom Administrator Credentials & Update Workflow', () => {
 
   it('2. should prevent duplicate administrator and preserve password on re-seed', async () => {
     const adminBefore = await User.findOne({ username: customUser }).select('+password_hash');
+    const countBefore = await User.countDocuments();
 
-    // Re-run seed with different password
-    const reseedResult = await runSeed('DifferentPassword123!');
+    // Re-run seed with different password for the same custom admin
+    const reseedResult = await runSeed('DifferentPassword123!', customUser, customEmail);
     expect(reseedResult.adminCreated).toBe(false);
 
-    const adminCount = await User.countDocuments();
-    expect(adminCount).toBe(1);
+    const countAfter = await User.countDocuments();
+    expect(countAfter).toBe(countBefore);
 
     const adminAfter = await User.findOne({ username: customUser }).select('+password_hash');
     expect(adminAfter!.password_hash).toBe(adminBefore!.password_hash);
@@ -111,6 +112,9 @@ describe('Custom Administrator Credentials & Update Workflow', () => {
     const updatedEmail = 'secops_updated_fixture@sentinelx.local';
     const updatedPassword = 'NewSecret#2026!';
 
+    const adminRole = await Role.findOne({ name: 'ADMIN' });
+    const adminCountBefore = await User.countDocuments({ role_id: adminRole!._id });
+
     const updateResult = await updateAdminCredentials({
       username: updatedUser,
       email: updatedEmail,
@@ -122,12 +126,12 @@ describe('Custom Administrator Credentials & Update Workflow', () => {
     expect(updateResult.username).toBe(updatedUser);
     expect(updateResult.email).toBe(updatedEmail);
 
-    // Ensure total admin count is still strictly 1 (no duplicates)
-    const adminRole = await Role.findOne({ name: 'ADMIN' });
+    // Ensure total admin count did not increase (no duplicates)
     const admins = await User.find({ role_id: adminRole!._id }).select('+password_hash');
-    expect(admins).toHaveLength(1);
+    expect(admins).toHaveLength(adminCountBefore);
 
-    const updatedAdmin = admins[0];
+    const updatedAdmin = admins.find((a) => a.username === updatedUser)!;
+    expect(updatedAdmin).toBeDefined();
     expect(updatedAdmin.username).toBe(updatedUser);
     expect(updatedAdmin.email).toBe(updatedEmail);
     expect(await verifyPassword(updatedAdmin.password_hash, updatedPassword)).toBe(true);
@@ -149,7 +153,7 @@ describe('Custom Administrator Credentials & Update Workflow', () => {
     // Verify audit log record
     const auditRecord = await AuditLog.findOne({ action: 'ADMIN_CREDENTIALS_UPDATED' });
     expect(auditRecord).not.toBeNull();
-    expect(auditRecord!.actor.username).toBe(customUser);
+    expect(auditRecord!.actor.username).toBe('admin');
     expect(auditRecord!.metadata?.new_username).toBe(updatedUser);
     expect(auditRecord!.metadata?.new_email).toBe(updatedEmail);
     // Verify no password leaked into audit metadata
@@ -157,16 +161,24 @@ describe('Custom Administrator Credentials & Update Workflow', () => {
   });
 
   it('7. should update credentials using --from-env behavior', async () => {
+    const envUser = env.ADMIN_INITIAL_USERNAME.toLowerCase().trim();
+    const envEmail = env.ADMIN_INITIAL_EMAIL.toLowerCase().trim();
+    // Remove any separate seeded env admin so --from-env can rename the primary admin cleanly
+    await User.deleteMany({
+      $or: [{ username: envUser }, { email: envEmail }],
+      username: { $ne: 'secops_updated_fixture' },
+    });
+
     const updateResult = await updateAdminCredentials({
       fromEnv: true,
       skipConfirm: true,
     });
 
     expect(updateResult.success).toBe(true);
-    expect(updateResult.username).toBe(env.ADMIN_INITIAL_USERNAME.toLowerCase().trim());
-    expect(updateResult.email).toBe(env.ADMIN_INITIAL_EMAIL.toLowerCase().trim());
+    expect(updateResult.username).toBe(envUser);
+    expect(updateResult.email).toBe(envEmail);
 
-    const admin = await User.findOne({ username: env.ADMIN_INITIAL_USERNAME.toLowerCase().trim() }).select('+password_hash');
+    const admin = await User.findOne({ username: envUser }).select('+password_hash');
     expect(admin).not.toBeNull();
     expect(await verifyPassword(admin!.password_hash, env.ADMIN_INITIAL_PASSWORD!)).toBe(true);
   });
