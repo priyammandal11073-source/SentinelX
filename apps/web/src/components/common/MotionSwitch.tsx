@@ -70,8 +70,7 @@ export const MotionSwitch: React.FC<MotionSwitchProps> = ({
       onClick={handleToggle}
       onKeyDown={handleKeyDown}
       className={cn(
-        'relative inline-flex items-center rounded-full border transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none select-none cursor-pointer',
-        'active:scale-[0.97]',
+        'relative inline-flex items-center rounded-full border outline-none select-none cursor-pointer',
         TRACK_SIZES[size],
         checked
           ? VARIANT_ACTIVE_COLORS[variant]
@@ -84,9 +83,12 @@ export const MotionSwitch: React.FC<MotionSwitchProps> = ({
       {/* Clean Circular Toggle Knob (Rule 6: preserve genuinely circular switch knobs) */}
       <motion.div
         layout={!isReduced}
+        whileTap={isReduced || disabled ? undefined : { scale: 0.955 }}
         transition={{
-          duration: isReduced ? 0.01 : 0.16,
-          ease: [0.22, 1, 0.36, 1],
+          type: 'spring',
+          stiffness: 520,
+          damping: 32,
+          mass: 0.6,
         }}
         className={cn(
           'rounded-full bg-white dark:bg-[#0B0D11] shadow-xs relative z-10',

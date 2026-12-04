@@ -8,6 +8,7 @@ export interface IAccessTokenPayload {
   username: string;
   email: string;
   role: RoleName;
+  sid?: string;
 }
 
 export interface IVerifiedToken extends IAccessTokenPayload {

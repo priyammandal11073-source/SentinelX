@@ -40,7 +40,7 @@ ROUTES: List[AuditRouteConfig] = [
         path="/login",
         title="SentinelX — Analyst Authentication",
         requires_auth=False,
-        expected_elements=["form", "#login-email", "#login-password", 'button[type="submit"]'],
+        expected_elements=["form", "#desktop-signin-email", "#desktop-signin-password", 'button[type="submit"]'],
         description="Analyst credentials authentication and OAuth provider redirection gateway.",
     ),
     AuditRouteConfig(

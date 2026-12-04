@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
   Radio,
@@ -24,7 +23,7 @@ import { getLogSource, toggleLogSourceStatus } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { LogSourceStatusBadge } from './LogSourceStatusBadge';
-import { useReducedMotionPreference } from '../../lib/motion';
+import { MotionDrawer } from '../common';
 import { cn } from '../../lib/utils';
 
 interface LogSourceDetailsDrawerProps {
@@ -68,7 +67,6 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
 }) => {
   const { authFetch } = useAuth();
   const { toast } = useToast();
-  const isReduced = useReducedMotionPreference();
 
   const [activeTab, setActiveTab] = useState<DrawerTab>('overview');
   const [details, setDetails] = useState<LogSourceDetails | null>(null);
@@ -159,32 +157,16 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
     }
   };
 
-  if (!sourceId) return null;
-
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex justify-end">
-        {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={onClose}
-          className="fixed inset-0 bg-black/60 cursor-pointer"
-          aria-hidden="true"
-        />
-
-        {/* Drawer Surface */}
-        <motion.div
-          initial={isReduced ? { opacity: 0 } : { x: '100%' }}
-          animate={isReduced ? { opacity: 1 } : { x: 0 }}
-          exit={isReduced ? { opacity: 0 } : { x: '100%' }}
-          transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          className="relative z-10 flex h-full w-full max-w-2xl flex-col bg-white dark:bg-[#0D1017] border-l border-[#E4E2DC] dark:border-[#1E222B] shadow-2xl overflow-hidden font-mono"
-          role="dialog"
-          aria-modal="true"
-        >
+    <MotionDrawer
+      isOpen={Boolean(sourceId)}
+      onClose={onClose}
+      maxWidthClassName="max-w-2xl"
+      ariaLabel="Log Source Details"
+      className="overflow-hidden font-mono"
+    >
+      {sourceId && (
+        <>
           {/* 1. Header */}
           <div className="flex items-center justify-between border-b border-[#E4E2DC] dark:border-[#1E222B] px-6 py-4 shrink-0 bg-[#F7F5EE]/60 dark:bg-[#12151D]/60">
             <div className="flex items-center gap-3 min-w-0">
@@ -664,8 +646,8 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
               </div>
             </div>
           )}
-        </motion.div>
-      </div>
-    </AnimatePresence>
+        </>
+      )}
+    </MotionDrawer>
   );
 };

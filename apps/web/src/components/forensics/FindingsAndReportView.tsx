@@ -31,7 +31,7 @@ import {
   FindingVerificationStatus,
   IForensicReport,
 } from '../../types/forensics';
-import { AnimatedSelect } from '../common';
+import { AnimatedSelect, ConfirmActionModal } from '../common';
 import { cn } from '../../lib/utils';
 
 interface FindingsAndReportViewProps {
@@ -160,15 +160,26 @@ export const FindingsAndReportView: React.FC<FindingsAndReportViewProps> = ({ in
     }
   };
 
-  const handleDelete = async (findingId: string) => {
-    if (!window.confirm('Delete this investigation finding?')) return;
+  const [pendingDeleteFindingId, setPendingDeleteFindingId] = useState<string | null>(null);
+  const [isDeletingFinding, setIsDeletingFinding] = useState(false);
+
+  const handleDelete = (findingId: string) => {
+    setPendingDeleteFindingId(findingId);
+  };
+
+  const executeDeleteFinding = async () => {
+    if (!pendingDeleteFindingId) return;
+    setIsDeletingFinding(true);
     try {
-      await deleteIncidentFinding(authFetch, incidentId, findingId);
-      setFindings((prev) => prev.filter((f) => f.finding_id !== findingId));
+      await deleteIncidentFinding(authFetch, incidentId, pendingDeleteFindingId);
+      setFindings((prev) => prev.filter((f) => f.finding_id !== pendingDeleteFindingId));
       toast.success('Finding deleted');
+      setPendingDeleteFindingId(null);
       fetchReport();
     } catch (err: any) {
       toast.error('Failed to delete finding', err.message);
+    } finally {
+      setIsDeletingFinding(false);
     }
   };
 
@@ -709,6 +720,17 @@ ${f.description}`
           </div>
         )}
       </AnimatePresence>
+
+      <ConfirmActionModal
+        isOpen={Boolean(pendingDeleteFindingId)}
+        title="Delete investigation finding"
+        description="Remove this documented finding from the incident investigation record?"
+        confirmLabel="Delete Finding"
+        variant="danger"
+        isLoading={isDeletingFinding}
+        onConfirm={executeDeleteFinding}
+        onCancel={() => setPendingDeleteFindingId(null)}
+      />
     </div>
   );
 };

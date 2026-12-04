@@ -1,7 +1,13 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { NAV_ITEMS } from '../components/layout/Sidebar';
 import { Shield, ArrowRight } from 'lucide-react';
 import { AegisCharacter } from '../components/character';
+import {
+  socSectionVariants,
+  useReducedMotionPreference,
+  getAccessibleVariants,
+} from '../lib/motion';
 
 interface ModulePlaceholderProps {
   moduleId: string;
@@ -11,6 +17,8 @@ export const ModulePlaceholder: React.FC<ModulePlaceholderProps> = ({ moduleId }
   const item = NAV_ITEMS.find((n) => n.id === moduleId);
   const Icon = item?.icon || Shield;
   const title = item?.label || 'Module';
+  const isReduced = useReducedMotionPreference();
+  const variants = getAccessibleVariants(socSectionVariants, isReduced);
 
   return (
     <div
@@ -19,7 +27,13 @@ export const ModulePlaceholder: React.FC<ModulePlaceholderProps> = ({ moduleId }
     >
 
       {/* Module Header */}
-      <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+      <motion.div
+        variants={variants}
+        initial={isReduced ? false : 'hidden'}
+        animate="visible"
+        custom={0}
+        className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1"
+      >
         <div className="space-y-1.5">
           {/* Eyebrow label */}
           <div className="text-xs font-mono font-medium text-muted-foreground">
@@ -28,7 +42,7 @@ export const ModulePlaceholder: React.FC<ModulePlaceholderProps> = ({ moduleId }
 
           {/* Heading */}
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg flex items-center justify-center border border-[var(--line)] bg-[var(--card-subtle)] text-foreground shrink-0">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] text-foreground shrink-0">
               <Icon className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <span>{title}</span>
@@ -39,10 +53,16 @@ export const ModulePlaceholder: React.FC<ModulePlaceholderProps> = ({ moduleId }
             SentinelX Core Security Operations Engine — {moduleId}
           </p>
         </div>
-      </div>
+      </motion.div>
 
       {/* Scaffolding Card */}
-      <div className="soc-card relative z-10 p-8 sm:p-10 text-center max-w-2xl mx-auto my-8 space-y-4 select-none">
+      <motion.div
+        variants={variants}
+        initial={isReduced ? false : 'hidden'}
+        animate="visible"
+        custom={0.05}
+        className="soc-card relative z-10 p-8 sm:p-10 text-center max-w-2xl mx-auto my-8 space-y-4 select-none"
+      >
         <div className="relative mx-auto w-32 h-36 flex items-center justify-center">
           <AegisCharacter variant="compact" showRings={false} showTelemetry={false} />
         </div>
@@ -67,12 +87,12 @@ export const ModulePlaceholder: React.FC<ModulePlaceholderProps> = ({ moduleId }
 
         <div className="border-t border-[var(--line)] pt-4 text-xs text-muted-foreground font-mono inline-flex items-center justify-center gap-2 leading-none w-full">
           <span>Architecture specification in</span>
-          <code className="font-mono font-semibold text-foreground bg-[var(--card-subtle)] px-2 py-0.5 rounded-lg border border-[var(--line)]">
+          <code className="font-mono font-semibold text-foreground bg-[var(--card-subtle)] px-2 py-0.5 rounded-lg">
             docs/architecture/
           </code>
           <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

@@ -53,7 +53,7 @@ export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
         className={cn(
           'flex flex-col rounded-2xl',
           isInteractive &&
-          'cursor-pointer hover:border-[var(--line-strong)] transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          'cursor-pointer hover:shadow-[var(--glass-shadow-prominent)] active:scale-[0.985] transition-[box-shadow,background-color,transform] duration-[110ms] active:duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)]',
           className
         )}
         {...props}

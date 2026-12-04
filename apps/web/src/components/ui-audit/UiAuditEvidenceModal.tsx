@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState } from 'react';
 import {
   X,
   Maximize2,
@@ -15,8 +14,8 @@ import {
 } from 'lucide-react';
 import { AuditEvidence } from '../../types/audit';
 import { getUiAuditScreenshotUrl } from '../../services/api';
+import { MotionModal } from '../common';
 import { cn } from '../../lib/utils';
-import { useReducedMotionPreference } from '../../lib/motion';
 
 interface UiAuditEvidenceModalProps {
   isOpen: boolean;
@@ -33,25 +32,8 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
   issueTitle,
   issueSeverity,
 }) => {
-  const isReduced = useReducedMotionPreference();
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isZoomed, setIsZoomed] = useState<boolean>(false);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden';
-    }
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-    };
-  }, [isOpen, onClose]);
 
   const copyToClipboard = (text: string, fieldName: string) => {
     navigator.clipboard.writeText(text);
@@ -59,46 +41,28 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
     setTimeout(() => setCopiedField(null), 2000);
   };
 
-  if (!isOpen || !evidence) return null;
-
-  const screenshotUrl = evidence.screenshot_path
+  const screenshotUrl = evidence?.screenshot_path
     ? getUiAuditScreenshotUrl(evidence.screenshot_path)
     : null;
 
   const isMobileViewport =
-    evidence.viewport?.toLowerCase().includes('mobile') ||
-    evidence.viewport?.includes('390x');
+    evidence?.viewport?.toLowerCase().includes('mobile') ||
+    evidence?.viewport?.includes('390x');
 
   const isTabletViewport =
-    evidence.viewport?.toLowerCase().includes('tablet') ||
-    evidence.viewport?.includes('768x');
+    evidence?.viewport?.toLowerCase().includes('tablet') ||
+    evidence?.viewport?.includes('768x');
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: isReduced ? 0 : 0.2 }}
-          onClick={onClose}
-          className="fixed inset-0 bg-neutral-950/75"
-        />
-
-        {/* Modal Dialog Content */}
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="evidence-modal-title"
-          initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 10 }}
-          animate={isReduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-          exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 10 }}
-          transition={{ duration: isReduced ? 0 : 0.2 }}
-          className={cn(
-            'relative w-full max-w-5xl rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#11141C] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh]'
-          )}
-        >
+    <MotionModal
+      isOpen={isOpen && Boolean(evidence)}
+      onClose={onClose}
+      maxWidthClassName="max-w-5xl"
+      ariaLabelledBy="evidence-modal-title"
+      className="overflow-hidden flex flex-col max-h-[90vh]"
+    >
+      {evidence && (
+        <>
           {/* Header */}
           <div className="flex items-start justify-between p-4 sm:p-5 border-b border-neutral-200 dark:border-neutral-800 shrink-0 bg-neutral-50/50 dark:bg-neutral-900/40">
             <div className="space-y-1">
@@ -313,9 +277,9 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
               Close Viewer
             </button>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+        </>
+      )}
+    </MotionModal>
   );
 };
 

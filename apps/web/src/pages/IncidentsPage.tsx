@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { SocTableSkeleton } from '../components/common/SocLoadingMotion';
 import {
   ShieldAlert,
   Search,
@@ -37,8 +38,8 @@ import { IncidentDetailsModal } from '../components/incidents/IncidentDetailsMod
 import { CreateIncidentModal } from '../components/incidents/CreateIncidentModal';
 import { useToast } from '../components/toast/ToastContext';
 import { AnimatedSelect } from '../components/common/AnimatedSelect';
-import { AnimatedCounter } from '../components/common';
-import { useReducedMotionPreference } from '../lib/motion';
+import { AnimatedCounter, SocPageHeader } from '../components/common';
+import { getAccessibleVariants, socSectionVariants, SPRINGS, useReducedMotionPreference } from '../lib/motion';
 import { TableScrollContainer } from '../components/common/TableScrollContainer';
 import { cn } from '../lib/utils';
 
@@ -50,18 +51,7 @@ export const IncidentsPage: React.FC = () => {
   const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
 
-  // Viewport reveal animation variants for smooth scroll-aware transitions
-  const sectionVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 24, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   // Listing state
   const [incidents, setIncidents] = useState<IIncident[]>([]);
@@ -217,61 +207,62 @@ export const IncidentsPage: React.FC = () => {
       className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
     >
 
-      {/* Top Header */}
       {/* Header */}
-      <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--line)] pb-6">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-xs font-mono font-medium text-muted-foreground">
-              Incident Response
-            </span>
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-mono font-medium border select-none',
-                isConnected
-                  ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  : 'border-red-500/25 bg-red-500/10 text-[var(--red)]'
-              )}
+      <SocPageHeader
+        eyebrow="Incident Response"
+        title="Incident Management & Investigation"
+        description="Declare, group, investigate, contain, and remediate multi-stage security incidents."
+        withDivider
+        statusBadge={
+          <span
+            className={cn(
+              'whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[11px] font-mono font-medium select-none',
+              isConnected
+                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                : 'bg-red-500/10 text-[var(--red)]'
+            )}
+          >
+            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-[var(--red)]')} />
+            <span>{isConnected ? 'Real-time SOC sync' : 'Polling sync'}</span>
+          </span>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={async () => {
+                await fetchIncidents();
+                toast.info('Incidents queue refreshed');
+              }}
+              disabled={isLoading}
+              className="h-9 px-3.5 rounded-lg glass-pill text-xs font-mono font-medium text-foreground inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              title="Refresh incidents"
             >
-              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-[var(--red)]')} />
-              {isConnected ? 'Real-time SOC sync' : 'Polling sync'}
-            </span>
-          </div>
+              <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground shrink-0', isLoading && 'animate-spin')} strokeWidth={1.75} />
+              <span>Refresh</span>
+            </button>
 
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Incident Management &amp; Investigation
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1 font-mono">
-            Declare, group, investigate, contain, and remediate multi-stage security incidents.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={async () => {
-              await fetchIncidents();
-              toast.info('Incidents queue refreshed');
-            }}
-            disabled={isLoading}
-            className="h-9 px-4 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-medium text-foreground inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-            title="Refresh incidents"
-          >
-            <RefreshCw className={cn('h-4 w-4 text-muted-foreground shrink-0', isLoading && 'animate-spin')} strokeWidth={1.75} />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="h-9 px-5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold shadow-xs inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-          >
-            <PlusCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-            <span>Declare incident</span>
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
+              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono shadow-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            >
+              <PlusCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span>Declare incident</span>
+            </button>
+          </>
+        }
+      />
 
       {/* Metrics Bar (Single coherent section) */}
-      <div className="relative z-10 rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--line)] overflow-hidden">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.05 }}
+        variants={sectionVariants}
+        custom={0.04}
+        className="soc-card relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--line)] overflow-hidden"
+      >
         <div className="p-4 sm:p-5 flex flex-col justify-between select-none">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground font-mono">
@@ -340,7 +331,7 @@ export const IncidentsPage: React.FC = () => {
             Isolated endpoints awaiting remediation
           </p>
         </div>
-      </div>
+      </motion.div>
 
       {/* Filter and Search Bar */}
       <motion.div
@@ -389,13 +380,21 @@ export const IncidentsPage: React.FC = () => {
                       setPage(1);
                     }}
                     className={cn(
-                      'relative rounded-lg px-3 py-1 text-[11px] font-mono font-medium inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]',
+                      'relative rounded-lg px-3 py-1 min-h-[28px] text-[11px] font-mono font-medium inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]',
                       isSelected
-                        ? 'bg-primary text-primary-foreground font-semibold'
+                        ? 'text-primary-foreground font-semibold'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
-                    {sev === 'ALL' ? 'All' : sev}
+                    {isSelected && (
+                      <motion.span
+                        layoutId={isReduced ? undefined : 'incidents-severity-pill'}
+                        transition={SPRINGS.tab}
+                        className="absolute inset-0 rounded-lg bg-primary z-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{sev === 'ALL' ? 'All' : sev}</span>
                   </button>
                 );
               })}
@@ -517,10 +516,7 @@ export const IncidentsPage: React.FC = () => {
 
         {/* Loading */}
         {isLoading && (
-          <div className="p-12 text-center space-y-3">
-            <RefreshCw className="h-6 w-6 text-[#E52D20] dark:text-[#F04444] animate-spin mx-auto" />
-            <p className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">Loading incident telemetry...</p>
-          </div>
+          <SocTableSkeleton rows={6} label="Loading incident telemetry…" />
         )}
 
         {/* Error */}
@@ -530,7 +526,6 @@ export const IncidentsPage: React.FC = () => {
             <p className="text-sm font-semibold text-[#20232B] dark:text-[#F4F5F8]">Error loading incidents</p>
             <p className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono max-w-md mx-auto">{error}</p>
             <motion.button
-              whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => fetchIncidents()}
               className="rounded-xl bg-[#D72517] dark:bg-[#DC2626] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
@@ -552,7 +547,6 @@ export const IncidentsPage: React.FC = () => {
             </p>
             {hasActiveFilters ? (
               <motion.button
-                whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={handleResetFilters}
                 className="rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-[var(--card)] px-4 py-2 text-xs text-[#20232B] dark:text-[#F4F5F8] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors cursor-pointer"
@@ -561,7 +555,6 @@ export const IncidentsPage: React.FC = () => {
               </motion.button>
             ) : (
               <motion.button
-                whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setShowCreateModal(true)}
                 className="rounded-xl bg-[#D72517] dark:bg-[#DC2626] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
@@ -632,14 +625,17 @@ export const IncidentsPage: React.FC = () => {
                   const users = inc.affected_users || [];
 
                   return (
-                    <motion.tr
+                    <tr
                       key={inc.incident_id}
-                      layout="position"
-                      initial={{ opacity: 0, y: 3 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      tabIndex={0}
                       onClick={() => setSelectedIncidentId(inc.incident_id)}
-                      className="cursor-pointer transition-colors hover:bg-[#F0EFEA]/80 dark:hover:bg-[#171B25]/70 group"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedIncidentId(inc.incident_id);
+                        }
+                      }}
+                      className="cursor-pointer transition-colors hover:bg-[#F0EFEA]/80 dark:hover:bg-[#171B25]/70 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--fg)] focus-visible:outline-offset-[-2px]"
                     >
                       {/* Priority */}
                       <td className="px-5 py-3.5 whitespace-nowrap">
@@ -741,7 +737,7 @@ export const IncidentsPage: React.FC = () => {
                           </button>
                         </div>
                       </td>
-                    </motion.tr>
+                    </tr>
                   );
                 })}
               </tbody>

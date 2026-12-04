@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import {
-  Globe,
   Plus,
   Upload,
   RefreshCw,
@@ -30,7 +29,8 @@ import { AddIocModal } from '../components/threat-intel/AddIocModal';
 import { IocDetailsDrawer } from '../components/threat-intel/IocDetailsDrawer';
 import { ThreatFeedsTab } from '../components/threat-intel/ThreatFeedsTab';
 import { RecentEnrichmentsFeed } from '../components/threat-intel/RecentEnrichmentsFeed';
-import { useReducedMotionPreference } from '../lib/motion';
+import { AnimatedTabs, AnimatedTabPanel, SocPageHeader, ConfirmActionModal } from '../components/common';
+import { getAccessibleVariants, socSectionVariants, useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
 
 interface ThreatIntelPageProps {
@@ -68,6 +68,7 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
     { value: string; type?: IndicatorType } | undefined
   >(undefined);
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Fetch overview metrics
   const fetchOverview = useCallback(async () => {
@@ -76,7 +77,7 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
       const data = await getThreatIntelOverview(authFetch);
       setMetrics(data);
     } catch (err: any) {
-      console.warn('Failed to fetch threat intel overview:', err);
+      setLoadError((prev) => prev || err.message || 'Failed to fetch threat intelligence overview');
     } finally {
       setIsLoadingMetrics(false);
     }
@@ -85,6 +86,7 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
   // Fetch indicators list
   const fetchIndicators = useCallback(async () => {
     setIsLoadingIndicators(true);
+    setLoadError(null);
     try {
       const res = await getIndicators(authFetch, {
         ...filters,
@@ -95,7 +97,7 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
       setTotalIndicators(res.total || 0);
       setTotalPages(res.totalPages || 1);
     } catch (err: any) {
-      console.warn('Failed to fetch indicators:', err);
+      setLoadError(err.message || 'Failed to load threat indicators');
     } finally {
       setIsLoadingIndicators(false);
     }
@@ -132,32 +134,30 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
     setIsAddModalOpen(true);
   };
 
-  const handleDeleteIndicator = async (id: string, value: string) => {
-    if (!window.confirm(`Permanently remove IOC indicator "${value}"?`)) {
-      return;
-    }
+  const [pendingDeleteIndicator, setPendingDeleteIndicator] = useState<{ id: string; value: string } | null>(null);
+  const [isDeletingIndicator, setIsDeletingIndicator] = useState(false);
+
+  const handleDeleteIndicator = (id: string, value: string) => {
+    setPendingDeleteIndicator({ id, value });
+  };
+
+  const executeDeleteIndicator = async () => {
+    if (!pendingDeleteIndicator) return;
+    setIsDeletingIndicator(true);
     try {
-      await deleteIndicator(authFetch, id);
-      toast.success(`Indicator "${value}" removed.`);
+      await deleteIndicator(authFetch, pendingDeleteIndicator.id);
+      toast.success(`Indicator "${pendingDeleteIndicator.value}" removed.`);
+      setPendingDeleteIndicator(null);
       fetchIndicators();
       fetchOverview();
     } catch (err: any) {
       toast.error(err.message || 'Failed to delete indicator');
+    } finally {
+      setIsDeletingIndicator(false);
     }
   };
 
-  // Viewport reveal animation variants for smooth scroll-aware transitions
-  const sectionVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 24, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   return (
     <div
@@ -165,180 +165,173 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
       className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
     >
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full space-y-6 sm:space-y-8">
+      <div className="relative z-10 w-full space-y-6 sm:space-y-8">
         {/* Page Header */}
+        <SocPageHeader
+          eyebrow="Intelligence & Enrichment"
+          title="Threat Intelligence"
+          description="Offline-first indicator management, local feed ingestion, and automated event & alert reputation enrichment."
+          withDivider
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  fetchOverview();
+                  if (activeTab === 'inventory') fetchIndicators();
+                }}
+                className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                title="Refresh Intelligence Data"
+              >
+                <RefreshCw
+                  className={cn(
+                    "h-3.5 w-3.5 text-muted-foreground shrink-0",
+                    (isLoadingMetrics || isLoadingIndicators) && "animate-spin"
+                  )}
+                  strokeWidth={1.75}
+                />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('feeds')}
+                className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              >
+                <Upload className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                <span>Import Feed</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleOpenAddModal()}
+                className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              >
+                <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <span>Add IOC</span>
+              </button>
+            </>
+          }
+        />
+
+        {loadError && (
+          <div className="p-3.5 rounded-2xl border border-[var(--line)] bg-red-500/10 text-xs font-mono text-[var(--red)] flex items-center justify-between gap-3">
+            <span>{loadError}</span>
+            <button
+              type="button"
+              onClick={() => {
+                fetchOverview();
+                fetchIndicators();
+              }}
+              className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 font-semibold cursor-pointer shrink-0"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {/* Instant IOC Quick Lookup Bar */}
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.05 }}
           variants={sectionVariants}
-          custom={0}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          custom={0.04}
         >
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <Globe className="h-5 w-5" />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                Threat Intelligence
-              </h1>
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Offline-first indicator management, local feed ingestion, and automated event & alert reputation enrichment.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start sm:self-center">
-            <button
-              onClick={() => {
-                fetchOverview();
-                if (activeTab === 'inventory') fetchIndicators();
-              }}
-              className="h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-              title="Refresh Intelligence Data"
-            >
-              <RefreshCw
-                className={cn(
-                  "h-3.5 w-3.5 shrink-0",
-                  (isLoadingMetrics || isLoadingIndicators) && "animate-spin"
-                )}
-                strokeWidth={1.75}
-              />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('feeds')}
-              className="h-9 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-            >
-              <Upload className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-              <span>Import Feed</span>
-            </button>
-
-            <button
-              onClick={() => handleOpenAddModal()}
-              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-            >
-              <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Add IOC</span>
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Instant IOC Quick Lookup Bar */}
-        <div>
           <QuickLookupCard
             onSelectIndicator={(indicator) => setSelectedIndicatorId(indicator._id)}
             onOpenAddModal={handleOpenAddModal}
           />
-        </div>
+        </motion.div>
 
         {/* 4 Overview KPI Cards */}
-        <div>
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.05 }}
+          variants={sectionVariants}
+          custom={0.08}
+        >
           <ThreatIntelOverview
             metrics={metrics}
             isLoading={isLoadingMetrics}
             onNavigateTab={(tab) => setActiveTab(tab)}
           />
-        </div>
+        </motion.div>
 
         {/* Tab Navigation */}
         <div className="space-y-4">
-          <div className="relative inline-flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] select-none flex-wrap gap-1">
-            <button
-              onClick={() => setActiveTab('inventory')}
-              className={cn(
-                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 inline-flex items-center justify-center gap-2 cursor-pointer select-none whitespace-nowrap leading-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                activeTab === 'inventory'
-                  ? "bg-primary text-primary-foreground font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Layers className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>IOC Inventory ({totalIndicators})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('feeds')}
-              className={cn(
-                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 inline-flex items-center justify-center gap-2 cursor-pointer select-none whitespace-nowrap leading-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                activeTab === 'feeds'
-                  ? "bg-primary text-primary-foreground font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Rss className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Threat Feeds & Local Import ({metrics?.totalFeeds ?? 0})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('enrichments')}
-              className={cn(
-                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium transition-colors duration-150 inline-flex items-center justify-center gap-2 cursor-pointer select-none whitespace-nowrap leading-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                activeTab === 'enrichments'
-                  ? "bg-primary text-primary-foreground font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Activity className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Recent Enrichments</span>
-            </button>
-          </div>
+          <AnimatedTabs
+            layoutId="intel-tab-pill"
+            ariaLabel="Threat intelligence tabs"
+            activeId={activeTab}
+            onChange={(tab) => setActiveTab(tab)}
+            tabs={[
+              {
+                id: 'inventory',
+                label: 'IOC Inventory',
+                icon: Layers,
+                badge: totalIndicators,
+              },
+              {
+                id: 'feeds',
+                label: 'Threat Feeds & Local Import',
+                icon: Rss,
+                badge: metrics?.totalFeeds ?? 0,
+              },
+              {
+                id: 'enrichments',
+                label: 'Recent Enrichments',
+                icon: Activity,
+              },
+            ]}
+          />
 
           {/* Tab Content with Fluid Transition */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={isReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={isReduced ? { opacity: 1 } : { opacity: 0, y: -12 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {activeTab === 'inventory' && (
-                <IocInventoryTable
-                  indicators={indicators}
-                  total={totalIndicators}
-                  page={page}
-                  limit={limit}
-                  totalPages={totalPages}
-                  isLoading={isLoadingIndicators}
-                  filters={filters}
-                  onFilterChange={(newFilters) => {
-                    setFilters((prev) => ({ ...prev, ...newFilters }));
-                    setPage(newFilters.page || 1);
-                  }}
-                  onPageChange={(newPage) => setPage(newPage)}
-                  onSelectIndicator={(indicator) => setSelectedIndicatorId(indicator._id)}
-                  onDeleteIndicator={handleDeleteIndicator}
-                  onOpenAddModal={() => handleOpenAddModal()}
-                  onRefresh={() => {
-                    fetchIndicators();
-                    fetchOverview();
-                  }}
-                />
-              )}
+          <AnimatedTabPanel activeKey={activeTab} className="pt-2">
+            {activeTab === 'inventory' && (
+              <IocInventoryTable
+                indicators={indicators}
+                total={totalIndicators}
+                page={page}
+                limit={limit}
+                totalPages={totalPages}
+                isLoading={isLoadingIndicators}
+                filters={filters}
+                onFilterChange={(newFilters) => {
+                  setFilters((prev) => ({ ...prev, ...newFilters }));
+                  setPage(newFilters.page || 1);
+                }}
+                onPageChange={(newPage) => setPage(newPage)}
+                onSelectIndicator={(indicator) => setSelectedIndicatorId(indicator._id)}
+                onDeleteIndicator={handleDeleteIndicator}
+                onOpenAddModal={() => handleOpenAddModal()}
+                onRefresh={() => {
+                  fetchIndicators();
+                  fetchOverview();
+                }}
+              />
+            )}
 
-              {activeTab === 'feeds' && (
-                <ThreatFeedsTab
-                  onImportComplete={() => {
-                    fetchOverview();
-                    fetchIndicators();
-                  }}
-                />
-              )}
+            {activeTab === 'feeds' && (
+              <ThreatFeedsTab
+                onImportComplete={() => {
+                  fetchOverview();
+                  fetchIndicators();
+                }}
+              />
+            )}
 
-              {activeTab === 'enrichments' && (
-                <RecentEnrichmentsFeed
-                  onNavigateToAlert={() => {
-                    if (onNavigate) {
-                      onNavigate('alerts');
-                    }
-                  }}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
+            {activeTab === 'enrichments' && (
+              <RecentEnrichmentsFeed
+                onNavigateToAlert={() => {
+                  if (onNavigate) {
+                    onNavigate('alerts');
+                  }
+                }}
+              />
+            )}
+          </AnimatedTabPanel>
         </div>
       </div>
 
@@ -367,6 +360,17 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
           fetchIndicators();
           fetchOverview();
         }}
+      />
+
+      <ConfirmActionModal
+        isOpen={Boolean(pendingDeleteIndicator)}
+        title="Delete threat indicator"
+        description={`Permanently remove IOC indicator "${pendingDeleteIndicator?.value || ''}"?`}
+        confirmLabel="Remove Indicator"
+        variant="danger"
+        isLoading={isDeletingIndicator}
+        onConfirm={executeDeleteIndicator}
+        onCancel={() => setPendingDeleteIndicator(null)}
       />
     </div>
   );

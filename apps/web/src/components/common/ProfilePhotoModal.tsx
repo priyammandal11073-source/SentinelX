@@ -1,9 +1,9 @@
 import React, { useState, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { Camera, Upload, Trash2, X, Check } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { AnalystAvatar } from '../common/AnalystAvatar';
+import { MotionModal } from './MotionModal';
 import { useReducedMotionPreference } from '../../lib/motion';
 
 interface ProfilePhotoModalProps {
@@ -51,23 +51,16 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({ isOpen, on
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  if (typeof document === 'undefined') return null;
-
-  return createPortal(
-    <AnimatePresence>
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-black/60 select-none"
-          onClick={onClose}
-        >
-          <motion.div
-            initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
-            transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-            className="w-full max-w-md rounded-2xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/95 dark:bg-[#11141C]/95 shadow-2xl p-6 relative overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
+  return (
+    <MotionModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClassName="max-w-md"
+      zIndexClassName="z-[100000]"
+      backdropClassName="bg-black/60 select-none"
+      className="rounded-2xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/95 dark:bg-[#11141C]/95 shadow-2xl p-6 relative overflow-hidden"
+      ariaLabel="Analyst Profile Picture"
+    >
             {/* Header */}
             <div className="flex items-center justify-between pb-4 border-b border-[#E4E2DC] dark:border-[#292E3A]">
               <div className="flex items-center gap-2.5">
@@ -85,7 +78,7 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({ isOpen, on
               </div>
               <button
                 onClick={onClose}
-                className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#121418] dark:hover:text-[#FFFFFF] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#121418] dark:hover:text-[#FFFFFF] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                 aria-label="Close modal"
               >
                 <X className="w-4 h-4 shrink-0" />
@@ -143,7 +136,6 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({ isOpen, on
             <div className="pt-4 border-t border-[#E4E2DC] dark:border-[#292E3A] flex items-center justify-between gap-3">
               {previewUrl ? (
                 <motion.button
-                  whileHover={isReduced ? {} : { scale: 1.015 }}
                   whileTap={isReduced ? {} : { scale: 0.975 }}
                   type="button"
                   onClick={handleRemove}
@@ -158,7 +150,6 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({ isOpen, on
 
               <div className="flex items-center gap-2">
                 <motion.button
-                  whileHover={isReduced ? {} : { scale: 1.015 }}
                   whileTap={isReduced ? {} : { scale: 0.975 }}
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
@@ -169,7 +160,6 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({ isOpen, on
                 </motion.button>
 
                 <motion.button
-                  whileHover={isReduced ? {} : { scale: 1.015 }}
                   whileTap={isReduced ? {} : { scale: 0.975 }}
                   type="button"
                   onClick={handleSave}
@@ -180,10 +170,6 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({ isOpen, on
                 </motion.button>
               </div>
             </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>,
-    document.body
+    </MotionModal>
   );
 };

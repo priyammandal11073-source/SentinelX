@@ -13,12 +13,27 @@ export interface IUserProfile {
 }
 
 export interface IOAuthProvider {
-  provider: 'google' | 'apple' | 'github';
+  provider: 'google' | 'apple' | 'github' | 'microsoft';
   provider_user_id: string;
   email?: string;
   email_verified: boolean;
   avatar_url?: string;
   linked_at: Date;
+}
+
+export interface IRecoveryCodeEntry {
+  code_hash: string;
+  used_at?: Date | null;
+}
+
+export interface IUserMfa {
+  enabled: boolean;
+  secret_encrypted?: string | null;
+  pending_secret_encrypted?: string | null;
+  pending_created_at?: Date | null;
+  enabled_at?: Date | null;
+  last_totp_step?: number | null;
+  recovery_codes: IRecoveryCodeEntry[];
 }
 
 export interface IUserSecurity {
@@ -37,6 +52,7 @@ export interface IUser extends Document {
   status: UserStatus;
   profile: IUserProfile;
   security: IUserSecurity;
+  mfa: IUserMfa;
   oauth_providers: IOAuthProvider[];
   created_at: Date;
   updated_at: Date;
@@ -80,7 +96,7 @@ const OAuthProviderSchema = new Schema<IOAuthProvider>(
     provider: {
       type: String,
       required: true,
-      enum: ['google', 'apple', 'github'],
+      enum: ['google', 'apple', 'github', 'microsoft'],
     },
     provider_user_id: {
       type: String,
@@ -128,6 +144,27 @@ const UserSecuritySchema = new Schema<IUserSecurity>(
       type: String,
       default: null,
     },
+  },
+  { _id: false }
+);
+
+const RecoveryCodeSchema = new Schema<IRecoveryCodeEntry>(
+  {
+    code_hash: { type: String, required: true },
+    used_at: { type: Date, default: null },
+  },
+  { _id: false }
+);
+
+const UserMfaSchema = new Schema<IUserMfa>(
+  {
+    enabled: { type: Boolean, default: false, required: true },
+    secret_encrypted: { type: String, default: null, select: false },
+    pending_secret_encrypted: { type: String, default: null, select: false },
+    pending_created_at: { type: Date, default: null },
+    enabled_at: { type: Date, default: null },
+    last_totp_step: { type: Number, default: null },
+    recovery_codes: { type: [RecoveryCodeSchema], default: [], select: false },
   },
   { _id: false }
 );
@@ -180,6 +217,14 @@ const UserSchema = new Schema<IUser>(
       default: () => ({
         failed_login_attempts: 0,
         password_changed_at: new Date(),
+      }),
+    },
+    mfa: {
+      type: UserMfaSchema,
+      required: true,
+      default: () => ({
+        enabled: false,
+        recovery_codes: [],
       }),
     },
     oauth_providers: {

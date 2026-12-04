@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import mongoose from 'mongoose';
 import { env } from './env.js';
 import '../models/index.js';
@@ -93,9 +95,12 @@ export async function connectDatabase(): Promise<void> {
         console.log('[Database] Spawning local development MongoDB server (MongoMemoryServer)...');
         const { MongoMemoryServer } = await import('mongodb-memory-server');
         if (!memoryServer) {
+          const memDbPath = path.resolve(process.cwd(), '.mongo_data', `mem-dev-${process.pid}-${Date.now()}`);
+          fs.mkdirSync(memDbPath, { recursive: true });
           memoryServer = await MongoMemoryServer.create({
             instance: {
               dbName: 'sentinelx',
+              dbPath: memDbPath,
             },
           });
         }

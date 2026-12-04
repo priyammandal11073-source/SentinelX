@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { EASING, DURATION, useReducedMotionPreference } from '../../lib/motion';
 import {
   X,
   Plus,
@@ -13,7 +14,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { createPlaybook, updatePlaybook } from '../../services/api';
-import { MotionSwitch, AnimatedSelect } from '../common';
+import { MotionSwitch, AnimatedSelect, MotionModal } from '../common';
 import {
   IResponsePlaybook,
   IPlaybookAction,
@@ -45,6 +46,12 @@ const SEVERITIES: PlaybookSeverity[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'IN
 
 const TRIGGER_TYPES: PlaybookTriggerType[] = ['MANUAL', 'ALERT_TRIGGERED', 'INCIDENT_DECLARED'];
 
+interface PlaybookActionWithKey extends IPlaybookAction {
+  _uiKey: string;
+}
+
+const makeUiKey = () => `ui-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
 export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = ({
   isOpen,
   onClose,
@@ -53,6 +60,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
 }) => {
   const { authFetch } = useAuth();
   const { toast } = useToast();
+  const isReduced = useReducedMotionPreference();
 
   const isEditing = Boolean(playbookToEdit);
 
@@ -63,7 +71,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
   const [triggerType, setTriggerType] = useState<PlaybookTriggerType>('MANUAL');
   const [enabled, setEnabled] = useState(true);
   const [changeSummary, setChangeSummary] = useState('');
-  const [actions, setActions] = useState<IPlaybookAction[]>([]);
+  const [actions, setActions] = useState<PlaybookActionWithKey[]>([]);
   const [selectedNewAction, setSelectedNewAction] = useState<PlaybookActionType>('MARK_ENDPOINT_INVESTIGATING');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -81,6 +89,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
           ...a,
           order: idx + 1,
           requires_approval: SENSITIVE_ACTION_TYPES.includes(a.action_type),
+          _uiKey: a.action_id ? `${a.action_id}-${idx}` : makeUiKey(),
         }))
       );
       setChangeSummary('');
@@ -98,6 +107,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
           action_type: 'MARK_ENDPOINT_INVESTIGATING',
           name: 'Mark Endpoint as Investigating',
           requires_approval: false,
+          _uiKey: 'default-act-1',
         },
         {
           action_id: 'act-2',
@@ -105,6 +115,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
           action_type: 'REQUEST_ENDPOINT_TELEMETRY',
           name: 'Request Urgent Telemetry Sync',
           requires_approval: false,
+          _uiKey: 'default-act-2',
         },
       ]);
       setChangeSummary('');
@@ -112,16 +123,16 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
     setErrorMsg(null);
   }, [playbookToEdit, isOpen]);
 
-  if (!isOpen) return null;
-
   const handleAddAction = () => {
     const isSensitive = SENSITIVE_ACTION_TYPES.includes(selectedNewAction);
-    const newAction: IPlaybookAction = {
-      action_id: `act-${Date.now()}-${actions.length + 1}`,
+    const id = `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newAction: PlaybookActionWithKey = {
+      action_id: id,
       order: actions.length + 1,
       action_type: selectedNewAction,
       name: selectedNewAction.replace(/_/g, ' '),
       requires_approval: isSensitive,
+      _uiKey: id,
     };
     setActions([...actions, newAction]);
   };
@@ -172,7 +183,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
       severity,
       trigger_type: triggerType,
       enabled,
-      actions: actions.map((a, idx) => ({
+      actions: actions.map(({ _uiKey, ...a }, idx) => ({
         ...a,
         order: idx + 1,
         requires_approval: SENSITIVE_ACTION_TYPES.includes(a.action_type),
@@ -199,15 +210,13 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
   };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 animate-in fade-in duration-150">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          transition={{ duration: 0.18 }}
-          className="relative w-full max-w-3xl max-h-[90vh] bg-card text-foreground border border-border rounded-xl shadow-2xl flex flex-col overflow-hidden"
-        >
+    <MotionModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClassName="max-w-3xl"
+      ariaLabel={isEditing ? `Edit Playbook: ${playbookToEdit?.name}` : 'Create Security Response Playbook'}
+      className="max-h-[90vh] flex flex-col overflow-hidden text-foreground"
+    >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30 shrink-0">
             <div className="flex items-center gap-3">
@@ -227,7 +236,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               aria-label="Close modal"
             >
               <X className="w-5 h-5 shrink-0" />
@@ -359,17 +368,23 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
 
               {/* Action List */}
               <div className="space-y-2">
-                {actions.length === 0 ? (
+                {actions.length === 0 && (
                   <div className="p-4 text-center text-xs text-muted-foreground border border-dashed border-border rounded-lg">
                     No actions configured yet. Add an action below.
                   </div>
-                ) : (
-                  actions.map((act, idx) => {
+                )}
+                <AnimatePresence initial={false}>
+                  {actions.map((act, idx) => {
                     const isSensitive = SENSITIVE_ACTION_TYPES.includes(act.action_type);
                     const isIsolate = act.action_type === 'ISOLATE_ENDPOINT';
                     return (
-                      <div
-                        key={act.action_id || idx}
+                      <motion.div
+                        key={act._uiKey}
+                        layout={isReduced ? false : 'position'}
+                        initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 4 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: -4 }}
+                        transition={{ duration: DURATION.standard, ease: EASING.inOut }}
                         className={`p-3 rounded-lg border flex items-center justify-between gap-3 ${isSensitive
                           ? 'bg-amber-500/5 border-amber-500/30'
                           : 'bg-muted/30 border-border'
@@ -412,7 +427,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                             type="button"
                             disabled={idx === 0}
                             onClick={() => handleMoveAction(idx, 'up')}
-                            className="p-1 rounded text-muted-foreground hover:text-foreground disabled:opacity-20 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            className="p-1 rounded text-muted-foreground hover:text-foreground disabled:opacity-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             aria-label="Move action up"
                           >
                             <ArrowUp className="w-3.5 h-3.5 shrink-0" />
@@ -421,7 +436,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                             type="button"
                             disabled={idx === actions.length - 1}
                             onClick={() => handleMoveAction(idx, 'down')}
-                            className="p-1 rounded text-muted-foreground hover:text-foreground disabled:opacity-20 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            className="p-1 rounded text-muted-foreground hover:text-foreground disabled:opacity-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             aria-label="Move action down"
                           >
                             <ArrowDown className="w-3.5 h-3.5 shrink-0" />
@@ -429,16 +444,16 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                           <button
                             type="button"
                             onClick={() => handleRemoveAction(idx)}
-                            className="p-1 rounded text-red-500 hover:text-red-600 hover:bg-red-500/10 active:scale-[0.94] transition-all ml-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                            className="p-1 rounded text-red-500 hover:text-red-600 hover:bg-red-500/10 ml-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                             aria-label="Remove action"
                           >
                             <Trash2 className="w-3.5 h-3.5 shrink-0" />
                           </button>
                         </div>
-                      </div>
+                      </motion.div>
                     );
-                  })
-                )}
+                  })}
+                </AnimatePresence>
               </div>
 
               {/* Add Action Bar */}
@@ -455,14 +470,13 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                   />
                 </div>
                 <motion.button
-                  whileHover={{ scale: 1.015 }}
                   whileTap={{ scale: 0.975 }}
                   transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                   type="button"
                   onClick={handleAddAction}
                   className="group relative overflow-hidden h-9 px-3.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-lg inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors shadow-sm cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <Plus className="w-3.5 h-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110 shrink-0" />
+                  <Plus className="w-3.5 h-3.5 relative z-10 shrink-0" />
                   <span className="relative z-10">Add Action</span>
                 </motion.button>
               </div>
@@ -471,7 +485,6 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
             {/* Footer / Buttons */}
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
               <motion.button
-                whileHover={{ scale: 1.015 }}
                 whileTap={{ scale: 0.975 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                 type="button"
@@ -481,7 +494,6 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                 <span className="relative z-10">Cancel</span>
               </motion.button>
               <motion.button
-                whileHover={{ scale: 1.015 }}
                 whileTap={{ scale: 0.975 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                 type="submit"
@@ -494,8 +506,6 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
               </motion.button>
             </div>
           </form>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+    </MotionModal>
   );
 };

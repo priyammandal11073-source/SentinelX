@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   X,
   Play,
@@ -13,7 +13,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { testDetectionRule } from '../../services/api';
 import { IDetectionRule, IRuleTestResult } from '../../types/detection';
-import { modalBackdropVariants, modalDialogVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
+import { MotionModal } from '../common';
+import { DURATION, EASING, useReducedMotionPreference } from '../../lib/motion';
 
 interface RuleTestModalProps {
   rule: IDetectionRule | null;
@@ -98,8 +99,6 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
   const [isExecuting, setIsExecuting] = useState(false);
   const [testResult, setTestResult] = useState<IRuleTestResult | null>(null);
 
-  if (!isOpen || !rule) return null;
-
   const handleSelectPreset = (presetIndex: number) => {
     setSampleEventJson(JSON.stringify(PRESET_EVENTS[presetIndex].event, null, 2));
     setTestResult(null);
@@ -114,6 +113,7 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
       return;
     }
 
+    if (!rule) return;
     setIsExecuting(true);
     setTestResult(null);
 
@@ -136,22 +136,15 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
   };
 
   return (
-    <motion.div
-      variants={getAccessibleVariants(modalBackdropVariants, isReduced)}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      onClick={onClose}
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/75 flex items-center justify-center p-4"
+    <MotionModal
+      isOpen={isOpen && Boolean(rule)}
+      onClose={onClose}
+      maxWidthClassName="max-w-3xl"
+      ariaLabel={rule ? `Test Rule: ${rule.name}` : 'Dry-Run Rule Testing Sandbox'}
+      className="flex flex-col max-h-[90vh] overflow-hidden text-foreground"
     >
-      <motion.div
-        variants={getAccessibleVariants(modalDialogVariants, isReduced)}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl bg-card border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-foreground"
-      >
+      {rule && (
+        <>
         {/* Header */}
         <div className="p-6 border-b border-border bg-muted/40 flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -169,7 +162,7 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Close modal"
           >
             <X className="w-5 h-5 shrink-0" />
@@ -223,51 +216,58 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
           </div>
 
           {/* Result Panel */}
-          {testResult && (
-            <div
-              className={`p-5 rounded-xl border ${
-                testResult.matched
-                  ? 'bg-emerald-500/10 dark:bg-emerald-950/20 border-emerald-500/40 text-emerald-600 dark:text-emerald-300'
-                  : 'bg-muted/30 border-border text-muted-foreground'
-              } space-y-3 animate-fadeIn`}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2.5">
-                  {testResult.matched ? (
-                    <CheckCircle2 className="w-6 h-6 text-emerald-500 shrink-0" />
-                  ) : (
-                    <XCircle className="w-6 h-6 text-muted-foreground shrink-0" />
-                  )}
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground">
-                      {testResult.matched ? 'MATCH TRIGGERED' : 'NO MATCH'}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      {testResult.reason || (testResult.matched ? 'All rule conditions satisfied' : 'Event did not satisfy rule query criteria')}
-                    </p>
+          <AnimatePresence mode="wait">
+            {testResult && (
+              <motion.div
+                key={String(testResult.matched) + (testResult.execution_time_ms ?? '')}
+                initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: DURATION.fast, ease: EASING.enter }}
+                className={`p-5 rounded-xl border ${
+                  testResult.matched
+                    ? 'bg-emerald-500/10 dark:bg-emerald-950/20 border-emerald-500/40 text-emerald-600 dark:text-emerald-300'
+                    : 'bg-muted/30 border-border text-muted-foreground'
+                } space-y-3`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2.5">
+                    {testResult.matched ? (
+                      <CheckCircle2 className="w-6 h-6 text-emerald-500 shrink-0" />
+                    ) : (
+                      <XCircle className="w-6 h-6 text-muted-foreground shrink-0" />
+                    )}
+                    <div>
+                      <h3 className="text-sm font-bold text-foreground">
+                        {testResult.matched ? 'MATCH TRIGGERED' : 'NO MATCH'}
+                      </h3>
+                      <p className="text-xs text-muted-foreground">
+                        {testResult.reason || (testResult.matched ? 'All rule conditions satisfied' : 'Event did not satisfy rule query criteria')}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right">
+                    <span className="text-[11px] text-muted-foreground block">Execution Latency</span>
+                    <span className="text-xs font-mono font-bold text-primary">
+                      {testResult.execution_time_ms ? `${testResult.execution_time_ms.toFixed(2)} ms` : '< 1 ms'}
+                    </span>
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <span className="text-[11px] text-muted-foreground block">Execution Latency</span>
-                  <span className="text-xs font-mono font-bold text-primary">
-                    {testResult.execution_time_ms ? `${testResult.execution_time_ms.toFixed(2)} ms` : '< 1 ms'}
-                  </span>
-                </div>
-              </div>
-
-              {testResult.matched_conditions && testResult.matched_conditions.length > 0 && (
-                <div className="pt-2 border-t border-emerald-500/20 text-xs">
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400 block mb-1">Satisfied Conditions:</span>
-                  <ul className="list-disc list-inside space-y-0.5 text-foreground">
-                    {testResult.matched_conditions.map((cond, i) => (
-                      <li key={i} className="font-mono text-[11px]">{cond}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
+                {testResult.matched_conditions && testResult.matched_conditions.length > 0 && (
+                  <div className="pt-2 border-t border-emerald-500/20 text-xs">
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-400 block mb-1">Satisfied Conditions:</span>
+                    <ul className="list-disc list-inside space-y-0.5 text-foreground">
+                      {testResult.matched_conditions.map((cond, i) => (
+                        <li key={i} className="font-mono text-[11px]">{cond}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Footer Actions */}
@@ -277,7 +277,6 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
           </span>
           <div className="flex items-center space-x-3">
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.015 }}
               whileTap={isReduced ? {} : { scale: 0.975 }}
               type="button"
               onClick={onClose}
@@ -286,7 +285,6 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
               Close
             </motion.button>
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.015 }}
               whileTap={isReduced ? {} : { scale: 0.975 }}
               type="button"
               onClick={handleRunTest}
@@ -298,7 +296,8 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
             </motion.button>
           </div>
         </div>
-      </motion.div>
-    </motion.div>
+        </>
+      )}
+    </MotionModal>
   );
 };

@@ -43,7 +43,7 @@ export const AppContent: React.FC = () => {
   }
 
   // 3. Authenticated routes: /dashboard, /alerts, /incidents, /endpoints, etc.
-  const activePath = path.replace(/^\//, '') || 'dashboard';
+  const activePath = path.split('?')[0].replace(/^\//, '') || 'dashboard';
 
   return (
     <ProtectedRoute>
@@ -85,10 +85,18 @@ export const AppContent: React.FC = () => {
                 return <ReportsCompliancePage onNavigate={onNavigate} />;
               }
               if (activeModule === 'admin') {
-                return <SystemAdminPage />;
+                return (
+                  <ProtectedRoute requiredRole="ADMIN">
+                    <SystemAdminPage />
+                  </ProtectedRoute>
+                );
               }
               if (activeModule === 'ui-audit') {
-                return <UiAuditPage onNavigate={onNavigate} />;
+                return (
+                  <ProtectedRoute requiredRole="SOC_MANAGER">
+                    <UiAuditPage onNavigate={onNavigate} />
+                  </ProtectedRoute>
+                );
               }
               if (activeModule === 'settings') {
                 return <SettingsPage />;

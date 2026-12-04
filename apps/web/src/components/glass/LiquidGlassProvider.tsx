@@ -13,12 +13,13 @@ import {
   isChromiumEngine,
   LiquidGlassHandle,
   LiquidGlassVariant,
+  prefersReducedMotionMedia,
 } from '../../lib/liquidGlass';
 import { useTheme } from '../../context/ThemeContext';
 
 const TINT_STORAGE_KEY = 'sentinelx_lg_tint';
 const REF_STORAGE_KEY = 'sentinelx_lg_refraction';
-const MAX_ACTIVE_LENSES = 6;
+const MAX_ACTIVE_LENSES = 8;
 
 interface LiquidGlassContextType {
   tint: number;
@@ -54,7 +55,7 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   // Default tint leans slightly higher on non-Chromium browsers where optical rim refraction falls back to blur
   const [tint, setTintState] = useState<number>(() =>
-    readStoredNumber(TINT_STORAGE_KEY, isChromium ? 0.78 : 1.3, 0.1, 2.0)
+    readStoredNumber(TINT_STORAGE_KEY, isChromium ? 0.65 : 1.25, 0.1, 2.0)
   );
   const [refraction, setRefractionState] = useState<number>(() =>
     readStoredNumber(REF_STORAGE_KEY, 1.0, 0, 2.0)
@@ -131,9 +132,10 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [isChromium]
   );
 
-  // Adaptive backdrop tone probe when scrolled over alternating [data-tone] landing bands
+  // Adaptive backdrop tone probe + virtual tilt specular highlight angle
   useEffect(() => {
     let rafId = 0;
+    let tiltRaf = 0;
 
     const updateTones = () => {
       rafId = 0;
@@ -161,16 +163,80 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
     };
 
+    const onPointerMove = (e: PointerEvent) => {
+      if (prefersReducedMotionMedia() || tiltRaf) return;
+      const clientX = e.clientX;
+      tiltRaf = window.requestAnimationFrame(() => {
+        tiltRaf = 0;
+        const nx = (clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        document.documentElement.style.setProperty('--lg-tilt', `${(nx * 24).toFixed(1)}deg`);
+      });
+    };
+
+    // Pooled dynamic optical SVG lens for hovered/pressed cards, tiles & pills anywhere in the app
+    const SURFACE_SELECTOR =
+      '[data-lg-surface="true"], .glass-card, .soc-card, .sx-card, .glass-interactive, .glass-pill, .sx-pill-btn';
+    let dynamicEl: HTMLElement | null = null;
+    let dynamicCleanup: (() => void) | null = null;
+
+    const releaseDynamic = () => {
+      if (dynamicCleanup) {
+        dynamicCleanup();
+        dynamicCleanup = null;
+      }
+      dynamicEl = null;
+    };
+
+    const onSurfaceEngage = (e: PointerEvent) => {
+      if (!isChromium || !defsRef.current) return;
+      const target = e.target instanceof Element ? e.target.closest<HTMLElement>(SURFACE_SELECTOR) : null;
+      if (!target || target.classList.contains('lg') || target.closest('.lg')) {
+        if (!target) releaseDynamic();
+        return;
+      }
+      if (target === dynamicEl) return;
+
+      const rect = target.getBoundingClientRect();
+      if (rect.width < 32 || rect.height < 24 || rect.height > 640 || rect.width > 1280) {
+        releaseDynamic();
+        return;
+      }
+
+      releaseDynamic();
+      if (handlesRef.current.size >= MAX_ACTIVE_LENSES) return;
+
+      const variant: LiquidGlassVariant = Math.min(rect.width, rect.height) > 95 ? 'card' : 'ios';
+      dynamicEl = target;
+      dynamicCleanup = registerLens(target, variant);
+    };
+
+    const onWindowPointerLeave = () => {
+      releaseDynamic();
+    };
+
+    const mainScroller = document.querySelector('main.sentinelx-3d-main');
     window.addEventListener('scroll', queue, { passive: true });
+    mainScroller?.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerover', onSurfaceEngage, { passive: true });
+    document.addEventListener('pointerdown', onSurfaceEngage, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onWindowPointerLeave, { passive: true });
     queue();
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (tiltRaf) window.cancelAnimationFrame(tiltRaf);
+      releaseDynamic();
       window.removeEventListener('scroll', queue);
+      mainScroller?.removeEventListener('scroll', queue);
       window.removeEventListener('resize', queue);
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerover', onSurfaceEngage);
+      document.removeEventListener('pointerdown', onSurfaceEngage);
+      document.documentElement.removeEventListener('pointerleave', onWindowPointerLeave);
     };
-  }, [theme]);
+  }, [theme, isChromium, registerLens]);
 
   const contextValue = useMemo(
     () => ({

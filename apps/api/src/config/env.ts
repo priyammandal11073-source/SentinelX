@@ -74,6 +74,16 @@ const envSchema = z.object({
   APPLE_PRIVATE_KEY: z.string().optional(),
   APPLE_CALLBACK_URL: z.string().default('http://localhost:3000/api/v1/auth/oauth/apple/callback'),
 
+  MICROSOFT_CLIENT_ID: z.string().optional(),
+  MICROSOFT_CLIENT_SECRET: z.string().optional(),
+  MICROSOFT_TENANT_ID: z.string().default('common'),
+  MICROSOFT_CALLBACK_URL: z.string().default('http://localhost:3000/api/v1/auth/oauth/microsoft/callback'),
+
+  // WebAuthn / Passkey Configuration
+  WEBAUTHN_RP_NAME: z.string().default('SentinelX SOC'),
+  WEBAUTHN_RP_ID: z.string().optional(),
+  WEBAUTHN_ORIGIN: z.string().optional(),
+
   // Client Redirect Base URL (Frontend Portal)
   OAUTH_FRONTEND_REDIRECT_URL: z.string().default('http://localhost:5173/login'),
 

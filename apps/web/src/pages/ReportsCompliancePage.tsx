@@ -13,7 +13,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
-import { useReducedMotionPreference } from '../lib/motion';
+import { AnimatedTabs, AnimatedTabPanel, SocPageHeader, ConfirmActionModal } from '../components/common';
+import { getAccessibleVariants, socSectionVariants, useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
 import {
   previewReport,
@@ -185,18 +186,26 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
     }
   };
 
-  // Handler: Delete Report
-  const handleDeleteReport = async (reportId: string) => {
-    if (!window.confirm(`Are you sure you want to permanently delete report ${reportId}?`)) {
-      return;
-    }
+  const [pendingDeleteReportId, setPendingDeleteReportId] = useState<string | null>(null);
+  const [isDeletingReport, setIsDeletingReport] = useState(false);
 
+  // Handler: Delete Report
+  const handleDeleteReport = (reportId: string) => {
+    setPendingDeleteReportId(reportId);
+  };
+
+  const executeDeleteReport = async () => {
+    if (!pendingDeleteReportId) return;
+    setIsDeletingReport(true);
     try {
-      await deleteReport(authFetch, reportId);
-      setReports((prev) => prev.filter((r) => r.report_id !== reportId));
-      toast.success(`Report ${reportId} and stored artifact files were removed.`, 'Report Deleted');
+      await deleteReport(authFetch, pendingDeleteReportId);
+      setReports((prev) => prev.filter((r) => r.report_id !== pendingDeleteReportId));
+      toast.success(`Report ${pendingDeleteReportId} and stored artifact files were removed.`, 'Report Deleted');
+      setPendingDeleteReportId(null);
     } catch (err: any) {
       toast.error(err.message || 'Failed to delete report', 'Delete Failed');
+    } finally {
+      setIsDeletingReport(false);
     }
   };
 
@@ -231,16 +240,7 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
     }
   };
 
-  // Section reveal animation variants matching other pages
-  const sectionVariants = {
-    hidden: isReduced ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 24, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   return (
     <div
@@ -248,62 +248,56 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
       className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
     >
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full space-y-6 sm:space-y-8">
+      <div className="relative z-10 w-full space-y-6 sm:space-y-8">
         {/* Page Header */}
+        <SocPageHeader
+          eyebrow="Audit & Compliance"
+          title="Reporting & Compliance Center"
+          description="Compile executive security dossiers, export CSV and PDF reports with SHA-256 integrity checks, and audit live compliance control matrices."
+          withDivider
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  fetchReportsHistory();
+                  fetchComplianceData();
+                }}
+                disabled={isReportsLoading || isComplianceLoading}
+                className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                title="Refresh Reports & Compliance"
+              >
+                <RefreshCw
+                  className={cn(
+                    "h-3.5 w-3.5 text-muted-foreground shrink-0",
+                    (isReportsLoading || isComplianceLoading) && "animate-spin"
+                  )}
+                  strokeWidth={1.75}
+                />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('CATALOG')}
+                className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              >
+                <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <span>Compile Dossier</span>
+              </button>
+            </>
+          }
+        />
+
+        {/* 4 Overview KPI Sparkline Cards */}
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.05 }}
           variants={sectionVariants}
-          custom={0}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          custom={0.05}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         >
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <FileText className="h-5 w-5" />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                Reporting & Compliance Center
-              </h1>
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Compile executive security dossiers, export RFC-4180 CSV / PDF-1.4 documents with SHA-256 integrity checks, and audit live-enriched compliance reference matrices.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start sm:self-center">
-            <button
-              onClick={() => {
-                fetchReportsHistory();
-                fetchComplianceData();
-              }}
-              disabled={isReportsLoading || isComplianceLoading}
-              className="h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-              title="Refresh Reports & Compliance"
-            >
-              <RefreshCw
-                className={cn(
-                  "h-3.5 w-3.5 shrink-0",
-                  (isReportsLoading || isComplianceLoading) && "animate-spin"
-                )}
-                strokeWidth={1.75}
-              />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('CATALOG')}
-              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-            >
-              <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Compile Dossier</span>
-            </button>
-          </div>
-        </motion.div>
-
-        {/* 4 Overview KPI Sparkline Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <KpiSparklineCard
             title="Archived Reports"
             value={reports.length}
@@ -365,62 +359,40 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             supportingText="Zero-dependency local exports"
             onClick={() => setActiveTab('CATALOG')}
           />
-        </div>
+        </motion.div>
 
         {/* Tab Navigation */}
         <div className="space-y-4">
-          {/* Navigation Tabs Bar */}
-          <div className="relative inline-flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] select-none flex-wrap gap-1">
-            {[
-              { id: 'CATALOG', label: 'Report Catalog', icon: FileText, count: 8 },
+          <AnimatedTabs
+            layoutId="reports-tab-pill"
+            ariaLabel="Reports and compliance tabs"
+            activeId={activeTab}
+            onChange={(tab) => setActiveTab(tab as TabType)}
+            tabs={[
+              { id: 'CATALOG', label: 'Report Catalog', icon: FileText, badge: 8 },
               {
                 id: 'PREVIEW',
                 label: 'Interactive Preview',
                 icon: Eye,
-                count: reportPreview ? 1 : 0,
+                badge: reportPreview ? 1 : 0,
               },
               {
                 id: 'HISTORY',
                 label: 'Report Vault & History',
                 icon: History,
-                count: reports.length,
+                badge: reports.length,
               },
               {
                 id: 'COMPLIANCE',
                 label: 'Compliance Matrix',
                 icon: ShieldCheck,
-                count: complianceControls.length,
+                badge: complianceControls.length,
               },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as TabType)}
-                  className={cn(
-                    "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                    isActive
-                      ? "bg-primary text-primary-foreground font-semibold"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                  <span>{tab.label}</span>
-                  <span className={cn(
-                    "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
-                    isActive ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
-                  )}>
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+            ]}
+          />
 
           {/* Tab Content Panes */}
-          <div className="pt-2">
+          <AnimatedTabPanel activeKey={activeTab} className="pt-2">
             {activeTab === 'CATALOG' && (
               <ReportBuilderTab
                 selectedType={selectedType}
@@ -472,7 +444,7 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
                 canEdit={canEditCompliance}
               />
             )}
-          </div>
+          </AnimatedTabPanel>
         </div>
       </div>
 
@@ -486,6 +458,17 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
         }}
         onSave={handleSaveControl}
         isSaving={isSavingControl}
+      />
+
+      <ConfirmActionModal
+        isOpen={Boolean(pendingDeleteReportId)}
+        title="Delete compliance report"
+        description={`Permanently delete report ${pendingDeleteReportId || ''} and its stored artifact files?`}
+        confirmLabel="Delete Report"
+        variant="danger"
+        isLoading={isDeletingReport}
+        onConfirm={executeDeleteReport}
+        onCancel={() => setPendingDeleteReportId(null)}
       />
     </div>
   );

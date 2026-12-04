@@ -127,12 +127,8 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
                 logs.map((log) => {
                   const isSuccess = log.status === 'SUCCESS';
                   return (
-                    <motion.tr
+                    <tr
                       key={log._id}
-                      layout="position"
-                      initial={{ opacity: 0, y: 3 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => onSelectLog(log)}
                       className="hover:bg-muted/30 transition-colors cursor-pointer group"
                     >
@@ -190,8 +186,7 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
 
                       <td className="py-3 px-4 text-right font-sans">
                         <motion.button
-                          whileHover={{ scale: 1.15 }}
-                          whileTap={{ scale: 0.95 }}
+                          whileTap={{ scale: 0.955 }}
                           onClick={(e) => {
                             e.stopPropagation();
                             onSelectLog(log);
@@ -201,7 +196,7 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
                           <Eye className="h-3.5 w-3.5" />
                         </motion.button>
                       </td>
-                    </motion.tr>
+                    </tr>
                   );
                 })
               )}

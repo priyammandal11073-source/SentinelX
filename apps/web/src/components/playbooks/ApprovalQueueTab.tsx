@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   ShieldAlert,
   Clock,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
+import { MotionModal } from '../common/MotionModal';
 import {
   getPendingApprovals,
   approvePlaybookExecution,
@@ -39,6 +40,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
 
   const [pendingList, setPendingList] = useState<IPlaybookExecution[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
   // Decision Modal State
@@ -57,11 +59,12 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
 
   const fetchPending = useCallback(async () => {
     setIsLoading(true);
+    setLoadError(null);
     try {
       const data = await getPendingApprovals(authFetch);
       setPendingList(data);
     } catch (err: any) {
-      console.warn('Failed to load pending approvals:', err);
+      setLoadError(err.message || 'Failed to load pending playbook approvals');
     } finally {
       setIsLoading(false);
     }
@@ -168,6 +171,20 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Error Banner */}
+      {loadError && (
+        <div className="p-3 rounded-xl border border-[var(--line)] bg-red-500/10 text-xs font-mono text-[var(--red)] flex items-center justify-between gap-3">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={fetchPending}
+            className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 font-semibold cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Queue Items */}
       {filtered.length === 0 ? (
@@ -276,7 +293,6 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
 
                   <div className="flex items-center gap-2">
                     <motion.button
-                      whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.96 }}
                       onClick={() => openDecisionModal('CANCEL', item)}
                       className="group relative overflow-hidden h-8 px-3 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors border border-border cursor-pointer"
@@ -284,7 +300,6 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                       <span className="relative z-10">Cancel Execution</span>
                     </motion.button>
                     <motion.button
-                      whileHover={{ scale: 1.015 }}
                       whileTap={{ scale: 0.975 }}
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       onClick={() => openDecisionModal('REJECT', item)}
@@ -294,7 +309,6 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                       <span className="relative z-10">Reject</span>
                     </motion.button>
                     <motion.button
-                      whileHover={{ scale: 1.015 }}
                       whileTap={{ scale: 0.975 }}
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       onClick={() => openDecisionModal('APPROVE', item)}
@@ -312,15 +326,20 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
       )}
 
       {/* Decision Rationale Modal */}
-      {decisionModal.isOpen && decisionModal.execution && (
-        <AnimatePresence>
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 animate-in fade-in duration-150">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md bg-card text-foreground border border-border rounded-xl shadow-2xl p-6 space-y-4"
-            >
+      <MotionModal
+        isOpen={Boolean(decisionModal.isOpen && decisionModal.execution)}
+        onClose={closeDecisionModal}
+        maxWidthClassName="max-w-md"
+        ariaLabel={
+          decisionModal.type === 'APPROVE'
+            ? 'Confirm Playbook Approval'
+            : decisionModal.type === 'REJECT'
+              ? 'Confirm Playbook Rejection'
+              : 'Confirm Cancellation'
+        }
+      >
+        {decisionModal.execution && (
+          <div className="p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2">
                   {decisionModal.type === 'APPROVE' && (
@@ -341,8 +360,10 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                   </h3>
                 </div>
                 <button
+                  type="button"
                   onClick={closeDecisionModal}
-                  className="p-1 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted"
+                  aria-label="Close decision dialog"
+                  className="p-1 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -379,14 +400,14 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                   <button
                     type="button"
                     onClick={closeDecisionModal}
-                    className="h-8 px-3 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                    className="h-8 px-3 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmittingDecision}
-                    className={`h-8 px-4 text-xs font-bold rounded-lg text-white shadow-sm transition-all ${
+                    className={`h-8 px-4 text-xs font-bold rounded-lg text-white shadow-sm transition-all cursor-pointer ${
                       decisionModal.type === 'APPROVE'
                         ? 'bg-emerald-600 hover:bg-emerald-500'
                         : decisionModal.type === 'REJECT'
@@ -398,10 +419,9 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                   </button>
                 </div>
               </form>
-            </motion.div>
           </div>
-        </AnimatePresence>
-      )}
+        )}
+      </MotionModal>
     </div>
   );
 };

@@ -14,6 +14,7 @@ import { InvestigationEvidence } from '../models/InvestigationEvidence.js';
 import { GeneratedReport } from '../models/GeneratedReport.js';
 import { RefreshToken } from '../models/RefreshToken.js';
 import { recordAudit } from './auditService.js';
+import { AuthSecurityService } from './authSecurityService.js';
 import { hashPassword, validatePasswordStrength } from '../utils/password.js';
 import { encryptSettingValue, decryptSettingValue, isEncryptedValue } from '../utils/crypto.js';
 import { ApiError } from '../utils/errors.js';
@@ -679,6 +680,16 @@ export async function resetUserPassword(userId: string, newPassword: string, act
       target_username: user.username,
       forced_unlock: true,
     },
+  });
+
+  await AuthSecurityService.createSecurityAlert({
+    userId: user._id,
+    eventType: 'PASSWORD_CHANGED',
+    severity: 'warning',
+    title: 'Password reset by SOC administrator',
+    description: `Your passphrase was reset by administrator ${actor.username} from ${actor.ip_address}.`,
+    ipAddress: actor.ip_address,
+    userAgent: actor.user_agent,
   });
 
   return { success: true, message: `Password for user '${user.username}' successfully reset.` };

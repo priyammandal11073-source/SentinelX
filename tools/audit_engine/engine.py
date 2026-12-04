@@ -85,15 +85,15 @@ class UIAuditEngine:
             await page.goto(f"{self.base_url}/login", wait_until="load", timeout=12000)
             await page.wait_for_timeout(600)
 
-            email_input = await page.query_selector("#login-email")
-            password_input = await page.query_selector("#login-password")
+            email_input = await page.query_selector('#desktop-signin-email, #mobile-signin-email, input[autocomplete="username"]')
+            password_input = await page.query_selector('#desktop-signin-password, #mobile-signin-password, input[autocomplete="current-password"]')
             submit_btn = await page.query_selector('button[type="submit"]')
 
             if email_input and password_input and submit_btn:
                 await email_input.fill(self.admin_credentials["email"])
                 await password_input.fill(self.admin_credentials["password"])
                 await submit_btn.click()
-                await page.wait_for_url("**/dashboard", timeout=10000)
+                await page.wait_for_url("**/dashboard", wait_until="commit", timeout=10000)
                 await page.wait_for_timeout(800)
                 print("[Engine] Authentication succeeded; session storage active.")
                 await page.close()

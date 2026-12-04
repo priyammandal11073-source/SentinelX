@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'motion/react';
+import { SocTableSkeleton } from '../components/common/SocLoadingMotion';
 import {
   Crosshair,
   RefreshCw,
@@ -25,7 +26,8 @@ import { VisualQueryBuilder } from '../components/hunting/VisualQueryBuilder';
 import { SavedQueriesDrawer } from '../components/hunting/SavedQueriesDrawer';
 import { EventDetailsDrawer } from '../components/hunting/EventDetailsDrawer';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
-import { useReducedMotionPreference } from '../lib/motion';
+import { SocPageHeader, MotionModal } from '../components/common';
+import { getAccessibleVariants, socSectionVariants, useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
 import { TableScrollContainer } from '../components/common/TableScrollContainer';
 
@@ -147,18 +149,7 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
   const uniqueHosts = new Set(events.map((e) => e.host?.hostname).filter(Boolean)).size;
   const uniqueUsers = new Set(events.map((e) => e.user?.name).filter(Boolean)).size;
 
-  // Scroll reveal animation variants
-  const sectionVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 24, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   return (
     <div
@@ -166,43 +157,40 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
       className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
     >
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full space-y-6 sm:space-y-8">
+      <div className="relative z-10 w-full space-y-6 sm:space-y-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)] text-foreground">
-                <Crosshair className="h-[18px] w-[18px]" strokeWidth={1.75} />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                Threat Hunting Workspace
-              </h1>
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Construct structured multi-field hunt queries across normalized Common Event Schema (CES) endpoint telemetry.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start sm:self-center">
+        <SocPageHeader
+          eyebrow="Threat Hunting & Telemetry"
+          title="Threat Hunting Workspace"
+          description="Construct structured multi-field hunt queries across normalized Common Event Schema (CES) endpoint telemetry."
+          withDivider
+          actions={
             <button
+              type="button"
               onClick={() => runHunt(page)}
-              className="h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               title="Refresh results"
             >
               <RefreshCw
                 className={cn(
-                  "h-3.5 w-3.5 shrink-0",
+                  "h-3.5 w-3.5 text-muted-foreground shrink-0",
                   isExecuting && "animate-spin"
                 )}
                 strokeWidth={1.75}
               />
               <span className="hidden sm:inline">Refresh</span>
             </button>
-          </div>
-        </div>
+          }
+        />
 
         {/* Visual Query Builder */}
-        <div>
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.05 }}
+          variants={sectionVariants}
+          custom={0.04}
+        >
           <VisualQueryBuilder
             query={query}
             onChange={setQuery}
@@ -211,10 +199,17 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
             onOpenSavedQueries={() => setIsSavedQueriesOpen(true)}
             isExecuting={isExecuting}
           />
-        </div>
+        </motion.div>
 
         {/* 4 Execution Summary KPI Sparkline Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.05 }}
+          variants={sectionVariants}
+          custom={0.08}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        >
           <KpiSparklineCard
             title="Matched Security Events"
             value={totalEvents}
@@ -276,9 +271,9 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
               executionTimeMs || 50,
             ]}
             trend={{ value: '< 100ms Target', isPositive: (executionTimeMs || 0) < 100 }}
-            supportingText="Bounded MongoDB pipeline"
+            supportingText="Indexed query engine"
           />
-        </div>
+        </motion.div>
 
         {/* Results Table */}
         <motion.div
@@ -290,10 +285,7 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
           className="rounded-2xl bg-card border border-border overflow-hidden shadow-sm"
         >
           {isExecuting ? (
-            <div className="p-12 text-center text-muted-foreground text-xs">
-              <RefreshCw className="w-6 h-6 mx-auto mb-2 animate-spin text-primary" />
-              Searching normalized event index...
-            </div>
+            <SocTableSkeleton rows={6} label="Searching normalized event index…" />
           ) : events.length === 0 ? (
             <div className="p-12 text-center text-muted-foreground text-xs">
               <Crosshair className="w-8 h-8 mx-auto mb-2 opacity-40" />
@@ -408,114 +400,113 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
       </div>
 
       {/* Event Details Drawer */}
-      {selectedEvent && (
-        <EventDetailsDrawer
-          event={selectedEvent}
-          onClose={() => setSelectedEvent(null)}
-          onPivotField={handlePivotField}
-        />
-      )}
+      <EventDetailsDrawer
+        event={selectedEvent}
+        onClose={() => setSelectedEvent(null)}
+        onPivotField={handlePivotField}
+      />
 
       {/* Saved Queries Drawer */}
-      {isSavedQueriesOpen && (
-        <SavedQueriesDrawer
-          isOpen={isSavedQueriesOpen}
-          onClose={() => setIsSavedQueriesOpen(false)}
-          onSelectQuery={(savedQuery, name) => {
-            setQuery(savedQuery);
-            toast.info(`Loaded "${name}" into workspace. Running search...`, 'Hunt Query Loaded');
-            setTimeout(() => runHunt(1), 50);
-          }}
-        />
-      )}
+      <SavedQueriesDrawer
+        isOpen={isSavedQueriesOpen}
+        onClose={() => setIsSavedQueriesOpen(false)}
+        onSelectQuery={(savedQuery, name) => {
+          setQuery(savedQuery);
+          toast.info(`Loaded "${name}" into workspace. Running search...`, 'Hunt Query Loaded');
+          setTimeout(() => runHunt(1), 50);
+        }}
+      />
 
       {/* Save Query Modal */}
-      {isSaveModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 dark:bg-black/70 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl p-6 space-y-4 text-foreground">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center space-x-2">
-                <Bookmark className="w-5 h-5 text-amber-500 shrink-0" />
-                <h3 className="text-base font-bold text-foreground">Save Threat Hunt Query</h3>
-              </div>
-              <button
-                onClick={() => setIsSaveModalOpen(false)}
-                className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg active:scale-95 transition inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                aria-label="Close save query modal"
-              >
-                <X className="w-4 h-4 shrink-0" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveQuerySubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Query Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. LSASS Process Access Sequence"
-                  value={saveQueryName}
-                  onChange={(e) => setSaveQueryName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-xs text-foreground focus:outline-none focus:border-foreground/50"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Description</label>
-                <textarea
-                  rows={2}
-                  placeholder="Notes on the purpose or attacker technique hunted..."
-                  value={saveQueryDesc}
-                  onChange={(e) => setSaveQueryDesc(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-xs text-foreground focus:outline-none focus:border-foreground/50"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">Tags (Comma-separated)</label>
-                <input
-                  type="text"
-                  placeholder="process, credential-access, mimikatz"
-                  value={saveQueryTags}
-                  onChange={(e) => setSaveQueryTags(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-xs text-foreground focus:outline-none focus:border-foreground/50"
-                />
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="sharedQuery"
-                  checked={saveQueryShared}
-                  onChange={(e) => setSaveQueryShared(e.target.checked)}
-                  className="rounded border-border text-primary focus:ring-0"
-                />
-                <label htmlFor="sharedQuery" className="text-xs text-foreground">
-                  Share this query with other SOC analysts
-                </label>
-              </div>
-
-              <div className="pt-3 border-t border-border flex items-center justify-end space-x-2">
-                <button
-                  type="button"
-                  onClick={() => setIsSaveModalOpen(false)}
-                  className="px-3 py-1.5 rounded-xl border border-border bg-card text-foreground text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="inline-flex items-center justify-center space-x-1.5 px-4 py-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none transition disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <Save className="w-3.5 h-3.5 shrink-0" />
-                  <span>{isSaving ? 'Saving...' : 'Save Query'}</span>
-                </button>
-              </div>
-            </form>
+      <MotionModal
+        isOpen={isSaveModalOpen}
+        onClose={() => setIsSaveModalOpen(false)}
+        maxWidthClassName="max-w-md"
+        ariaLabel="Save Threat Hunt Query"
+        className="p-6 space-y-4 text-foreground"
+      >
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center space-x-2">
+            <Bookmark className="w-5 h-5 text-amber-500 shrink-0" />
+            <h3 className="text-base font-bold text-foreground">Save Threat Hunt Query</h3>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsSaveModalOpen(false)}
+            className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg active:scale-95 transition inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            aria-label="Close save query modal"
+          >
+            <X className="w-4 h-4 shrink-0" />
+          </button>
         </div>
-      )}
+
+        <form onSubmit={handleSaveQuerySubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-muted-foreground mb-1">Query Name</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. LSASS Process Access Sequence"
+              value={saveQueryName}
+              onChange={(e) => setSaveQueryName(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-xs text-foreground focus:outline-none focus:border-foreground/50"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-muted-foreground mb-1">Description</label>
+            <textarea
+              rows={2}
+              placeholder="Notes on the purpose or attacker technique hunted..."
+              value={saveQueryDesc}
+              onChange={(e) => setSaveQueryDesc(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-xs text-foreground focus:outline-none focus:border-foreground/50"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-muted-foreground mb-1">Tags (Comma-separated)</label>
+            <input
+              type="text"
+              placeholder="process, credential-access, mimikatz"
+              value={saveQueryTags}
+              onChange={(e) => setSaveQueryTags(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-muted/50 border border-border text-xs text-foreground focus:outline-none focus:border-foreground/50"
+            />
+          </div>
+
+          <div className="flex items-center space-x-2">
+            <input
+              type="checkbox"
+              id="sharedQuery"
+              checked={saveQueryShared}
+              onChange={(e) => setSaveQueryShared(e.target.checked)}
+              className="rounded border-border text-primary focus:ring-0"
+            />
+            <label htmlFor="sharedQuery" className="text-xs text-foreground">
+              Share this query with other SOC analysts
+            </label>
+          </div>
+
+          <div className="pt-3 border-t border-border flex items-center justify-end space-x-2">
+            <button
+              type="button"
+              onClick={() => setIsSaveModalOpen(false)}
+              className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="h-9 inline-flex items-center justify-center space-x-1.5 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold whitespace-nowrap select-none leading-none disabled:pointer-events-none transition disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5 shrink-0" />
+              <span>{isSaving ? 'Saving...' : 'Save Query'}</span>
+            </button>
+          </div>
+        </form>
+      </MotionModal>
     </div>
   );
 };

@@ -10,8 +10,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
-import { useReducedMotionPreference } from '../lib/motion';
-import { cn } from '../lib/utils';
+import { AnimatedTabs, AnimatedTabPanel, SocPageHeader } from '../components/common';
+import { getAccessibleVariants, socSectionVariants, useReducedMotionPreference } from '../lib/motion';
 
 import {
   listAdminUsers,
@@ -221,14 +221,7 @@ export const SystemAdminPage: React.FC = () => {
     fetchRolesAndCatalog();
   };
 
-  const sectionVariants = {
-    hidden: { opacity: 0, y: isReduced ? 0 : 12 },
-    visible: (customDelay = 0) => ({
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   const totalUsersCount = userPagination.total || users.length;
   const activeUsersCount = users.filter((u) => u.status === 'ACTIVE').length;
@@ -241,49 +234,35 @@ export const SystemAdminPage: React.FC = () => {
       className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
     >
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full space-y-6 sm:space-y-8">
+      <div className="relative z-10 w-full space-y-6 sm:space-y-8">
         {/* Page Header */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={sectionVariants}
-          custom={0}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <Users className="h-5 w-5" />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                Platform Administration
-              </h1>
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary border border-[var(--line)]">
-                Governance
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              User account lifecycle, RBAC access governance, platform health diagnostics, and immutable security audit logs.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <SocPageHeader
+          eyebrow="Access & Governance"
+          title="Platform Administration"
+          description="User account lifecycle, RBAC access governance, platform health diagnostics, and immutable security audit logs."
+          withDivider
+          statusBadge={
+            <span className="whitespace-nowrap inline-flex items-center rounded-lg px-2 py-0.5 text-[11px] font-mono font-medium bg-primary/10 text-primary select-none">
+              Governance
+            </span>
+          }
+          actions={
             <button
+              type="button"
               onClick={() => {
                 fetchUsers(userPagination.page);
                 fetchRolesAndCatalog();
                 fetchHealth();
                 fetchAuditLogs(auditPagination.page);
               }}
-              className="h-9 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               title="Refresh Administration Data"
             >
-              <RefreshCw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <RefreshCw className="h-3.5 w-3.5 text-muted-foreground shrink-0" strokeWidth={1.75} />
               <span>Refresh</span>
             </button>
-          </div>
-        </motion.div>
+          }
+        />
 
         {/* 4 Overview KPI Sparkline Cards */}
         <motion.div
@@ -357,151 +336,111 @@ export const SystemAdminPage: React.FC = () => {
         </motion.div>
 
         {/* Sub-Navigation Tabs */}
-        <div>
-          <div className="relative inline-flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] select-none flex-wrap gap-1">
-            <button
-              onClick={() => setActiveTab('users')}
-              className={cn(
-                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                activeTab === 'users'
-                  ? "bg-primary text-primary-foreground font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Users className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Users & Directory</span>
-              <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
-                activeTab === 'users' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
-              )}>
-                {totalUsersCount}
-              </span>
-            </button>
+        <div className="space-y-4">
+          <AnimatedTabs
+            layoutId="admin-tab-pill"
+            ariaLabel="Administration tabs"
+            activeId={activeTab}
+            onChange={(tab) => setActiveTab(tab)}
+            tabs={[
+              {
+                id: 'users',
+                label: 'Users & Directory',
+                icon: Users,
+                badge: totalUsersCount,
+              },
+              {
+                id: 'roles',
+                label: 'Roles & Permissions',
+                icon: Shield,
+                badge: totalRolesCount,
+              },
+              {
+                id: 'health',
+                label: 'Service Health & Storage',
+                icon: Server,
+              },
+              {
+                id: 'audit',
+                label: 'Security Audit Explorer',
+                icon: Terminal,
+                badge: auditEntriesCount,
+              },
+            ]}
+          />
 
-            <button
-              onClick={() => setActiveTab('roles')}
-              className={cn(
-                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                activeTab === 'roles'
-                  ? "bg-primary text-primary-foreground font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Shield className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Roles & Permissions</span>
-              <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
-                activeTab === 'roles' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
-              )}>
-                {totalRolesCount}
-              </span>
-            </button>
+          {/* Tab Content Panes */}
+          <AnimatedTabPanel activeKey={activeTab}>
+            {activeTab === 'users' && (
+              <UserDirectoryTab
+                users={users}
+                roles={roles}
+                pagination={userPagination}
+                searchQuery={userSearch}
+                setSearchQuery={setUserSearch}
+                statusFilter={userStatusFilter}
+                setStatusFilter={setUserStatusFilter}
+                roleFilter={userRoleFilter}
+                setRoleFilter={setUserRoleFilter}
+                onPageChange={(p) => fetchUsers(p)}
+                onOpenCreate={() => {
+                  setSelectedUserForEdit(null);
+                  setIsUserModalOpen(true);
+                }}
+                onOpenEdit={(u: AdminUser) => {
+                  setSelectedUserForEdit(u);
+                  setIsUserModalOpen(true);
+                }}
+                onOpenResetPassword={(u: AdminUser) => {
+                  setSelectedUserForReset(u);
+                  setIsResetPasswordModalOpen(true);
+                }}
+                onToggleUserStatus={handleToggleUserStatus}
+                isLoading={isLoadingUsers}
+              />
+            )}
 
-            <button
-              onClick={() => setActiveTab('health')}
-              className={cn(
-                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                activeTab === 'health'
-                  ? "bg-primary text-primary-foreground font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Server className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Service Health & Storage</span>
-            </button>
+            {activeTab === 'roles' && (
+              <RolesPermissionsTab
+                roles={roles}
+                catalog={permissionCatalog}
+                onOpenCreate={() => {
+                  setSelectedRoleForEdit(null);
+                  setIsRoleModalOpen(true);
+                }}
+                onOpenEdit={(r: AdminRole) => {
+                  setSelectedRoleForEdit(r);
+                  setIsRoleModalOpen(true);
+                }}
+                onDeleteRole={handleDeleteRole}
+                isLoading={isLoadingRoles}
+              />
+            )}
 
-            <button
-              onClick={() => setActiveTab('audit')}
-              className={cn(
-                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                activeTab === 'audit'
-                  ? "bg-primary text-primary-foreground font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Terminal className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Security Audit Explorer</span>
-              <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
-                activeTab === 'audit' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
-              )}>
-                {auditEntriesCount}
-              </span>
-            </button>
-          </div>
-        </div>
+            {activeTab === 'health' && (
+              <SystemHealthTab
+                health={health}
+                onRefresh={fetchHealth}
+                isLoading={isLoadingHealth}
+              />
+            )}
 
-        {/* Tab Content Panes */}
-        <div className="relative">
-          {activeTab === 'users' && (
-            <UserDirectoryTab
-              users={users}
-              roles={roles}
-              pagination={userPagination}
-              searchQuery={userSearch}
-              setSearchQuery={setUserSearch}
-              statusFilter={userStatusFilter}
-              setStatusFilter={setUserStatusFilter}
-              roleFilter={userRoleFilter}
-              setRoleFilter={setUserRoleFilter}
-              onPageChange={(p) => fetchUsers(p)}
-              onOpenCreate={() => {
-                setSelectedUserForEdit(null);
-                setIsUserModalOpen(true);
-              }}
-              onOpenEdit={(u: AdminUser) => {
-                setSelectedUserForEdit(u);
-                setIsUserModalOpen(true);
-              }}
-              onOpenResetPassword={(u: AdminUser) => {
-                setSelectedUserForReset(u);
-                setIsResetPasswordModalOpen(true);
-              }}
-              onToggleUserStatus={handleToggleUserStatus}
-              isLoading={isLoadingUsers}
-            />
-          )}
-
-          {activeTab === 'roles' && (
-            <RolesPermissionsTab
-              roles={roles}
-              catalog={permissionCatalog}
-              onOpenCreate={() => {
-                setSelectedRoleForEdit(null);
-                setIsRoleModalOpen(true);
-              }}
-              onOpenEdit={(r: AdminRole) => {
-                setSelectedRoleForEdit(r);
-                setIsRoleModalOpen(true);
-              }}
-              onDeleteRole={handleDeleteRole}
-              isLoading={isLoadingRoles}
-            />
-          )}
-
-          {activeTab === 'health' && (
-            <SystemHealthTab
-              health={health}
-              onRefresh={fetchHealth}
-              isLoading={isLoadingHealth}
-            />
-          )}
-
-          {activeTab === 'audit' && (
-            <AuditLogExplorerTab
-              logs={auditLogs}
-              pagination={auditPagination}
-              searchQuery={auditSearch}
-              setSearchQuery={setAuditSearch}
-              statusFilter={auditStatusFilter}
-              setStatusFilter={setAuditStatusFilter}
-              actionFilter={auditActionFilter}
-              setActionFilter={setAuditActionFilter}
-              onPageChange={(p) => fetchAuditLogs(p)}
-              onSelectLog={(log) => setSelectedAuditLog(log)}
-              isLoading={isLoadingAudit}
-            />
-          )}
+            {activeTab === 'audit' && (
+              <AuditLogExplorerTab
+                logs={auditLogs}
+                pagination={auditPagination}
+                searchQuery={auditSearch}
+                setSearchQuery={setAuditSearch}
+                statusFilter={auditStatusFilter}
+                setStatusFilter={setAuditStatusFilter}
+                actionFilter={auditActionFilter}
+                setActionFilter={setAuditActionFilter}
+                onPageChange={(p) => fetchAuditLogs(p)}
+                onSelectLog={(log) => setSelectedAuditLog(log)}
+                isLoading={isLoadingAudit}
+              />
+            )}
+          </AnimatedTabPanel>
         </div>
       </div>
 

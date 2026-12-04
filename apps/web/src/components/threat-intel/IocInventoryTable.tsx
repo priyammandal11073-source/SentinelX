@@ -5,8 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Trash2,
-  Copy,
-  Check,
   Eye,
   RefreshCw,
   Plus,
@@ -15,6 +13,7 @@ import {
   Square,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { CopyStateIcon } from '../common/CopyButton';
 import { useToast } from '../toast/ToastContext';
 import {
   exportIndicators,
@@ -32,7 +31,7 @@ import {
   getClassificationColor,
 } from './ThreatIntelUtils';
 import { AnimatedSelect } from '../common/AnimatedSelect';
-import { AnimatedCounter } from '../common';
+import { AnimatedCounter, ConfirmActionModal } from '../common';
 import { useReducedMotionPreference } from '../../lib/motion';
 
 interface IocInventoryTableProps {
@@ -112,16 +111,21 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
     }
   };
 
-  const handleBulkDelete = async () => {
+  const [confirmBulkDeleteOpen, setConfirmBulkDeleteOpen] = useState(false);
+
+  const handleBulkDelete = () => {
     if (selectedIds.length === 0) return;
-    if (!window.confirm(`Permanently remove ${selectedIds.length} selected threat indicator(s)?`)) {
-      return;
-    }
+    setConfirmBulkDeleteOpen(true);
+  };
+
+  const executeBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
     setIsBulkActing(true);
     try {
       const res = await bulkDeleteIndicators(authFetch, selectedIds);
       toast.success(`Successfully removed ${res.deletedCount} indicator(s).`);
       setSelectedIds([]);
+      setConfirmBulkDeleteOpen(false);
       onRefresh?.();
     } catch (err: any) {
       toast.error(err.message || 'Failed to bulk delete indicators');
@@ -332,7 +336,6 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
               No IOCs match your current search criteria. Try modifying your filters or add a new indicator.
             </p>
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.03 }}
               whileTap={isReduced ? {} : { scale: 0.97 }}
               onClick={onOpenAddModal}
               className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary/15 text-primary border border-[var(--line)] text-xs font-semibold hover:bg-primary/25 transition-colors cursor-pointer"
@@ -375,12 +378,8 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                 </thead>
                 <tbody className="divide-y divide-[#E4E2DC]/60 dark:divide-white/[0.04] font-mono">
                   {indicatorList.map((ioc) => (
-                    <motion.tr
+                    <tr
                       key={ioc._id}
-                      layout="position"
-                      initial={{ opacity: 0, y: 3 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => onSelectIndicator(ioc)}
                       className={`hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors group ${selectedIds.includes(ioc._id) ? 'bg-primary/5 dark:bg-primary/10' : ''
                         }`}
@@ -408,11 +407,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                             className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground transition-opacity p-0.5 cursor-pointer"
                             title="Copy observable"
                           >
-                            {copiedId === ioc._id ? (
-                              <Check className="h-3 w-3 text-emerald-400" />
-                            ) : (
-                              <Copy className="h-3 w-3" />
-                            )}
+                            <CopyStateIcon copied={copiedId === ioc._id} size="sm" />
                           </button>
                         </div>
                       </td>
@@ -457,8 +452,8 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                       <td className="py-3 px-3 text-center">
                         <span
                           className={`inline-block px-2 py-0.5 rounded-md font-mono text-[11px] font-bold ${ioc.matchCount > 0
-                              ? 'bg-red-500/15 text-red-400 border border-[var(--line)]'
-                              : 'bg-muted text-muted-foreground'
+                            ? 'bg-red-500/15 text-red-400 border border-[var(--line)]'
+                            : 'bg-muted text-muted-foreground'
                             }`}
                         >
                           {ioc.matchCount}
@@ -495,7 +490,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                           </button>
                         </div>
                       </td>
-                    </motion.tr>
+                    </tr>
                   ))}
                 </tbody>
               </table>
@@ -585,7 +580,6 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
 
           <div className="flex items-center gap-1.5">
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.05 }}
               whileTap={isReduced ? {} : { scale: 0.95 }}
               onClick={() => onPageChange(page - 1)}
               disabled={page <= 1}
@@ -598,7 +592,6 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
               {page} / {Math.max(1, totalPages)}
             </span>
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.05 }}
               whileTap={isReduced ? {} : { scale: 0.95 }}
               onClick={() => onPageChange(page + 1)}
               disabled={page >= totalPages}
@@ -610,6 +603,17 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
           </div>
         </div>
       </div>
+
+      <ConfirmActionModal
+        isOpen={confirmBulkDeleteOpen}
+        title="Delete selected indicators"
+        description={`Permanently remove ${selectedIds.length} selected threat indicator(s)? This cannot be undone.`}
+        confirmLabel="Delete Selected"
+        variant="danger"
+        isLoading={isBulkActing}
+        onConfirm={executeBulkDelete}
+        onCancel={() => setConfirmBulkDeleteOpen(false)}
+      />
     </div>
   );
 };

@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, BarChart3 } from 'lucide-react';
 import { AlertTrendPoint } from '../../types/dashboard';
+import { DURATION, EASING, SPRINGS, useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 interface VolumeTrendChartProps {
@@ -17,6 +18,7 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
   onTimeRangeChange,
   onViewAlerts,
 }) => {
+  const isReduced = useReducedMotionPreference();
   const maxTrendValue = Math.max(...trends.map((t) => t.total), 1);
 
   return (
@@ -50,11 +52,19 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
                   className={cn(
                     'relative px-3 py-1 text-xs font-medium rounded-lg transition-colors duration-150 cursor-pointer',
                     isSelected
-                      ? 'bg-primary text-primary-foreground font-semibold'
+                      ? 'text-primary-foreground font-semibold'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  {r}
+                  {isSelected && (
+                    <motion.span
+                      layoutId={isReduced ? undefined : 'volume-trend-range-pill'}
+                      transition={SPRINGS.tab}
+                      className="absolute inset-0 rounded-lg bg-primary z-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{r}</span>
                 </button>
               );
             })}
@@ -93,7 +103,14 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
                   className="flex-1 flex flex-col items-center group relative h-full justify-end"
                 >
                   {/* Hover Micro-Card Tooltip */}
-                  <div className="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center z-30 pointer-events-none">
+                  <div
+                    className={cn(
+                      'absolute bottom-full mb-2 flex flex-col items-center z-30 pointer-events-none',
+                      isReduced
+                        ? 'opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-within:opacity-100'
+                        : 'opacity-0 scale-95 translate-y-1 origin-bottom transition-[opacity,transform] duration-[150ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:scale-100 group-focus-within:translate-y-0'
+                    )}
+                  >
                     <div className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-2.5 shadow-md text-[10px] font-mono whitespace-nowrap space-y-1">
                       <div className="font-semibold text-foreground text-[11px]">{t.timestamp}</div>
                       <div className="text-sky-500 font-medium">{t.total} total detections</div>
@@ -112,9 +129,14 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
                   <div className="w-full h-full rounded-t-lg bg-slate-100/80 dark:bg-white/5 relative overflow-hidden flex items-end">
                     {/* Vibrant Animated Fill Bar */}
                     <motion.div
-                      initial={{ height: 0 }}
-                      animate={{ height: `${pct}%` }}
-                      transition={{ type: 'spring', stiffness: 350, damping: 28, delay: idx * 0.03 }}
+                      style={{ height: `${pct}%`, transformOrigin: 'bottom' }}
+                      initial={isReduced ? { opacity: 0 } : { scaleY: 0, opacity: 0.4 }}
+                      animate={{ scaleY: 1, opacity: 1 }}
+                      transition={
+                        isReduced
+                          ? { duration: DURATION.fast, ease: EASING.enter }
+                          : { duration: DURATION.standard, ease: EASING.enter, delay: Math.min(idx * 0.025, 0.18) }
+                      }
                       className={cn(
                         'w-full rounded-t-lg transition-colors duration-200 cursor-pointer',
                         isPeak

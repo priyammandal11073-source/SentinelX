@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { ThreatIntelOverviewMetrics } from '../../types/threatIntel';
 import { KpiSparklineCard } from '../dashboard/KpiSparklineCard';
-import { useReducedMotionPreference } from '../../lib/motion';
+import { getAccessibleVariants, socSectionVariants, useReducedMotionPreference } from '../../lib/motion';
 
 interface ThreatIntelOverviewProps {
   metrics: ThreatIntelOverviewMetrics | null;
@@ -27,17 +27,7 @@ export const ThreatIntelOverview: React.FC<ThreatIntelOverviewProps> = ({
   const criticalHighCount = metrics?.criticalHighCount ?? (metrics as any)?.criticalHighIocs ?? 0;
   const totalFeedsCount = metrics?.totalFeeds ?? 0;
 
-  const kpiItemVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 22, scale: 0.98 },
-    visible: (idx: number) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1], delay: idx * 0.06 },
-    }),
-  };
+  const kpiItemVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   const activeSparkline = [
     Math.max(0, activeCount - 8),
@@ -82,7 +72,7 @@ export const ThreatIntelOverview: React.FC<ThreatIntelOverviewProps> = ({
         />
       </motion.div>
 
-      <motion.div variants={kpiItemVariants} custom={1}>
+      <motion.div variants={kpiItemVariants} custom={0.04}>
         <KpiSparklineCard
           title="IOC Matches (24h)"
           value={matches24hCount}
@@ -96,7 +86,7 @@ export const ThreatIntelOverview: React.FC<ThreatIntelOverviewProps> = ({
         />
       </motion.div>
 
-      <motion.div variants={kpiItemVariants} custom={2}>
+      <motion.div variants={kpiItemVariants} custom={0.08}>
         <KpiSparklineCard
           title="Critical / High IOCs"
           value={criticalHighCount}
@@ -111,7 +101,7 @@ export const ThreatIntelOverview: React.FC<ThreatIntelOverviewProps> = ({
         />
       </motion.div>
 
-      <motion.div variants={kpiItemVariants} custom={3}>
+      <motion.div variants={kpiItemVariants} custom={0.12}>
         <KpiSparklineCard
           title="Configured Feeds"
           value={totalFeedsCount}

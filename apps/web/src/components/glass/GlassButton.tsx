@@ -15,17 +15,17 @@ export interface GlassButtonProps extends React.ButtonHTMLAttributes<HTMLButtonE
 
 const VARIANT_STYLES: Record<GlassButtonVariant, string> = {
   glass:
-    'bg-surface hover:bg-surface-muted text-foreground font-medium border border-[var(--line)] focus-visible:ring-ring',
+    'glass-pill bg-surface hover:bg-surface-muted text-foreground font-medium focus-visible:ring-ring',
   glassProminent:
-    'bg-primary text-primary-foreground font-medium border border-transparent hover:bg-primary/90 focus-visible:ring-ring',
+    'bg-primary text-primary-foreground font-medium hover:bg-primary/90 focus-visible:ring-ring',
   pill:
-    'bg-surface hover:bg-surface-muted text-foreground font-medium border border-[var(--line)] focus-visible:ring-ring',
+    'glass-pill bg-surface hover:bg-surface-muted text-foreground font-medium focus-visible:ring-ring',
   pillProminent:
-    'bg-primary text-primary-foreground font-medium border border-transparent hover:bg-primary/90 focus-visible:ring-ring',
+    'bg-primary text-primary-foreground font-medium hover:bg-primary/90 focus-visible:ring-ring',
   subtle:
-    'bg-transparent hover:bg-surface-muted text-muted-foreground hover:text-foreground border border-transparent hover:border-[var(--line)] focus-visible:ring-ring font-medium',
+    'bg-transparent hover:bg-surface-muted text-muted-foreground hover:text-foreground focus-visible:ring-ring font-medium',
   destructive:
-    'bg-severity-critical/10 hover:bg-severity-critical/20 text-severity-critical font-medium border border-severity-critical/25 focus-visible:ring-ring',
+    'bg-severity-critical/12 hover:bg-severity-critical/20 text-severity-critical font-medium focus-visible:ring-ring',
 };
 
 const SIZE_STYLES: Record<GlassButtonSize, string> = {
@@ -56,9 +56,10 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
     return (
       <button
         ref={ref}
+        data-lg-surface={variant === 'glass' || variant === 'pill' ? 'true' : undefined}
         disabled={disabled || loading}
         className={cn(
-          'relative inline-flex items-center justify-center select-none overflow-hidden whitespace-nowrap transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]',
+          'relative inline-flex items-center justify-center select-none overflow-hidden whitespace-nowrap',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
           'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed cursor-pointer',
           VARIANT_STYLES[variant],

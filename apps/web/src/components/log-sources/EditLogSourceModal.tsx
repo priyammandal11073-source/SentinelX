@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { X, Settings2, Loader2, Plus, Check, AlertCircle } from 'lucide-react';
 import { LogSourceDetails, UpdateLogSourcePayload } from '../../types/logSource';
 import { updateLogSource } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
-import { useReducedMotionPreference } from '../../lib/motion';
+import { MotionModal } from '../common';
 import { cn } from '../../lib/utils';
 
 interface EditLogSourceModalProps {
@@ -34,7 +33,6 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
 }) => {
   const { authFetch } = useAuth();
   const { toast } = useToast();
-  const isReduced = useReducedMotionPreference();
 
   const [name, setName] = useState<string>(source?.name || '');
   const [description, setDescription] = useState<string>(source?.description || '');
@@ -121,28 +119,16 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
     }
   };
 
-  if (!isOpen || !source) return null;
-
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 bg-black/60 cursor-pointer"
-        />
-
-        {/* Modal Surface */}
-        <motion.div
-          initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 8 }}
-          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-          className="relative z-10 w-full max-w-lg rounded-2xl border border-[#E4E2DC] dark:border-[#1E222B] bg-white dark:bg-[#0D1017] p-6 shadow-2xl overflow-hidden font-mono"
-        >
+    <MotionModal
+      isOpen={isOpen && Boolean(source)}
+      onClose={onClose}
+      maxWidthClassName="max-w-lg"
+      ariaLabel="Edit Log Source Configuration"
+      className="p-6 overflow-hidden font-mono"
+    >
+      {source && (
+        <>
           {/* Header */}
           <div className="flex items-center justify-between pb-4 border-b border-[#E4E2DC] dark:border-[#1E222B]">
             <div className="flex items-center gap-2.5">
@@ -162,7 +148,7 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="h-8 w-8 min-h-[32px] min-w-[32px] rounded-lg inline-flex items-center justify-center text-[#646C7B] hover:text-[#181A20] dark:text-[#A6AFBF] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="h-8 w-8 min-h-[32px] min-w-[32px] rounded-lg inline-flex items-center justify-center text-[#646C7B] hover:text-[#181A20] dark:text-[#A6AFBF] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               aria-label="Close modal"
             >
               <X className="h-4 w-4 shrink-0" />
@@ -287,7 +273,7 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveEventId(id)}
-                      className="text-slate-400 hover:text-rose-500 cursor-pointer ml-0.5 p-0.5 rounded active:scale-[0.94] transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
+                      className="text-slate-400 hover:text-rose-500 cursor-pointer ml-0.5 p-0.5 rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
                       aria-label={`Remove event id ${id}`}
                     >
                       <X className="h-3 w-3 shrink-0" />
@@ -358,8 +344,8 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
               </button>
             </div>
           </form>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+        </>
+      )}
+    </MotionModal>
   );
 };

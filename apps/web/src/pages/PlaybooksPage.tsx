@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   Workflow,
   ShieldAlert,
@@ -12,7 +12,8 @@ import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import { useToast } from '../components/toast/ToastContext';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
-import { useReducedMotionPreference } from '../lib/motion';
+import { AnimatedTabs, AnimatedTabPanel, SocPageHeader } from '../components/common';
+import { getAccessibleVariants, socSectionVariants, useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
 import {
   getPlaybooks,
@@ -110,18 +111,7 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
     };
   }, [socket, fetchOverviewMetrics, toast]);
 
-  // Scroll reveal animation variants matching other pages
-  const sectionVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 24, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   return (
     <div
@@ -129,62 +119,50 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
       className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
     >
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full space-y-6 sm:space-y-8">
+      <div className="relative z-10 w-full space-y-6 sm:space-y-8">
         {/* Page Header */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={sectionVariants}
-          custom={0}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <Workflow className="h-5 w-5" />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                Security Playbooks & Response
-              </h1>
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Deterministic containment, agent credential revocation, dual-authorization approval lifecycle, and auditable SOC response.
-            </p>
-          </div>
+        {/* Header */}
+        <SocPageHeader
+          eyebrow="Automated SOAR"
+          title="Security Playbooks & Response"
+          description="Deterministic containment, agent credential revocation, dual-authorization approval lifecycle, and auditable SOC response."
+          withDivider
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  fetchOverviewMetrics();
+                  setRefreshKey((k) => k + 1);
+                }}
+                disabled={isLoadingMetrics}
+                className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                title="Refresh Playbooks & Executions"
+              >
+                <RefreshCw
+                  className={cn(
+                    "h-3.5 w-3.5 text-muted-foreground shrink-0",
+                    isLoadingMetrics && "animate-spin"
+                  )}
+                  strokeWidth={1.75}
+                />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
 
-          <div className="flex items-center gap-2 self-start sm:self-center">
-            <button
-              onClick={() => {
-                fetchOverviewMetrics();
-                setRefreshKey((k) => k + 1);
-              }}
-              disabled={isLoadingMetrics}
-              className="h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-              title="Refresh Playbooks & Executions"
-            >
-              <RefreshCw
-                className={cn(
-                  "h-3.5 w-3.5 shrink-0",
-                  isLoadingMetrics && "animate-spin"
-                )}
-                strokeWidth={1.75}
-              />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setEditingPlaybook(null);
-                setIsCreateModalOpen(true);
-              }}
-              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-            >
-              <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Create Playbook</span>
-            </button>
-          </div>
-        </motion.div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingPlaybook(null);
+                  setIsCreateModalOpen(true);
+                }}
+                className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              >
+                <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <span>Create Playbook</span>
+              </button>
+            </>
+          }
+        />
 
         {/* 4 Overview KPI Sparkline Cards */}
         <motion.div
@@ -266,136 +244,68 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
 
         {/* Tab Navigation & Animated Views */}
         <div className="space-y-4">
-          <div className="relative inline-flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] select-none flex-wrap gap-1">
-            <button
-              onClick={() => setActiveTab('inventory')}
-              className={cn(
-                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                activeTab === 'inventory'
-                  ? "bg-primary text-primary-foreground font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Workflow className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Playbook Catalog</span>
-              <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
-                activeTab === 'inventory' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
-              )}>
-                {totalPlaybooks}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('approvals')}
-              className={cn(
-                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                activeTab === 'approvals'
-                  ? "bg-primary text-primary-foreground font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <ShieldAlert className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Approval Queue</span>
-              {pendingApprovalsCount > 0 ? (
-                <span className={cn(
-                  "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md font-bold",
-                  activeTab === 'approvals'
-                    ? "bg-white/15 text-primary-foreground"
-                    : "bg-amber-500/20 text-amber-600 dark:text-amber-400"
-                )}>
-                  {pendingApprovalsCount}
-                </span>
-              ) : (
-                <span className={cn(
-                  "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
-                  activeTab === 'approvals' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
-                )}>
-                  0
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => setActiveTab('history')}
-              className={cn(
-                "relative rounded-lg px-3.5 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                activeTab === 'history'
-                  ? "bg-primary text-primary-foreground font-semibold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <History className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Execution Audit Trail</span>
-              <span className={cn(
-                "ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-md",
-                activeTab === 'history' ? "bg-white/15 text-primary-foreground" : "bg-[var(--card)] text-muted-foreground"
-              )}>
-                {totalExecutionsCount}
-              </span>
-            </button>
-          </div>
+          <AnimatedTabs
+            layoutId="playbooks-tab-pill"
+            ariaLabel="Playbook navigation tabs"
+            activeId={activeTab}
+            onChange={(tab) => setActiveTab(tab)}
+            tabs={[
+              {
+                id: 'inventory',
+                label: 'Playbook Catalog',
+                icon: Workflow,
+                badge: totalPlaybooks,
+              },
+              {
+                id: 'approvals',
+                label: 'Approval Queue',
+                icon: ShieldAlert,
+                badge: pendingApprovalsCount,
+                badgeTone: pendingApprovalsCount > 0 ? 'warning' : 'default',
+              },
+              {
+                id: 'history',
+                label: 'Execution Audit Trail',
+                icon: History,
+                badge: totalExecutionsCount,
+              },
+            ]}
+          />
 
           {/* Active Tab Content with Smooth Transitions */}
-          <div className="pt-2">
-            <AnimatePresence mode="wait">
-              {activeTab === 'inventory' && (
-                <motion.div
-                  key="inventory"
-                  initial={isReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <PlaybookInventoryTab
-                    refreshKey={refreshKey}
-                    onTriggerPlaybook={(pb) => setTriggeringPlaybook(pb)}
-                    onEditPlaybook={(pb) => {
-                      setEditingPlaybook(pb);
-                      setIsCreateModalOpen(true);
-                    }}
-                    onCreatePlaybook={() => {
-                      setEditingPlaybook(null);
-                      setIsCreateModalOpen(true);
-                    }}
-                  />
-                </motion.div>
-              )}
+          <AnimatedTabPanel activeKey={activeTab} className="pt-2">
+            {activeTab === 'inventory' && (
+              <PlaybookInventoryTab
+                refreshKey={refreshKey}
+                onTriggerPlaybook={(pb) => setTriggeringPlaybook(pb)}
+                onEditPlaybook={(pb) => {
+                  setEditingPlaybook(pb);
+                  setIsCreateModalOpen(true);
+                }}
+                onCreatePlaybook={() => {
+                  setEditingPlaybook(null);
+                  setIsCreateModalOpen(true);
+                }}
+              />
+            )}
 
-              {activeTab === 'approvals' && (
-                <motion.div
-                  key="approvals"
-                  initial={isReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <ApprovalQueueTab
-                    onSelectExecution={(exec) => setViewingExecution(exec)}
-                    onRefreshHistory={() => {
-                      fetchOverviewMetrics();
-                      setRefreshKey((k) => k + 1);
-                    }}
-                  />
-                </motion.div>
-              )}
+            {activeTab === 'approvals' && (
+              <ApprovalQueueTab
+                onSelectExecution={(exec) => setViewingExecution(exec)}
+                onRefreshHistory={() => {
+                  fetchOverviewMetrics();
+                  setRefreshKey((k) => k + 1);
+                }}
+              />
+            )}
 
-              {activeTab === 'history' && (
-                <motion.div
-                  key="history"
-                  initial={isReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <ExecutionHistoryTab
-                    refreshKey={refreshKey}
-                    onSelectExecution={(exec) => setViewingExecution(exec)}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+            {activeTab === 'history' && (
+              <ExecutionHistoryTab
+                refreshKey={refreshKey}
+                onSelectExecution={(exec) => setViewingExecution(exec)}
+              />
+            )}
+          </AnimatedTabPanel>
         </div>
       </div>
 

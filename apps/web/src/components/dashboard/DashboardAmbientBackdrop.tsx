@@ -108,8 +108,7 @@ export const DashboardAmbientBackdrop: React.FC = () => {
               r="68"
               strokeWidth="1"
               strokeDasharray="3 3"
-              className="opacity-70 animate-spin"
-              style={{ animationDuration: '60s' }}
+              className="opacity-70"
             />
             <circle
               cx="680"
@@ -124,7 +123,7 @@ export const DashboardAmbientBackdrop: React.FC = () => {
               cy="180"
               r="5"
               fill="currentColor"
-              className="animate-pulse"
+              className="opacity-75"
             />
           </g>
 
@@ -164,11 +163,10 @@ export const DashboardAmbientBackdrop: React.FC = () => {
             <circle cx="880" cy="110" r="2" fill="currentColor" opacity="0.4" />
           </g>
 
-          {/* Monospace Telemetry Grid Annotations */}
-          <g className="font-mono text-[9px] fill-[#646C7B] dark:fill-[#A6AFBF] select-none opacity-40">
-            <text x="495" y="78">NODE_ALPHA_01 [SEC-OK]</text>
-            <text x="798" y="58">CORE_VECTOR_R7</text>
-            <text x="535" y="284">RADIAL_INGEST [14.5 EPS]</text>
+          {/* Subtle Ambient Grid Annotations */}
+          <g className="font-mono text-[9px] fill-[#646C7B] dark:fill-[#A6AFBF] select-none opacity-30">
+            <text x="495" y="78">SENTINELX TELEMETRY</text>
+            <text x="798" y="58">DETECTION MESH</text>
           </g>
         </svg>
       </motion.div>

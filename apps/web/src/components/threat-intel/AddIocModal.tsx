@@ -10,7 +10,7 @@ import {
   IndicatorStatus,
   CreateIndicatorPayload,
 } from '../../types/threatIntel';
-import { AnimatedSelect } from '../common';
+import { AnimatedSelect, MotionModal } from '../common';
 
 interface AddIocModalProps {
   isOpen: boolean;
@@ -128,11 +128,14 @@ export const AddIocModal: React.FC<AddIocModalProps> = ({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 animate-in fade-in duration-150">
-      <div className="relative w-full max-w-lg rounded-xl border border-border bg-card shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+    <MotionModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClassName="max-w-lg"
+      ariaLabel="Add New Threat Indicator"
+      className="overflow-hidden max-h-[90vh] flex flex-col"
+    >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-5 py-4 bg-muted/30">
           <div className="flex items-center gap-2">
@@ -141,7 +144,7 @@ export const AddIocModal: React.FC<AddIocModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Close modal"
           >
             <X className="h-4 w-4 shrink-0" />
@@ -322,7 +325,6 @@ export const AddIocModal: React.FC<AddIocModalProps> = ({
           {/* Footer Actions */}
           <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
             <motion.button
-              whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.975 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="button"
@@ -332,7 +334,6 @@ export const AddIocModal: React.FC<AddIocModalProps> = ({
               <span className="relative z-10">Cancel</span>
             </motion.button>
             <motion.button
-              whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.975 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="submit"
@@ -346,14 +347,13 @@ export const AddIocModal: React.FC<AddIocModalProps> = ({
                 </>
               ) : (
                 <>
-                  <Plus className="h-3.5 w-3.5 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+                  <Plus className="h-3.5 w-3.5 relative z-10" />
                   <span className="relative z-10">Add Indicator</span>
                 </>
               )}
             </motion.button>
           </div>
         </form>
-      </div>
-    </div>
+    </MotionModal>
   );
 };

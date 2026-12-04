@@ -1,122 +1,93 @@
 import React, { useEffect } from 'react';
-import { motion } from 'motion/react';
+import { PersistentWorld } from '../components/landing/3d/PersistentWorld';
 import { LandingNavbar } from '../components/landing/LandingNavbar';
-import { HeroSection } from '../components/landing/HeroSection';
-import { ThreatInvestigationSection } from '../components/landing/ThreatInvestigationSection';
-import { DetectionCoreSection } from '../components/landing/DetectionCoreSection';
-import { CapabilitiesSection } from '../components/landing/CapabilitiesSection';
-import { ProductShowcaseSection } from '../components/landing/ProductShowcaseSection';
-import { ArchitectureFlowSection } from '../components/landing/ArchitectureFlowSection';
-import { OfflineFirstSection } from '../components/landing/OfflineFirstSection';
-import { CtaSection } from '../components/landing/CtaSection';
-import { LandingFooter } from '../components/landing/LandingFooter';
+import { LandingSceneHud } from '../components/landing/LandingSceneHud';
 import { ScrollProgressIndicator } from '../components/landing/motion/ScrollProgressIndicator';
-import { useReducedMotionPreference } from '../lib/motion';
 
 /**
- * LandingPage — SentinelX Public Landing Experience
- * Driven by ONE persistent 3D world (PersistentWorld) and 6 continuous storytelling checkpoints.
+ * LandingPage — SentinelX Continuous 3D Security Journey
+ *
+ * Renders ONE persistent Three.js world (PersistentWorld) traversed by a single
+ * scroll-choreographed camera across six interconnected cybersecurity locations:
+ * 1. Digital World (#world)
+ * 2. Continuous Monitoring (#monitor)
+ * 3. Threat Detection (#detect)
+ * 4. Investigation & Analysis (#investigate)
+ * 5. Incident Response (#respond)
+ * 6. SentinelX Guardian Fox Identity (#guardian)
  */
 export const LandingPage: React.FC = () => {
-  const isReducedMotion = useReducedMotionPreference();
-
   useEffect(() => {
-    document.title = 'SentinelX — Offline-First Security Operations & Threat Intelligence Platform';
+    document.title = 'SentinelX — Your Digital World. Under Protection.';
   }, []);
 
-  const sectionVariants = {
-    hidden: isReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
-    },
-  };
-
   return (
-    <div className="min-h-screen bg-transparent text-foreground antialiased flex flex-col relative overflow-x-hidden">
-      {/* Sticky Liquid-Glass Navbar */}
+    <div className="relative min-h-screen bg-transparent text-foreground antialiased">
+      {/* 1. Single Persistent Three.js Canvas & Scene */}
+      <PersistentWorld />
+
+      {/* 2. Sticky Glass Navbar */}
       <LandingNavbar />
 
-      {/* Cinematic Right-Edge Story Progression HUD (6 Synced Checkpoints) */}
+      {/* 3. Synced Right-Edge Chapter Timeline HUD */}
       <ScrollProgressIndicator />
 
-      {/* Main Content Sections with Accessible Scroll In-View Triggers */}
-      <main className="flex-1 flex flex-col relative z-10">
-        {/* Scene 01: Network Arrival (0.00–0.16) */}
-        <HeroSection />
+      {/* 4. Minimal Graphics-First Narrative Overlay */}
+      <LandingSceneHud />
 
-        {/* Scene 02: Threat Investigation (0.16–0.32) */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={sectionVariants}
+      {/* 5. Continuous Native Scroll Track (6 connected spatial chapters) */}
+      <main className="relative z-10 pointer-events-none" aria-label="SentinelX 3D Journey">
+        <section
+          id="scene-world"
+          aria-label="Digital World"
+          className="h-[115vh] w-full"
         >
-          <ThreatInvestigationSection />
-        </motion.div>
+          <span id="world" className="sr-only">Digital World</span>
+          <span id="overview" className="sr-only">Overview</span>
+        </section>
 
-        {/* Scene 03: Detection Core Traversal (0.32–0.48) */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={sectionVariants}
+        <section
+          id="scene-monitor"
+          aria-label="Continuous Monitoring"
+          className="h-[115vh] w-full"
         >
-          <DetectionCoreSection />
-        </motion.div>
+          <span id="monitor" className="sr-only">Continuous Monitoring</span>
+          <span id="observe" className="sr-only">Observe</span>
+        </section>
 
-        {/* Scene 04: Capabilities Journey (0.48–0.66) */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={sectionVariants}
+        <section
+          id="scene-detect"
+          aria-label="Threat Detection"
+          className="h-[115vh] w-full"
         >
-          <CapabilitiesSection />
-        </motion.div>
+          <span id="detect" className="sr-only">Threat Detection</span>
+        </section>
 
-        {/* Scene 05: Architecture & Product Reveal (0.66–0.83) */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={sectionVariants}
+        <section
+          id="scene-investigate"
+          aria-label="Investigation and Analysis"
+          className="h-[115vh] w-full"
         >
-          <ArchitectureFlowSection />
-        </motion.div>
+          <span id="investigate" className="sr-only">Investigation and Analysis</span>
+        </section>
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={sectionVariants}
+        <section
+          id="scene-respond"
+          aria-label="Incident Response"
+          className="h-[115vh] w-full"
         >
-          <ProductShowcaseSection />
-        </motion.div>
+          <span id="respond" className="sr-only">Incident Response</span>
+        </section>
 
-        {/* Scene 06: Local Environment & Final Reveal (0.83–1.00) */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={sectionVariants}
+        <section
+          id="scene-guardian"
+          aria-label="SentinelX Guardian Fox"
+          className="h-[125vh] w-full"
         >
-          <OfflineFirstSection />
-        </motion.div>
-
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-40px' }}
-          variants={sectionVariants}
-        >
-          <CtaSection />
-        </motion.div>
+          <span id="guardian" className="sr-only">SentinelX Guardian Fox</span>
+          <span id="platform" className="sr-only">Platform</span>
+        </section>
       </main>
-
-      {/* Technical Footer */}
-      <LandingFooter />
     </div>
   );
 };

@@ -56,7 +56,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
     switch (status) {
       case 'ACTIVE':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             ACTIVE
           </span>
@@ -128,13 +128,12 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
         </div>
 
         <motion.button
-          whileHover={{ scale: 1.015 }}
-          whileTap={{ scale: 0.975 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.11, ease: [0.23, 1, 0.32, 1] }}
           onClick={onOpenCreate}
-          className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+          className="relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
-          <UserPlus className="h-3.5 w-3.5 shrink-0 relative z-10 transition-transform duration-200 group-hover:scale-110" />
+          <UserPlus className="h-3.5 w-3.5 shrink-0 relative z-10" />
           <span className="relative z-10">Provision User</span>
         </motion.button>
       </div>
@@ -176,12 +175,8 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                   const isAdmin = u.role_id?.name === 'ADMIN';
 
                   return (
-                    <motion.tr
+                    <tr
                       key={u._id}
-                      layout="position"
-                      initial={{ opacity: 0, y: 3 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       className="hover:bg-muted/30 transition-colors group"
                     >
                       <td className="py-3 px-4">
@@ -207,7 +202,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                       <td className="py-3 px-4">
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border ${isAdmin
-                              ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
+                              ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20'
                               : 'bg-muted text-muted-foreground border-border'
                             }`}
                         >
@@ -218,7 +213,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
 
                       <td className="py-3 px-4 text-muted-foreground">
                         <div>{u.profile?.title || '—'}</div>
-                        <div className="text-[10px] text-muted-foreground/70">
+                        <div className="text-[10px] text-muted-foreground">
                           {u.profile?.department || '—'}
                         </div>
                       </td>
@@ -233,7 +228,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                             {u.security.failed_login_attempts} failed
                           </span>
                         ) : (
-                          <span className="text-emerald-500/80 flex items-center gap-1">
+                          <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                             <CheckCircle2 className="h-3 w-3" /> Healthy
                           </span>
                         )}
@@ -242,8 +237,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1">
                           <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.95 }}
+                            whileTap={{ scale: 0.955 }}
                             onClick={() => onOpenEdit(u)}
                             title="Edit User"
                             className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
@@ -252,8 +246,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                           </motion.button>
 
                           <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.95 }}
+                            whileTap={{ scale: 0.955 }}
                             onClick={() => onOpenResetPassword(u)}
                             title="Reset Password"
                             className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-amber-500 transition-colors cursor-pointer"
@@ -262,8 +255,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                           </motion.button>
 
                           <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.95 }}
+                            whileTap={{ scale: 0.955 }}
                             onClick={() => onToggleUserStatus(u)}
                             title={u.status === 'ACTIVE' ? 'Suspend Account' : 'Activate Account'}
                             className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-primary transition-colors cursor-pointer"
@@ -276,7 +268,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                           </motion.button>
                         </div>
                       </td>
-                    </motion.tr>
+                    </tr>
                   );
                 })
               )}
@@ -300,8 +292,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
 
           <div className="flex items-center gap-1.5">
             <motion.button
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.92 }}
+              whileTap={{ scale: 0.955 }}
               onClick={() => onPageChange(pagination.page - 1)}
               disabled={pagination.page <= 1 || isLoading}
               className="p-1.5 min-h-[28px] min-w-[28px] flex items-center justify-center rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors cursor-pointer"
@@ -314,8 +305,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
               {pagination.page} / {pagination.pages || 1}
             </span>
             <motion.button
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.92 }}
+              whileTap={{ scale: 0.955 }}
               onClick={() => onPageChange(pagination.page + 1)}
               disabled={pagination.page >= pagination.pages || isLoading}
               className="p-1.5 min-h-[28px] min-w-[28px] flex items-center justify-center rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 transition-colors cursor-pointer"

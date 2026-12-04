@@ -25,7 +25,7 @@ import {
   PlaybookSeverity,
   PlaybookFilterParams,
 } from '../../types/playbook';
-import { AnimatedSelect } from '../common';
+import { AnimatedSelect, ConfirmActionModal } from '../common';
 
 interface PlaybookInventoryTabProps {
   onTriggerPlaybook: (playbook: IResponsePlaybook) => void;
@@ -84,14 +84,25 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
     }
   };
 
-  const handleDelete = async (pb: IResponsePlaybook) => {
-    if (!window.confirm(`Are you sure you want to delete playbook "${pb.name}"?`)) return;
+  const [pendingDeletePlaybook, setPendingDeletePlaybook] = useState<IResponsePlaybook | null>(null);
+  const [isDeletingPlaybook, setIsDeletingPlaybook] = useState(false);
+
+  const handleDelete = (pb: IResponsePlaybook) => {
+    setPendingDeletePlaybook(pb);
+  };
+
+  const executeDeletePlaybook = async () => {
+    if (!pendingDeletePlaybook) return;
+    setIsDeletingPlaybook(true);
     try {
-      await deletePlaybook(authFetch, pb.playbook_id);
-      setPlaybooks((prev) => prev.filter((item) => item.playbook_id !== pb.playbook_id));
-      toast.success(`Playbook "${pb.name}" deleted.`);
+      await deletePlaybook(authFetch, pendingDeletePlaybook.playbook_id);
+      setPlaybooks((prev) => prev.filter((item) => item.playbook_id !== pendingDeletePlaybook.playbook_id));
+      toast.success(`Playbook "${pendingDeletePlaybook.name}" deleted.`);
+      setPendingDeletePlaybook(null);
     } catch (err: any) {
       toast.error(err.message || 'Failed to delete playbook');
+    } finally {
+      setIsDeletingPlaybook(false);
     }
   };
 
@@ -223,11 +234,10 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                 key={pb.playbook_id}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`p-4 rounded-xl border flex flex-col justify-between transition-all bg-card shadow-sm hover:shadow-md ${
-                  isEnabled
-                    ? 'border-border hover:border-[var(--glass-border-highlight)]'
-                    : 'border-border/60 opacity-65'
-                }`}
+                className={`p-4 rounded-xl border flex flex-col justify-between transition-all bg-card shadow-sm hover:shadow-md ${isEnabled
+                  ? 'border-border hover:border-[var(--glass-border-highlight)]'
+                  : 'border-border/60 opacity-65'
+                  }`}
               >
                 {/* Card Top */}
                 <div className="space-y-3">
@@ -252,7 +262,7 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                         onChange={() => handleToggleEnabled(pb, isEnabled)}
                         className="sr-only peer"
                       />
-                      <div className="w-8 h-4 bg-muted peer-focus:outline-none rounded-md peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-sm after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
+                      <div className="sx-toggle-track w-8 h-4 bg-muted peer-focus:outline-none rounded-md peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-sm after:h-3 after:w-3 after:transition-transform after:duration-150 after:ease-[cubic-bezier(0.23,1,0.32,1)] peer-checked:bg-emerald-600"></div>
                     </label>
                   </div>
 
@@ -352,6 +362,17 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
           })}
         </div>
       )}
+
+      <ConfirmActionModal
+        isOpen={Boolean(pendingDeletePlaybook)}
+        title="Delete response playbook"
+        description={`Permanently delete playbook "${pendingDeletePlaybook?.name || ''}"?`}
+        confirmLabel="Delete Playbook"
+        variant="danger"
+        isLoading={isDeletingPlaybook}
+        onConfirm={executeDeletePlaybook}
+        onCancel={() => setPendingDeletePlaybook(null)}
+      />
     </div>
   );
 };

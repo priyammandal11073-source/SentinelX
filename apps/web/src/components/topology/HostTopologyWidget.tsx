@@ -211,6 +211,10 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
                 onClick={() => handleNodeClick(node.id)}
                 className="cursor-pointer group"
               >
+                <g
+                  className="transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-active:scale-[0.97]"
+                  style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                >
                 {/* Background Card - Transparent glass styling across all tiles */}
                 <rect
                   width={node.cardWidth}
@@ -256,6 +260,7 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
                   r="3.5"
                   fill={isCritical ? '#ef4444' : isWarning ? '#f59e0b' : '#10b981'}
                 />
+                </g>
               </g>
             );
           })}

@@ -38,8 +38,12 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
   'aria-label': ariaLabel,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [highlightedIdx, setHighlightedIdx] = useState<number>(() =>
+    Math.max(0, options.findIndex((o) => o.value === value))
+  );
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const isReduced = useReducedMotionPreference();
 
   // Floating coordinates for the portaled menu
@@ -86,8 +90,10 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
   useLayoutEffect(() => {
     if (isOpen) {
       updatePosition();
+      const idx = options.findIndex((o) => o.value === value);
+      setHighlightedIdx(idx >= 0 ? idx : 0);
     }
-  }, [isOpen, updatePosition]);
+  }, [isOpen, updatePosition, options, value]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -110,8 +116,29 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         setIsOpen(false);
         triggerRef.current?.focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setHighlightedIdx((prev) => (prev + 1) % Math.max(1, options.length));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setHighlightedIdx((prev) => (prev - 1 + Math.max(1, options.length)) % Math.max(1, options.length));
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        setHighlightedIdx(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        setHighlightedIdx(Math.max(0, options.length - 1));
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        const chosen = options[highlightedIdx];
+        if (chosen && document.activeElement?.closest('[role="listbox"]')) {
+          e.preventDefault();
+          onChange(chosen.value);
+          setIsOpen(false);
+          triggerRef.current?.focus();
+        }
       }
     };
 
@@ -126,7 +153,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, updatePosition]);
+  }, [isOpen, updatePosition, options, highlightedIdx, onChange]);
 
   const selectedOption = options.find((opt) => opt.value === value);
 
@@ -147,13 +174,18 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (!isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+            e.preventDefault();
+            setIsOpen(true);
+          }
+        }}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={ariaLabel || placeholder}
         className={cn(
-          'relative flex items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--field)] text-foreground font-medium cursor-pointer min-w-0',
-          'transition-[border-color,background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.985]',
-          'hover:border-[var(--line-strong)] hover:bg-[var(--card-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'relative flex items-center justify-between gap-2 rounded-lg glass-pill bg-[var(--field)] text-foreground font-medium cursor-pointer min-w-0',
+          'hover:bg-[var(--card-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           size === 'sm' ? 'h-8 px-2.5 text-xs' : 'h-9 px-3 text-sm',
           disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
           className
@@ -231,28 +263,34 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                 }}
                 className={cn(
                   'max-w-[320px] max-h-64 overflow-y-auto z-[99999] p-1 rounded-xl',
-                  'border border-[var(--line-strong)]',
-                  'bg-[var(--card)] shadow-[var(--glass-shadow-prominent)]',
+                  'glass-floating bg-[var(--card)] shadow-[var(--glass-shadow-prominent)]',
                   'text-xs select-none',
                   menuClassName
                 )}
               >
-                {options.map((option) => {
+                {options.map((option, optIdx) => {
                   const isSelected = option.value === value;
+                  const isHighlighted = optIdx === highlightedIdx;
                   const Icon = option.icon;
 
                   return (
                     <button
                       key={option.value}
+                      ref={(el) => {
+                        optionRefs.current[optIdx] = el;
+                      }}
                       type="button"
                       role="option"
                       aria-selected={isSelected}
+                      onMouseEnter={() => setHighlightedIdx(optIdx)}
                       onClick={() => handleSelect(option.value)}
                       className={cn(
                         'relative w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-normal text-left transition-colors duration-150 cursor-pointer',
                         isSelected
                           ? 'bg-[var(--card-subtle)] text-foreground font-medium'
-                          : 'text-muted-foreground hover:bg-[var(--card-elevated)] hover:text-foreground'
+                          : isHighlighted
+                            ? 'bg-[var(--card-elevated)] text-foreground'
+                            : 'text-muted-foreground hover:bg-[var(--card-elevated)] hover:text-foreground'
                       )}
                     >
                       <div className="flex items-center gap-2 min-w-0 truncate">

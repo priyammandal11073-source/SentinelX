@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Save, X } from 'lucide-react';
 import { IComplianceControl, CoverageStatus } from '../../types/reporting';
+import { MotionModal } from '../common';
 
 interface EditControlModalProps {
   control: IComplianceControl | null;
@@ -37,10 +38,9 @@ export const EditControlModal: React.FC<EditControlModalProps> = ({
     }
   }, [control]);
 
-  if (!isOpen || !control) return null;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!control) return;
     const rulesArray = linkedRulesText
       .split(',')
       .map((r) => r.trim())
@@ -55,8 +55,15 @@ export const EditControlModal: React.FC<EditControlModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 animate-in fade-in duration-150">
-      <div className="w-full max-w-lg rounded-2xl bg-card border border-border shadow-2xl overflow-hidden flex flex-col">
+    <MotionModal
+      isOpen={isOpen && Boolean(control)}
+      onClose={onClose}
+      maxWidthClassName="max-w-lg"
+      ariaLabel="Edit Compliance Control Mapping"
+      className="overflow-hidden flex flex-col"
+    >
+      {control && (
+        <>
         {/* Modal Header */}
         <div className="p-5 border-b border-border flex items-center justify-between bg-muted/30">
           <div className="flex items-center gap-2.5">
@@ -80,7 +87,7 @@ export const EditControlModal: React.FC<EditControlModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Close modal"
           >
             <X className="w-4 h-4 shrink-0" />
@@ -195,7 +202,8 @@ export const EditControlModal: React.FC<EditControlModalProps> = ({
             </div>
           </div>
         </form>
-      </div>
-    </div>
+        </>
+      )}
+    </MotionModal>
   );
 };

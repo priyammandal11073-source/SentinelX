@@ -23,17 +23,17 @@ export interface MotionButtonProps extends React.ButtonHTMLAttributes<HTMLButton
 
 const VARIANT_STYLES: Record<MotionButtonVariant, string> = {
   primary:
-    'bg-primary text-primary-foreground hover:bg-primary/90 font-medium border border-transparent',
+    'bg-primary text-primary-foreground hover:bg-primary/90 font-medium',
   secondary:
-    'border border-border bg-surface text-foreground hover:bg-surface-muted font-medium',
+    'glass-pill bg-surface text-foreground hover:bg-surface-muted font-medium',
   outline:
-    'border border-border text-foreground hover:bg-surface-muted font-medium',
+    'glass-pill bg-surface/60 text-foreground hover:bg-surface-muted font-medium',
   ghost:
     'text-muted-foreground hover:text-foreground hover:bg-surface-muted font-medium',
   destructive:
-    'bg-severity-critical/10 text-severity-critical border border-severity-critical/25 hover:bg-severity-critical/20 font-medium',
+    'bg-severity-critical/12 text-severity-critical hover:bg-severity-critical/20 font-medium',
   dark:
-    'bg-primary text-primary-foreground hover:bg-primary/90 font-medium border border-transparent',
+    'bg-primary text-primary-foreground hover:bg-primary/90 font-medium',
   custom: '',
 };
 
@@ -71,7 +71,6 @@ export const MotionButton = React.forwardRef<HTMLButtonElement, MotionButtonProp
         onClick={onClick}
         className={cn(
           'relative inline-flex items-center justify-center select-none overflow-hidden cursor-pointer whitespace-nowrap',
-          'transition-[transform,background-color,border-color,color,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
           'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',
           VARIANT_STYLES[variant],

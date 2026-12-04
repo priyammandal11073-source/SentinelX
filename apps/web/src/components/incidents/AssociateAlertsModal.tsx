@@ -51,6 +51,14 @@ export const AssociateAlertsModal: React.FC<AssociateAlertsModalProps> = ({
       .finally(() => setIsLoading(false));
   }, [authFetch, incident.alert_ids]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   const toggleSelect = (alertId: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -110,11 +118,14 @@ export const AssociateAlertsModal: React.FC<AssociateAlertsModalProps> = ({
       onClick={onClose}
     >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Associate Alerts to Incident"
         variants={accessibleDialog}
         initial="initial"
         animate="animate"
         exit="exit"
-        className="relative w-full max-w-2xl rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-xl space-y-4"
+        className="relative w-full max-w-2xl glass-prominent rounded-2xl p-6 shadow-xl space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -134,7 +145,7 @@ export const AssociateAlertsModal: React.FC<AssociateAlertsModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Close modal"
           >
             <X className="h-4 w-4 shrink-0" />

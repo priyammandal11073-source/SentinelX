@@ -124,7 +124,6 @@ export const RecentEnrichmentsFeed: React.FC<RecentEnrichmentsFeedProps> = ({
           </div>
 
           <motion.button
-            whileHover={isReduced ? {} : { scale: 1.05 }}
             whileTap={isReduced ? {} : { scale: 0.95 }}
             onClick={loadData}
             className="p-2 rounded-xl border border-border bg-surface-elevated/70 hover:bg-surface text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
@@ -199,7 +198,6 @@ export const RecentEnrichmentsFeed: React.FC<RecentEnrichmentsFeedProps> = ({
                 {log.target_type === 'alert' && (
                   <div className="shrink-0 self-end sm:self-center">
                     <motion.button
-                      whileHover={isReduced ? {} : { scale: 1.03 }}
                       whileTap={isReduced ? {} : { scale: 0.97 }}
                       onClick={() => onNavigateToAlert && onNavigateToAlert(log.target_id)}
                       className="h-8 px-3 rounded-lg border border-border bg-surface-elevated hover:bg-surface text-xs font-semibold text-foreground flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
@@ -267,7 +265,6 @@ export const RecentEnrichmentsFeed: React.FC<RecentEnrichmentsFeedProps> = ({
 
                   <div className="shrink-0 self-end sm:self-center">
                     <motion.button
-                      whileHover={isReduced ? {} : { scale: 1.03 }}
                       whileTap={isReduced ? {} : { scale: 0.97 }}
                       onClick={() => onNavigateToAlert && onNavigateToAlert(alert.alert_id)}
                       className="h-8 px-3 rounded-lg border border-border bg-surface-elevated hover:bg-surface text-xs font-semibold text-foreground flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"

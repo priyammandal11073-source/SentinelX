@@ -10,10 +10,11 @@ interface HudTargetConfig {
   scroller: string | null;
 }
 
-function resolveHudConfig(path: string): HudTargetConfig {
+function resolveHudConfig(path: string): HudTargetConfig | null {
   const normalized = path.trim() || '/';
+  // Landing page renders its own dedicated single-canvas Three.js PersistentWorld
   if (normalized === '/' || normalized === '') {
-    return { intensity: 1, scroller: null };
+    return null;
   }
   if (normalized === '/login') {
     return { intensity: 0.5, scroller: null };
@@ -71,6 +72,14 @@ export const SentinelXHudHost: React.FC = () => {
         return;
       }
 
+      if (!config) {
+        if (activeConfigRef.current !== null) {
+          activeConfigRef.current = null;
+          window.SentinelXHUD.destroy();
+        }
+        return;
+      }
+
       const targetEl = config.scroller ? document.querySelector(config.scroller) : null;
       if (config.scroller && !targetEl) {
         // Wait for inner scroll panel (<main class="sentinelx-3d-main">) to mount
@@ -106,7 +115,7 @@ export const SentinelXHudHost: React.FC = () => {
 
     trySync();
 
-    if (config.scroller && !document.querySelector(config.scroller) && typeof MutationObserver !== 'undefined') {
+    if (config?.scroller && !document.querySelector(config.scroller) && typeof MutationObserver !== 'undefined') {
       observer = new MutationObserver(() => {
         if (document.querySelector(config.scroller!)) {
           observer?.disconnect();
@@ -127,7 +136,7 @@ export const SentinelXHudHost: React.FC = () => {
         observer.disconnect();
       }
     };
-  }, [config.intensity, config.scroller, hudSpeed, getChosenTheme]);
+  }, [config?.intensity, config?.scroller, hudSpeed, getChosenTheme]);
 
   return null;
 };

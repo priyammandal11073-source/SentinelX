@@ -10,23 +10,31 @@ import {
   Camera,
   Terminal,
   Menu,
+  HelpCircle,
+  ShieldCheck,
 } from 'lucide-react';
 import { NAV_ITEMS, NAV_SECTIONS } from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from '../../context/RouterContext';
 import { usePlatformSettings } from '../../context/PlatformSettingsContext';
-import { useReducedMotionPreference } from '../../lib/motion';
+import { SPRINGS, useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 import { ProfilePhotoModal } from '../common/ProfilePhotoModal';
 import { useLiquidGlassRef } from '../glass/LiquidGlassProvider';
+
+export type EngineStatus = 'Online' | 'Degraded' | 'Offline';
 
 interface TopBarProps {
   activeModule: string;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
   onOpenSearch?: () => void;
+  onOpenHelp?: () => void;
   onToggleNotifications?: () => void;
   isNotificationsOpen?: boolean;
+  unreadNotificationsCount?: number;
+  engineStatus?: EngineStatus;
+  pipelineEps?: number | null;
   isScrolled?: boolean;
   onToggleMobileNav?: () => void;
   isMobileNavOpen?: boolean;
@@ -49,8 +57,12 @@ export const TopBar: React.FC<TopBarProps> = ({
   theme,
   onToggleTheme,
   onOpenSearch,
+  onOpenHelp,
   onToggleNotifications,
   isNotificationsOpen,
+  unreadNotificationsCount = 0,
+  engineStatus = 'Offline',
+  pipelineEps = null,
   isScrolled = false,
   onToggleMobileNav,
   isMobileNavOpen = false,
@@ -82,6 +94,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   const userMenuRef = useRef<HTMLDivElement>(null);
   const chipButtonRef = useRef<HTMLButtonElement>(null);
   const headerRef = useLiquidGlassRef<HTMLElement>('chrome');
+  const dropdownGlassRef = useLiquidGlassRef<HTMLDivElement>('menu', isUserMenuOpen);
   const isReduced = useReducedMotionPreference();
 
   // Display user information
@@ -129,7 +142,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       ref={headerRef}
       data-lg-adaptive="true"
       className={cn(
-        'relative z-20 flex h-16 min-h-[64px] items-center justify-between px-3 sm:px-5 select-none gap-2 sm:gap-4 md:gap-6 mx-2.5 mt-2 md:m-0 rounded-2xl glass-topbar transition-[border-color,background-color] duration-150',
+        'lg lg-chrome relative z-20 flex h-16 min-h-[64px] items-center justify-between px-3 sm:px-5 select-none gap-2 sm:gap-4 md:gap-6 mx-2.5 mt-2 md:m-0 rounded-2xl glass-topbar transition-[border-color,background-color] duration-150',
         isScrolled && 'border-[var(--line-strong)]'
       )}
     >
@@ -154,7 +167,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </span>
         <span className="hidden sm:inline text-[var(--sx-crumb-sep)] text-xs mx-1">/</span>
         <span
-          className="text-sm font-semibold text-[var(--sx-text-strong)] truncate max-w-[92px] sm:max-w-none font-sans"
+          className="text-sm font-semibold text-[var(--sx-text-strong)] truncate max-w-[160px] sm:max-w-none font-sans"
           aria-current="page"
         >
           {currentItemLabel}
@@ -194,25 +207,59 @@ export const TopBar: React.FC<TopBarProps> = ({
       {/* 3. Right Status, Controls & Profile (gap 14px on desktop, compact on mobile) */}
       <div className="flex items-center gap-1.5 sm:gap-3.5 shrink-0">
         {/* a) Pipeline Status */}
-        <div
-          className="hidden sm:flex items-center gap-2 text-xs select-none"
-          role="status"
-          aria-label="Pipeline healthy, 14.5 events per second"
-          title="Pipeline healthy, 14.5 events per second"
-        >
-          <span className="inline-flex rounded-full h-2 w-2 bg-[var(--sx-green)]" />
-          <span className="font-mono text-[13px] font-semibold text-[var(--sx-text-strong)] tracking-tight">
-            14.5
-          </span>
-          <span className="font-mono text-[10px] font-medium text-[var(--sx-text-label)] hidden xl:inline">
-            EPS
-          </span>
-        </div>
+        {(() => {
+          const epsLabel =
+            engineStatus === 'Offline' || pipelineEps === null || pipelineEps === undefined
+              ? '—'
+              : Number.isInteger(pipelineEps)
+                ? pipelineEps.toLocaleString()
+                : pipelineEps.toFixed(1);
+          const dotColor =
+            engineStatus === 'Online'
+              ? 'bg-[var(--sx-green)]'
+              : engineStatus === 'Degraded'
+                ? 'bg-[var(--sx-amber)]'
+                : 'bg-[var(--sx-accent)]';
+          const statusTitle =
+            epsLabel === '—'
+              ? `Pipeline ${engineStatus}`
+              : `Pipeline ${engineStatus}, ${epsLabel} events per second`;
+
+          return (
+            <div
+              className="flex items-center gap-1.5 sm:gap-2 text-xs select-none"
+              role="status"
+              aria-label={statusTitle}
+              title={statusTitle}
+            >
+              <span className={cn('inline-flex rounded-full h-2 w-2 shrink-0', dotColor)} />
+              <span className="font-mono text-xs sm:text-[13px] font-semibold text-[var(--sx-text-strong)] tracking-tight tabular-nums">
+                {epsLabel}
+              </span>
+              <span className="font-mono text-[10px] font-medium text-[var(--sx-text-label)] hidden xl:inline">
+                EPS
+              </span>
+            </div>
+          );
+        })()}
 
         {/* b) Divider (1px x 24px) */}
         <div className="hidden sm:block w-px h-6 bg-[var(--sx-border)] shrink-0" aria-hidden="true" />
 
-        {/* c) Notifications Bell */}
+        {/* c) Help & Keyboard Shortcuts */}
+        {onOpenHelp && (
+          <button
+            type="button"
+            onClick={onOpenHelp}
+            className="hidden sm:flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-lg select-none cursor-pointer border border-[var(--line)] bg-[var(--card-elevated)] hover:bg-[var(--card-subtle)] hover:border-[var(--line-strong)] text-[var(--sx-text)] hover:text-[var(--sx-text-strong)] transition-[background-color,border-color,color] duration-150"
+            title="Keyboard shortcuts & SOC glossary (?)"
+            aria-label="Keyboard shortcuts and SOC glossary"
+          >
+            <HelpCircle className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+          </button>
+        )}
+
+        {/* d) Notifications Bell */}
         <button
           type="button"
           onClick={onToggleNotifications}
@@ -221,15 +268,16 @@ export const TopBar: React.FC<TopBarProps> = ({
             isNotificationsOpen
               ? 'border-[var(--line-strong)] bg-[var(--card-subtle)] text-[var(--sx-text-strong)]'
               : 'text-[var(--sx-text)] hover:text-[var(--sx-text-strong)]',
-            'transition-[background-color,border-color,color] duration-150',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            'transition-[background-color,border-color,color] duration-150'
           )}
           title="Security Notifications"
-          aria-label="Notifications, unread"
+          aria-label={unreadNotificationsCount > 0 ? `Notifications, ${unreadNotificationsCount} unread` : 'Notifications'}
           aria-expanded={isNotificationsOpen}
         >
           <Bell className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
-          <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[var(--red)] ring-2 ring-[var(--card-elevated)]" />
+          {unreadNotificationsCount > 0 && (
+            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[var(--red)] ring-2 ring-[var(--card-elevated)]" />
+          )}
         </button>
 
         {/* d) Account Chip with Dropdown Menu (Restrained Neutral) */}
@@ -288,13 +336,15 @@ export const TopBar: React.FC<TopBarProps> = ({
           <AnimatePresence>
             {isUserMenuOpen && (
               <motion.div
+                ref={dropdownGlassRef}
+                data-lg-adaptive="true"
                 initial={isReduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
                 animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                 exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformOrigin: 'top right' }}
                 className={cn(
-                  'absolute right-0 top-[calc(100%+8px)] w-[312px] rounded-2xl z-50 overflow-hidden',
+                  'lg absolute right-0 top-[calc(100%+8px)] w-[312px] rounded-2xl z-50 overflow-hidden',
                   'border border-[var(--line-strong)] bg-[var(--card)] shadow-[var(--glass-shadow-prominent)]'
                 )}
                 role="menu"
@@ -383,15 +433,25 @@ export const TopBar: React.FC<TopBarProps> = ({
                           if (theme !== 'dark') onToggleTheme();
                         }}
                         className={cn(
-                          'flex h-7 items-center gap-1.5 px-2.5 rounded-md text-xs font-medium cursor-pointer select-none transition-colors duration-150',
+                          'relative flex h-7 items-center gap-1.5 px-2.5 rounded-md text-xs font-medium cursor-pointer select-none transition-colors duration-150',
                           theme === 'dark'
-                            ? 'bg-primary text-primary-foreground'
+                            ? 'text-primary-foreground'
                             : 'text-muted-foreground hover:text-foreground'
                         )}
                         aria-pressed={theme === 'dark'}
                       >
-                        <Moon className="h-3.5 w-3.5" strokeWidth={1.75} />
-                        <span>Dark</span>
+                        {theme === 'dark' && (
+                          <motion.span
+                            layoutId={isReduced ? undefined : 'topbar-theme-pill'}
+                            transition={SPRINGS.tab}
+                            className="absolute inset-0 rounded-md bg-primary z-0"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="relative z-10 inline-flex items-center gap-1.5">
+                          <Moon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <span>Dark</span>
+                        </span>
                       </button>
 
                       <button
@@ -400,15 +460,25 @@ export const TopBar: React.FC<TopBarProps> = ({
                           if (theme !== 'light') onToggleTheme();
                         }}
                         className={cn(
-                          'flex h-7 items-center gap-1.5 px-2.5 rounded-md text-xs font-medium cursor-pointer select-none transition-colors duration-150',
+                          'relative flex h-7 items-center gap-1.5 px-2.5 rounded-md text-xs font-medium cursor-pointer select-none transition-colors duration-150',
                           theme === 'light'
-                            ? 'bg-primary text-primary-foreground'
+                            ? 'text-primary-foreground'
                             : 'text-muted-foreground hover:text-foreground'
                         )}
                         aria-pressed={theme === 'light'}
                       >
-                        <Sun className="h-3.5 w-3.5" strokeWidth={1.75} />
-                        <span>Light</span>
+                        {theme === 'light' && (
+                          <motion.span
+                            layoutId={isReduced ? undefined : 'topbar-theme-pill'}
+                            transition={SPRINGS.tab}
+                            className="absolute inset-0 rounded-md bg-primary z-0"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="relative z-10 inline-flex items-center gap-1.5">
+                          <Sun className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <span>Light</span>
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -432,6 +502,44 @@ export const TopBar: React.FC<TopBarProps> = ({
 
                     <kbd>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
                   </button>
+
+                  {/* Row 2b: Account Security */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsUserMenuOpen(false);
+                      navigate('/settings?section=account-security');
+                    }}
+                    className="flex h-10 w-full items-center justify-between px-2 rounded-lg hover:bg-[var(--card-subtle)] transition-colors duration-150 text-left cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    role="menuitem"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <ShieldCheck className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+                      <span className="text-xs font-medium text-foreground font-sans">
+                        Account Security &amp; MFA
+                      </span>
+                    </div>
+                  </button>
+
+                  {onOpenHelp && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onOpenHelp();
+                        setIsUserMenuOpen(false);
+                      }}
+                      className="flex h-10 w-full items-center justify-between px-2 rounded-lg hover:bg-[var(--card-subtle)] transition-colors duration-150 text-left cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      role="menuitem"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <HelpCircle className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+                        <span className="text-xs font-medium text-foreground font-sans">
+                          Shortcuts &amp; glossary
+                        </span>
+                      </div>
+                      <kbd>?</kbd>
+                    </button>
+                  )}
                 </div>
 
                 <div className="h-px w-full bg-[var(--line)]" aria-hidden="true" />
@@ -454,26 +562,6 @@ export const TopBar: React.FC<TopBarProps> = ({
             )}
           </AnimatePresence>
         </div>
-
-        {/* e) Dedicated Logout Button (Clean neutral surface with semantic destructive hover) */}
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className={cn(
-            'group flex h-10 min-h-[40px] items-center gap-2 rounded-lg select-none cursor-pointer whitespace-nowrap px-3',
-            'border border-[var(--line)] bg-[var(--card-elevated)] hover:bg-severity-critical/10 hover:border-severity-critical/30 text-foreground hover:text-severity-critical',
-            'transition-colors duration-150 active:scale-[0.98]',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            'max-lg:px-0 max-lg:w-10 max-lg:justify-center'
-          )}
-          title="Sign out of SentinelX SOC Console"
-          aria-label="Sign out"
-        >
-          <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-          <span className="text-xs font-medium leading-none hidden lg:inline font-sans">
-            Logout
-          </span>
-        </button>
       </div>
 
       {/* Profile Photo Upload / Customization Dialog */}

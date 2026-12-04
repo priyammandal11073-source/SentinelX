@@ -8,7 +8,6 @@ import {
   User as UserIcon,
   ExternalLink,
   ChevronRight,
-  Copy,
   Check,
   CheckCircle2,
   AlertTriangle,
@@ -21,13 +20,13 @@ import {
 import { IAlert, IAnalyst } from '../../types/alert';
 import { SeverityBadge } from './SeverityBadge';
 import { StatusBadge } from './StatusBadge';
-import { CopyButton } from '../common/CopyButton';
+import { CopyButton, CopyStateIcon } from '../common/CopyButton';
 import { AnimatedSelect } from '../common/AnimatedSelect';
 import { CreateIncidentModal } from '../incidents/CreateIncidentModal';
 import { useToast } from '../toast/ToastContext';
 import { getAlertDetails, updateAlertStatus, assignAlert, getAnalysts } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import { modalBackdropVariants, modalDialogVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
+import { modalBackdropVariants, modalDialogVariants, tabPanelVariants, SPRINGS, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 interface AlertDetailsModalProps {
@@ -97,14 +96,16 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
     };
   }, [alertId, authFetch]);
 
-  // Handle ESC key
+  // Handle ESC key (defer when child CreateIncidentModal is open)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !showCreateIncident) {
+        onClose();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, showCreateIncident]);
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -165,6 +166,9 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
       onClick={onClose}
     >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Alert investigation details"
         variants={accessibleDialog}
         initial="initial"
         animate="animate"
@@ -222,7 +226,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
 
                 <button
                   onClick={onClose}
-                  className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   aria-label="Close modal"
                 >
                   <X className="h-4 w-4 shrink-0" />
@@ -349,7 +353,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                     </span>
                     <button
                       onClick={() => setPromptAction(null)}
-                      className="text-muted-foreground hover:text-foreground text-xs inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="text-muted-foreground hover:text-foreground text-xs inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       Cancel
                     </button>
@@ -504,9 +508,9 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                     <span>{tab.label}</span>
                     {isActive && (
                       <motion.div
-                        layoutId="alert-tab-indicator"
+                        layoutId={isReduced ? undefined : 'alert-tab-indicator'}
                         className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                        transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                        transition={SPRINGS.tab}
                       />
                     )}
                   </button>
@@ -516,6 +520,14 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
 
             {/* Tab Body */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeTab}
+                  variants={getAccessibleVariants(tabPanelVariants, isReduced)}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                >
               {/* TAB 1: Evidence */}
               {activeTab === 'evidence' && (
                 <div className="space-y-3">
@@ -560,33 +572,34 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                             </span>
                           </div>
 
-                          <AnimatePresence>
-                            {isExpanded && (
-                              <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                                className="overflow-hidden border-t border-glass-border bg-background/40 p-3 space-y-2"
-                              >
+                          <div
+                            className={cn(
+                              'grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
+                              isReduced && 'transition-none',
+                              isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                            )}
+                            aria-hidden={!isExpanded}
+                          >
+                            <div className="overflow-hidden min-h-0">
+                              <div className="border-t border-glass-border bg-background/40 p-3 space-y-2">
                                 <div className="flex items-center justify-between">
                                   <span className="text-[10px] uppercase font-mono text-muted-foreground">
                                     Raw Event Payload (CES 1.0.0)
                                   </span>
                                   <button
                                     onClick={() => copyToClipboard(JSON.stringify(item.data || item, null, 2), item.event_uuid)}
-                                    className="inline-flex items-center justify-center gap-1 whitespace-nowrap select-none leading-none text-[11px] text-muted-foreground hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                                    className="inline-flex items-center justify-center gap-1 whitespace-nowrap select-none leading-none text-[11px] text-muted-foreground hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                                   >
-                                    {copiedText === item.event_uuid ? <Check className="h-3 w-3 text-status-online shrink-0" /> : <Copy className="h-3 w-3 shrink-0" />}
+                                    <CopyStateIcon copied={copiedText === item.event_uuid} size="sm" />
                                     <span>{copiedText === item.event_uuid ? 'Copied' : 'Copy JSON'}</span>
                                   </button>
                                 </div>
                                 <pre className="max-h-60 overflow-x-auto rounded-xl glass-solid-backing p-3 font-mono text-[11px] text-foreground leading-relaxed">
                                   {JSON.stringify(item.data && Object.keys(item.data).length > 0 ? item.data : item, null, 2)}
                                 </pre>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       );
                     })
@@ -737,6 +750,8 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   )}
                 </div>
               )}
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             {/* Footer */}
@@ -761,9 +776,10 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
           initialAlertIds={[alert.alert_id]}
           initialTitle={alert.title}
           initialSeverity={alert.severity as any}
-          onSuccess={(_created) => {
+          onSuccess={(created) => {
             setShowCreateIncident(false);
-            window.alert('Incident successfully created and linked to this alert.');
+            toast.success(`Incident ${created.incident_id} linked to alert ${alert.alert_id}.`);
+            if (onAlertUpdated) onAlertUpdated(alert);
           }}
         />
       )}

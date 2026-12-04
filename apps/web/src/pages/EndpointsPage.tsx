@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
+import { SocTableSkeleton } from '../components/common/SocLoadingMotion';
 import {
   Server,
   Search,
@@ -31,8 +32,8 @@ import {
 } from '../components/endpoints/EndpointActionDialog';
 import { useToast } from '../components/toast/ToastContext';
 import { AnimatedSelect, SelectOption } from '../components/common/AnimatedSelect';
-import { AnimatedCounter } from '../components/common';
-import { useReducedMotionPreference } from '../lib/motion';
+import { AnimatedCounter, SocPageHeader } from '../components/common';
+import { getAccessibleVariants, socSectionVariants, useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
 import { TableScrollContainer } from '../components/common/TableScrollContainer';
 
@@ -61,9 +62,13 @@ export const EndpointsPage: React.FC = () => {
     revoked: 0,
   });
 
-  // Filters
-  const [searchInput, setSearchInput] = useState<string>('');
-  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
+  // Filters (initialize search from URL ?search= when pivoting from Dashboard or Command Palette)
+  const initialSearch =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('search') || ''
+      : '';
+  const [searchInput, setSearchInput] = useState<string>(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState<string>(initialSearch);
   const [selectedOS, setSelectedOS] = useState<OSFamily | 'ALL'>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<EndpointStatus | 'ALL'>('ALL');
 
@@ -85,18 +90,7 @@ export const EndpointsPage: React.FC = () => {
   const canManageEndpoints = user?.role === 'ADMIN' || user?.role === 'SOC_MANAGER';
   const isReduced = useReducedMotionPreference();
 
-  // Viewport reveal animation variants for smooth scroll-aware transitions
-  const sectionVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 24, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   const OS_OPTIONS: SelectOption[] = [
     { value: 'ALL', label: 'All OS families' },
@@ -268,51 +262,50 @@ export const EndpointsPage: React.FC = () => {
     >
 
       {/* PAGE HEADER */}
-      <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--line)] pb-6">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-xs font-mono font-medium text-muted-foreground">
-              Fleet Operations
-            </span>
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-mono font-medium border select-none',
-                isConnected
-                  ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  : 'border-red-500/25 bg-red-500/10 text-[var(--red)]'
-              )}
-            >
-              <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-[var(--red)]')} />
-              <span>{isConnected ? 'Telemetry active' : 'Offline'}</span>
-            </span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Endpoint Inventory &amp; Fleet Telemetry
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1 font-mono">
-            Monitor native endpoint telemetry, track agent connectivity, and enforce administrative controls.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
+      <SocPageHeader
+        eyebrow="Fleet Operations"
+        title="Endpoint Inventory & Fleet Telemetry"
+        description="Monitor native endpoint telemetry, track agent connectivity, and enforce administrative controls."
+        withDivider
+        statusBadge={
+          <span
+            className={cn(
+              'whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[11px] font-mono font-medium select-none',
+              isConnected
+                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                : 'bg-red-500/10 text-[var(--red)]'
+            )}
+          >
+            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-[var(--red)]')} />
+            <span>{isConnected ? 'Telemetry active' : 'Offline'}</span>
+          </span>
+        }
+        actions={
           <button
+            type="button"
             onClick={async () => {
               await fetchInventory();
               toast.info('Endpoint inventory refreshed');
             }}
             disabled={isLoading}
-            className="h-9 px-4 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-medium text-foreground inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            className="h-9 px-3.5 rounded-lg glass-pill text-xs font-mono font-medium text-foreground inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             title="Refresh inventory"
           >
-            <RefreshCw className={cn('h-4 w-4 text-muted-foreground shrink-0', isLoading && 'animate-spin')} strokeWidth={1.75} />
+            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground shrink-0', isLoading && 'animate-spin')} strokeWidth={1.75} />
             <span>Refresh</span>
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* METRIC SUMMARY BAR (Single Surface) */}
-      <div className="relative z-10 rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm grid grid-cols-2 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.05 }}
+        variants={sectionVariants}
+        custom={0.04}
+        className="soc-card relative z-10 grid grid-cols-2 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden"
+      >
         <div className="p-4 flex flex-col justify-between select-none">
           <span className="text-xs font-medium text-muted-foreground font-mono">Total endpoints</span>
           <div className="text-2xl font-bold font-mono text-foreground mt-1.5 tabular-nums">
@@ -343,7 +336,7 @@ export const EndpointsPage: React.FC = () => {
             <AnimatedCounter value={metrics.disabled} flashOnChange />
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* FILTER & SEARCH BAR */}
       <motion.div
@@ -461,12 +454,7 @@ export const EndpointsPage: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-[#E4E2DC] dark:divide-[#292E3A]">
               {isLoading ? (
-                <tr>
-                  <td colSpan={9} className="text-center py-16 text-[#646C7B] dark:text-[#A6AFBF] font-mono">
-                    <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-[#E52D20] dark:text-[#F04444]" />
-                    Loading endpoint assets...
-                  </td>
-                </tr>
+                <SocTableSkeleton colSpan={9} rows={6} label="Loading endpoint assets…" />
               ) : endpoints.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="text-center py-16 text-[#646C7B] dark:text-[#A6AFBF] font-mono">

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
   Play,
@@ -19,6 +18,7 @@ import {
   IExecutionTarget,
   IPlaybookExecution,
 } from '../../types/playbook';
+import { MotionModal } from '../common';
 
 interface TriggerPlaybookModalProps {
   isOpen: boolean;
@@ -50,10 +50,9 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  if (!isOpen || !playbook) return null;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!playbook) return;
     if (!executionReason.trim()) {
       setErrorMsg('Execution reason is mandatory for SOC accountability.');
       return;
@@ -100,15 +99,15 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
   };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 animate-in fade-in duration-150">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          transition={{ duration: 0.18 }}
-          className="relative w-full max-w-2xl bg-card text-foreground border border-border rounded-xl shadow-2xl overflow-hidden"
-        >
+    <MotionModal
+      isOpen={isOpen && Boolean(playbook)}
+      onClose={onClose}
+      maxWidthClassName="max-w-2xl"
+      ariaLabel={playbook ? `Execute Playbook: ${playbook.name}` : 'Execute Playbook'}
+      className="overflow-hidden text-foreground"
+    >
+      {playbook && (
+        <>
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30">
             <div className="flex items-center gap-3">
@@ -126,7 +125,7 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Close modal"
             >
               <X className="w-5 h-5 shrink-0" />
@@ -316,8 +315,8 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
               </button>
             </div>
           </form>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+        </>
+      )}
+    </MotionModal>
   );
 };

@@ -19,8 +19,8 @@ import {
   RuleType,
   IMitreTechnique,
 } from '../../types/detection';
-import { AnimatedSelect } from '../common';
-import { modalBackdropVariants, modalDialogVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
+import { AnimatedSelect, MotionModal } from '../common';
+import { useReducedMotionPreference } from '../../lib/motion';
 
 interface RuleEditorModalProps {
   ruleToEdit: IDetectionRule | null;
@@ -104,8 +104,6 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
     }
     setJsonError(null);
   }, [ruleToEdit, isOpen]);
-
-  if (!isOpen) return null;
 
   const handleAddMitre = () => {
     if (!newTechId.trim() || !newTechName.trim()) {
@@ -196,22 +194,13 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
   };
 
   return (
-    <motion.div
-      variants={getAccessibleVariants(modalBackdropVariants, isReduced)}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      onClick={onClose}
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/70 flex items-center justify-center p-4"
+    <MotionModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClassName="max-w-3xl"
+      ariaLabel={isEditing && ruleToEdit ? `Edit Rule: ${ruleToEdit.name}` : 'Create Detection Rule'}
+      className="flex flex-col max-h-[90vh] overflow-hidden text-foreground"
     >
-      <motion.div
-        variants={getAccessibleVariants(modalDialogVariants, isReduced)}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl bg-card border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-foreground"
-      >
         {/* Header */}
         <div className="p-6 border-b border-border bg-muted/40 flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -231,7 +220,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             aria-label="Close modal"
           >
             <X className="w-5 h-5 shrink-0" />
@@ -434,7 +423,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveMitre(idx)}
-                      className="p-1 rounded text-muted-foreground hover:text-red-500 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                      className="p-1 rounded text-muted-foreground hover:text-red-500 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                       aria-label="Remove technique"
                     >
                       <Trash2 className="w-3.5 h-3.5 shrink-0" />
@@ -503,7 +492,6 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
           {/* Footer Actions */}
           <div className="pt-4 border-t border-border flex items-center justify-end space-x-3">
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.015 }}
               whileTap={isReduced ? {} : { scale: 0.975 }}
               type="button"
               onClick={onClose}
@@ -512,7 +500,6 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
               Cancel
             </motion.button>
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.015 }}
               whileTap={isReduced ? {} : { scale: 0.975 }}
               type="submit"
               disabled={isSubmitting}
@@ -523,7 +510,6 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
             </motion.button>
           </div>
         </form>
-      </motion.div>
-    </motion.div>
+    </MotionModal>
   );
 };

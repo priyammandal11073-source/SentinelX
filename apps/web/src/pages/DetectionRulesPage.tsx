@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'motion/react';
+import { SocTableSkeleton } from '../components/common/SocLoadingMotion';
 import {
   Cpu,
   Plus,
@@ -23,8 +24,8 @@ import { RuleDetailsDrawer } from '../components/detection-rules/RuleDetailsDraw
 import { RuleEditorModal } from '../components/detection-rules/RuleEditorModal';
 import { RuleTestModal } from '../components/detection-rules/RuleTestModal';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
-import { AnimatedSelect } from '../components/common';
-import { useReducedMotionPreference } from '../lib/motion';
+import { AnimatedSelect, SocPageHeader } from '../components/common';
+import { getAccessibleVariants, socSectionVariants, useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
 import { TableScrollContainer } from '../components/common/TableScrollContainer';
 
@@ -105,18 +106,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
   const criticalHighCount = rules.filter((r) => r.severity === 'CRITICAL' || r.severity === 'HIGH').length;
   const totalTriggers = rules.reduce((acc, r) => acc + (r.execution_stats?.trigger_count || 0), 0);
 
-  // Scroll reveal animation variants
-  const sectionVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 24, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   const getSeverityBadge = (sev: string) => {
     switch (sev) {
@@ -139,57 +129,44 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
       className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
     >
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full space-y-6 sm:space-y-8">
+      <div className="relative z-10 w-full space-y-6 sm:space-y-8">
         {/* Page Header */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={sectionVariants}
-          custom={0}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <Cpu className="h-5 w-5" />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                Detection Rules
-              </h1>
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Manage declarative detection rules, correlation thresholds, version snapshot history, and zero-side-effect test sandboxes.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start sm:self-center">
-            <button
-              onClick={() => fetchRules()}
-              className="h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-              title="Refresh Rules"
-            >
-              <RefreshCw
-                className={cn(
-                  "h-3.5 w-3.5 shrink-0",
-                  isLoading && "animate-spin"
-                )}
-                strokeWidth={1.75}
-              />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-            <button
-              onClick={() => {
-                setRuleToEdit(null);
-                setIsEditorOpen(true);
-              }}
-              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-            >
-              <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span>Create Rule</span>
-            </button>
-          </div>
-        </motion.div>
+        <SocPageHeader
+          eyebrow="Detection Engineering"
+          title="Detection Rules"
+          description="Manage declarative detection rules, correlation thresholds, version snapshot history, and zero-side-effect test sandboxes."
+          withDivider
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => fetchRules()}
+                className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                title="Refresh Rules"
+              >
+                <RefreshCw
+                  className={cn(
+                    "h-3.5 w-3.5 text-muted-foreground shrink-0",
+                    isLoading && "animate-spin"
+                  )}
+                  strokeWidth={1.75}
+                />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRuleToEdit(null);
+                  setIsEditorOpen(true);
+                }}
+                className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              >
+                <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <span>Create Rule</span>
+              </button>
+            </>
+          }
+        />
 
         {/* 4 KPI Sparkline Overview Cards */}
         <motion.div
@@ -330,10 +307,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
         {/* Rules Table */}
         <div className="rounded-2xl bg-[var(--card)] border border-[var(--line)] overflow-hidden shadow-sm">
           {isLoading ? (
-            <div className="p-12 text-center text-muted-foreground text-xs">
-              <RefreshCw className="w-6 h-6 mx-auto mb-2 animate-spin text-foreground" strokeWidth={1.75} />
-              Loading detection rules catalog...
-            </div>
+            <SocTableSkeleton rows={6} label="Loading detection rules catalog…" />
           ) : rules.length === 0 ? (
             <div className="p-12 text-center text-muted-foreground text-xs">
               <Cpu className="w-8 h-8 mx-auto mb-2 opacity-40" strokeWidth={1.75} />
@@ -468,56 +442,50 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
       </div>
 
       {/* Slide-over Drawer */}
-      {selectedRule && (
-        <RuleDetailsDrawer
-          rule={selectedRule}
-          onClose={() => setSelectedRule(null)}
-          onRuleUpdated={(updated) => {
-            setSelectedRule(updated);
-            setRules((prev) => prev.map((r) => (r._id === updated._id ? updated : r)));
-          }}
-          onRuleDeleted={(id) => {
-            setSelectedRule(null);
-            setRules((prev) => prev.filter((r) => r._id !== id));
-          }}
-          onOpenTestModal={(r) => {
-            setRuleToTest(r);
-            setIsTestModalOpen(true);
-          }}
-          onOpenEditModal={(r) => {
-            setRuleToEdit(r);
-            setIsEditorOpen(true);
-          }}
-        />
-      )}
+      <RuleDetailsDrawer
+        rule={selectedRule}
+        onClose={() => setSelectedRule(null)}
+        onRuleUpdated={(updated) => {
+          setSelectedRule(updated);
+          setRules((prev) => prev.map((r) => (r._id === updated._id ? updated : r)));
+        }}
+        onRuleDeleted={(id) => {
+          setSelectedRule(null);
+          setRules((prev) => prev.filter((r) => r._id !== id));
+        }}
+        onOpenTestModal={(r) => {
+          setRuleToTest(r);
+          setIsTestModalOpen(true);
+        }}
+        onOpenEditModal={(r) => {
+          setRuleToEdit(r);
+          setIsEditorOpen(true);
+        }}
+      />
 
       {/* Editor Modal */}
-      {isEditorOpen && (
-        <RuleEditorModal
-          ruleToEdit={ruleToEdit}
-          isOpen={isEditorOpen}
-          onClose={() => {
-            setIsEditorOpen(false);
-            setRuleToEdit(null);
-          }}
-          onSaved={(saved) => {
-            fetchRules();
-            if (selectedRule?._id === saved._id) setSelectedRule(saved);
-          }}
-        />
-      )}
+      <RuleEditorModal
+        ruleToEdit={ruleToEdit}
+        isOpen={isEditorOpen}
+        onClose={() => {
+          setIsEditorOpen(false);
+          setRuleToEdit(null);
+        }}
+        onSaved={(saved) => {
+          fetchRules();
+          if (selectedRule?._id === saved._id) setSelectedRule(saved);
+        }}
+      />
 
       {/* Test Sandbox Modal */}
-      {isTestModalOpen && ruleToTest && (
-        <RuleTestModal
-          rule={ruleToTest}
-          isOpen={isTestModalOpen}
-          onClose={() => {
-            setIsTestModalOpen(false);
-            setRuleToTest(null);
-          }}
-        />
-      )}
+      <RuleTestModal
+        rule={ruleToTest}
+        isOpen={isTestModalOpen}
+        onClose={() => {
+          setIsTestModalOpen(false);
+          setRuleToTest(null);
+        }}
+      />
     </div>
   );
 };

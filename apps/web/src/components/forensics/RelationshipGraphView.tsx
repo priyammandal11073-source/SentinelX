@@ -357,6 +357,10 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
                     }}
                     className="cursor-pointer group"
                   >
+                    <g
+                      className="transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-active:scale-[0.97]"
+                      style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                    >
                     {/* Static focus ring for selected / incident */}
                     {(isSelected || isCentral) && (
                       <circle
@@ -385,6 +389,7 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
                     >
                       {node.label.length > 20 ? `${node.label.slice(0, 18)}...` : node.label}
                     </text>
+                    </g>
                   </g>
                 );
               })}

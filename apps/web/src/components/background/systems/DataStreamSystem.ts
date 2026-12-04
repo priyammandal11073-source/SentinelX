@@ -35,7 +35,7 @@ export class DataStreamSystem implements EnvironmentSubsystem {
   constructor(
     palette: EnvironmentPalette,
     streamCount: number,
-    isDark: boolean,
+    _isDark: boolean,
     intensity = 1.0
   ) {
     this.group = new THREE.Group();

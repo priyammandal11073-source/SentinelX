@@ -310,7 +310,6 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
 
           <div className="flex justify-end">
             <motion.button
-              whileHover={isReduced ? {} : { scale: 1.03 }}
               whileTap={isReduced ? {} : { scale: 0.97 }}
               type="submit"
               disabled={isImporting || !rawPayload.trim() || !feedName.trim()}
@@ -344,7 +343,6 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
             </h4>
           </div>
           <motion.button
-            whileHover={isReduced ? {} : { scale: 1.05 }}
             whileTap={isReduced ? {} : { scale: 0.95 }}
             onClick={loadFeeds}
             className="p-1.5 rounded-lg border border-border bg-surface-elevated hover:bg-surface text-muted-foreground hover:text-foreground transition-colors cursor-pointer"

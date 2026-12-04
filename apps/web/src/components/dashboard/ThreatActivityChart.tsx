@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { AlertTrendPoint } from '../../types/dashboard';
+import { useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 interface ThreatActivityChartProps {
@@ -14,21 +15,10 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
   onViewAlerts,
   className,
 }) => {
+  const isReduced = useReducedMotionPreference();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  // If no trend data exists, render a clean fallback baseline
-  const activeTrends: AlertTrendPoint[] =
-    trends.length > 0
-      ? trends
-      : [
-        { timestamp: '00:00', total: 4, CRITICAL: 1, HIGH: 1, MEDIUM: 1, LOW: 1, INFORMATIONAL: 0 },
-        { timestamp: '04:00', total: 7, CRITICAL: 2, HIGH: 2, MEDIUM: 2, LOW: 1, INFORMATIONAL: 0 },
-        { timestamp: '08:00', total: 16, CRITICAL: 3, HIGH: 5, MEDIUM: 5, LOW: 3, INFORMATIONAL: 0 },
-        { timestamp: '12:00', total: 28, CRITICAL: 6, HIGH: 9, MEDIUM: 8, LOW: 5, INFORMATIONAL: 0 },
-        { timestamp: '16:00', total: 22, CRITICAL: 4, HIGH: 8, MEDIUM: 7, LOW: 3, INFORMATIONAL: 0 },
-        { timestamp: '20:00', total: 18, CRITICAL: 3, HIGH: 6, MEDIUM: 6, LOW: 3, INFORMATIONAL: 0 },
-        { timestamp: 'Now', total: 24, CRITICAL: 5, HIGH: 8, MEDIUM: 7, LOW: 4, INFORMATIONAL: 0 },
-      ];
+  const activeTrends: AlertTrendPoint[] = trends;
 
   const maxVal = Math.max(...activeTrends.map((t) => t.total), 1);
   const chartHeight = 220;
@@ -110,6 +100,14 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
       </div>
 
       {/* Interactive SVG Chart Container */}
+      {activeTrends.length === 0 ? (
+        <div className="flex-1 min-h-[220px] sm:min-h-[240px] flex flex-col items-center justify-center text-center px-4">
+          <p className="text-xs font-medium text-foreground">No alert trend data for this window</p>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            Detection volume over time will populate automatically as events are evaluated.
+          </p>
+        </div>
+      ) : (
       <div className="relative flex-1 min-h-[220px] sm:min-h-[240px] flex flex-col justify-end pt-2">
         {/* Subtle Horizontal Dashed Grid Lines & Y-Axis Markers */}
         <div className="absolute inset-x-0 inset-y-6 flex flex-col justify-between pointer-events-none opacity-40 dark:opacity-25">
@@ -233,28 +231,31 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
         {/* Hover Crosshair Tooltip */}
         {hoveredPoint && (
           <div
-            className="absolute z-30 pointer-events-none transition-all duration-150"
+            className="absolute inset-0 pointer-events-none z-30 overflow-visible"
             style={{
-              left: `${(hoveredPoint.x / chartWidth) * 100}%`,
-              top: `${Math.max(10, (hoveredPoint.y / chartHeight) * 100 - 35)}%`,
-              transform: 'translateX(-50%)',
+              transform: `translate3d(${(hoveredPoint.x / chartWidth) * 100}%, ${Math.max(10, (hoveredPoint.y / chartHeight) * 100 - 35)}%, 0)`,
+              transition: isReduced
+                ? 'opacity 150ms var(--motion-ease-out)'
+                : 'transform 150ms var(--motion-ease-out), opacity 150ms var(--motion-ease-out)',
             }}
           >
-            <div className="rounded-xl border border-border/80 dark:border-white/10 bg-surface/95 dark:bg-[#11141C]/95 p-2.5 shadow-xl text-[10px] font-mono whitespace-nowrap space-y-1">
-              <div className="font-semibold text-foreground text-[11px] border-b border-border/50 dark:border-white/10 pb-1">
-                {hoveredPoint.data.timestamp}
-              </div>
-              <div className="text-[#E52D20] dark:text-[#F04444] font-medium flex items-center justify-between gap-3">
-                <span>Total detections:</span>
-                <span className="font-bold">{hoveredPoint.data.total}</span>
-              </div>
-              <div className="flex items-center justify-between gap-3 text-muted-foreground">
-                <span>Critical:</span>
-                <span className="text-red-500 font-semibold">{hoveredPoint.data.CRITICAL}</span>
-              </div>
-              <div className="flex items-center justify-between gap-3 text-muted-foreground">
-                <span>High:</span>
-                <span className="text-orange-500 font-semibold">{hoveredPoint.data.HIGH}</span>
+            <div className="inline-block -translate-x-1/2">
+              <div className="rounded-xl border border-border/80 dark:border-white/10 bg-surface/95 dark:bg-[#11141C]/95 p-2.5 shadow-xl text-[10px] font-mono whitespace-nowrap space-y-1">
+                <div className="font-semibold text-foreground text-[11px] border-b border-border/50 dark:border-white/10 pb-1">
+                  {hoveredPoint.data.timestamp}
+                </div>
+                <div className="text-[#E52D20] dark:text-[#F04444] font-medium flex items-center justify-between gap-3">
+                  <span>Total detections:</span>
+                  <span className="font-bold">{hoveredPoint.data.total}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-muted-foreground">
+                  <span>Critical:</span>
+                  <span className="text-red-500 font-semibold">{hoveredPoint.data.CRITICAL}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-muted-foreground">
+                  <span>High:</span>
+                  <span className="text-orange-500 font-semibold">{hoveredPoint.data.HIGH}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -269,6 +270,7 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
           ))}
         </div>
       </div>
+      )}
     </div>
   );
 };

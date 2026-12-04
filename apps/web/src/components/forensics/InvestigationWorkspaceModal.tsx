@@ -79,6 +79,14 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
     };
   }, [authFetch, incidentId]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   const tabs: Array<{ id: WorkspaceTab; label: string; icon: React.ElementType }> = [
     { id: 'overview', label: 'Overview', icon: Activity },
     { id: 'timeline', label: 'Unified Timeline', icon: Clock },
@@ -129,7 +137,7 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               title="Close Workspace"
               aria-label="Close Workspace"
             >

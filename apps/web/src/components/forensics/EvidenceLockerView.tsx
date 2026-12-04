@@ -33,7 +33,7 @@ import {
   CreateEvidencePayload,
   EvidenceType,
 } from '../../types/forensics';
-import { AnimatedSelect } from '../common';
+import { AnimatedSelect, ConfirmActionModal } from '../common';
 import { cn } from '../../lib/utils';
 
 interface EvidenceLockerViewProps {
@@ -114,14 +114,25 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
     }
   };
 
-  const handleDelete = async (evidenceId: string) => {
-    if (!window.confirm('Are you sure you want to delete this preserved evidence item?')) return;
+  const [pendingDeleteEvidenceId, setPendingDeleteEvidenceId] = useState<string | null>(null);
+  const [isDeletingEvidence, setIsDeletingEvidence] = useState(false);
+
+  const handleDelete = (evidenceId: string) => {
+    setPendingDeleteEvidenceId(evidenceId);
+  };
+
+  const executeDeleteEvidence = async () => {
+    if (!pendingDeleteEvidenceId) return;
+    setIsDeletingEvidence(true);
     try {
-      await deleteIncidentEvidence(authFetch, incidentId, evidenceId);
-      setEvidenceList((prev) => prev.filter((e) => e.evidence_id !== evidenceId));
+      await deleteIncidentEvidence(authFetch, incidentId, pendingDeleteEvidenceId);
+      setEvidenceList((prev) => prev.filter((e) => e.evidence_id !== pendingDeleteEvidenceId));
       toast.success('Evidence deleted from investigation locker');
+      setPendingDeleteEvidenceId(null);
     } catch (err: any) {
       toast.error('Failed to delete evidence', err.message);
+    } finally {
+      setIsDeletingEvidence(false);
     }
   };
 
@@ -206,7 +217,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
           </button>
           <button
             onClick={fetchEvidence}
-            className="inline-flex items-center justify-center p-1.5 rounded-lg bg-surface/80 border border-border text-muted-foreground hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex items-center justify-center p-1.5 rounded-lg bg-surface/80 border border-border text-muted-foreground hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             title="Refresh Evidence"
           >
             <RefreshCw className={cn('h-3.5 w-3.5', isLoading && 'animate-spin')} />
@@ -376,7 +387,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
 
                     <button
                       onClick={() => handleDelete(ev.evidence_id)}
-                      className="inline-flex items-center justify-center p-1.5 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                      className="inline-flex items-center justify-center p-1.5 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                       title="Delete Evidence"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -554,7 +565,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
                 </div>
                 <button
                   onClick={() => setHistoryEvidence(null)}
-                  className="inline-flex items-center justify-center p-1 rounded-lg text-muted-foreground hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="inline-flex items-center justify-center p-1 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   aria-label="Close history modal"
                 >
                   <X className="h-4 w-4" />
@@ -601,6 +612,17 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
           </div>
         )}
       </AnimatePresence>
+
+      <ConfirmActionModal
+        isOpen={Boolean(pendingDeleteEvidenceId)}
+        title="Delete preserved evidence"
+        description="Permanently remove this evidence item from the investigation locker? This action cannot be undone."
+        confirmLabel="Delete Evidence"
+        variant="danger"
+        isLoading={isDeletingEvidence}
+        onConfirm={executeDeleteEvidence}
+        onCancel={() => setPendingDeleteEvidenceId(null)}
+      />
     </div>
   );
 };

@@ -12,6 +12,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { AdminRole, PermissionCatalogItem } from '../../types/admin';
+import { MotionModal } from '../common/MotionModal';
 
 interface RolesPermissionsTabProps {
   roles: AdminRole[];
@@ -69,13 +70,12 @@ export const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({
           </p>
         </div>
         <motion.button
-          whileHover={{ scale: 1.015 }}
-          whileTap={{ scale: 0.975 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.11, ease: [0.23, 1, 0.32, 1] }}
           onClick={onOpenCreate}
-          className="group relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+          className="relative overflow-hidden h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
-          <Plus className="h-3.5 w-3.5 shrink-0 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+          <Plus className="h-3.5 w-3.5 shrink-0 relative z-10" />
           <span className="relative z-10">Create Role</span>
         </motion.button>
       </div>
@@ -243,53 +243,55 @@ export const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({
       )}
 
       {/* Delete Confirmation Modal */}
-      {roleToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200">
-          <div className="bg-card border border-border w-full max-w-md rounded-xl shadow-2xl p-6 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-destructive/10 text-destructive">
-                <AlertTriangle className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-base text-foreground">Delete Custom Role</h3>
-                <p className="text-xs text-muted-foreground">
-                  Confirm permanent removal of role &quot;{roleToDelete.display_name}&quot;
-                </p>
-              </div>
-            </div>
-
-            {roleToDelete.user_count > 0 ? (
-              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs">
-                <strong>Cannot Delete:</strong> This role is currently assigned to{' '}
-                {roleToDelete.user_count} user(s). Reassign these users before deleting.
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                This action is irreversible and will remove all associated permission definitions.
-              </p>
-            )}
-
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-              <button
-                type="button"
-                onClick={() => setRoleToDelete(null)}
-                disabled={isDeleting}
-                className="px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteConfirm}
-                disabled={isDeleting || roleToDelete.user_count > 0}
-                className="px-4 py-2 rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-50"
-              >
-                {isDeleting ? 'Deleting...' : 'Confirm Delete'}
-              </button>
-            </div>
+      <MotionModal
+        isOpen={Boolean(roleToDelete)}
+        onClose={() => setRoleToDelete(null)}
+        maxWidthClassName="max-w-md"
+        className="bg-card border border-border rounded-xl shadow-2xl p-6 space-y-4"
+        ariaLabel="Delete Custom Role"
+      >
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-xl bg-destructive/10 text-destructive">
+            <AlertTriangle className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="font-bold text-base text-foreground">Delete Custom Role</h3>
+            <p className="text-xs text-muted-foreground">
+              Confirm permanent removal of role &quot;{roleToDelete?.display_name}&quot;
+            </p>
           </div>
         </div>
-      )}
+
+        {(roleToDelete?.user_count ?? 0) > 0 ? (
+          <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs">
+            <strong>Cannot Delete:</strong> This role is currently assigned to{' '}
+            {roleToDelete?.user_count} user(s). Reassign these users before deleting.
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            This action is irreversible and will remove all associated permission definitions.
+          </p>
+        )}
+
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+          <button
+            type="button"
+            onClick={() => setRoleToDelete(null)}
+            disabled={isDeleting}
+            className="px-3.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleDeleteConfirm}
+            disabled={isDeleting || (roleToDelete?.user_count ?? 0) > 0}
+            className="px-4 py-2 rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-50"
+          >
+            {isDeleting ? 'Deleting...' : 'Confirm Delete'}
+          </button>
+        </div>
+      </MotionModal>
     </div>
   );
 };

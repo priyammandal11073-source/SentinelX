@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { X, Trash2, AlertTriangle, ShieldCheck, Database, Calendar } from 'lucide-react';
 import { RetentionSummaryData } from '../../types/admin';
+import { MotionModal } from '../common';
 
 interface RetentionPurgeModalProps {
   isOpen: boolean;
@@ -21,9 +22,9 @@ export const RetentionPurgeModal: React.FC<RetentionPurgeModalProps> = ({
   const [confirmationCode, setConfirmationCode] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  if (!isOpen || !summary) return null;
-
-  const totalEligible = Object.values(summary.targets).reduce((acc, t) => acc + t.eligible, 0);
+  const totalEligible = summary
+    ? Object.values(summary.targets).reduce((acc, t) => acc + t.eligible, 0)
+    : 0;
 
   const handleExecute = async () => {
     if (confirmationCode.trim() !== 'CONFIRM_PURGE') {
@@ -41,8 +42,15 @@ export const RetentionPurgeModal: React.FC<RetentionPurgeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200">
-      <div className="bg-card border border-border w-full max-w-lg rounded-xl shadow-2xl overflow-hidden flex flex-col">
+    <MotionModal
+      isOpen={isOpen && Boolean(summary)}
+      onClose={onClose}
+      maxWidthClassName="max-w-lg"
+      ariaLabel="Execute Data Retention Purge"
+      className="overflow-hidden flex flex-col"
+    >
+      {summary && (
+        <>
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/40">
           <div className="flex items-center gap-2.5">
@@ -56,7 +64,7 @@ export const RetentionPurgeModal: React.FC<RetentionPurgeModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Close modal"
           >
             <X className="h-5 w-5 shrink-0" />
@@ -136,7 +144,6 @@ export const RetentionPurgeModal: React.FC<RetentionPurgeModalProps> = ({
           {/* Footer Actions */}
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
             <motion.button
-              whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.975 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="button"
@@ -147,7 +154,6 @@ export const RetentionPurgeModal: React.FC<RetentionPurgeModalProps> = ({
               <span className="relative z-10">Cancel</span>
             </motion.button>
             <motion.button
-              whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.975 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="button"
@@ -159,7 +165,8 @@ export const RetentionPurgeModal: React.FC<RetentionPurgeModalProps> = ({
             </motion.button>
           </div>
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </MotionModal>
   );
 };

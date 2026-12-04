@@ -50,11 +50,12 @@ export const GlassSurface = React.forwardRef<HTMLDivElement, GlassSurfaceProps>(
     return (
       <Component
         ref={ref}
+        data-lg-surface="true"
         className={cn(
-          'relative rounded-2xl transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          'relative rounded-2xl transition-[box-shadow,background-color,transform] duration-[110ms] ease-[cubic-bezier(0.23,1,0.32,1)]',
           VARIANT_CLASSES[variant],
           TINT_CLASSES[tint],
-          interactive && 'cursor-pointer hover:border-[var(--line-strong)] active:scale-[0.99]',
+          interactive && 'cursor-pointer hover:shadow-[var(--glass-shadow-prominent)] active:scale-[0.97] active:duration-[160ms]',
           className
         )}
         {...props}

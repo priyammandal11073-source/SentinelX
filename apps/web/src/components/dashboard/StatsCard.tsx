@@ -31,21 +31,22 @@ export const StatsCard: React.FC<StatsCardProps> = ({
 }) => {
   return (
     <div
+      data-lg-surface="true"
       onClick={onClick}
       className={cn(
-        'rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm relative flex flex-col justify-between transition-colors duration-150',
-        onClick && 'cursor-pointer hover:bg-[var(--card-subtle)]/50',
+        'soc-card rounded-2xl bg-[var(--card)] p-5 relative flex flex-col justify-between transition-[background-color,box-shadow,transform] duration-[110ms] ease-[cubic-bezier(0.23,1,0.32,1)]',
+        onClick && 'cursor-pointer hover:bg-[var(--card-elevated)] active:scale-[0.985] active:duration-[160ms]',
         className
       )}
     >
       {/* Top Header Row: Icon & Optional Status Badge */}
       <div className="flex items-center justify-between">
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] border border-[var(--line)]">
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)]">
           <Icon className={cn('w-[18px] h-[18px]', iconColor)} strokeWidth={1.75} />
         </div>
 
         {badge && (
-          <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] text-muted-foreground">
+          <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-lg bg-[var(--card-subtle)] text-muted-foreground">
             {badge}
           </span>
         )}

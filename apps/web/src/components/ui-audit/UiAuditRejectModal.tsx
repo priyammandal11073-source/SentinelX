@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { X, AlertCircle, Loader2 } from 'lucide-react';
-import { useReducedMotionPreference } from '../../lib/motion';
+import { MotionModal } from '../common';
 
 interface UiAuditRejectModalProps {
   isOpen: boolean;
@@ -18,7 +17,6 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
   onClose,
   onConfirmReject,
 }) => {
-  const isReduced = useReducedMotionPreference();
   const [reason, setReason] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,32 +50,16 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
     }
   };
 
-  if (!isOpen || !proposalId) return null;
-
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: isReduced ? 0 : 0.2 }}
-          onClick={onClose}
-          className="fixed inset-0 bg-neutral-950/75"
-        />
-
-        {/* Modal Window */}
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="reject-modal-title"
-          initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
-          animate={isReduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-          exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
-          transition={{ duration: isReduced ? 0 : 0.2 }}
-          className="relative w-full max-w-lg rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#11141C] shadow-2xl p-6 z-10 space-y-4"
-        >
+    <MotionModal
+      isOpen={isOpen && Boolean(proposalId)}
+      onClose={onClose}
+      maxWidthClassName="max-w-lg"
+      ariaLabelledBy="reject-modal-title"
+      className="p-6 space-y-4"
+    >
+      {proposalId && (
+        <>
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-xl bg-rose-500/10 text-rose-500 border border-[var(--line)]">
@@ -157,9 +139,9 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
               </button>
             </div>
           </form>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+        </>
+      )}
+    </MotionModal>
   );
 };
 

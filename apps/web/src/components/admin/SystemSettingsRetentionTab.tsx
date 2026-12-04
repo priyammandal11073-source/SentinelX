@@ -142,14 +142,13 @@ export const SystemSettingsRetentionTab: React.FC<SystemSettingsRetentionTabProp
         </div>
 
         <motion.button
-          whileHover={{ scale: 1.015 }}
-          whileTap={{ scale: 0.975 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.11, ease: [0.23, 1, 0.32, 1] }}
           onClick={onRunRetentionDryRun}
           disabled={isLoading}
-          className="group relative overflow-hidden h-9 px-4 rounded-lg bg-card hover:bg-muted border border-border text-foreground text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors shadow-sm self-start md:self-auto cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+          className="relative overflow-hidden h-9 px-4 rounded-lg bg-card hover:bg-muted border border-border text-foreground text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors shadow-sm self-start md:self-auto cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
-          <Trash2 className="h-4 w-4 shrink-0 text-primary transition-transform duration-200 group-hover:scale-110" />
+          <Trash2 className="h-4 w-4 shrink-0 text-primary" />
           <span>Analyze Retention Cleanup</span>
         </motion.button>
       </div>
@@ -168,26 +167,24 @@ export const SystemSettingsRetentionTab: React.FC<SystemSettingsRetentionTabProp
 
         <div className="flex items-center gap-2">
           <motion.button
-            whileHover={{ scale: 1.015 }}
-            whileTap={{ scale: 0.975 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.11, ease: [0.23, 1, 0.32, 1] }}
             onClick={handleReset}
             disabled={!isDirty || isSaving}
-            className="group relative overflow-hidden h-8 px-3 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40 inline-flex items-center justify-center gap-1.5 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="relative overflow-hidden h-8 px-3 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40 inline-flex items-center justify-center gap-1.5 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <RotateCcw className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:-rotate-90" />
+            <RotateCcw className="h-3.5 w-3.5 shrink-0" />
             <span>Reset</span>
           </motion.button>
 
           <motion.button
-            whileHover={{ scale: 1.015 }}
-            whileTap={{ scale: 0.975 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.11, ease: [0.23, 1, 0.32, 1] }}
             onClick={handleSave}
             disabled={!isDirty || isSaving}
-            className="group relative overflow-hidden h-8 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm disabled:opacity-40 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+            className="relative overflow-hidden h-8 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm disabled:opacity-40 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
-            <Save className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+            <Save className="h-3.5 w-3.5 shrink-0" />
             <span>{isSaving ? 'Saving...' : 'Apply Settings'}</span>
           </motion.button>
         </div>

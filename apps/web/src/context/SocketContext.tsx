@@ -14,6 +14,7 @@ interface SocketContextType {
   onIncidentStatus: (handler: (data: any) => void) => () => void;
   onIncidentAssignment: (handler: (data: any) => void) => () => void;
   onIncidentUpdated: (handler: (data: any) => void) => () => void;
+  onSecurityNotification: (handler: (data: any) => void) => () => void;
 }
 
 const SocketContext = createContext<SocketContextType | undefined>(undefined);
@@ -146,6 +147,15 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, []);
 
+  const onSecurityNotification = useCallback((handler: (data: any) => void) => {
+    const s = socketRef.current;
+    if (!s) return () => {};
+    s.on('security:notification', (payload) => handler(payload.data || payload));
+    return () => {
+      s.off('security:notification');
+    };
+  }, []);
+
   return (
     <SocketContext.Provider
       value={{
@@ -160,6 +170,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         onIncidentStatus,
         onIncidentAssignment,
         onIncidentUpdated,
+        onSecurityNotification,
       }}
     >
       {children}

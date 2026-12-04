@@ -17,7 +17,9 @@ import { useToast } from '../components/toast/ToastContext';
 import { getMitreOverview } from '../services/api';
 import { MitreCoverageOverview, MitreTechniqueOverview } from '../types/detection';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
-import { useReducedMotionPreference, modalBackdropVariants, modalDialogVariants } from '../lib/motion';
+import { SocPageHeader } from '../components/common';
+import { SocCardGridSkeleton } from '../components/common/SocLoadingMotion';
+import { getAccessibleVariants, socSectionVariants, SPRINGS, useReducedMotionPreference, modalBackdropVariants, modalDialogVariants } from '../lib/motion';
 import { cn } from '../lib/utils';
 
 interface MitreAttackPageProps {
@@ -62,18 +64,7 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
     return tech.coverage_status === statusFilter;
   });
 
-  // Scroll reveal animation variants
-  const sectionVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 24, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   return (
     <div
@@ -81,45 +72,31 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
       className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
     >
 
-      <div className="relative z-10 max-w-7xl mx-auto w-full space-y-6 sm:space-y-8">
+      <div className="relative z-10 w-full space-y-6 sm:space-y-8">
         {/* Header */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={sectionVariants}
-          custom={0}
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <Shield className="h-5 w-5" />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                MITRE ATT&CK Matrix
-              </h1>
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Bundled 100% offline enterprise matrix cross-referenced with local detection rules and live alerts.
-            </p>
-          </div>
-
-          <button
-            onClick={fetchOverview}
-            className="h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 self-start sm:self-auto cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-            title="Refresh Matrix"
-          >
-            <RefreshCw
-              className={cn(
-                "h-3.5 w-3.5 shrink-0",
-                isLoading && "animate-spin"
-              )}
-              strokeWidth={1.75}
-            />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-        </motion.div>
+        <SocPageHeader
+          eyebrow="Adversary Techniques"
+          title="MITRE ATT&CK Matrix"
+          description="Bundled 100% offline enterprise matrix cross-referenced with local detection rules and live alerts."
+          withDivider
+          actions={
+            <button
+              type="button"
+              onClick={fetchOverview}
+              className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              title="Refresh Matrix"
+            >
+              <RefreshCw
+                className={cn(
+                  "h-3.5 w-3.5 text-muted-foreground shrink-0",
+                  isLoading && "animate-spin"
+                )}
+                strokeWidth={1.75}
+              />
+              <span className="hidden sm:inline">Refresh</span>
+            </button>
+          }
+        />
 
         {/* 4 Summary KPI Sparkline Cards */}
         {overview && (
@@ -227,15 +204,28 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                   className={cn(
                     "relative rounded-lg px-3 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
                     isSelected
-                      ? status === 'ALERTS_ACTIVE'
-                        ? "bg-[var(--red)] text-white font-semibold"
-                        : status === 'COVERED'
-                          ? "bg-emerald-600 text-white font-semibold"
-                          : "bg-primary text-primary-foreground font-semibold"
+                      ? status === 'ALERTS_ACTIVE' || status === 'COVERED'
+                        ? "text-white font-semibold"
+                        : "text-primary-foreground font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {label}
+                  {isSelected && (
+                    <motion.span
+                      layoutId={isReduced ? undefined : 'mitre-status-pill'}
+                      transition={SPRINGS.tab}
+                      className={cn(
+                        'absolute inset-0 rounded-lg z-0',
+                        status === 'ALERTS_ACTIVE'
+                          ? 'bg-[var(--red)]'
+                          : status === 'COVERED'
+                            ? 'bg-emerald-600'
+                            : 'bg-primary'
+                      )}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{label}</span>
                 </button>
               );
             })}
@@ -245,21 +235,19 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
         {/* Matrix Grid */}
         <div>
           {isLoading ? (
-            <div className="p-16 text-center text-muted-foreground text-xs">
-              <RefreshCw className="w-6 h-6 mx-auto mb-2 animate-spin text-foreground" strokeWidth={1.75} />
-              Compiling ATT&CK enterprise coverage matrix...
-            </div>
+            <SocCardGridSkeleton cards={6} label="Compiling ATT&CK enterprise coverage matrix…" />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredTechniques.map((tech) => (
-                <div
+                <button
+                  type="button"
                   key={tech.id}
                   onClick={() => setSelectedTechnique(tech)}
-                  className={`p-5 rounded-2xl border transition-colors duration-150 cursor-pointer shadow-sm group ${tech.coverage_status === 'ALERTS_ACTIVE'
-                      ? 'bg-[var(--card)] border-red-500/35 hover:bg-[var(--card-subtle)]/50'
-                      : tech.coverage_status === 'COVERED'
-                        ? 'bg-[var(--card)] border-[var(--line)] hover:bg-[var(--card-subtle)]/50'
-                        : 'bg-[var(--card)]/80 border-[var(--line)] hover:bg-[var(--card-subtle)]/40'
+                  className={`w-full text-left p-5 rounded-2xl border transition-colors duration-150 cursor-pointer shadow-sm group ${tech.coverage_status === 'ALERTS_ACTIVE'
+                    ? 'bg-[var(--card)] border-red-500/35 hover:bg-[var(--card-subtle)]/50'
+                    : tech.coverage_status === 'COVERED'
+                      ? 'bg-[var(--card)] border-[var(--line)] hover:bg-[var(--card-subtle)]/50'
+                      : 'bg-[var(--card)]/80 border-[var(--line)] hover:bg-[var(--card-subtle)]/40'
                     }`}
                 >
                   <div className="flex items-start justify-between mb-2">
@@ -311,7 +299,7 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                       </div>
                     </div>
                   )}
-                </div>
+                </button>
               ))}
             </div>
           )}

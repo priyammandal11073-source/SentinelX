@@ -29,9 +29,12 @@ import { SeverityBadge } from '../alerts/SeverityBadge';
 import { StatusBadge } from '../alerts/StatusBadge';
 import { AssociateAlertsModal } from './AssociateAlertsModal';
 import { AnimatedSelect } from '../common/AnimatedSelect';
+import { ConfirmActionModal } from '../common/ConfirmActionModal';
 import {
   modalBackdropVariants,
   modalDialogVariants,
+  tabPanelVariants,
+  SPRINGS,
   useReducedMotionPreference,
   getAccessibleVariants,
 } from '../../lib/motion';
@@ -113,6 +116,16 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
       .catch((err) => console.warn('Failed to load analysts:', err));
   }, [loadIncident, authFetch]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !showAssociateModal && !showForensicsModal) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, showAssociateModal, showForensicsModal]);
+
   // Handle status update
   const handleTransitionStatus = async (targetStatus: IncidentStatus, note?: string) => {
     if (!incident) return;
@@ -155,20 +168,31 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
     }
   };
 
-  // Handle removing alert
-  const handleRemoveAlert = async (alertId: string) => {
+  // Handle removing alert via accessible ConfirmActionModal
+  const [confirmRemoveAlertId, setConfirmRemoveAlertId] = useState<string | null>(null);
+  const [isRemovingAlert, setIsRemovingAlert] = useState<boolean>(false);
+
+  const handleRemoveAlert = (alertId: string) => {
     if (!incident) return;
-    if (!window.confirm(`Remove alert ${alertId} from this incident?`)) return;
+    setConfirmRemoveAlertId(alertId);
+  };
+
+  const executeRemoveAlert = async () => {
+    if (!incident || !confirmRemoveAlertId) return;
+    setIsRemovingAlert(true);
     try {
-      const updated = await removeAlertFromIncident(authFetch, incident.incident_id, alertId);
+      const updated = await removeAlertFromIncident(authFetch, incident.incident_id, confirmRemoveAlertId);
       setIncident(updated);
-      setAlerts((prev) => prev.filter((a) => a.alert_id !== alertId));
+      setAlerts((prev) => prev.filter((a) => a.alert_id !== confirmRemoveAlertId));
       if (onIncidentUpdated) onIncidentUpdated(updated);
-      toast.info(`Alert ${alertId} removed from incident`);
+      toast.info(`Alert ${confirmRemoveAlertId} removed from incident`);
+      setConfirmRemoveAlertId(null);
     } catch (err: any) {
       const msg = err.message || 'Failed to remove alert';
       setActionError(msg);
       toast.error(msg);
+    } finally {
+      setIsRemovingAlert(false);
     }
   };
 
@@ -233,6 +257,9 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
       onClick={onClose}
     >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Incident investigation details"
         variants={accessibleDialog}
         initial="initial"
         animate="animate"
@@ -277,7 +304,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
 
             <button
               onClick={onClose}
-              className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Close modal"
             >
               <X className="h-4 w-4 shrink-0" />
@@ -297,7 +324,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                 setActionError(null);
                 setError(null);
               }}
-              className="p-1 rounded text-muted-foreground hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="p-1 rounded text-muted-foreground hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <X className="h-3.5 w-3.5 shrink-0" />
             </button>
@@ -470,7 +497,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                     </span>
                     <button
                       onClick={() => setStatusPrompt(null)}
-                      className="inline-flex items-center justify-center p-1 rounded-md text-muted-foreground hover:text-foreground active:scale-[0.92] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="inline-flex items-center justify-center p-1 rounded-md text-muted-foreground hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       aria-label="Close status justification prompt"
                     >
                       <X className="h-4 w-4" />
@@ -553,9 +580,9 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                     <span>{tab.label}</span>
                     {isActive && (
                       <motion.div
-                        layoutId="incident-tab-indicator"
+                        layoutId={isReduced ? undefined : 'incident-tab-indicator'}
                         className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                        transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                        transition={SPRINGS.tab}
                       />
                     )}
                   </button>
@@ -565,6 +592,14 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
 
             {/* Tab Body Content */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeTab}
+                  variants={getAccessibleVariants(tabPanelVariants, isReduced)}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                >
               {/* TAB 1: OVERVIEW */}
               {activeTab === 'overview' && (
                 <div className="space-y-6">
@@ -781,7 +816,7 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                               <td className="px-4 py-3 whitespace-nowrap text-right">
                                 <button
                                   onClick={() => handleRemoveAlert(al.alert_id)}
-                                  className="inline-flex items-center justify-center p-1 rounded-lg text-muted-foreground hover:text-severity-high hover:bg-severity-high/10 active:scale-[0.92] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                  className="inline-flex items-center justify-center p-1 rounded-lg text-muted-foreground hover:text-severity-high hover:bg-severity-high/10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                   title="Remove from incident"
                                   aria-label="Remove alert from incident"
                                 >
@@ -888,33 +923,50 @@ export const IncidentDetailsModal: React.FC<IncidentDetailsModalProps> = ({
                   </form>
                 </div>
               )}
+                </motion.div>
+              </AnimatePresence>
             </div>
           </>
         )}
 
         {/* Association Modal */}
-        {showAssociateModal && incident && (
-          <AssociateAlertsModal
-            incident={incident}
-            onClose={() => setShowAssociateModal(false)}
-            onSuccess={(updated) => {
-              setIncident(updated);
-              loadIncident();
-              if (onIncidentUpdated) onIncidentUpdated(updated);
-            }}
-          />
-        )}
+        <AnimatePresence>
+          {showAssociateModal && incident && (
+            <AssociateAlertsModal
+              incident={incident}
+              onClose={() => setShowAssociateModal(false)}
+              onSuccess={(updated) => {
+                setIncident(updated);
+                loadIncident();
+                if (onIncidentUpdated) onIncidentUpdated(updated);
+              }}
+            />
+          )}
+        </AnimatePresence>
 
         {/* Digital Forensics Workspace Modal */}
-        {showForensicsModal && (
-          <InvestigationWorkspaceModal
-            incidentId={incident?.incident_id || incidentId}
-            onClose={() => {
-              setShowForensicsModal(false);
-              loadIncident();
-            }}
-          />
-        )}
+        <AnimatePresence>
+          {showForensicsModal && (
+            <InvestigationWorkspaceModal
+              incidentId={incident?.incident_id || incidentId}
+              onClose={() => {
+                setShowForensicsModal(false);
+                loadIncident();
+              }}
+            />
+          )}
+        </AnimatePresence>
+
+        <ConfirmActionModal
+          isOpen={Boolean(confirmRemoveAlertId)}
+          title="Remove alert from incident"
+          description={`Remove alert ${confirmRemoveAlertId || ''} from incident ${incident?.incident_id || ''}? The alert itself will remain in the alert queue.`}
+          confirmLabel="Remove Alert"
+          variant="warning"
+          isLoading={isRemovingAlert}
+          onConfirm={executeRemoveAlert}
+          onCancel={() => setConfirmRemoveAlertId(null)}
+        />
       </motion.div>
     </motion.div>
   );

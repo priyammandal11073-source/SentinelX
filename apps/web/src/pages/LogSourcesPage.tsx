@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'motion/react';
+import { SocTableSkeleton } from '../components/common/SocLoadingMotion';
 import {
   Radio,
   Search,
@@ -29,14 +30,14 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import { AnimatedSelect, SelectOption } from '../components/common/AnimatedSelect';
-import { AnimatedCounter } from '../components/common';
+import { AnimatedCounter, SocPageHeader } from '../components/common';
 import { LogSourceStatusBadge } from '../components/log-sources/LogSourceStatusBadge';
 import { LogSourceDetailsDrawer } from '../components/log-sources/LogSourceDetailsDrawer';
 import { TableScrollContainer } from '../components/common/TableScrollContainer';
 import { EditLogSourceModal } from '../components/log-sources/EditLogSourceModal';
 import { AddSourceWizardModal } from '../components/log-sources/AddSourceWizardModal';
 import { DeleteSourceModal } from '../components/log-sources/DeleteSourceModal';
-import { useReducedMotionPreference } from '../lib/motion';
+import { getAccessibleVariants, socSectionVariants, useReducedMotionPreference } from '../lib/motion';
 import { cn } from '../lib/utils';
 
 interface LogSourcesPageProps {
@@ -48,18 +49,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
   const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
 
-  // Scroll-linked viewport reveal variants matching SentinelX SOC flagship pages
-  const sectionVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 24, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   // Inventory & Pagination State
   const [sources, setSources] = useState<ILogSource[]>([]);
@@ -153,7 +143,17 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
         setSources(res.sources);
         setTotalSources(res.pagination.total);
         setTotalPages(res.pagination.total_pages);
-        setMetrics(res.metrics);
+        setMetrics((prev) => ({
+          ...prev,
+          ...(res.metrics || {}),
+          total_sources: Number(res.metrics?.total_sources ?? res.sources?.length ?? 0),
+          active_sources: Number(res.metrics?.active_sources ?? 0),
+          warning_sources: Number(res.metrics?.warning_sources ?? 0),
+          inactive_sources: Number(res.metrics?.inactive_sources ?? 0),
+          error_sources: Number(res.metrics?.error_sources ?? 0),
+          events_ingested_24h: Number(res.metrics?.events_ingested_24h ?? 0),
+          avg_eps: Number(res.metrics?.avg_eps ?? 0),
+        }));
       } catch (err: any) {
         setError(err.message || 'Failed to fetch log source inventory');
       } finally {
@@ -249,77 +249,55 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
   return (
     <div
       data-sx-scene="investigate"
-      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200 select-none"
+      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
     >
 
       {/* 1. OPERATIONAL HEADER */}
+      <SocPageHeader
+        eyebrow="Telemetry Ingestion / Sources"
+        title="Log Sources Workspace"
+        description="Monitor telemetry streams, ingestion rates, and collection channels across enterprise endpoints."
+        withDivider
+        statusBadge={
+          <span className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 select-none">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+            <span>Pipeline Ingestion Active</span>
+          </span>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => fetchSources(true)}
+              disabled={isRefreshing}
+              className="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg glass-pill text-xs font-mono font-medium text-foreground transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              title="Refresh inventory"
+            >
+              <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground shrink-0', isRefreshing && 'animate-spin')} strokeWidth={1.75} />
+              <span>Refresh</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsAddWizardOpen(true)}
+              className="h-9 inline-flex items-center justify-center gap-1.5 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono transition-colors duration-150 shadow-xs cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            >
+              <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span>Add Log Source</span>
+            </button>
+          </>
+        }
+      />
+
+      {/* 2. OPERATIONAL SUMMARY METRICS BAR (Single Surface) */}
       <motion.div
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.05 }}
         variants={sectionVariants}
-        custom={0}
-        className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        custom={0.04}
+        className="soc-card relative z-10 grid grid-cols-2 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden"
       >
-        <div className="space-y-1.5">
-          {/* Eyebrow Breadcrumb Tag */}
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase font-mono border border-[var(--line)] bg-primary/10 text-primary">
-              <Radio className="h-3 w-3" />
-              Telemetry Ingestion
-            </span>
-            <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">/</span>
-            <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">Sources</span>
-          </div>
-
-          {/* Heading */}
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#181A20] dark:text-[#F4F5F8]">
-            Log Sources{' '}
-            <span className="text-[#E52D20] dark:text-[#F04444]">
-              Workspace.
-            </span>
-          </h1>
-
-          {/* Subtitle */}
-          <p className="text-xs sm:text-sm text-[#4A5160] dark:text-[#D4DAE8] font-mono">
-            Monitor telemetry streams, ingestion rates, and collection channels across enterprise endpoints.
-          </p>
-        </div>
-
-        {/* Action Controls */}
-        <div className="flex items-center gap-2.5">
-          {/* Pipeline Ingestion Status Badge */}
-          <span className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-mono font-medium border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 select-none">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Pipeline Ingestion Active
-          </span>
-
-          {/* Refresh Button */}
-          <button
-            type="button"
-            onClick={() => fetchSources(true)}
-            disabled={isRefreshing}
-            className="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-mono font-medium text-foreground transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer active:scale-[0.98] whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-            title="Refresh inventory"
-          >
-            <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground shrink-0', isRefreshing && 'animate-spin')} strokeWidth={1.75} />
-            <span>Refresh</span>
-          </button>
-
-          {/* Add Log Source Button */}
-          <button
-            type="button"
-            onClick={() => setIsAddWizardOpen(true)}
-            className="h-9 inline-flex items-center justify-center gap-1.5 px-5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono transition-colors duration-150 shadow-xs cursor-pointer active:scale-[0.98] whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-          >
-            <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-            <span>Add Log Source</span>
-          </button>
-        </div>
-      </motion.div>
-
-      {/* 2. OPERATIONAL SUMMARY METRICS BAR (Single Surface) */}
-      <div className="relative z-10 rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm grid grid-cols-2 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
         <div className="p-4 flex flex-col justify-between select-none">
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono">
             Total sources
@@ -384,7 +362,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             Normalized CES telemetry
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* 3. SEARCH & FILTER TOOLBAR */}
       <motion.div
@@ -502,10 +480,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
         className="soc-card relative z-10 p-0 overflow-hidden shadow-xs"
       >
         {isLoading ? (
-          <div className="p-12 text-center space-y-3 font-mono">
-            <RefreshCw className="h-6 w-6 animate-spin text-[#E52D20] dark:text-[#F04444] mx-auto shrink-0" />
-            <p className="text-xs text-[#646C7B] dark:text-[#A6AFBF]">Loading log source inventory...</p>
-          </div>
+          <SocTableSkeleton rows={6} label="Loading log source inventory…" />
         ) : sources.length === 0 ? (
           <div className="p-16 text-center space-y-3 font-mono">
             <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-[#E4E2DC]/50 dark:bg-white/[0.04] text-[#646C7B] dark:text-[#A6AFBF]">

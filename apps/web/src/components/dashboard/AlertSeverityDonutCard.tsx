@@ -76,11 +76,12 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
 
         {onViewAlerts && (
           <button
+            type="button"
             onClick={onViewAlerts}
-            className="text-xs font-mono font-medium text-[#E52D20] dark:text-[#F04444] hover:underline flex items-center gap-1 shrink-0"
+            className="h-7 px-3 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-mono font-medium text-foreground flex items-center gap-1.5 transition-colors duration-150 shrink-0 cursor-pointer"
           >
             <span>Triage</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.75} />
           </button>
         )}
       </div>

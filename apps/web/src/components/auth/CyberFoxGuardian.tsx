@@ -1,0 +1,359 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { ShieldCheck } from 'lucide-react';
+import { cn } from '../../lib/utils';
+import { useReducedMotionPreference } from '../../lib/motion';
+import type { HandshakeStage } from './authTheme';
+
+interface CyberFoxGuardianProps {
+  mode: 'signin' | 'signup';
+  handshakeStage: HandshakeStage;
+  onToggleMode: () => void;
+  disabled?: boolean;
+}
+
+/**
+ * Geometric SentinelX Cyber Fox Guardian inside the curved obsidian overlay panel.
+ * Features cursor-tracking cyan eyes (#38BDF8), pulsing Crimson 'X' forehead mark (#EF4444),
+ * concentric radar rings, and dynamic TLS 1.3 telemetry feedback.
+ * Honors prefers-reduced-motion by disabling parallax, pulse, and ring rotation.
+ */
+export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
+  mode,
+  handshakeStage,
+  onToggleMode,
+  disabled = false,
+}) => {
+  const isReduced = useReducedMotionPreference();
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [parallax, setParallax] = useState({ headX: 0, headY: 0, pupilX: 0, pupilY: 0 });
+
+  useEffect(() => {
+    if (isReduced) {
+      setParallax({ headX: 0, headY: 0, pupilX: 0, pupilY: 0 });
+      return;
+    }
+
+    let rafId = 0;
+    const handlePointerMove = (e: PointerEvent) => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 720;
+        const nx = Math.max(-1, Math.min(1, (e.clientX / vw) * 2 - 1));
+        const ny = Math.max(-1, Math.min(1, (e.clientY / vh) * 2 - 1));
+        setParallax({
+          headX: Number((nx * 8).toFixed(2)),
+          headY: Number((ny * 6).toFixed(2)),
+          pupilX: Number((nx * 3.5).toFixed(2)),
+          pupilY: Number((ny * 3.5).toFixed(2)),
+        });
+      });
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [isReduced]);
+
+  const isGrantState = handshakeStage === 'granted';
+  const isVerifying =
+    handshakeStage === 'verifying-keys' || handshakeStage === 'establishing-session';
+  const isMfaScan = handshakeStage === 'mfa-required';
+  const isErrorState = handshakeStage === 'error';
+
+  const [errorShakeOffset, setErrorShakeOffset] = useState(0);
+  useEffect(() => {
+    if (!isErrorState || isReduced) {
+      setErrorShakeOffset(0);
+      return;
+    }
+    const steps = [-4, 4, -2.5, 2.5, 0];
+    const timers: number[] = [];
+    steps.forEach((offset, idx) => {
+      timers.push(
+        window.setTimeout(() => setErrorShakeOffset(offset), idx * 55)
+      );
+    });
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [isErrorState, isReduced]);
+
+  const eyeFill = isGrantState
+    ? '#10B981'
+    : isErrorState
+      ? 'url(#fox-eye-warning)'
+      : isVerifying
+        ? 'url(#fox-eye-auth-red)'
+        : 'url(#fox-eye-glow)';
+
+  const headTransform = isReduced
+    ? undefined
+    : `translate3d(${parallax.headX + errorShakeOffset}px, ${parallax.headY}px, 0) scale(${isGrantState ? 1.03 : 1})`;
+
+  return (
+    <div
+      ref={stageRef}
+      className="relative h-full w-full flex flex-col items-center justify-center gap-3 px-7 py-6 text-center text-white select-none overflow-hidden"
+    >
+      {/* Warm Radial Depth Highlight inside Crimson Wing */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute inset-0 transition-opacity duration-300',
+          isGrantState ? 'opacity-90' : 'opacity-75'
+        )}
+        style={{
+          background: isGrantState
+            ? 'radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.32), transparent 64%)'
+            : isErrorState
+              ? 'radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.26), transparent 64%)'
+              : isVerifying
+                ? 'radial-gradient(circle at 50% 42%, rgba(239, 68, 68, 0.26), transparent 64%)'
+                : isMfaScan
+                  ? 'radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.22), transparent 64%)'
+                  : 'radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.14), transparent 62%)',
+        }}
+      />
+
+      {/* Central Radar Theater + Layered Geometric Cyber Fox */}
+      <div className="relative z-10 flex items-center justify-center w-[176px] h-[176px] sm:w-[196px] sm:h-[196px]">
+        {/* MFA Verification Subtle Radar Scan Beam (confined inside radar circle) */}
+        {isMfaScan && !isReduced && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-3 rounded-full overflow-hidden z-20"
+          >
+            <div
+              className="w-full h-[2px] bg-gradient-to-r from-transparent via-sky-300/80 to-transparent shadow-[0_0_10px_rgba(56,189,248,0.85)]"
+              style={{
+                animation: 'sx-fox-mfa-scan 2.2s ease-in-out infinite',
+              }}
+            />
+            <style>{`@keyframes sx-fox-mfa-scan { 0% { transform: translateY(10px); opacity: 0.2; } 50% { transform: translateY(145px); opacity: 0.9; } 100% { transform: translateY(10px); opacity: 0.2; } }`}</style>
+          </div>
+        )}
+
+        {/* Outer Clockwise Radar Ring (48s cycle, disabled under reduced motion) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 240 240"
+          className={cn(
+            'absolute inset-0 h-full w-full pointer-events-none',
+            !isReduced && 'animate-spin'
+          )}
+          style={!isReduced ? { animationDuration: isVerifying ? '24s' : '48s' } : undefined}
+        >
+          <circle
+            cx="120"
+            cy="120"
+            r="110"
+            fill="none"
+            stroke={
+              isErrorState
+                ? 'rgba(251, 191, 36, 0.42)'
+                : isMfaScan
+                  ? 'rgba(125, 211, 252, 0.42)'
+                  : 'rgba(255,255,255,0.22)'
+            }
+            strokeWidth="1"
+            strokeDasharray="4 6"
+          />
+          <circle cx="120" cy="10" r="2.6" fill="#FFFFFF" opacity="0.8" />
+          <circle cx="230" cy="120" r="2" fill="#FFFFFF" opacity="0.6" />
+          <circle cx="120" cy="230" r="2.6" fill="#FFFFFF" opacity="0.8" />
+          <circle cx="10" cy="120" r="2" fill="#FFFFFF" opacity="0.6" />
+        </svg>
+
+        {/* Inner Counter-Clockwise Hexagon Ring (64s cycle) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 240 240"
+          className={cn(
+            'absolute inset-3 h-[calc(100%-24px)] w-[calc(100%-24px)] pointer-events-none',
+            !isReduced && 'animate-spin'
+          )}
+          style={
+            !isReduced
+              ? { animationDuration: '64s', animationDirection: 'reverse' }
+              : undefined
+          }
+        >
+          <polygon
+            points="120,16 210,68 210,172 120,224 30,172 30,68"
+            fill="none"
+            stroke={
+              isGrantState
+                ? 'rgba(16, 185, 129, 0.55)'
+                : isErrorState
+                  ? 'rgba(251, 191, 36, 0.5)'
+                  : isMfaScan
+                    ? 'rgba(125, 211, 252, 0.48)'
+                    : 'rgba(255, 255, 255, 0.24)'
+            }
+            strokeWidth="1"
+            strokeDasharray="6 4"
+          />
+        </svg>
+
+        {/* Vector Cyber Fox Head (Cursor Parallax translate3d) */}
+        <div
+          className="relative z-10 w-[136px] h-[136px] sm:w-[148px] sm:h-[148px] flex items-center justify-center transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
+          style={{
+            transform: headTransform,
+          }}
+        >
+          <svg
+            viewBox="0 0 220 220"
+            className="w-full h-full drop-shadow-[0_14px_26px_rgba(0,0,0,0.55)]"
+            role="img"
+            aria-label="SentinelX Cyber Fox Guardian"
+          >
+            <defs>
+              <linearGradient id="fox-orange-left" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#FB923C" />
+                <stop offset="100%" stopColor="#EA580C" />
+              </linearGradient>
+              <linearGradient id="fox-orange-right" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F97316" />
+                <stop offset="100%" stopColor="#C2410C" />
+              </linearGradient>
+              <linearGradient id="fox-obsidian" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#262A36" />
+                <stop offset="100%" stopColor="#12151E" />
+              </linearGradient>
+              <linearGradient id="fox-cheek" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FFF7ED" />
+                <stop offset="100%" stopColor="#E2E8F0" />
+              </linearGradient>
+              <radialGradient id="fox-eye-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#7DD3FC" />
+                <stop offset="65%" stopColor="#38BDF8" />
+                <stop offset="100%" stopColor="#0284C7" />
+              </radialGradient>
+              <radialGradient id="fox-eye-auth-red" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#FCA5A5" />
+                <stop offset="60%" stopColor="#EF4444" />
+                <stop offset="100%" stopColor="#B91C1C" />
+              </radialGradient>
+              <radialGradient id="fox-eye-warning" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#FDE68A" />
+                <stop offset="60%" stopColor="#F59E0B" />
+                <stop offset="100%" stopColor="#D97706" />
+              </radialGradient>
+            </defs>
+
+            {/* Left Ear Outer + Charcoal Tip + Inner Circuit */}
+            <polygon points="44,86 30,22 86,58" fill="url(#fox-orange-left)" />
+            <polygon points="30,22 50,36 42,60" fill="url(#fox-obsidian)" />
+            <polygon points="48,74 39,38 75,58" fill="#181C26" opacity="0.72" />
+
+            {/* Right Ear Outer + Charcoal Tip + Inner Circuit */}
+            <polygon points="176,86 190,22 134,58" fill="url(#fox-orange-right)" />
+            <polygon points="190,22 170,36 178,60" fill="url(#fox-obsidian)" />
+            <polygon points="172,74 181,38 145,58" fill="#181C26" opacity="0.72" />
+
+            {/* Crown & Temples (Layered Charcoal + Amber Facets) */}
+            <polygon points="86,58 110,48 134,58 110,104" fill="url(#fox-obsidian)" />
+            <polygon points="44,86 86,58 110,104 62,118" fill="url(#fox-orange-left)" />
+            <polygon points="176,86 134,58 110,104 158,118" fill="url(#fox-orange-right)" />
+
+            {/* Cheek Ruffles (Left & Right Geometric White/Cream Facets) */}
+            <polygon points="44,86 62,118 32,126" fill="url(#fox-cheek)" />
+            <polygon points="176,86 158,118 188,126" fill="url(#fox-cheek)" />
+            <polygon points="62,118 110,164 46,144 32,126" fill="url(#fox-cheek)" />
+            <polygon points="158,118 110,164 174,144 188,126" fill="url(#fox-cheek)" />
+
+            {/* Muzzle Bridge */}
+            <polygon points="62,118 110,104 110,164 90,148" fill="#FB923C" />
+            <polygon points="158,118 110,104 110,164 130,148" fill="#EA580C" />
+
+            {/* Chin & Obsidian Nose */}
+            <polygon points="90,148 110,164 130,148 110,186" fill="#1E293B" />
+            <polygon points="100,162 120,162 110,176" fill="#090A0F" />
+
+            {/* Left Eye Socket & Cursor-Tracking Pupil */}
+            <polygon points="65,112 96,118 88,131 66,125" fill="#0B0E14" />
+            <g
+              style={{
+                transform: isReduced
+                  ? undefined
+                  : `translate3d(${parallax.pupilX}px, ${parallax.pupilY}px, 0)`,
+              }}
+            >
+              <circle
+                cx="81"
+                cy="121"
+                r="5.6"
+                fill={eyeFill}
+              />
+              <circle cx="82.5" cy="119.5" r="1.8" fill="#FFFFFF" opacity="0.9" />
+            </g>
+
+            {/* Right Eye Socket & Cursor-Tracking Pupil */}
+            <polygon points="155,112 124,118 132,131 154,125" fill="#0B0E14" />
+            <g
+              style={{
+                transform: isReduced
+                  ? undefined
+                  : `translate3d(${parallax.pupilX}px, ${parallax.pupilY}px, 0)`,
+              }}
+            >
+              <circle
+                cx="139"
+                cy="121"
+                r="5.6"
+                fill={eyeFill}
+              />
+              <circle cx="140.5" cy="119.5" r="1.8" fill="#FFFFFF" opacity="0.9" />
+            </g>
+
+            {/* Crimson 'X' Forehead Emblem (#EF4444 — subtle pulse when motion enabled) */}
+            <g className={cn(!isReduced && 'animate-pulse')}>
+              <path
+                d="M102 68 L118 84 M118 68 L102 84"
+                stroke={
+                  isGrantState
+                    ? '#10B981'
+                    : isErrorState
+                      ? '#F59E0B'
+                      : '#EF4444'
+                }
+                strokeWidth="3.8"
+                strokeLinecap="round"
+              />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      {/* SentinelX SOC Guard Pill + Mode Switch Prompt & Toggle CTA */}
+      <div className="relative z-10 max-w-[300px] flex flex-col items-center space-y-3">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-white/95 shadow-xs">
+          <ShieldCheck className="h-3 w-3 text-emerald-400 shrink-0" strokeWidth={2} />
+          <span>SentinelX SOC Guard</span>
+        </div>
+
+        <div className="space-y-1.5">
+          <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.02em] text-white">
+            {mode === 'signin' ? 'Hello, Analyst!' : 'Welcome Back!'}
+          </h2>
+          <p className="text-xs sm:text-[13px] text-white leading-relaxed">
+            {mode === 'signin'
+              ? 'Register with your SOC operator details to access autonomous threat defense & telemetry.'
+              : 'Sign in with your provisioned SentinelX operator key to enter the SOC console.'}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onToggleMode}
+          className="h-10 px-8 rounded-full border border-white/65 bg-transparent hover:bg-white/15 text-xs font-mono font-semibold uppercase tracking-[0.12em] text-white inline-flex items-center justify-center gap-2 cursor-pointer transition-colors duration-150 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-red-900"
+        >
+          <span>{mode === 'signin' ? 'SIGN UP' : 'SIGN IN'}</span>
+        </button>
+      </div>
+    </div>
+  );
+};

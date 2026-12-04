@@ -6,8 +6,6 @@ import {
   ArrowRight,
   PlusCircle,
   X,
-  Copy,
-  Check,
   ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -18,6 +16,7 @@ import {
   getSeverityBadge,
   getClassificationColor,
 } from './ThreatIntelUtils';
+import { CopyStateIcon } from '../common/CopyButton';
 import { useReducedMotionPreference } from '../../lib/motion';
 
 interface QuickLookupCardProps {
@@ -111,7 +110,6 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
 
         <div className="flex items-center gap-2">
           <motion.button
-            whileHover={isReduced ? {} : { scale: 1.02 }}
             whileTap={isReduced ? {} : { scale: 0.98 }}
             type="submit"
             disabled={isSearching || !query.trim()}
@@ -181,11 +179,7 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
                           className="text-muted-foreground hover:text-foreground p-1 cursor-pointer"
                           title="Copy indicator"
                         >
-                          {copied ? (
-                            <Check className="h-3.5 w-3.5 text-emerald-400" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
+                          <CopyStateIcon copied={copied} size="md" />
                         </button>
                       </div>
 
@@ -215,7 +209,6 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
 
                   <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
                     <motion.button
-                      whileHover={isReduced ? {} : { scale: 1.03 }}
                       whileTap={isReduced ? {} : { scale: 0.97 }}
                       onClick={() => onSelectIndicator(result)}
                       className="h-8 px-3.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-medium text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
@@ -244,7 +237,6 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
                   </div>
 
                   <motion.button
-                    whileHover={isReduced ? {} : { scale: 1.03 }}
                     whileTap={isReduced ? {} : { scale: 0.97 }}
                     onClick={() => onOpenAddModal({ value: query })}
                     className="h-8 px-3.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors shrink-0 cursor-pointer"

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { X, User, Mail, Lock, Briefcase, Building } from 'lucide-react';
 import { AdminUser, AdminRole, UserStatus } from '../../types/admin';
-import { AnimatedSelect } from '../common';
+import { AnimatedSelect, MotionModal } from '../common';
 
 interface CreateEditUserModalProps {
   isOpen: boolean;
@@ -59,8 +59,6 @@ export const CreateEditUserModal: React.FC<CreateEditUserModalProps> = ({
     }
   }, [user, roles, isOpen]);
 
-  if (!isOpen) return null;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -114,8 +112,13 @@ export const CreateEditUserModal: React.FC<CreateEditUserModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200">
-      <div className="bg-card border border-border w-full max-w-lg rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <MotionModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClassName="max-w-lg"
+      ariaLabel={isEditing ? `Edit User: ${user?.username}` : 'Provision User Account'}
+      className="overflow-hidden flex flex-col max-h-[90vh]"
+    >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/40">
           <div className="flex items-center gap-2.5">
@@ -133,7 +136,7 @@ export const CreateEditUserModal: React.FC<CreateEditUserModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Close modal"
           >
             <X className="h-5 w-5 shrink-0" />
@@ -297,7 +300,6 @@ export const CreateEditUserModal: React.FC<CreateEditUserModalProps> = ({
           {/* Footer Actions */}
           <div className="flex items-center justify-end gap-2 pt-4 border-t border-border mt-4">
             <motion.button
-              whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.975 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="button"
@@ -308,7 +310,6 @@ export const CreateEditUserModal: React.FC<CreateEditUserModalProps> = ({
               <span className="relative z-10">Cancel</span>
             </motion.button>
             <motion.button
-              whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.975 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="submit"
@@ -319,7 +320,6 @@ export const CreateEditUserModal: React.FC<CreateEditUserModalProps> = ({
             </motion.button>
           </div>
         </form>
-      </div>
-    </div>
+    </MotionModal>
   );
 };

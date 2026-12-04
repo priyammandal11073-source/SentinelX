@@ -99,7 +99,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       window.SentinelXHUD.setTheme(newTheme);
     }
 
-    if (prefersReducedMotion()) {
+    const isLandingThreeWorld =
+      typeof window !== 'undefined' &&
+      (window.location.pathname === '/' || window.location.pathname === '');
+
+    if (prefersReducedMotion() || isLandingThreeWorld) {
       applyDomTheme(newTheme);
       setThemeState(newTheme);
       return;

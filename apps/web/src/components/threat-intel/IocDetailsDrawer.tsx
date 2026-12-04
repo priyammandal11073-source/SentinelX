@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
 import {
   X,
   ExternalLink,
-  Copy,
-  Check,
   Shield,
   Layers,
   MessageSquare,
@@ -24,7 +21,8 @@ import {
   IndicatorStatus,
   IndicatorSeverity,
 } from '../../types/threatIntel';
-import { AnimatedSelect } from '../common';
+import { AnimatedSelect, MotionDrawer, ConfirmActionModal, CopyStateIcon } from '../common';
+import { useToast } from '../toast/ToastContext';
 import { IAlert } from '../../types/alert';
 import { IIncident } from '../../types/incident';
 import {
@@ -33,7 +31,6 @@ import {
   getStatusBadge,
   getClassificationColor,
 } from './ThreatIntelUtils';
-import { drawerBackdropVariants, drawerPanelVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 
 interface IocDetailsDrawerProps {
   indicatorId: string | null;
@@ -49,8 +46,10 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
   onDeleted,
 }) => {
   const { authFetch } = useAuth();
-  const isReduced = useReducedMotionPreference();
+  const { toast } = useToast();
   const [indicator, setIndicator] = useState<IThreatIndicator | null>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [correlatedAlerts, setCorrelatedAlerts] = useState<IAlert[]>([]);
   const [correlatedIncidents, setCorrelatedIncidents] = useState<IIncident[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -123,45 +122,40 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
       setIndicator(updated);
       setNewNote('');
     } catch (err: any) {
-      alert(err.message || 'Failed to add note');
+      toast.error(err.message || 'Failed to add note');
     } finally {
       setIsSubmittingNote(false);
     }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!indicator) return;
-    if (!window.confirm(`Are you sure you want to permanently delete indicator ${indicator.value}?`)) {
-      return;
-    }
+    setConfirmDeleteOpen(true);
+  };
+
+  const executeDelete = async () => {
+    if (!indicator) return;
+    setIsDeleting(true);
     try {
       await deleteIndicator(authFetch, indicator._id);
+      toast.success(`Indicator ${indicator.value} deleted.`);
+      setConfirmDeleteOpen(false);
       onDeleted();
       onClose();
     } catch (err: any) {
-      alert(err.message || 'Failed to delete indicator');
+      toast.error(err.message || 'Failed to delete indicator');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
-  if (!indicatorId) return null;
-
   return (
-    <motion.div
-      variants={getAccessibleVariants(drawerBackdropVariants, isReduced)}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex justify-end bg-black/50 dark:bg-black/70"
+    <MotionDrawer
+      isOpen={Boolean(indicatorId)}
+      onClose={onClose}
+      maxWidthClassName="max-w-2xl"
+      ariaLabel="Threat Indicator Details"
     >
-      <motion.div
-        variants={getAccessibleVariants(drawerPanelVariants, isReduced)}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl h-full border-l border-border bg-card shadow-2xl flex flex-col overflow-hidden"
-      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border p-4 sm:p-5 bg-muted/30">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -189,11 +183,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                 className="p-1.5 rounded-lg border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                 title="Copy Indicator"
               >
-                {copied ? (
-                  <Check className="h-4 w-4 text-emerald-400" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
+                <CopyStateIcon copied={copied} size="md" className="h-4 w-4" />
               </button>
             )}
             <button
@@ -490,7 +480,17 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
             </div>
           </div>
         )}
-      </motion.div>
-    </motion.div>
+
+      <ConfirmActionModal
+        isOpen={confirmDeleteOpen}
+        title="Delete threat indicator"
+        description={`Permanently remove indicator "${indicator?.value || ''}" from the threat intelligence repository?`}
+        confirmLabel="Delete Indicator"
+        variant="danger"
+        isLoading={isDeleting}
+        onConfirm={executeDelete}
+        onCancel={() => setConfirmDeleteOpen(false)}
+      />
+    </MotionDrawer>
   );
 };

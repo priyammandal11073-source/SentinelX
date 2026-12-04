@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { AlertTriangle, Loader2, Trash2 } from 'lucide-react';
 import { ILogSource, LogSourceDetails } from '../../types/logSource';
 import { deleteLogSource } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
-import { useReducedMotionPreference } from '../../lib/motion';
+import { MotionModal } from '../common';
 
 interface DeleteSourceModalProps {
   source: ILogSource | LogSourceDetails | null;
@@ -22,7 +21,6 @@ export const DeleteSourceModal: React.FC<DeleteSourceModalProps> = ({
 }) => {
   const { authFetch } = useAuth();
   const { toast } = useToast();
-  const isReduced = useReducedMotionPreference();
 
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,28 +45,16 @@ export const DeleteSourceModal: React.FC<DeleteSourceModalProps> = ({
     }
   };
 
-  if (!isOpen || !source) return null;
-
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 bg-black/60 cursor-pointer"
-        />
-
-        {/* Modal Surface */}
-        <motion.div
-          initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 8 }}
-          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-          className="relative z-10 w-full max-w-md rounded-2xl border border-[var(--line)] bg-white dark:bg-[#0D1017] p-6 shadow-2xl overflow-hidden font-mono"
-        >
+    <MotionModal
+      isOpen={isOpen && Boolean(source)}
+      onClose={onClose}
+      maxWidthClassName="max-w-md"
+      ariaLabel="Remove Log Source"
+      className="p-6 overflow-hidden font-mono"
+    >
+      {source && (
+        <>
           <div className="flex items-start gap-3.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-[var(--line)]">
               <AlertTriangle className="h-5 w-5" />
@@ -122,8 +108,8 @@ export const DeleteSourceModal: React.FC<DeleteSourceModalProps> = ({
               )}
             </button>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+        </>
+      )}
+    </MotionModal>
   );
 };

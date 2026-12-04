@@ -65,10 +65,11 @@ export const KpiSparklineCard: React.FC<KpiSparklineCardProps> = ({
 
   return (
     <div
+      data-lg-surface="true"
       onClick={onClick}
       className={cn(
         'soc-card relative flex flex-col justify-between overflow-hidden group select-none',
-        onClick && 'cursor-pointer hover:bg-[var(--card-subtle)]/40 transition-colors duration-150',
+        onClick && 'cursor-pointer hover:bg-[var(--card-elevated)] transition-[background-color,box-shadow,transform] duration-150',
         className
       )}
     >

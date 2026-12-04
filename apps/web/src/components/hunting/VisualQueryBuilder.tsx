@@ -113,8 +113,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
         <div className="flex items-center space-x-3">
           <div className="relative flex items-center rounded-lg bg-muted/60 p-1 border border-border">
             <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.95 }}
+              whileTap={{ scale: 0.955 }}
               type="button"
               onClick={() => handleGroupOperatorChange('AND')}
               className={cn(
@@ -134,8 +133,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
               AND (Match All)
             </motion.button>
             <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.95 }}
+              whileTap={{ scale: 0.955 }}
               type="button"
               onClick={() => handleGroupOperatorChange('OR')}
               className={cn(
@@ -176,37 +174,34 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
 
         <div className="flex items-center space-x-2">
           <motion.button
-            whileHover={isReduced ? {} : { scale: 1.015 }}
-            whileTap={isReduced ? {} : { scale: 0.975 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            whileTap={isReduced ? {} : { scale: 0.97 }}
+            transition={{ duration: 0.11, ease: [0.23, 1, 0.32, 1] }}
             type="button"
             onClick={onOpenSavedQueries}
-            className="group relative overflow-hidden inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="relative overflow-hidden inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shadow-xs cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Bookmark className="w-3.5 h-3.5 shrink-0 text-amber-500 relative z-10 transition-transform duration-200 group-hover:scale-110" />
+            <Bookmark className="w-3.5 h-3.5 shrink-0 text-amber-500 relative z-10" />
             <span className="relative z-10">Saved Hunts</span>
           </motion.button>
           <motion.button
-            whileHover={isReduced ? {} : { scale: 1.015 }}
-            whileTap={isReduced ? {} : { scale: 0.975 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            whileTap={isReduced ? {} : { scale: 0.97 }}
+            transition={{ duration: 0.11, ease: [0.23, 1, 0.32, 1] }}
             type="button"
             onClick={onOpenSaveModal}
-            className="group relative overflow-hidden inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="relative overflow-hidden inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shadow-xs cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-primary relative z-10 transition-transform duration-200 group-hover:rotate-45" />
+            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-primary relative z-10" />
             <span className="relative z-10">Save Query</span>
           </motion.button>
           <motion.button
-            whileHover={isReduced ? {} : { scale: 1.015 }}
-            whileTap={isReduced ? {} : { scale: 0.94 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            whileTap={isReduced ? {} : { scale: 0.955 }}
+            transition={{ duration: 0.11, ease: [0.23, 1, 0.32, 1] }}
             type="button"
             onClick={handleReset}
-            className="group relative overflow-hidden p-1.5 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition shadow-xs cursor-pointer inline-flex items-center justify-center leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="relative overflow-hidden p-1.5 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shadow-xs cursor-pointer inline-flex items-center justify-center leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             title="Reset Filters"
           >
-            <RotateCcw className="w-3.5 h-3.5 shrink-0 relative z-10 transition-transform duration-300 group-hover:-rotate-90" />
+            <RotateCcw className="w-3.5 h-3.5 shrink-0 relative z-10" />
           </motion.button>
         </div>
       </div>
@@ -266,8 +261,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
 
               {/* Remove Condition */}
               <motion.button
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
+                whileTap={{ scale: 0.955 }}
                 type="button"
                 onClick={() => handleRemoveCondition(idx)}
                 disabled={query.conditions.length <= 1}
@@ -284,27 +278,25 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
       {/* Bottom Bar: Add Condition & Execute */}
       <div className="flex items-center justify-between pt-2">
         <motion.button
-          whileHover={isReduced ? {} : { scale: 1.015 }}
-          whileTap={isReduced ? {} : { scale: 0.975 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+          whileTap={isReduced ? {} : { scale: 0.97 }}
+          transition={{ duration: 0.11, ease: [0.23, 1, 0.32, 1] }}
           type="button"
           onClick={handleAddCondition}
-          className="group relative overflow-hidden inline-flex items-center justify-center space-x-1.5 px-3.5 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition shadow-xs cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="relative overflow-hidden inline-flex items-center justify-center space-x-1.5 px-3.5 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shadow-xs cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Plus className="w-3.5 h-3.5 shrink-0 relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
+          <Plus className="w-3.5 h-3.5 shrink-0 relative z-10" />
           <span className="relative z-10">Add Condition</span>
         </motion.button>
 
         <motion.button
-          whileHover={isReduced ? {} : { scale: 1.015 }}
-          whileTap={isReduced ? {} : { scale: 0.975 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+          whileTap={isReduced ? {} : { scale: 0.97 }}
+          transition={{ duration: 0.11, ease: [0.23, 1, 0.32, 1] }}
           type="button"
           onClick={onExecute}
           disabled={isExecuting}
-          className="group relative overflow-hidden inline-flex items-center justify-center space-x-2 px-6 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition shadow-sm disabled:opacity-50 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+          className="relative overflow-hidden inline-flex items-center justify-center space-x-2 px-6 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors shadow-sm disabled:opacity-50 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
-          <Play className="w-3.5 h-3.5 shrink-0 fill-current relative z-10 transition-transform duration-200 group-hover:scale-110" />
+          <Play className="w-3.5 h-3.5 shrink-0 fill-current relative z-10" />
           <span className="relative z-10">{isExecuting ? 'Hunting...' : 'Run Hunt Query'}</span>
         </motion.button>
       </div>

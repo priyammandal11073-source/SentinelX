@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   LayoutGrid,
@@ -16,13 +16,14 @@ import {
   ShieldCheck,
   Settings,
   PanelLeftClose,
-  PanelLeftOpen,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { useReducedMotionPreference } from '../../lib/motion';
+import { EASING, useReducedMotionPreference } from '../../lib/motion';
 import { BrandLogo } from '../common/BrandLogo';
 import { useLiquidGlassRef } from '../glass/LiquidGlassProvider';
+import { useAuth } from '../../context/AuthContext';
+import type { EngineStatus } from './TopBar';
 
 export interface NavItem {
   id: string;
@@ -30,6 +31,8 @@ export interface NavItem {
   icon: LucideIcon | React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
   badge?: string | number;
   badgeColor?: 'red' | 'amber' | 'blue';
+  permissionModule?: string;
+  requiredRoles?: Array<'ADMIN' | 'SOC_MANAGER' | 'INCIDENT_RESPONDER' | 'SECURITY_ANALYST'>;
 }
 
 export interface NavGroup {
@@ -49,36 +52,36 @@ export const NAV_GROUPS: NavGroup[] = [
     id: 'monitor',
     label: 'Monitor',
     items: [
-      { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
-      { id: 'alerts', label: 'Alerts', icon: TriangleAlert, badge: 3, badgeColor: 'amber' },
-      { id: 'incidents', label: 'Incidents', icon: ShieldAlert, badge: 1, badgeColor: 'red' },
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid, permissionModule: 'dashboard' },
+      { id: 'alerts', label: 'Alerts', icon: TriangleAlert, badgeColor: 'amber', permissionModule: 'alerts' },
+      { id: 'incidents', label: 'Incidents', icon: ShieldAlert, badgeColor: 'red', permissionModule: 'incidents' },
     ],
   },
   {
     id: 'investigate',
     label: 'Investigate',
     items: [
-      { id: 'events', label: 'Events', icon: Activity },
-      { id: 'endpoints', label: 'Endpoints', icon: Server },
-      { id: 'log-sources', label: 'Log Sources', icon: Database },
-      { id: 'threat-intel', label: 'Threat Intelligence', icon: Globe },
-      { id: 'mitre-attack', label: 'MITRE ATT&CK', icon: Layers },
-      { id: 'detection-rules', label: 'Detection Rules', icon: Cpu },
+      { id: 'events', label: 'Events', icon: Activity, permissionModule: 'events' },
+      { id: 'endpoints', label: 'Endpoints', icon: Server, permissionModule: 'endpoints' },
+      { id: 'log-sources', label: 'Log Sources', icon: Database, permissionModule: 'endpoints' },
+      { id: 'threat-intel', label: 'Threat Intelligence', icon: Globe, permissionModule: 'iocs' },
+      { id: 'mitre-attack', label: 'MITRE ATT&CK', icon: Layers, permissionModule: 'rules' },
+      { id: 'detection-rules', label: 'Detection Rules', icon: Cpu, permissionModule: 'rules' },
     ],
   },
   {
     id: 'operate',
     label: 'Operate',
     items: [
-      { id: 'playbooks', label: 'Playbooks', icon: Workflow },
-      { id: 'reports', label: 'Reports', icon: FileText },
+      { id: 'playbooks', label: 'Playbooks', icon: Workflow, permissionModule: 'playbooks' },
+      { id: 'reports', label: 'Reports', icon: FileText, permissionModule: 'reports' },
     ],
   },
 ];
 
 export const SYSTEM_ITEMS: NavItem[] = [
-  { id: 'admin', label: 'Administration', icon: Users },
-  { id: 'ui-audit', label: 'UI Audit & Repair', icon: ShieldCheck },
+  { id: 'admin', label: 'Administration', icon: Users, requiredRoles: ['ADMIN'] },
+  { id: 'ui-audit', label: 'UI Audit & Repair', icon: ShieldCheck, requiredRoles: ['ADMIN', 'SOC_MANAGER'] },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -96,14 +99,16 @@ export const NAV_ITEMS: NavItem[] = [
   ...SYSTEM_ITEMS,
 ];
 
-// Flat spine item list from Dashboard (0) to Reports (10)
-const SPINE_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
-
 export interface SidebarProps {
   activeModule: string;
   onSelectModule: (id: string) => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
+  openAlertsCount?: number;
+  activeIncidentsCount?: number;
+  engineStatus?: EngineStatus;
+  pipelineEps?: number | null;
+  epsHistory?: number[];
   isMobileNavOpen?: boolean;
   onCloseMobileNav?: () => void;
   theme?: 'dark' | 'light';
@@ -128,12 +133,33 @@ function formatBadge(badge?: string | number): string | null {
 function getSpineGradient(startT: number, endT: number, isDark = true): string {
   const clampedStart = Math.max(0, Math.min(1, startT));
   const clampedEnd = Math.max(0, Math.min(1, endT));
-  const startAlpha = (0.12 + clampedStart * 0.35).toFixed(3);
-  const endAlpha = (0.12 + clampedEnd * 0.35).toFixed(3);
+  const startAlpha = (0.14 + clampedStart * 0.86).toFixed(3);
+  const endAlpha = (0.14 + clampedEnd * 0.86).toFixed(3);
   if (!isDark) {
-    return `linear-gradient(to bottom, rgba(17, 19, 24, ${startAlpha}), rgba(17, 19, 24, ${endAlpha}))`;
+    return `linear-gradient(to bottom, rgba(215, 37, 23, ${startAlpha}), rgba(215, 37, 23, ${endAlpha}))`;
   }
-  return `linear-gradient(to bottom, rgba(242, 244, 248, ${startAlpha}), rgba(242, 244, 248, ${endAlpha}))`;
+  return `linear-gradient(to bottom, rgba(242, 69, 90, ${startAlpha}), rgba(242, 69, 90, ${endAlpha}))`;
+}
+
+function buildSparklinePath(values: number[]): string {
+  if (!values || values.length < 2) {
+    return 'M0 18 L200 18';
+  }
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = Math.max(max - min, 1);
+  return values
+    .map((v, idx) => {
+      const x = (idx / (values.length - 1)) * 200;
+      const y = max === min ? 12 : 20 - ((v - min) / span) * 14;
+      return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(' ');
+}
+
+function formatEpsValue(eps: number | null | undefined, status: EngineStatus): string {
+  if (status === 'Offline' || eps === null || eps === undefined) return '—';
+  return Number.isInteger(eps) ? eps.toLocaleString() : eps.toFixed(1);
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -141,16 +167,102 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectModule,
   collapsed,
   onToggleCollapse,
+  openAlertsCount = 0,
+  activeIncidentsCount = 0,
+  engineStatus = 'Offline',
+  pipelineEps = null,
+  epsHistory = [],
   isMobileNavOpen = false,
   onCloseMobileNav,
   theme,
 }) => {
+  const { role, permissions } = useAuth();
   const isReduced = useReducedMotionPreference();
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+  const [isWarmSwitch, setIsWarmSwitch] = useState(false);
+  const wasWarmRef = useRef(false);
+  const warmTimeoutRef = useRef<number | null>(null);
   const asideRef = useLiquidGlassRef<HTMLElement>('chrome');
+
+  const showTooltip = useCallback((next: TooltipState) => {
+    if (warmTimeoutRef.current !== null) {
+      window.clearTimeout(warmTimeoutRef.current);
+      warmTimeoutRef.current = null;
+    }
+    setIsWarmSwitch(wasWarmRef.current);
+    wasWarmRef.current = true;
+    setTooltip(next);
+  }, []);
+
+  const hideTooltip = useCallback(() => {
+    setTooltip(null);
+    if (warmTimeoutRef.current !== null) {
+      window.clearTimeout(warmTimeoutRef.current);
+    }
+    warmTimeoutRef.current = window.setTimeout(() => {
+      wasWarmRef.current = false;
+      setIsWarmSwitch(false);
+      warmTimeoutRef.current = null;
+    }, 260);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (warmTimeoutRef.current !== null) {
+        window.clearTimeout(warmTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const isDark =
     theme ? theme === 'dark' : (typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true);
+
+  const canAccessItem = (item: NavItem): boolean => {
+    if (role === 'ADMIN') return true;
+    if (item.requiredRoles && (!role || !item.requiredRoles.includes(role as any))) {
+      return false;
+    }
+    if (item.permissionModule && permissions.length > 0) {
+      const mod = permissions.find((p) => p.module.toLowerCase() === item.permissionModule!.toLowerCase());
+      if (mod && !mod.actions.includes('READ')) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const visibleGroups = useMemo(() => {
+    return NAV_GROUPS.map((group) => ({
+      ...group,
+      items: group.items
+        .filter(canAccessItem)
+        .map((item) => {
+          if (item.id === 'alerts') return { ...item, badge: openAlertsCount };
+          if (item.id === 'incidents') return { ...item, badge: activeIncidentsCount };
+          return item;
+        }),
+    })).filter((g) => g.items.length > 0);
+  }, [role, permissions, openAlertsCount, activeIncidentsCount]);
+
+  const visibleSystemItems = useMemo(() => SYSTEM_ITEMS.filter(canAccessItem), [role, permissions]);
+
+  const spineItems = useMemo(() => visibleGroups.flatMap((g) => g.items), [visibleGroups]);
+  const activeIndex = spineItems.findIndex((item) => item.id === activeModule);
+
+  const epsDisplay = formatEpsValue(pipelineEps, engineStatus);
+  const sparkPath = useMemo(() => buildSparklinePath(epsHistory), [epsHistory]);
+  const statusDotClass =
+    engineStatus === 'Online'
+      ? 'bg-[var(--sx-green)] shadow-[0_0_0_3px_rgba(43,212,141,0.18)]'
+      : engineStatus === 'Degraded'
+        ? 'bg-[var(--sx-amber)] shadow-[0_0_0_3px_rgba(245,183,59,0.20)]'
+        : 'bg-[var(--sx-accent)] shadow-[0_0_0_3px_rgba(242,69,90,0.20)]';
+  const sparkStroke =
+    engineStatus === 'Online'
+      ? 'var(--sx-green, #2BD48D)'
+      : engineStatus === 'Degraded'
+        ? 'var(--sx-amber, #F5B73B)'
+        : 'var(--sx-accent, #F2455A)';
 
   // Close mobile drawer on Escape key press
   useEffect(() => {
@@ -169,31 +281,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onCloseMobileNav?.();
   };
 
-  // Active index across the 11 spine items (0 = dashboard, 10 = reports)
-  const activeIndex = SPINE_ITEMS.findIndex((item) => item.id === activeModule);
-
   return (
     <>
       {/* 1. DESKTOP / TABLET IN-FLOW FLOATING LIQUID GLASS SIDEBAR */}
-      <motion.aside
+      <aside
         ref={asideRef}
-        initial={false}
-        animate={{ width: collapsed ? 72 : 264 }}
-        transition={
-          isReduced
-            ? { duration: 0 }
-            : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }
-        }
+        data-lg-adaptive="true"
         className={cn(
-          'relative hidden md:flex flex-col select-none z-30 shrink-0 h-full overflow-hidden rounded-2xl glass-sidebar',
+          collapsed ? 'w-[72px]' : 'w-[264px]',
+          'lg lg-chrome relative hidden md:flex flex-col select-none z-30 shrink-0 h-full overflow-hidden rounded-2xl glass-sidebar',
           'text-[var(--sx-text)]'
         )}
         aria-label="SOC Navigation Sidebar"
       >
-        {/* 1. BRAND HEADER (64px) */}
+        {/* 1. BRAND HEADER (68px, single collapse/expand toggle) */}
         <div
           className={cn(
-            'flex h-16 min-h-[64px] items-center shrink-0 border-b border-[var(--line)] px-3',
+            'flex h-[68px] min-h-[68px] items-center shrink-0 border-b border-[var(--line)] px-3',
             collapsed ? 'justify-center px-1.5' : 'justify-between'
           )}
         >
@@ -201,7 +305,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--card-subtle)] border border-[var(--line)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[rgba(242,69,90,0.12)] border border-[rgba(242,69,90,0.35)] cursor-pointer transition-colors hover:bg-[rgba(242,69,90,0.18)]"
               title="Expand Sidebar (Ctrl+B)"
               aria-label="Expand Sidebar"
             >
@@ -210,16 +314,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ) : (
             <>
               <div className="flex items-center gap-2.5 overflow-hidden">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--card-subtle)] border border-[var(--line)]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[rgba(242,69,90,0.12)] border border-[rgba(242,69,90,0.35)]">
                   <BrandLogo variant="icon" size={20} priority className="shrink-0" />
                 </div>
 
                 {/* Wordmark (Brand Red retained on SentinelX 'X') */}
                 <div className="flex items-center gap-2 truncate">
-                  <span className="text-base font-semibold tracking-tight text-[var(--sx-text-strong)]">
-                    Sentinel<span className="text-[var(--red)]">X</span>
+                  <span className="text-[17px] font-bold tracking-[-0.01em] text-[var(--sx-text-strong)]">
+                    Sentinel<span className="text-[var(--sx-accent)]">X</span>
                   </span>
-                  <span className="text-[11px] font-mono font-medium text-[var(--sx-text-label)] select-none">
+                  <span className="px-[7px] py-1 rounded-full border border-[var(--sx-node-ring,var(--line))] text-[10px] font-mono font-semibold text-[var(--sx-text-label)] leading-none select-none">
                     SOC
                   </span>
                 </div>
@@ -228,7 +332,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--sx-text-label)] hover:text-[var(--sx-text-strong)] hover:bg-[var(--card-subtle)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--sx-text-label)] hover:text-[var(--sx-text-strong)] hover:bg-[var(--card-subtle)] transition-colors cursor-pointer"
                 title="Collapse Sidebar (Ctrl+B)"
                 aria-label="Collapse Sidebar"
               >
@@ -245,32 +349,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
             collapsed ? 'px-0 overflow-x-visible' : 'px-3'
           )}
           aria-label="Primary"
-          onMouseLeave={() => setTooltip(null)}
+          onMouseLeave={hideTooltip}
         >
-          {NAV_GROUPS.map((group, groupIdx) => {
+          {visibleGroups.map((group, groupIdx) => {
             const isFirstGroup = groupIdx === 0;
+            const firstItemIdx = spineItems.findIndex((s) => s.id === group.items[0]?.id);
 
-            // Connector across group label/gap:
-            // INVESTIGATE is between incidents (index 2) and events (index 3)
-            // OPERATE is between detection-rules (index 8) and playbooks (index 9)
             let gapStyle: React.CSSProperties = {
-              background: 'var(--sx-spine-base, #E4E2DC)',
+              background: 'var(--sx-spine-base)',
             };
-
-            if (groupIdx === 1) {
-              // Gap before INVESTIGATE
-              if (activeIndex >= 3) {
-                const startT = 2.5 / activeIndex;
-                const endT = 3.0 / activeIndex;
-                gapStyle = { background: getSpineGradient(startT, endT, isDark) };
-              }
-            } else if (groupIdx === 2) {
-              // Gap before OPERATE
-              if (activeIndex >= 9) {
-                const startT = 8.5 / activeIndex;
-                const endT = 9.0 / activeIndex;
-                gapStyle = { background: getSpineGradient(startT, endT, isDark) };
-              }
+            if (!isFirstGroup && activeIndex >= firstItemIdx && activeIndex > 0) {
+              const startT = Math.max(0, firstItemIdx - 0.5) / activeIndex;
+              const endT = firstItemIdx / activeIndex;
+              gapStyle = { background: getSpineGradient(startT, endT, isDark) };
             }
 
             return (
@@ -283,7 +374,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       isFirstGroup ? 'h-[30px]' : 'h-[34px]'
                     )}
                   >
-                    {/* Spine connector through group gap (groups 1 and 2) */}
                     {!isFirstGroup && (
                       <div
                         aria-hidden="true"
@@ -294,12 +384,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         }}
                       />
                     )}
-                    <span className="text-[11px] font-mono font-medium text-[var(--sx-text-label)]">
+                    <span className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.12em] text-[var(--sx-text-label)]">
                       {group.label}
                     </span>
                   </div>
                 ) : (
-                  // Collapsed mode: 16px vertical gap with spine through it
                   !isFirstGroup && (
                     <div className="relative h-4 w-full" aria-hidden="true">
                       <div
@@ -318,16 +407,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {group.items.map((item) => {
                     const Icon = item.icon;
                     const isActive = activeModule === item.id;
-                    const itemSpineIdx = SPINE_ITEMS.findIndex((s) => s.id === item.id);
+                    const itemSpineIdx = spineItems.findIndex((s) => s.id === item.id);
                     const formattedBadgeVal = formatBadge(item.badge);
 
-                    // Per-item spine connector styles
                     const isFirstSpineItem = itemSpineIdx === 0;
-                    const isLastSpineItem = itemSpineIdx === SPINE_ITEMS.length - 1;
+                    const isLastSpineItem = itemSpineIdx === spineItems.length - 1;
 
-                    // Top connector: from row top to node center (50%)
                     let topConnectorStyle: React.CSSProperties = {
-                      background: 'var(--sx-spine-base, #E4E2DC)',
+                      background: 'var(--sx-spine-base)',
                     };
                     if (activeIndex >= 0 && itemSpineIdx > 0 && itemSpineIdx <= activeIndex) {
                       const startT = (itemSpineIdx - 0.5) / activeIndex;
@@ -335,9 +422,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       topConnectorStyle = { background: getSpineGradient(startT, endT, isDark) };
                     }
 
-                    // Bottom connector: from node center (50%) to row bottom
                     let bottomConnectorStyle: React.CSSProperties = {
-                      background: 'var(--sx-spine-base, #E4E2DC)',
+                      background: 'var(--sx-spine-base)',
                     };
                     if (activeIndex >= 0 && itemSpineIdx < activeIndex) {
                       const startT = itemSpineIdx / activeIndex;
@@ -348,7 +434,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     return !collapsed ? (
                       /* EXPANDED NAV ROW (264px) */
                       <div key={item.id} className="relative h-10 my-0.5">
-                        {/* Top Spine Connector */}
                         {!isFirstSpineItem && (
                           <div
                             aria-hidden="true"
@@ -360,7 +445,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           />
                         )}
 
-                        {/* Bottom Spine Connector */}
                         {!isLastSpineItem && (
                           <div
                             aria-hidden="true"
@@ -372,37 +456,50 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           />
                         )}
 
-                        {/* Interactive Row Button */}
                         <button
                           type="button"
                           onClick={() => onSelectModule(item.id)}
-                          className={cn(
-                            'group relative flex w-full h-9 items-center gap-3 pr-2.5 rounded-lg text-left select-none cursor-pointer',
-                            'transition-[background-color,color] duration-150',
-                            'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          style={
                             isActive
-                              ? 'font-medium text-foreground bg-[var(--card-subtle)]'
-                              : 'font-normal text-[var(--sx-text)] hover:text-foreground hover:bg-[var(--card-elevated)]'
+                              ? {
+                                  background:
+                                    'linear-gradient(90deg, rgba(242, 69, 90, 0.18), rgba(242, 69, 90, 0.06))',
+                                }
+                              : undefined
+                          }
+                          className={cn(
+                            'group relative flex w-full h-10 items-center gap-3 pr-2.5 rounded-[20px] text-left select-none cursor-pointer',
+                            'transition-[background-color,color] duration-150',
+                            isActive
+                              ? 'font-semibold text-[var(--sx-text-strong)]'
+                              : 'font-medium text-[var(--sx-text)] hover:text-[var(--sx-text-strong)] hover:bg-[var(--card-elevated)]'
                           )}
                           aria-current={isActive ? 'page' : undefined}
                         >
-                          {/* Node: 28x28 rounded-lg box */}
+                          {/* Circular Kill-Chain Node (30x30) */}
                           <div
-                            className={cn(
-                              'relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150',
+                            style={
                               isActive
-                                ? 'bg-primary text-primary-foreground'
-                                : 'bg-[var(--card)] border border-[var(--line)] text-[var(--sx-text)] group-hover:text-foreground'
+                                ? {
+                                    boxShadow: '0 0 0 4px rgba(242, 69, 90, 0.20), 0 0 18px rgba(242, 69, 90, 0.65)',
+                                  }
+                                : undefined
+                            }
+                            className={cn(
+                              'relative z-10 flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full transition-colors duration-150',
+                              isActive
+                                ? 'bg-[var(--sx-accent,#F2455A)] text-[#1A0509]'
+                                : 'bg-[var(--sx-node-bg)] border border-[var(--sx-node-ring,var(--line))] text-[var(--sx-text)] group-hover:text-[var(--sx-text-strong)]'
                             )}
                           >
                             <Icon
-                              className="h-4 w-4 shrink-0"
-                              strokeWidth={1.75}
+                              className="h-[15px] w-[15px] shrink-0"
+                              strokeWidth={isActive ? 2 : 1.85}
                             />
                           </div>
 
                           {/* Item Label */}
-                          <span className="flex-1 truncate text-[13px] leading-none font-sans">
+                          <span className="flex-1 truncate text-[14px] leading-none font-sans">
                             {item.label}
                           </span>
 
@@ -410,10 +507,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           {formattedBadgeVal && (
                             <span
                               className={cn(
-                                'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-mono font-medium rounded-md select-none',
+                                'inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 text-[11px] font-mono font-semibold rounded-[10px] select-none',
                                 item.id === 'alerts'
-                                  ? 'bg-severity-medium/15 text-severity-medium'
-                                  : 'bg-severity-critical/15 text-severity-critical'
+                                  ? 'bg-[rgba(245,183,59,0.14)] text-[var(--sx-amber)]'
+                                  : 'bg-[rgba(242,69,90,0.18)] text-[var(--sx-red-text)]'
                               )}
                             >
                               {formattedBadgeVal}
@@ -427,7 +524,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         key={item.id}
                         className="relative h-11 w-11 mx-auto my-0.5 flex items-center justify-center"
                       >
-                        {/* Top Spine Connector (wrapper is 44px wide; center is at 22px. Rail center is 36px. 14px + 21px = 35px) */}
                         {!isFirstSpineItem && (
                           <div
                             aria-hidden="true"
@@ -439,7 +535,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           />
                         )}
 
-                        {/* Bottom Spine Connector */}
                         {!isLastSpineItem && (
                           <div
                             aria-hidden="true"
@@ -456,7 +551,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           onClick={() => onSelectModule(item.id)}
                           onPointerEnter={(e) => {
                             const rect = e.currentTarget.getBoundingClientRect();
-                            setTooltip({
+                            showTooltip({
                               top: rect.top + rect.height / 2,
                               label: item.label,
                               badge: formattedBadgeVal ?? undefined,
@@ -465,34 +560,40 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           }}
                           onFocus={(e) => {
                             const rect = e.currentTarget.getBoundingClientRect();
-                            setTooltip({
+                            showTooltip({
                               top: rect.top + rect.height / 2,
                               label: item.label,
                               badge: formattedBadgeVal ?? undefined,
                               badgeColor: item.badgeColor,
                             });
                           }}
-                          onBlur={() => setTooltip(null)}
-                          className={cn(
-                            'group relative z-10 flex h-9 w-9 items-center justify-center rounded-lg cursor-pointer transition-colors duration-150',
-                            'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          onBlur={hideTooltip}
+                          style={
                             isActive
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-[var(--card)] border border-[var(--line)] text-[var(--sx-text)] hover:text-foreground'
+                              ? {
+                                  boxShadow: '0 0 0 4px rgba(242, 69, 90, 0.20), 0 0 18px rgba(242, 69, 90, 0.65)',
+                                }
+                              : undefined
+                          }
+                          className={cn(
+                            'group relative z-10 flex h-9 w-9 items-center justify-center rounded-full cursor-pointer transition-colors duration-150',
+                            isActive
+                              ? 'bg-[var(--sx-accent,#F2455A)] text-[#1A0509]'
+                              : 'bg-[var(--sx-node-bg)] border border-[var(--sx-node-ring,var(--line))] text-[var(--sx-text)] hover:text-[var(--sx-text-strong)]'
                           )}
                           aria-label={`${item.label}${formattedBadgeVal ? `, ${formattedBadgeVal} open` : ''}`}
                           aria-current={isActive ? 'page' : undefined}
                         >
-                          <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+                          <Icon className="h-4 w-4 shrink-0" strokeWidth={isActive ? 2 : 1.85} />
 
                           {/* Collapsed Badge */}
                           {formattedBadgeVal && (
                             <span
                               className={cn(
-                                'absolute -top-1 -right-1 z-20 min-w-[16px] h-4 px-1 rounded-md flex items-center justify-center font-mono text-[10px] font-semibold select-none pointer-events-none',
+                                'absolute top-0 -right-0.5 z-20 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center font-mono text-[10px] font-semibold select-none pointer-events-none',
                                 item.id === 'alerts'
                                   ? 'bg-[#F5B73B] text-[#1A1200]'
-                                  : 'bg-[var(--red)] text-white'
+                                  : 'bg-[var(--sx-accent,#F2455A)] text-[#1A0509]'
                               )}
                             >
                               {formattedBadgeVal}
@@ -511,11 +612,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* 3. SYSTEM CLUSTER (PINNED BOTTOM, NO SPINE) */}
         {!collapsed ? (
           <div className="shrink-0 px-3 pt-2">
-            {/* 1px divider inset 12px */}
-            <div className="h-px w-full bg-[var(--sx-border,#E4E2DC)] dark:bg-[var(--sx-border,#1B1F29)] mb-2" />
+            <div className="h-px w-full bg-[var(--line)] mb-2" />
 
-            <div className="space-y-1">
-              {SYSTEM_ITEMS.map((item) => {
+            <div className="space-y-0.5">
+              {visibleSystemItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeModule === item.id;
 
@@ -524,19 +624,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => onSelectModule(item.id)}
-                    className={cn(
-                      'group flex w-full h-9 items-center gap-3 px-2.5 rounded-lg text-[13px] font-medium text-left select-none cursor-pointer transition-colors duration-150',
-                      'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    style={
                       isActive
-                        ? 'text-foreground font-semibold bg-[var(--card-subtle)]'
-                        : 'text-[var(--sx-text-system)] hover:text-foreground hover:bg-[var(--card-elevated)]'
+                        ? { background: 'rgba(242, 69, 90, 0.10)' }
+                        : undefined
+                    }
+                    className={cn(
+                      'group flex w-full h-[34px] items-center gap-3 px-3 rounded-[9px] text-[13px] font-medium text-left select-none cursor-pointer transition-colors duration-150',
+                      isActive
+                        ? 'text-[var(--sx-text-strong)] font-semibold'
+                        : 'text-[var(--sx-text-system)] hover:text-[var(--sx-text-strong)] hover:bg-[var(--card-elevated)]'
                     )}
                     aria-current={isActive ? 'page' : undefined}
                   >
                     <Icon
                       className={cn(
                         'h-4 w-4 shrink-0 transition-colors duration-150',
-                        isActive ? 'text-foreground' : 'text-[var(--sx-text-system)] group-hover:text-foreground'
+                        isActive ? 'text-[var(--sx-accent)]' : 'text-[var(--sx-text-system)] group-hover:text-[var(--sx-text-strong)]'
                       )}
                       strokeWidth={1.75}
                     />
@@ -547,12 +651,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           </div>
         ) : (
-          <div className="shrink-0 pt-2 pb-1">
-            {/* 24px divider */}
-            <div className="h-px w-6 mx-auto bg-[var(--sx-border)] mb-2" />
+          <div className="shrink-0 pt-2 pb-1" onMouseLeave={hideTooltip}>
+            <div className="h-px w-6 mx-auto bg-[var(--line)] mb-2" />
 
             <div className="space-y-1">
-              {SYSTEM_ITEMS.map((item) => {
+              {visibleSystemItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeModule === item.id;
 
@@ -563,25 +666,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => onSelectModule(item.id)}
                     onPointerEnter={(e) => {
                       const rect = e.currentTarget.getBoundingClientRect();
-                      setTooltip({
+                      showTooltip({
                         top: rect.top + rect.height / 2,
                         label: item.label,
                       });
                     }}
                     onFocus={(e) => {
                       const rect = e.currentTarget.getBoundingClientRect();
-                      setTooltip({
+                      showTooltip({
                         top: rect.top + rect.height / 2,
                         label: item.label,
                       });
                     }}
-                    onBlur={() => setTooltip(null)}
-                    className={cn(
-                      'group flex h-9 w-9 items-center justify-center mx-auto rounded-lg cursor-pointer transition-colors duration-150',
-                      'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    onBlur={hideTooltip}
+                    style={
                       isActive
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-[var(--sx-text-system)] hover:text-foreground hover:bg-[var(--card-subtle)]'
+                        ? { background: 'rgba(242, 69, 90, 0.14)' }
+                        : undefined
+                    }
+                    className={cn(
+                      'group flex h-[38px] w-10 items-center justify-center mx-auto rounded-[10px] cursor-pointer transition-colors duration-150',
+                      isActive
+                        ? 'text-[var(--sx-accent)]'
+                        : 'text-[var(--sx-text-system)] hover:text-[var(--sx-text-strong)] hover:bg-[var(--card-subtle)]'
                     )}
                     aria-label={item.label}
                     aria-current={isActive ? 'page' : undefined}
@@ -594,43 +701,44 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         )}
 
-        {/* 4. STATUS FOOTER (PINNED BOTTOM, SINGLE-SURFACE 1px DIVIDER — NO NESTED CARD) */}
+        {/* 4. STATUS FOOTER (LIVE TELEMETRY, NO DUPLICATE TOGGLE) */}
         {!collapsed ? (
           <div className="shrink-0 mt-2 border-t border-[var(--line)] px-4 py-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="inline-flex rounded-full h-2 w-2 bg-[var(--sx-green)]" />
+                <span className={cn('inline-flex rounded-full h-2 w-2 shrink-0', statusDotClass)} />
                 <div className="flex flex-col">
-                  <span className="text-xs font-semibold text-foreground leading-tight">
+                  <span className="text-[13px] font-semibold text-foreground leading-tight">
                     SOC Engine
                   </span>
-                  <span className="text-[11px] text-[var(--sx-text-label)] leading-tight">
-                    Online
+                  <span className="text-[11px] font-medium text-[var(--sx-text-label)] leading-tight">
+                    {engineStatus}
                   </span>
                 </div>
               </div>
 
               <div className="flex flex-col items-end">
-                <span className="font-mono text-sm font-semibold text-foreground leading-tight tabular-nums">
-                  14.5
+                <span className="font-mono text-[15px] font-semibold text-foreground leading-tight tabular-nums">
+                  {epsDisplay}
                 </span>
-                <span className="font-mono text-[10px] font-medium text-[var(--sx-text-label)] leading-tight">
+                <span className="font-mono text-[9.5px] font-semibold tracking-[0.1em] text-[var(--sx-text-label)] leading-tight">
                   EPS
                 </span>
               </div>
             </div>
 
-            <div className="mt-2 h-5 w-full">
+            <div className="mt-2 h-6 w-full">
               <svg
-                className="w-full h-5 overflow-visible"
+                className="w-full h-6 overflow-visible"
                 viewBox="0 0 200 24"
                 fill="none"
                 preserveAspectRatio="none"
+                aria-hidden="true"
               >
                 <path
-                  d="M0 16 L20 15 L40 12 L60 14 L80 11 L100 13 L120 10 L140 12 L160 9 L180 11 L200 10"
-                  stroke="var(--sx-green, #15803D)"
-                  strokeWidth="1.75"
+                  d={sparkPath}
+                  stroke={sparkStroke}
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   vectorEffect="non-scaling-stroke"
@@ -639,26 +747,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           </div>
         ) : (
-          <div className="shrink-0 mt-2 border-t border-[var(--line)] py-2.5 flex flex-col items-center gap-2">
+          <div className="shrink-0 mt-2 border-t border-[var(--line)] py-3 flex flex-col items-center">
             <div
-              className="flex flex-col items-center justify-center gap-0.5 select-none"
-              title="SOC Engine Online: 14.5 EPS"
+              className="flex flex-col items-center justify-center gap-1 w-12 py-1.5 rounded-[10px] bg-[var(--card-subtle)] select-none"
+              title={`SOC Engine ${engineStatus}: ${epsDisplay} EPS`}
+              aria-label={`SOC Engine ${engineStatus}: ${epsDisplay} EPS`}
             >
-              <span className="h-2 w-2 rounded-full bg-[var(--sx-green)]" />
+              <span className={cn('h-2 w-2 rounded-full', statusDotClass)} />
               <span className="font-mono text-[11px] font-semibold text-foreground tabular-nums">
-                14.5
+                {epsDisplay}
               </span>
             </div>
-
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--sx-text-label)] hover:text-foreground hover:bg-[var(--card-subtle)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              title="Expand sidebar (Ctrl+B)"
-              aria-label="Expand sidebar"
-            >
-              <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
-            </button>
           </div>
         )}
 
@@ -666,14 +765,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <AnimatePresence>
           {collapsed && tooltip && (
             <motion.div
-              initial={{ opacity: 0, x: -4 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -4 }}
-              transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
-              style={{ top: tooltip.top }}
+              initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, x: -4 }}
+              animate={{ opacity: 1, scale: 1, x: 0 }}
+              exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, x: -4 }}
+              transition={
+                isReduced
+                  ? { duration: 0.01 }
+                  : isWarmSwitch
+                    ? { duration: 0.08, ease: EASING.enter }
+                    : { duration: 0.14, ease: EASING.enter }
+              }
+              style={{ top: tooltip.top, transformOrigin: 'left center' }}
               className={cn(
-                'fixed left-[82px] -translate-y-1/2 z-[99999] flex h-[34px] items-center gap-2 rounded-lg bg-[var(--card)] border border-[var(--line)] shadow-md px-3.5 pointer-events-none whitespace-nowrap',
-                'text-[var(--fg)]'
+                'fixed left-[82px] -translate-y-1/2 z-[99999] flex h-[34px] items-center gap-2 rounded-[17px] border border-[var(--line-strong)] bg-[var(--card)] shadow-[0_8px_24px_rgba(0,0,0,0.45)] px-3.5 pointer-events-none whitespace-nowrap',
+                'text-[var(--sx-text-strong)]'
               )}
             >
               <span className="text-[13px] font-semibold">
@@ -682,10 +787,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {tooltip.badge && (
                 <span
                   className={cn(
-                    'inline-flex items-center justify-center min-w-[18px] h-4.5 px-1.5 text-[10px] font-mono font-bold rounded-md',
+                    'inline-flex items-center justify-center min-w-[18px] h-4 px-1.5 text-[10px] font-mono font-bold rounded-full',
                     tooltip.badgeColor === 'amber'
                       ? 'bg-[#F5B73B] text-[#1A1200]'
-                      : 'bg-[#D72517] dark:bg-[#DC2626] text-white'
+                      : 'bg-[var(--sx-accent,#F2455A)] text-[#1A0509]'
                   )}
                 >
                   {tooltip.badge}
@@ -694,13 +799,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.aside>
+      </aside>
 
       {/* 2. MOBILE OFF-CANVAS NAVIGATION DRAWER (< 768px) */}
       <AnimatePresence>
         {isMobileNavOpen && (
           <div className="md:hidden">
-            {/* Backdrop Overlay */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -711,7 +815,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               aria-hidden="true"
             />
 
-            {/* Off-canvas Sliding Drawer (Expanded Layout Inside) */}
             <motion.aside
               initial={isReduced ? { opacity: 0 } : { x: '-100%' }}
               animate={isReduced ? { opacity: 1 } : { x: 0 }}
@@ -729,17 +832,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
               role="dialog"
               aria-modal="true"
             >
-              {/* Brand Header with Close Trigger */}
-              <div className="flex h-16 min-h-[64px] items-center justify-between px-3 border-b border-[var(--line)] shrink-0">
+              <div className="flex h-[68px] min-h-[68px] items-center justify-between px-3 border-b border-[var(--line)] shrink-0">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--card-subtle)] border border-[var(--line)]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[rgba(242,69,90,0.12)] border border-[rgba(242,69,90,0.35)]">
                     <BrandLogo variant="icon" size={20} priority className="shrink-0" />
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-base font-semibold tracking-tight text-[var(--sx-text-strong)]">
-                      Sentinel<span className="text-[var(--red)]">X</span>
+                    <span className="text-[17px] font-bold tracking-[-0.01em] text-[var(--sx-text-strong)]">
+                      Sentinel<span className="text-[var(--sx-accent)]">X</span>
                     </span>
-                    <span className="text-[11px] font-mono font-medium text-[var(--sx-text-label)] select-none">
+                    <span className="px-[7px] py-1 rounded-full border border-[var(--line)] text-[10px] font-mono font-semibold text-[var(--sx-text-label)] leading-none select-none">
                       SOC
                     </span>
                   </div>
@@ -748,34 +850,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   type="button"
                   onClick={onCloseMobileNav}
-                  className="flex h-10 w-10 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[var(--sx-text-label)] hover:text-foreground hover:bg-[var(--card-subtle)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-10 w-10 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[var(--sx-text-label)] hover:text-foreground hover:bg-[var(--card-subtle)] transition-colors cursor-pointer"
                   aria-label="Close navigation menu"
                 >
                   <PanelLeftClose className="h-5 w-5 shrink-0" strokeWidth={1.75} />
                 </button>
               </div>
 
-              {/* Navigation List inside Mobile Drawer */}
               <nav className="flex-1 overflow-y-auto px-3 py-2 scrollbar-none" aria-label="Mobile Primary">
-                {NAV_GROUPS.map((group, groupIdx) => {
+                {visibleGroups.map((group, groupIdx) => {
                   const isFirstGroup = groupIdx === 0;
+                  const firstItemIdx = spineItems.findIndex((s) => s.id === group.items[0]?.id);
 
                   let gapStyle: React.CSSProperties = {
-                    background: 'var(--sx-spine-base, #E4E2DC)',
+                    background: 'var(--sx-spine-base)',
                   };
-                  if (groupIdx === 1 && activeIndex >= 3) {
-                    const startT = 2.5 / activeIndex;
-                    const endT = 3.0 / activeIndex;
-                    gapStyle = { background: getSpineGradient(startT, endT, isDark) };
-                  } else if (groupIdx === 2 && activeIndex >= 9) {
-                    const startT = 8.5 / activeIndex;
-                    const endT = 9.0 / activeIndex;
+                  if (!isFirstGroup && activeIndex >= firstItemIdx && activeIndex > 0) {
+                    const startT = Math.max(0, firstItemIdx - 0.5) / activeIndex;
+                    const endT = firstItemIdx / activeIndex;
                     gapStyle = { background: getSpineGradient(startT, endT, isDark) };
                   }
 
                   return (
                     <div key={group.id} className="relative">
-                      {/* Group Label */}
                       <div
                         className={cn(
                           'relative flex items-center pl-[42px] select-none',
@@ -792,24 +889,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             }}
                           />
                         )}
-                        <span className="text-[11px] font-mono font-medium text-[var(--sx-text-label)]">
+                        <span className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.12em] text-[var(--sx-text-label)]">
                           {group.label}
                         </span>
                       </div>
 
-                      {/* Items */}
                       <div className="space-y-0">
                         {group.items.map((item) => {
                           const Icon = item.icon;
                           const isActive = activeModule === item.id;
-                          const itemSpineIdx = SPINE_ITEMS.findIndex((s) => s.id === item.id);
+                          const itemSpineIdx = spineItems.findIndex((s) => s.id === item.id);
                           const formattedBadgeVal = formatBadge(item.badge);
 
                           const isFirstSpineItem = itemSpineIdx === 0;
-                          const isLastSpineItem = itemSpineIdx === SPINE_ITEMS.length - 1;
+                          const isLastSpineItem = itemSpineIdx === spineItems.length - 1;
 
                           let topConnectorStyle: React.CSSProperties = {
-                            background: 'var(--sx-spine-base, #E4E2DC)',
+                            background: 'var(--sx-spine-base)',
                           };
                           if (activeIndex >= 0 && itemSpineIdx > 0 && itemSpineIdx <= activeIndex) {
                             const startT = (itemSpineIdx - 0.5) / activeIndex;
@@ -818,7 +914,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           }
 
                           let bottomConnectorStyle: React.CSSProperties = {
-                            background: 'var(--sx-spine-base, #E4E2DC)',
+                            background: 'var(--sx-spine-base)',
                           };
                           if (activeIndex >= 0 && itemSpineIdx < activeIndex) {
                             const startT = itemSpineIdx / activeIndex;
@@ -852,25 +948,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleMobileSelect(item.id)}
-                                className={cn(
-                                  'group relative flex w-full h-11 min-h-[44px] items-center gap-3 pr-2.5 rounded-lg text-left select-none cursor-pointer',
-                                  'transition-colors duration-150',
-                                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                                style={
                                   isActive
-                                    ? 'font-medium text-foreground bg-[var(--card-subtle)]'
-                                    : 'font-normal text-[var(--sx-text)] hover:text-foreground hover:bg-[var(--card-elevated)]'
+                                    ? {
+                                        background:
+                                          'linear-gradient(90deg, rgba(242, 69, 90, 0.18), rgba(242, 69, 90, 0.06))',
+                                      }
+                                    : undefined
+                                }
+                                className={cn(
+                                  'group relative flex w-full h-11 min-h-[44px] items-center gap-3 pr-2.5 rounded-[20px] text-left select-none cursor-pointer',
+                                  'transition-colors duration-150',
+                                  isActive
+                                    ? 'font-semibold text-[var(--sx-text-strong)]'
+                                    : 'font-medium text-[var(--sx-text)] hover:text-[var(--sx-text-strong)] hover:bg-[var(--card-elevated)]'
                                 )}
                                 aria-current={isActive ? 'page' : undefined}
                               >
                                 <div
                                   className={cn(
-                                    'relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg',
+                                    'relative z-10 flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full',
                                     isActive
-                                      ? 'bg-primary text-primary-foreground'
-                                      : 'bg-[var(--card)] border border-[var(--line)] text-[var(--sx-text)]'
+                                      ? 'bg-[var(--sx-accent,#F2455A)] text-[#1A0509]'
+                                      : 'bg-[var(--sx-node-bg)] border border-[var(--line)] text-[var(--sx-text)]'
                                   )}
                                 >
-                                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                                  <Icon className="h-[15px] w-[15px] shrink-0" strokeWidth={isActive ? 2 : 1.85} />
                                 </div>
                                 <span className="flex-1 truncate text-sm leading-none font-sans">
                                   {item.label}
@@ -878,10 +981,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 {formattedBadgeVal && (
                                   <span
                                     className={cn(
-                                      'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-mono font-medium rounded-md select-none',
+                                      'inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 text-[11px] font-mono font-semibold rounded-[10px] select-none',
                                       item.id === 'alerts'
-                                        ? 'bg-severity-medium/15 text-severity-medium'
-                                        : 'bg-severity-critical/15 text-severity-critical'
+                                        ? 'bg-[rgba(245,183,59,0.14)] text-[var(--sx-amber)]'
+                                        : 'bg-[rgba(242,69,90,0.18)] text-[var(--sx-red-text)]'
                                     )}
                                   >
                                     {formattedBadgeVal}
@@ -897,11 +1000,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 })}
               </nav>
 
-              {/* Mobile System Cluster */}
               <div className="shrink-0 px-3 pt-2">
-                <div className="h-px w-full bg-[var(--sx-border,#E4E2DC)] dark:bg-[var(--sx-border,#1B1F29)] mb-2" />
-                <div className="space-y-1">
-                  {SYSTEM_ITEMS.map((item) => {
+                <div className="h-px w-full bg-[var(--line)] mb-2" />
+                <div className="space-y-0.5">
+                  {visibleSystemItems.map((item) => {
                     const Icon = item.icon;
                     const isActive = activeModule === item.id;
 
@@ -910,18 +1012,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         key={item.id}
                         type="button"
                         onClick={() => handleMobileSelect(item.id)}
+                        style={isActive ? { background: 'rgba(242, 69, 90, 0.10)' } : undefined}
                         className={cn(
-                          'group flex w-full h-11 min-h-[44px] items-center gap-3 px-2.5 rounded-lg text-[13px] font-medium text-left select-none cursor-pointer',
+                          'group flex w-full h-11 min-h-[44px] items-center gap-3 px-3 rounded-[9px] text-[13px] font-medium text-left select-none cursor-pointer',
                           isActive
-                            ? 'text-foreground font-semibold bg-[var(--card-subtle)]'
-                            : 'text-[var(--sx-text-system)] hover:text-foreground hover:bg-[var(--card-elevated)]'
+                            ? 'text-[var(--sx-text-strong)] font-semibold'
+                            : 'text-[var(--sx-text-system)] hover:text-[var(--sx-text-strong)] hover:bg-[var(--card-elevated)]'
                         )}
                         aria-current={isActive ? 'page' : undefined}
                       >
                         <Icon
                           className={cn(
                             'h-4 w-4 shrink-0',
-                            isActive ? 'text-foreground' : 'text-[var(--sx-text-system)]'
+                            isActive ? 'text-[var(--sx-accent)]' : 'text-[var(--sx-text-system)]'
                           )}
                           strokeWidth={1.75}
                         />
@@ -932,25 +1035,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
               </div>
 
-              {/* Mobile Status Footer (1px divider, single surface) */}
               <div className="shrink-0 mt-2 border-t border-[var(--line)] px-4 py-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex rounded-full h-2 w-2 bg-[var(--sx-green)]" />
+                    <span className={cn('inline-flex rounded-full h-2 w-2 shrink-0', statusDotClass)} />
                     <div className="flex flex-col">
-                      <span className="text-xs font-semibold text-foreground leading-tight">
+                      <span className="text-[13px] font-semibold text-foreground leading-tight">
                         SOC Engine
                       </span>
                       <span className="text-[11px] text-[var(--sx-text-label)] leading-tight">
-                        Online
+                        {engineStatus}
                       </span>
                     </div>
                   </div>
                   <div className="flex flex-col items-end">
-                    <span className="font-mono text-sm font-semibold text-foreground leading-tight tabular-nums">
-                      14.5
+                    <span className="font-mono text-[15px] font-semibold text-foreground leading-tight tabular-nums">
+                      {epsDisplay}
                     </span>
-                    <span className="font-mono text-[10px] font-medium text-[var(--sx-text-label)] leading-tight">
+                    <span className="font-mono text-[9.5px] font-semibold tracking-[0.1em] text-[var(--sx-text-label)] leading-tight">
                       EPS
                     </span>
                   </div>

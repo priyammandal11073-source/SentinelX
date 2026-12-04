@@ -1,13 +1,18 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
-  Loader2,
   AlertOctagon,
   RefreshCw,
 } from 'lucide-react';
+import { SocCardGridSkeleton } from '../components/common/SocLoadingMotion';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
-import { useReducedMotionPreference } from '../lib/motion';
+import {
+  getAccessibleVariants,
+  socSectionVariants,
+  tabPanelVariants,
+  useReducedMotionPreference,
+} from '../lib/motion';
 
 import {
   getUiAuditOverview,
@@ -45,17 +50,7 @@ export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigat
   const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
 
-  const sectionVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 24, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   // Tab State
   const [activeTab, setActiveTab] = useState<UiAuditTabId>('overview');
@@ -291,12 +286,10 @@ export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigat
 
       {/* Loading Skeleton */}
       {isLoading ? (
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-16 text-center space-y-4">
-          <Loader2 className="w-8 h-8 text-foreground animate-spin mx-auto" strokeWidth={1.75} />
-          <p className="text-xs text-muted-foreground font-mono">
-            Loading UI self-audit telemetry, WCAG validation matrix, and repair proposals...
-          </p>
-        </div>
+        <SocCardGridSkeleton
+          cards={6}
+          label="Loading UI self-audit telemetry, WCAG validation matrix, and repair proposals…"
+        />
       ) : (
         <motion.div
           initial="hidden"
@@ -306,6 +299,14 @@ export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigat
           custom={0.06}
           className="relative z-10 space-y-6"
         >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeTab}
+              variants={getAccessibleVariants(tabPanelVariants, isReduced)}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
           {/* 1. Overview Tab */}
           {activeTab === 'overview' && (
             <UiAuditOverviewTab
@@ -346,6 +347,8 @@ export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigat
           {activeTab === 'history' && (
             <UiAuditHistoryTab historyItems={historyItems} />
           )}
+            </motion.div>
+          </AnimatePresence>
         </motion.div>
       )}
 

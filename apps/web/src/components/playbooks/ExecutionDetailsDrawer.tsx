@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
   CheckCircle2,
@@ -14,6 +13,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { IPlaybookExecution, ExecutionStatus } from '../../types/playbook';
+import { MotionDrawer } from '../common';
 
 interface ExecutionDetailsDrawerProps {
   isOpen: boolean;
@@ -26,7 +26,6 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
   onClose,
   execution,
 }) => {
-  if (!isOpen || !execution) return null;
 
   const getStatusBadge = (status: ExecutionStatus) => {
     switch (status) {
@@ -88,16 +87,15 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
   };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 overflow-hidden bg-black/50 dark:bg-black/70">
-        <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-          <motion.div
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="w-screen max-w-xl bg-card text-foreground border-l border-border shadow-2xl flex flex-col"
-          >
+    <MotionDrawer
+      isOpen={isOpen && Boolean(execution)}
+      onClose={onClose}
+      maxWidthClassName="max-w-xl"
+      ariaLabel="Playbook Execution Details"
+      className="text-foreground"
+    >
+      {execution && (
+        <>
             {/* Drawer Header */}
             <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-muted/30 shrink-0">
               <div>
@@ -366,9 +364,8 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                 Close Drawer
               </button>
             </div>
-          </motion.div>
-        </div>
-      </div>
-    </AnimatePresence>
+        </>
+      )}
+    </MotionDrawer>
   );
 };

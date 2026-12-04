@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   X,
   Shield,
@@ -15,7 +15,13 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { restoreRuleVersion, deleteDetectionRule } from '../../services/api';
 import { IDetectionRule, IRuleVersionSnapshot } from '../../types/detection';
-import { drawerBackdropVariants, drawerPanelVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
+import { MotionDrawer, ConfirmActionModal } from '../common';
+import {
+  SPRINGS,
+  tabPanelVariants,
+  getAccessibleVariants,
+  useReducedMotionPreference,
+} from '../../lib/motion';
 
 interface RuleDetailsDrawerProps {
   rule: IDetectionRule | null;
@@ -40,20 +46,24 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
   const [activeTab, setActiveTab] = useState<'overview' | 'conditions' | 'versions' | 'stats'>('overview');
   const [isRestoring, setIsRestoring] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [pendingRestoreSnapshot, setPendingRestoreSnapshot] = useState<IRuleVersionSnapshot | null>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
-  if (!rule) return null;
+  const handleRestoreVersion = (snapshot: IRuleVersionSnapshot) => {
+    if (!rule) return;
+    setPendingRestoreSnapshot(snapshot);
+  };
 
-  const handleRestoreVersion = async (snapshot: IRuleVersionSnapshot) => {
-    if (!window.confirm(`Are you sure you want to restore Version ${snapshot.version}? This will overwrite current rule logic and create a new version.`)) {
-      return;
-    }
+  const executeRestoreVersion = async () => {
+    if (!rule || !pendingRestoreSnapshot) return;
     setIsRestoring(true);
     try {
-      const restored = await restoreRuleVersion(authFetch, rule._id, snapshot.version);
+      const restored = await restoreRuleVersion(authFetch, rule._id, pendingRestoreSnapshot.version);
       toast.success(
-        `Successfully restored rule to version ${snapshot.version}. Now running as v${restored.version}.`,
+        `Successfully restored rule to version ${pendingRestoreSnapshot.version}. Now running as v${restored.version}.`,
         'Rule Version Restored'
       );
+      setPendingRestoreSnapshot(null);
       onRuleUpdated(restored);
     } catch (err: any) {
       toast.error(err.message || 'Failed to restore rule version', 'Restore Failed');
@@ -62,10 +72,13 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
     }
   };
 
-  const handleDeleteRule = async () => {
-    if (!window.confirm(`Are you sure you want to delete rule "${rule.name}" (${rule.rule_id})? This action cannot be undone.`)) {
-      return;
-    }
+  const handleDeleteRule = () => {
+    if (!rule) return;
+    setConfirmDeleteOpen(true);
+  };
+
+  const executeDeleteRule = async () => {
+    if (!rule) return;
     setIsDeleting(true);
     try {
       await deleteDetectionRule(authFetch, rule._id);
@@ -73,6 +86,7 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
         `Detection rule ${rule.rule_id} has been permanently deleted.`,
         'Rule Deleted'
       );
+      setConfirmDeleteOpen(false);
       onRuleDeleted(rule._id);
       onClose();
     } catch (err: any) {
@@ -109,22 +123,15 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
   };
 
   return (
-    <motion.div
-      variants={getAccessibleVariants(drawerBackdropVariants, isReduced)}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      onClick={onClose}
-      className="fixed inset-0 z-50 overflow-hidden bg-black/60 flex justify-end"
+    <MotionDrawer
+      isOpen={Boolean(rule)}
+      onClose={onClose}
+      maxWidthClassName="max-w-2xl"
+      ariaLabel={rule ? `Rule Details: ${rule.name}` : 'Detection Rule Details'}
+      className="text-foreground"
     >
-      <motion.div
-        variants={getAccessibleVariants(drawerPanelVariants, isReduced)}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl bg-card border-l border-border h-full flex flex-col shadow-2xl text-foreground"
-      >
+      {rule && (
+        <>
         {/* Drawer Header */}
         <div className="p-6 border-b border-border bg-muted/40 flex items-start justify-between">
           <div>
@@ -147,7 +154,7 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             aria-label="Close drawer"
           >
             <X className="w-5 h-5 shrink-0" />
@@ -204,9 +211,9 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
                 <span>{tab.label}</span>
                 {isActive && (
                   <motion.div
-                    layoutId="rule-drawer-tab-indicator"
+                    layoutId={isReduced ? undefined : 'rule-drawer-tab-indicator'}
                     className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    transition={SPRINGS.tab}
                   />
                 )}
               </button>
@@ -216,6 +223,14 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
 
         {/* Content Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeTab}
+              variants={getAccessibleVariants(tabPanelVariants, isReduced)}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
           {activeTab === 'overview' && (
             <div className="space-y-6">
               {/* Properties Grid */}
@@ -426,8 +441,33 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
               </div>
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
         </div>
-      </motion.div>
-    </motion.div>
+        </>
+      )}
+
+      <ConfirmActionModal
+        isOpen={Boolean(pendingRestoreSnapshot)}
+        title={`Restore rule version ${pendingRestoreSnapshot?.version ?? ''}`}
+        description="This overwrites the active rule logic with the selected snapshot and records a new version."
+        confirmLabel="Restore Version"
+        variant="warning"
+        isLoading={isRestoring}
+        onConfirm={executeRestoreVersion}
+        onCancel={() => setPendingRestoreSnapshot(null)}
+      />
+
+      <ConfirmActionModal
+        isOpen={confirmDeleteOpen}
+        title="Delete detection rule"
+        description={`Permanently delete rule "${rule?.name || ''}" (${rule?.rule_id || ''})? This action cannot be undone.`}
+        confirmLabel="Delete Rule"
+        variant="danger"
+        isLoading={isDeleting}
+        onConfirm={executeDeleteRule}
+        onCancel={() => setConfirmDeleteOpen(false)}
+      />
+    </MotionDrawer>
   );
 };

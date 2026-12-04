@@ -7,10 +7,12 @@ import { RefreshToken } from '../models/RefreshToken.js';
 import { OAuthStateRecord } from '../models/OAuthStateRecord.js';
 import { generateAccessToken, generateRefreshToken, hashToken } from '../utils/token.js';
 import { recordAudit } from './auditService.js';
+import { AuthService } from './authService.js';
+import { MfaService } from './mfaService.js';
 import { ApiError } from '../utils/errors.js';
 import { env } from '../config/env.js';
 
-export type OAuthProviderName = 'google' | 'apple' | 'github';
+export type OAuthProviderName = 'google' | 'apple' | 'github' | 'microsoft';
 
 export interface OAuthVerifiedProfile {
   provider: OAuthProviderName;
@@ -23,6 +25,9 @@ export interface OAuthVerifiedProfile {
 }
 
 export interface OAuthSessionResult {
+  mfaRequired?: boolean;
+  mfaToken?: string;
+  rememberMe?: boolean;
   accessToken: string;
   refreshToken: string;
   expiresIn: number;
@@ -53,6 +58,8 @@ export class OAuthService {
         return Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);
       case 'apple':
         return Boolean(env.APPLE_CLIENT_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY);
+      case 'microsoft':
+        return Boolean(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET);
       default:
         return false;
     }
@@ -66,6 +73,7 @@ export class OAuthService {
       google: this.isProviderConfigured('google'),
       github: this.isProviderConfigured('github'),
       apple: this.isProviderConfigured('apple'),
+      microsoft: this.isProviderConfigured('microsoft'),
     };
   }
 
@@ -77,6 +85,7 @@ export class OAuthService {
       provider: OAuthProviderName;
       codeVerifier?: string;
       nonce: string;
+      rememberMe: boolean;
       expiresAt: number;
       isConsumed: boolean;
     }
@@ -101,10 +110,15 @@ export class OAuthService {
     provider: OAuthProviderName;
     codeVerifier?: string;
     nonce: string;
+    rememberMe?: boolean;
     expiresAt: number;
     isConsumed: boolean;
   }): Promise<void> {
-    this.inMemoryStateStore.set(record.stateToken, record);
+    const normalizedRecord = {
+      ...record,
+      rememberMe: record.rememberMe !== false,
+    };
+    this.inMemoryStateStore.set(record.stateToken, normalizedRecord);
     if (mongoose.connection?.readyState === 1) {
       try {
         await OAuthStateRecord.create({
@@ -113,6 +127,7 @@ export class OAuthService {
           provider: record.provider,
           code_verifier: record.codeVerifier,
           nonce: record.nonce,
+          remember_me: normalizedRecord.rememberMe,
           is_consumed: record.isConsumed,
           expires_at: new Date(record.expiresAt),
         });
@@ -128,11 +143,12 @@ export class OAuthService {
    */
   static generateStateToken(
     provider: OAuthProviderName,
-    options?: { codeVerifier?: string; sessionId?: string; nonce?: string }
+    options?: { codeVerifier?: string; sessionId?: string; nonce?: string; rememberMe?: boolean }
   ): string {
     const stateToken = crypto.randomBytes(32).toString('hex');
     const nonce = options?.nonce || crypto.randomBytes(16).toString('hex');
     const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
+    const rememberMe = options?.rememberMe !== false;
 
     const record = {
       stateToken,
@@ -140,6 +156,7 @@ export class OAuthService {
       provider,
       codeVerifier: options?.codeVerifier,
       nonce,
+      rememberMe,
       expiresAt,
       isConsumed: false,
     };
@@ -153,6 +170,7 @@ export class OAuthService {
         provider: record.provider,
         code_verifier: record.codeVerifier,
         nonce: record.nonce,
+        remember_me: rememberMe,
         is_consumed: record.isConsumed,
         expires_at: new Date(record.expiresAt),
       }).catch(() => {});
@@ -177,6 +195,7 @@ export class OAuthService {
     provider: OAuthProviderName;
     codeVerifier?: string;
     nonce?: string;
+    rememberMe?: boolean;
     errorReason?: string;
   }> {
     if (!stateToken || typeof stateToken !== 'string') {
@@ -261,6 +280,7 @@ export class OAuthService {
               provider: mem.provider,
               codeVerifier: mem.codeVerifier,
               nonce: mem.nonce,
+              rememberMe: mem.rememberMe !== false,
             };
           }
 
@@ -278,6 +298,7 @@ export class OAuthService {
           provider: doc.provider as OAuthProviderName,
           codeVerifier: doc.code_verifier,
           nonce: doc.nonce || '',
+          rememberMe: doc.remember_me !== false,
         };
       } catch {
         // Fallback to memory store if MongoDB query errors
@@ -326,6 +347,7 @@ export class OAuthService {
       provider: record.provider,
       codeVerifier: record.codeVerifier,
       nonce: record.nonce,
+      rememberMe: record.rememberMe !== false,
     };
   }
 
@@ -453,13 +475,14 @@ export class OAuthService {
    */
   static generateAuthorizationFlow(
     provider: OAuthProviderName,
-    sessionId?: string
+    sessionId?: string,
+    rememberMe = true
   ): {
     authorizationUrl: string;
     state: string;
     nonce: string;
   } {
-    if (!['google', 'apple', 'github'].includes(provider)) {
+    if (!['google', 'apple', 'github', 'microsoft'].includes(provider)) {
       throw ApiError.badRequest(`Unsupported OAuth provider: ${provider}`, 'OAUTH_PROVIDER_UNSUPPORTED');
     }
 
@@ -480,6 +503,7 @@ export class OAuthService {
       codeVerifier,
       sessionId,
       nonce,
+      rememberMe,
     });
 
     let authorizationUrl = '';
@@ -525,6 +549,23 @@ export class OAuthService {
         authorizationUrl = `https://appleid.apple.com/auth/authorize?${params.toString()}`;
         break;
       }
+      case 'microsoft': {
+        const tenant = env.MICROSOFT_TENANT_ID || 'common';
+        const params = new URLSearchParams({
+          client_id: env.MICROSOFT_CLIENT_ID!,
+          redirect_uri: env.MICROSOFT_CALLBACK_URL,
+          response_type: 'code',
+          response_mode: 'query',
+          scope: 'openid email profile User.Read',
+          state,
+          nonce,
+          code_challenge: codeChallenge,
+          code_challenge_method: 'S256',
+          prompt: 'select_account',
+        });
+        authorizationUrl = `https://login.microsoftonline.com/${encodeURIComponent(tenant)}/oauth2/v2.0/authorize?${params.toString()}`;
+        break;
+      }
     }
 
     return { authorizationUrl, state, nonce };
@@ -546,6 +587,8 @@ export class OAuthService {
         return this.verifyGitHub(code);
       case 'apple':
         return this.verifyApple(code, options?.nonce);
+      case 'microsoft':
+        return this.verifyMicrosoft(code, options?.codeVerifier, options?.nonce);
       default:
         throw ApiError.badRequest(`Unsupported provider: ${provider}`, 'OAUTH_PROVIDER_UNSUPPORTED');
     }
@@ -788,12 +831,109 @@ export class OAuthService {
   }
 
   /**
+   * Microsoft Entra ID (OIDC) verification.
+   */
+  private static async verifyMicrosoft(
+    code: string,
+    codeVerifier?: string,
+    expectedNonce?: string
+  ): Promise<OAuthVerifiedProfile> {
+    const tenant = env.MICROSOFT_TENANT_ID || 'common';
+    const bodyParams: Record<string, string> = {
+      client_id: env.MICROSOFT_CLIENT_ID!,
+      client_secret: env.MICROSOFT_CLIENT_SECRET!,
+      code,
+      redirect_uri: env.MICROSOFT_CALLBACK_URL,
+      grant_type: 'authorization_code',
+      scope: 'openid email profile User.Read',
+    };
+    if (codeVerifier) {
+      bodyParams.code_verifier = codeVerifier;
+    }
+
+    const tokenRes = await fetch(
+      `https://login.microsoftonline.com/${encodeURIComponent(tenant)}/oauth2/v2.0/token`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(bodyParams),
+      }
+    );
+
+    if (!tokenRes.ok) {
+      const errBody = await tokenRes.text();
+      throw ApiError.unauthorized(`Microsoft token exchange failed: ${errBody}`, 'OAUTH_TOKEN_EXCHANGE_FAILED');
+    }
+
+    const tokenData = await tokenRes.json();
+    const idToken = tokenData.id_token;
+    const accessToken = tokenData.access_token;
+
+    let sub = '';
+    let email: string | undefined;
+    let firstName = 'Entra';
+    let lastName = 'Operator';
+    let emailVerified = false;
+
+    if (idToken) {
+      const decoded = jwt.decode(idToken) as {
+        oid?: string;
+        sub?: string;
+        email?: string;
+        preferred_username?: string;
+        name?: string;
+        nonce?: string;
+      };
+      if (decoded?.nonce && expectedNonce && decoded.nonce !== expectedNonce) {
+        throw ApiError.unauthorized('Microsoft ID token nonce mismatch', 'OAUTH_NONCE_MISMATCH');
+      }
+      sub = decoded?.oid || decoded?.sub || '';
+      email = decoded?.email || decoded?.preferred_username;
+      emailVerified = Boolean(decoded?.email);
+      if (decoded?.name) {
+        const parts = decoded.name.trim().split(/\s+/);
+        firstName = parts[0] || firstName;
+        lastName = parts.slice(1).join(' ') || lastName;
+      }
+    }
+
+    if (accessToken && (!sub || !email)) {
+      const meRes = await fetch('https://graph.microsoft.com/v1.0/me', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (meRes.ok) {
+        const me = await meRes.json();
+        sub = sub || me.id;
+        email = email || me.mail || me.userPrincipalName;
+        emailVerified = emailVerified || Boolean(me.mail);
+        if (me.givenName) firstName = me.givenName;
+        if (me.surname) lastName = me.surname;
+      }
+    }
+
+    if (!sub) {
+      throw ApiError.unauthorized('Failed to resolve Microsoft Entra ID subject', 'OAUTH_PROFILE_FETCH_FAILED');
+    }
+
+    return {
+      provider: 'microsoft',
+      provider_user_id: sub,
+      email,
+      email_verified: emailVerified,
+      first_name: firstName,
+      last_name: lastName,
+    };
+  }
+
+  /**
    * Process verified OAuth profile: authenticate existing user, link account, or register new user.
    */
   static async processOAuthCallback(
     profile: OAuthVerifiedProfile,
     ipAddress: string,
-    userAgent?: string
+    userAgent?: string,
+    rememberMe = true,
+    previousRefreshToken?: string
   ): Promise<OAuthSessionResult> {
     if (mongoose.connection?.readyState !== 1) {
       throw ApiError.serviceUnavailable(
@@ -999,62 +1139,52 @@ export class OAuthService {
 
     const role = user.role_id as IRole;
 
-    // 4. Issue SentinelX Refresh Token & Family Session
-    const familyId = crypto.randomUUID();
-    const rawRefreshToken = generateRefreshToken();
-    const hashedRefreshToken = hashToken(rawRefreshToken);
-    const refreshExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
-
-    await RefreshToken.create({
-      token_hash: hashedRefreshToken,
-      user_id: user._id,
-      family_id: familyId,
-      is_revoked: false,
-      expires_at: refreshExpiresAt,
-      created_by_ip: ipAddress,
-      user_agent: userAgent || 'OAuth Client',
-    });
-
-    // 5. Generate Access Token
-    const accessToken = generateAccessToken({
-      sub: user._id.toString(),
-      username: user.username,
-      email: user.email,
-      role: role.name,
-    });
-
-    // 6. Record Audit Log
-    await recordAudit({
-      actor: {
-        user_id: user._id,
-        username: user.username,
-        role: role.name,
-        ip_address: ipAddress,
-        user_agent: userAgent,
-      },
-      action: auditAction,
-      target_resource: { collection_name: 'users', resource_id: user._id.toString() },
-      status: 'SUCCESS',
-      metadata: { provider, provider_user_id, family_id: familyId },
-    });
-
-    return {
-      accessToken,
-      refreshToken: rawRefreshToken,
-      expiresIn: 900,
-      user: {
-        id: user._id.toString(),
+    // If MFA is enabled on this account, require MFA verification even after OAuth
+    if (user.mfa?.enabled) {
+      const challenge = await MfaService.createLoginChallenge({
+        userId: user._id.toString(),
         username: user.username,
         email: user.email,
-        role: role.name,
-        profile: {
-          first_name: user.profile.first_name,
-          last_name: user.profile.last_name,
-          title: user.profile.title,
-          department: user.profile.department,
-          avatar_url: user.profile.avatar_url,
+        roleName: role?.name,
+        rememberMe,
+        authSource: 'oauth',
+        oauthProvider: provider,
+        ipAddress,
+        userAgent,
+      });
+
+      return {
+        mfaRequired: true,
+        mfaToken: challenge.mfaToken,
+        rememberMe,
+        accessToken: '',
+        refreshToken: '',
+        expiresIn: challenge.expiresIn,
+        user: {
+          id: user._id.toString(),
+          username: user.username,
+          email: user.email,
+          role: role.name,
+          profile: {
+            first_name: user.profile.first_name,
+            last_name: user.profile.last_name,
+            title: user.profile.title,
+            department: user.profile.department,
+            avatar_url: user.profile.avatar_url,
+          },
         },
-      },
-    };
+      };
+    }
+
+    // 4. Issue SentinelX Refresh Token, Session & Audit via AuthService
+    return AuthService.issueSessionForUser(user, {
+      rememberMe,
+      authMethod: 'oauth',
+      ipAddress,
+      userAgent,
+      previousRefreshToken,
+      auditAction,
+      auditMetadata: { provider, provider_user_id },
+    });
   }
 }

@@ -22,8 +22,9 @@ import { StatusBadge } from '../components/alerts/StatusBadge';
 import { AlertDetailsModal } from '../components/alerts/AlertDetailsModal';
 import { useToast } from '../components/toast/ToastContext';
 import { AnimatedSelect } from '../components/common/AnimatedSelect';
-import { AnimatedCounter } from '../components/common';
-import { useReducedMotionPreference } from '../lib/motion';
+import { AnimatedCounter, SocPageHeader } from '../components/common';
+import { SocTableSkeleton } from '../components/common/SocLoadingMotion';
+import { getAccessibleVariants, socSectionVariants, SPRINGS, useReducedMotionPreference } from '../lib/motion';
 import { TableScrollContainer } from '../components/common/TableScrollContainer';
 import { cn } from '../lib/utils';
 
@@ -34,18 +35,7 @@ export const AlertsPage: React.FC = () => {
   const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
 
-  // Scroll-linked reveal variants matching SOC dashboard
-  const sectionVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 24, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
+  const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
   // Alert listing state
   const [alerts, setAlerts] = useState<IAlert[]>([]);
@@ -56,9 +46,13 @@ export const AlertsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Filters & Search
-  const [searchInput, setSearchInput] = useState<string>('');
-  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
+  // Filters & Search (initialize from ?search= when jumping from Command Palette)
+  const initialSearch =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('search') || ''
+      : '';
+  const [searchInput, setSearchInput] = useState<string>(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState<string>(initialSearch);
   const [selectedSeverity, setSelectedSeverity] = useState<AlertSeverity | 'ALL'>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<AlertStatus | 'ALL'>('ALL');
   const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d' | 'ALL'>('ALL');
@@ -252,48 +246,40 @@ export const AlertsPage: React.FC = () => {
     >
 
       {/* Page Header */}
-      <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
-        <div className="space-y-1">
-          <div className="text-xs font-mono font-medium text-muted-foreground">
-            Detection &amp; Triage
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Alerts Management
-          </h1>
-
-          <p className="text-xs sm:text-sm text-muted-foreground font-mono">
-            Triaged security detections generated from normalized Common Event Schema (CES) endpoint telemetry.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
+      <SocPageHeader
+        eyebrow="Detection & Triage"
+        title="Alerts Management"
+        description="Triaged security detections generated from normalized Common Event Schema (CES) endpoint telemetry."
+        withDivider
+        statusBadge={
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-mono font-medium border select-none',
+              'whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[11px] font-mono font-medium select-none',
               isConnected
-                ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                : 'border-red-500/25 bg-red-500/10 text-[var(--red)]'
+                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                : 'bg-red-500/10 text-[var(--red)]'
             )}
           >
             <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-[var(--red)]')} />
-            {isConnected ? 'Real-time sync' : 'Polling sync'}
+            <span>{isConnected ? 'Real-time sync' : 'Polling sync'}</span>
           </span>
-
+        }
+        actions={
           <button
+            type="button"
             onClick={async () => {
               await fetchAlerts();
               toast.info('Alerts queue refreshed');
             }}
             disabled={isLoading}
-            className="h-8 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-mono font-medium text-foreground transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer whitespace-nowrap select-none leading-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            className="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg glass-pill text-xs font-mono font-medium text-foreground transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             title="Refresh alerts"
           >
             <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground shrink-0', isLoading && 'animate-spin')} strokeWidth={1.75} />
             <span>Refresh</span>
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Real-time Notification Banner for Incoming Alerts */}
       <AnimatePresence>
@@ -362,19 +348,29 @@ export const AlertsPage: React.FC = () => {
                     setPage(1);
                   }}
                   className={cn(
-                    'relative rounded-lg px-3 py-1 text-xs font-mono font-medium inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]',
+                    'relative rounded-lg px-3 py-1 min-h-[28px] text-xs font-mono font-medium inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]',
                     isSelected
-                      ? 'bg-primary text-primary-foreground font-semibold'
+                      ? 'text-primary-foreground font-semibold'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  {range === '24h'
-                    ? 'Last 24h'
-                    : range === '7d'
-                      ? '7 Days'
-                      : range === '30d'
-                        ? '30 Days'
-                        : 'All time'}
+                  {isSelected && (
+                    <motion.span
+                      layoutId={isReduced ? undefined : 'alerts-time-range-pill'}
+                      transition={SPRINGS.tab}
+                      className="absolute inset-0 rounded-lg bg-primary z-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {range === '24h'
+                      ? 'Last 24h'
+                      : range === '7d'
+                        ? '7 Days'
+                        : range === '30d'
+                          ? '30 Days'
+                          : 'All time'}
+                  </span>
                 </button>
               );
             })}
@@ -401,11 +397,19 @@ export const AlertsPage: React.FC = () => {
                     className={cn(
                       'relative rounded-lg px-2.5 py-1 min-h-[26px] inline-flex items-center justify-center whitespace-nowrap select-none leading-none text-[11px] font-mono font-medium transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]',
                       isSelected
-                        ? 'bg-primary text-primary-foreground font-semibold'
+                        ? 'text-primary-foreground font-semibold'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
-                    {sev === 'ALL' ? 'All' : sev}
+                    {isSelected && (
+                      <motion.span
+                        layoutId={isReduced ? undefined : 'alerts-severity-pill'}
+                        transition={SPRINGS.tab}
+                        className="absolute inset-0 rounded-lg bg-primary z-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{sev === 'ALL' ? 'All' : sev}</span>
                   </button>
                 );
               })}
@@ -524,12 +528,7 @@ export const AlertsPage: React.FC = () => {
 
         {/* Loading state skeleton */}
         {isLoading && (
-          <div className="p-8 text-center space-y-3">
-            <RefreshCw className="h-6 w-6 text-primary animate-spin mx-auto" />
-            <p className="text-xs text-muted-foreground font-mono">
-              Loading detection alerts from database...
-            </p>
-          </div>
+          <SocTableSkeleton rows={6} label="Loading detection alerts from database…" />
         )}
 
         {/* Error state */}
@@ -622,9 +621,16 @@ export const AlertsPage: React.FC = () => {
                       initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      tabIndex={0}
                       onClick={() => setSelectedAlertId(al.alert_id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedAlertId(al.alert_id);
+                        }
+                      }}
                       className={cn(
-                        'cursor-pointer group hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] transition-colors duration-fast',
+                        'cursor-pointer group hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--fg)] focus-visible:outline-offset-[-2px]',
                         al.alert_id === recentNewAlertId && 'animate-alert-highlight ring-1 ring-primary/40'
                       )}
                     >

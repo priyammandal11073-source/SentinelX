@@ -16,60 +16,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
   onViewActivity,
   className,
 }) => {
-  // Fallback demo activities if API response is empty
-  const items: SecurityActivityItem[] =
-    activity.length > 0
-      ? activity
-      : [
-        {
-          id: 'act-1',
-          type: 'ALERT',
-          title: 'LSASS Memory Extraction blocked on WIN-SRV-DC01',
-          actor: 'System Engine',
-          target: 'WIN-SRV-DC01',
-          status: 'NEW',
-          severity: 'CRITICAL',
-          timestamp: new Date(Date.now() - 4 * 60 * 1000).toISOString(),
-        },
-        {
-          id: 'act-2',
-          type: 'AUDIT',
-          title: 'Endpoint Agent Registered: SECENG-WS01',
-          actor: 'admin',
-          target: 'SECENG-WS01',
-          status: 'SUCCESS',
-          timestamp: new Date(Date.now() - 18 * 60 * 1000).toISOString(),
-        },
-        {
-          id: 'act-3',
-          type: 'ALERT',
-          title: 'Suspicious PowerShell Command Execution',
-          actor: 'priyam11073',
-          target: 'PROD-DB-CLUSTER-01',
-          status: 'UNDER_INVESTIGATION',
-          severity: 'HIGH',
-          timestamp: new Date(Date.now() - 32 * 60 * 1000).toISOString(),
-        },
-        {
-          id: 'act-4',
-          type: 'ALERT',
-          title: 'Inbound Port Scan from External IP',
-          actor: 'Network Sensor',
-          target: 'K8S-INGRESS-GW',
-          status: 'RESOLVED',
-          severity: 'MEDIUM',
-          timestamp: new Date(Date.now() - 55 * 60 * 1000).toISOString(),
-        },
-        {
-          id: 'act-5',
-          type: 'AUDIT',
-          title: 'Incident Containment Action Executed',
-          actor: 'admin',
-          target: 'INC-2026-004',
-          status: 'SUCCESS',
-          timestamp: new Date(Date.now() - 85 * 60 * 1000).toISOString(),
-        },
-      ];
+  const items: SecurityActivityItem[] = activity;
 
   const getSeverityDot = (item: SecurityActivityItem) => {
     if (item.type === 'ALERT') {
@@ -129,42 +76,61 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
         role="region"
         aria-label="Recent activity feed"
       >
-        {items.slice(0, 6).map((item) => {
-          const isClickable = item.type === 'ALERT' && onSelectAlert;
-          return (
-            <div
-              key={item.id}
-              onClick={() => isClickable && onSelectAlert(item.id)}
-              className={cn(
-                'flex items-start gap-3 py-2.5 px-2 rounded-lg hover:bg-[var(--card-subtle)]/50 transition-colors duration-150',
-                isClickable && 'cursor-pointer group'
-              )}
-            >
-              {/* Colored Severity / Status Dot */}
-              <div className="mt-1.5 shrink-0 flex items-center justify-center">
-                <span className={cn('w-2 h-2 rounded-full', getSeverityDot(item))} />
-              </div>
+        {items.length === 0 ? (
+          <div className="py-10 text-center space-y-1">
+            <Clock className="w-6 h-6 text-muted-foreground/60 mx-auto" strokeWidth={1.75} />
+            <p className="text-xs font-medium text-foreground">No recent activity</p>
+            <p className="text-[11px] text-muted-foreground">
+              Alerts and analyst audit actions will appear here as they happen.
+            </p>
+          </div>
+        ) : (
+          items.slice(0, 6).map((item) => {
+            const isClickable = item.type === 'ALERT' && onSelectAlert;
+            const inner = (
+              <>
+                <div className="mt-1.5 shrink-0 flex items-center justify-center">
+                  <span className={cn('w-2 h-2 rounded-full', getSeverityDot(item))} />
+                </div>
 
-              {/* Event Content & Relative Timestamp */}
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-mono font-medium text-foreground truncate group-hover:text-[#E52D20] dark:group-hover:text-[#F04444] transition-colors">
-                  {item.title}
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-mono font-medium text-foreground truncate group-hover:text-[#E52D20] dark:group-hover:text-[#F04444] transition-colors">
+                    {item.title}
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground mt-0.5">
+                    <span className="truncate">{item.actor}</span>
+                    {item.target && (
+                      <>
+                        <span>&bull;</span>
+                        <span className="truncate text-foreground/80">{item.target}</span>
+                      </>
+                    )}
+                    <span>&bull;</span>
+                    <span className="shrink-0">{formatRelativeTime(item.timestamp)}</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground mt-0.5">
-                  <span className="truncate">{item.actor}</span>
-                  {item.target && (
-                    <>
-                      <span>&bull;</span>
-                      <span className="truncate text-foreground/80">{item.target}</span>
-                    </>
-                  )}
-                  <span>&bull;</span>
-                  <span className="shrink-0">{formatRelativeTime(item.timestamp)}</span>
-                </div>
+              </>
+            );
+
+            return isClickable ? (
+              <button
+                type="button"
+                key={item.id}
+                onClick={() => onSelectAlert(item.id)}
+                className="w-full text-left flex items-start gap-3 py-2.5 px-2 rounded-lg hover:bg-[var(--card-subtle)]/50 transition-colors duration-150 cursor-pointer group"
+              >
+                {inner}
+              </button>
+            ) : (
+              <div
+                key={item.id}
+                className="flex items-start gap-3 py-2.5 px-2 rounded-lg"
+              >
+                {inner}
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </div>
   );

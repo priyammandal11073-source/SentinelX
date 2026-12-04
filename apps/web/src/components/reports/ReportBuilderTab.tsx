@@ -113,7 +113,6 @@ export const ReportBuilderTab: React.FC<ReportBuilderTabProps> = ({
           return (
             <motion.div
               key={item.type}
-              whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
               onClick={() => onSelectType(item.type)}
               className={`relative cursor-pointer rounded-xl p-4 transition-all border flex flex-col justify-between shadow-sm hover:shadow-md ${
@@ -189,7 +188,6 @@ export const ReportBuilderTab: React.FC<ReportBuilderTabProps> = ({
                 <motion.button
                   key={opt.id}
                   type="button"
-                  whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => onChangeTimeWindow(opt.id as TimeWindow)}
                   className={`group relative overflow-hidden h-8 px-3 text-xs font-semibold rounded-lg transition-all border cursor-pointer ${
@@ -207,7 +205,6 @@ export const ReportBuilderTab: React.FC<ReportBuilderTabProps> = ({
           {/* Action Buttons */}
           <div className="flex items-center gap-2.5 pt-2 lg:pt-0 self-end lg:self-center">
             <motion.button
-              whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.975 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="button"
@@ -220,7 +217,6 @@ export const ReportBuilderTab: React.FC<ReportBuilderTabProps> = ({
             </motion.button>
 
             <motion.button
-              whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.975 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               type="button"

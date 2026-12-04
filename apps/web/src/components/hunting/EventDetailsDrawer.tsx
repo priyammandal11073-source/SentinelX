@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
 import {
   X,
   Copy,
@@ -12,7 +11,7 @@ import {
   Cpu,
 } from 'lucide-react';
 import { ISecurityEvent } from '../../types/detection';
-import { drawerBackdropVariants, drawerPanelVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
+import { MotionDrawer } from '../common';
 
 interface EventDetailsDrawerProps {
   event: ISecurityEvent | null;
@@ -25,34 +24,25 @@ export const EventDetailsDrawer: React.FC<EventDetailsDrawerProps> = ({
   onClose,
   onPivotField,
 }) => {
-  const isReduced = useReducedMotionPreference();
   const [copied, setCopied] = useState(false);
 
-  if (!event) return null;
-
   const handleCopyJson = () => {
+    if (!event) return;
     navigator.clipboard.writeText(JSON.stringify(event, null, 2));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <motion.div
-      variants={getAccessibleVariants(drawerBackdropVariants, isReduced)}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      onClick={onClose}
-      className="fixed inset-0 z-50 overflow-hidden bg-black/60 flex justify-end"
+    <MotionDrawer
+      isOpen={Boolean(event)}
+      onClose={onClose}
+      maxWidthClassName="max-w-2xl"
+      ariaLabel="Security Event Details"
+      className="text-foreground"
     >
-      <motion.div
-        variants={getAccessibleVariants(drawerPanelVariants, isReduced)}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl bg-card border-l border-border h-full flex flex-col shadow-2xl text-foreground"
-      >
+      {event && (
+        <>
         {/* Drawer Header */}
         <div className="p-6 border-b border-border bg-muted/40 flex items-start justify-between">
           <div>
@@ -224,7 +214,8 @@ export const EventDetailsDrawer: React.FC<EventDetailsDrawerProps> = ({
             </div>
           </div>
         </div>
-      </motion.div>
-    </motion.div>
+        </>
+      )}
+    </MotionDrawer>
   );
 };

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useCallback, useRef, useEff
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, AlertTriangle, Info, AlertOctagon, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { DURATION, EASING, useReducedMotionPreference } from '../../lib/motion';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -32,6 +33,7 @@ interface TimerEntry {
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const isReduced = useReducedMotionPreference();
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const timersRef = useRef<Map<string, TimerEntry>>(new Map());
   const isHoveredRef = useRef<boolean>(false);
@@ -168,8 +170,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             return (
               <motion.div
                 key={t.id}
-                layout
-                drag="x"
+                layout={isReduced ? false : 'position'}
+                drag={isReduced ? false : 'x'}
+                dragSnapToOrigin
                 dragConstraints={{ left: 0, right: 260 }}
                 dragElastic={{ left: 0.05, right: 0.6 }}
                 onDragEnd={(_e, info) => {
@@ -177,10 +180,18 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     dismissToast(t.id);
                   }
                 }}
-                initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 40, scale: 0.97, transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] } }}
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                exit={
+                  isReduced
+                    ? { opacity: 0, transition: { duration: DURATION.fast, ease: EASING.exit } }
+                    : { opacity: 0, x: 48, scale: 0.97, transition: { duration: DURATION.fast, ease: EASING.exit } }
+                }
+                transition={
+                  isReduced
+                    ? { duration: DURATION.fast, ease: EASING.enter }
+                    : { type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }
+                }
                 className={cn(
                   'pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl border bg-[var(--card)] shadow-[var(--glass-shadow-prominent)] cursor-grab active:cursor-grabbing',
                   borderColors[t.type]
@@ -199,7 +210,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 </div>
                 <button
                   onClick={() => dismissToast(t.id)}
-                  className="text-muted-foreground hover:text-foreground transition-[transform,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.95] min-h-[24px] min-w-[24px] p-1 rounded-md flex items-center justify-center cursor-pointer"
+                  className="text-muted-foreground hover:text-foreground transition-[transform,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] min-h-[24px] min-w-[24px] p-1 rounded-md flex items-center justify-center cursor-pointer"
                   aria-label="Dismiss toast"
                 >
                   <X className="h-4 w-4" strokeWidth={1.75} />

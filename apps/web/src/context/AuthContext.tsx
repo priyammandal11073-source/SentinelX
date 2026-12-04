@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { startAuthentication, browserSupportsWebAuthn } from '@simplewebauthn/browser';
 
 export interface UserProfile {
   first_name: string;
@@ -14,6 +15,8 @@ export interface User {
   email: string;
   role: 'ADMIN' | 'SOC_MANAGER' | 'INCIDENT_RESPONDER' | 'SECURITY_ANALYST';
   status?: string;
+  mfa_enabled?: boolean;
+  has_password?: boolean;
   profile: UserProfile;
 }
 
@@ -21,6 +24,11 @@ export interface Permission {
   module: string;
   actions: string[];
 }
+
+export type LoginAttemptResult =
+  | { status: 'authenticated'; user: User; permissions: Permission[] }
+  | { status: 'mfa_required'; mfaToken: string; expiresIn: number; userHint?: string }
+  | { status: 'error'; code?: string; message: string; retryAfter?: number };
 
 interface AuthContextType {
   user: User | null;
@@ -31,7 +39,17 @@ interface AuthContextType {
   isLoading: boolean;
   isInitializing: boolean;
   error: string | null;
-  login: (username: string, password: string) => Promise<boolean>;
+  login: (
+    username: string,
+    password: string,
+    options?: { rememberMe?: boolean }
+  ) => Promise<LoginAttemptResult>;
+  verifyMfa: (
+    mfaToken: string,
+    code: string,
+    mode: 'totp' | 'recovery_code'
+  ) => Promise<LoginAttemptResult>;
+  loginWithPasskey: (username?: string, rememberMe?: boolean) => Promise<LoginAttemptResult>;
   logout: () => Promise<void>;
   updateAvatar: (avatarUrl: string | null) => void;
   authFetch: (url: string, init?: RequestInit) => Promise<Response>;
@@ -61,7 +79,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // In-flight refresh promise mutex to prevent concurrent refresh storms
   const refreshPromiseRef = useRef<Promise<string | null> | null>(null);
 
-  const clearError = () => setError(null);
+  const clearError = useCallback(() => setError(null), []);
+
+  const hydrateAuthenticatedSession = useCallback(
+    async (newAccessToken: string, fallbackUser?: User): Promise<{ user: User | null; permissions: Permission[] }> => {
+      setAccessToken(newAccessToken);
+      if (fallbackUser) {
+        setUser(fallbackUser);
+      }
+
+      try {
+        const meRes = await fetch(`${API_BASE}/api/v1/auth/me`, {
+          headers: { Authorization: `Bearer ${newAccessToken}` },
+          credentials: 'include',
+        });
+
+        if (meRes.ok) {
+          const meData = await meRes.json();
+          const resolvedUser = meData.data?.user || fallbackUser || null;
+          const resolvedPermissions = meData.data?.permissions || [];
+          setUser(resolvedUser);
+          setPermissions(resolvedPermissions);
+          return { user: resolvedUser, permissions: resolvedPermissions };
+        }
+      } catch {
+        // Fallback to user payload returned at login if /me briefly fails
+      }
+
+      if (fallbackUser) {
+        return { user: fallbackUser, permissions: [] };
+      }
+
+      setUser(null);
+      setPermissions([]);
+      return { user: null, permissions: [] };
+    },
+    []
+  );
 
   // Silent session refresh using httpOnly cookie with mutex deduplication
   const refreshSession = useCallback(async (): Promise<string | null> => {
@@ -74,7 +128,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          credentials: 'include', // Send httpOnly refresh cookie
+          credentials: 'include',
         });
 
         // 401 is the expected response for an unauthenticated visitor or expired session
@@ -94,28 +148,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return null;
         }
 
-        setAccessToken(newAccessToken);
-
-        // Fetch user profile and permissions
-        try {
-          const meRes = await fetch(`${API_BASE}/api/v1/auth/me`, {
-            headers: { Authorization: `Bearer ${newAccessToken}` },
-            credentials: 'include',
-          });
-
-          if (meRes.ok) {
-            const meData = await meRes.json();
-            setUser(meData.data?.user || null);
-            setPermissions(meData.data?.permissions || []);
-          } else {
-            setUser(null);
-            setPermissions([]);
-          }
-        } catch {
-          setUser(null);
-          setPermissions([]);
-        }
-
+        await hydrateAuthenticatedSession(newAccessToken);
         return newAccessToken;
       } catch {
         setAccessToken(null);
@@ -129,14 +162,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     refreshPromiseRef.current = refreshPromise;
     return refreshPromise;
-  }, []);
+  }, [hydrateAuthenticatedSession]);
 
-  // Initialize session on app boot
+  // Initialize session on app boot only if a session hint cookie exists
   useEffect(() => {
     let mounted = true;
     (async () => {
       try {
-        await refreshSession();
+        if (typeof document !== 'undefined' && document.cookie.includes('sx_has_session=1')) {
+          await refreshSession();
+        }
       } finally {
         if (mounted) {
           setIsInitializing(false);
@@ -148,8 +183,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [refreshSession]);
 
-  // Login handler
-  const login = async (username: string, password: string): Promise<boolean> => {
+  // Primary credential login handler
+  const login = async (
+    username: string,
+    password: string,
+    options?: { rememberMe?: boolean }
+  ): Promise<LoginAttemptResult> => {
     setIsLoading(true);
     setError(null);
     try {
@@ -157,33 +196,192 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({
+          username,
+          password,
+          remember_me: options?.rememberMe !== false,
+        }),
       });
 
-      const body = await res.json();
+      const body = await res.json().catch(() => null);
 
       if (!res.ok) {
-        const message = body.error?.message || 'Authentication failed. Please verify credentials.';
+        const code = body?.error?.code;
+        const retryAfter = body?.error?.retry_after;
+        const message =
+          body?.error?.message ||
+          (res.status >= 500
+            ? 'Authentication service unavailable. Please retry in a moment.'
+            : 'Invalid credentials. Please check your operator ID and password.');
         setError(message);
-        return false;
+        return { status: 'error', code, message, retryAfter };
       }
 
-      setAccessToken(body.data.access_token);
-      setUser(body.data.user);
+      if (body?.data?.mfa_required && body?.data?.mfa_token) {
+        return {
+          status: 'mfa_required',
+          mfaToken: body.data.mfa_token,
+          expiresIn: Number(body.data.expires_in) || 300,
+          userHint: body.data.user_hint?.username,
+        };
+      }
 
-      // Fetch complete permissions
-      const meRes = await fetch(`${API_BASE}/api/v1/auth/me`, {
-        headers: { Authorization: `Bearer ${body.data.access_token}` },
+      const { user: hydratedUser, permissions: hydratedPerms } = await hydrateAuthenticatedSession(
+        body.data.access_token,
+        body.data.user
+      );
+
+      return {
+        status: 'authenticated',
+        user: hydratedUser || body.data.user,
+        permissions: hydratedPerms,
+      };
+    } catch {
+      const message = 'Network error: unable to reach SentinelX authentication service.';
+      setError(message);
+      return { status: 'error', code: 'NETWORK_ERROR', message };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // TOTP / Recovery code MFA verification handler
+  const verifyMfa = async (
+    mfaToken: string,
+    code: string,
+    mode: 'totp' | 'recovery_code'
+  ): Promise<LoginAttemptResult> => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/auth/mfa/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          mfa_token: mfaToken,
+          code,
+          mode,
+        }),
       });
-      if (meRes.ok) {
-        const meData = await meRes.json();
-        setPermissions(meData.data.permissions || []);
+
+      const body = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        const codeErr = body?.error?.code;
+        const message =
+          body?.error?.message || 'Unable to verify MFA code. Please check and retry.';
+        setError(message);
+        return {
+          status: 'error',
+          code: codeErr,
+          message,
+          retryAfter: body?.error?.retry_after,
+        };
       }
 
-      return true;
+      const { user: hydratedUser, permissions: hydratedPerms } = await hydrateAuthenticatedSession(
+        body.data.access_token,
+        body.data.user
+      );
+
+      return {
+        status: 'authenticated',
+        user: hydratedUser || body.data.user,
+        permissions: hydratedPerms,
+      };
+    } catch {
+      const message = 'Network error during MFA verification. Please try again.';
+      setError(message);
+      return { status: 'error', code: 'NETWORK_ERROR', message };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // WebAuthn / Passkey passwordless authentication
+  const loginWithPasskey = async (
+    username?: string,
+    rememberMe = true
+  ): Promise<LoginAttemptResult> => {
+    setIsLoading(true);
+    setError(null);
+
+    if (typeof window === 'undefined' || !browserSupportsWebAuthn()) {
+      const message = 'WebAuthn passkeys are not supported in this browser or context.';
+      setError(message);
+      setIsLoading(false);
+      return { status: 'error', code: 'WEBAUTHN_UNSUPPORTED', message };
+    }
+
+    try {
+      const optsRes = await fetch(`${API_BASE}/api/v1/auth/passkeys/authenticate/options`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          username: username?.trim() || undefined,
+          remember_me: rememberMe,
+        }),
+      });
+
+      const optsBody = await optsRes.json().catch(() => null);
+      if (!optsRes.ok || !optsBody?.data?.options || !optsBody?.data?.challenge_token) {
+        const message =
+          optsBody?.error?.message || 'Unable to initialize passkey authentication challenge.';
+        setError(message);
+        return { status: 'error', code: optsBody?.error?.code, message };
+      }
+
+      const assertion = await startAuthentication({
+        optionsJSON: optsBody.data.options,
+      });
+
+      const verifyRes = await fetch(`${API_BASE}/api/v1/auth/passkeys/authenticate/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          challenge_token: optsBody.data.challenge_token,
+          response: assertion,
+        }),
+      });
+
+      const verifyBody = await verifyRes.json().catch(() => null);
+      if (!verifyRes.ok) {
+        const message =
+          verifyBody?.error?.message || 'Passkey verification failed.';
+        setError(message);
+        return {
+          status: 'error',
+          code: verifyBody?.error?.code,
+          message,
+          retryAfter: verifyBody?.error?.retry_after,
+        };
+      }
+
+      const { user: hydratedUser, permissions: hydratedPerms } = await hydrateAuthenticatedSession(
+        verifyBody.data.access_token,
+        verifyBody.data.user
+      );
+
+      return {
+        status: 'authenticated',
+        user: hydratedUser || verifyBody.data.user,
+        permissions: hydratedPerms,
+      };
     } catch (err: any) {
-      setError(err.message || 'Unable to connect to SentinelX API service.');
-      return false;
+      const isCancelled =
+        err?.name === 'NotAllowedError' || err?.code === 'ERROR_CEREMONY_ABORTED';
+      const message = isCancelled
+        ? 'Passkey prompt was cancelled or timed out.'
+        : err?.message || 'Unable to authenticate with passkey.';
+      setError(message);
+      return {
+        status: 'error',
+        code: isCancelled ? 'PASSKEY_CANCELLED' : 'PASSKEY_ERROR',
+        message,
+      };
     } finally {
       setIsLoading(false);
     }
@@ -209,25 +407,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   // Authenticated fetch wrapper with automatic token refresh on 401
-  const authFetch = async (url: string, init?: RequestInit): Promise<Response> => {
-    const headers = new Headers(init?.headers || {});
-    if (accessToken) {
-      headers.set('Authorization', `Bearer ${accessToken}`);
-    }
-
-    let response = await fetch(url, { ...init, headers, credentials: 'include' });
-
-    // If access token expired, attempt one silent refresh and replay
-    if (response.status === 401) {
-      const newAccessToken = await refreshSession();
-      if (newAccessToken) {
-        headers.set('Authorization', `Bearer ${newAccessToken}`);
-        response = await fetch(url, { ...init, headers, credentials: 'include' });
+  const authFetch = useCallback(
+    async (url: string, init?: RequestInit): Promise<Response> => {
+      const headers = new Headers(init?.headers || {});
+      if (accessToken) {
+        headers.set('Authorization', `Bearer ${accessToken}`);
       }
-    }
 
-    return response;
-  };
+      let response = await fetch(url, { ...init, headers, credentials: 'include' });
+
+      // If access token expired, attempt one silent refresh and replay
+      if (response.status === 401) {
+        const newAccessToken = await refreshSession();
+        if (newAccessToken) {
+          headers.set('Authorization', `Bearer ${newAccessToken}`);
+          response = await fetch(url, { ...init, headers, credentials: 'include' });
+        }
+      }
+
+      return response;
+    },
+    [accessToken, refreshSession]
+  );
 
   const updateAvatar = useCallback((avatarUrl: string | null) => {
     if (avatarUrl) {
@@ -271,6 +472,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isInitializing,
         error,
         login,
+        verifyMfa,
+        loginWithPasskey,
         logout,
         updateAvatar,
         authFetch,
@@ -290,4 +493,3 @@ export const useAuth = () => {
   }
   return context;
 };
-

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { AuditIssue, AuditSeverity, AuditEvidence } from '../../types/audit';
 import { TableScrollContainer } from '../common/TableScrollContainer';
+import { AnimatedSelect } from '../common/AnimatedSelect';
 import { cn } from '../../lib/utils';
 
 interface UiAuditIssuesTabProps {
@@ -260,52 +261,50 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
 
           {/* Category Dropdown */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-medium text-neutral-400">Category:</span>
-            <select
+            <span className="text-[11px] font-medium text-muted-foreground font-mono">Category:</span>
+            <AnimatedSelect
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="text-xs px-2.5 py-1 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 focus:outline-none"
-            >
-              <option value="ALL">All Categories</option>
-              {availableCategories.map((c) => (
-                <option key={c} value={c}>
-                  {c.replace(/_/g, ' ')}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedCategory}
+              size="sm"
+              aria-label="Filter by category"
+              options={[
+                { value: 'ALL', label: 'All Categories' },
+                ...availableCategories.map((c) => ({ value: c, label: c.replace(/_/g, ' ') })),
+              ]}
+            />
           </div>
 
           {/* Classification Dropdown */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-medium text-neutral-400">Classification:</span>
-            <select
+            <span className="text-[11px] font-medium text-muted-foreground font-mono">Classification:</span>
+            <AnimatedSelect
               value={selectedClassification}
-              onChange={(e) => setSelectedClassification(e.target.value)}
-              className="text-xs px-2.5 py-1 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 focus:outline-none"
-            >
-              <option value="ALL">All Classifications</option>
-              <option value="CONFIRMED_ISSUE">Confirmed Issues</option>
-              <option value="LIKELY_ISSUE">Likely Issues</option>
-              <option value="USABILITY_RECOMMENDATION">Usability Recommendations</option>
-              <option value="FALSE_POSITIVE">False Positives</option>
-            </select>
+              onChange={setSelectedClassification}
+              size="sm"
+              aria-label="Filter by classification"
+              options={[
+                { value: 'ALL', label: 'All Classifications' },
+                { value: 'CONFIRMED_ISSUE', label: 'Confirmed Issues' },
+                { value: 'LIKELY_ISSUE', label: 'Likely Issues' },
+                { value: 'USABILITY_RECOMMENDATION', label: 'Usability Recommendations' },
+                { value: 'FALSE_POSITIVE', label: 'False Positives' },
+              ]}
+            />
           </div>
 
           {/* Route Dropdown */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-medium text-neutral-400">Route:</span>
-            <select
+            <span className="text-[11px] font-medium text-muted-foreground font-mono">Route:</span>
+            <AnimatedSelect
               value={selectedRoute}
-              onChange={(e) => setSelectedRoute(e.target.value)}
-              className="text-xs px-2.5 py-1 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 focus:outline-none font-mono"
-            >
-              <option value="ALL">All Routes</option>
-              {availableRoutes.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedRoute}
+              size="sm"
+              aria-label="Filter by route"
+              options={[
+                { value: 'ALL', label: 'All Routes' },
+                ...availableRoutes.map((r) => ({ value: r, label: r })),
+              ]}
+            />
           </div>
         </div>
       </div>

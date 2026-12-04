@@ -114,96 +114,22 @@ export async function getAlerts(
     if (params.limit) query.set('limit', params.limit.toString());
 
     const res = await authFetch(`${API_BASE}/api/v1/alerts?${query.toString()}`);
-    if (res.ok) {
-      const body = await res.json();
-      if (body.data && body.data.length > 0) {
-        return {
-          alerts: body.data,
-          total: body.pagination?.total || body.data.length,
-          page: body.pagination?.page || 1,
-          limit: body.pagination?.limit || 50,
-          total_pages: body.pagination?.total_pages || 1,
-        };
-      }
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error?.message || `Failed to load alerts (${res.status})`);
     }
-  } catch (_e) {
-    // Fall through to dev offline fallback
+    const body = await res.json();
+    const list = Array.isArray(body.data) ? body.data : [];
+    return {
+      alerts: list,
+      total: body.pagination?.total ?? list.length,
+      page: body.pagination?.page ?? (params.page || 1),
+      limit: body.pagination?.limit ?? (params.limit || 50),
+      total_pages: body.pagination?.total_pages ?? 1,
+    };
+  } catch (err: any) {
+    throw new Error(err?.message || 'Unable to reach SentinelX alerts API');
   }
-
-  const demoAlerts: IAlert[] = [
-    {
-      _id: 'alt-001',
-      alert_id: 'ALT-2026-9041',
-      title: 'LSASS Memory Extraction (T1003.001)',
-      severity: 'CRITICAL',
-      status: 'NEW',
-      mitre_techniques: ['T1003.001'],
-      mitre_tactics: ['Credential Access'],
-      source_host: { hostname: 'WIN-SRV-DC01', ip: '10.0.1.10', os: 'Windows Server 2022' },
-      user: { username: 'SYSTEM', domain: 'CORP' },
-      created_at: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
-      updated_at: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
-      summary: 'Potential credential dumping activity attempting process memory read against lsass.exe.',
-      risk_score: 98,
-      raw_event: { message: 'Handle opened with PROCESS_VM_READ access mask' },
-    } as any,
-    {
-      _id: 'alt-002',
-      alert_id: 'ALT-2026-9040',
-      title: 'Suspicious Encoded PowerShell Execution (T1059.001)',
-      severity: 'HIGH',
-      status: 'INVESTIGATING',
-      mitre_techniques: ['T1059.001'],
-      mitre_tactics: ['Execution'],
-      source_host: { hostname: 'SECENG-WS01', ip: '10.0.4.42', os: 'Windows 11 Pro' },
-      user: { username: 'secops-lead', domain: 'CORP' },
-      created_at: new Date(Date.now() - 18 * 60 * 1000).toISOString(),
-      updated_at: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
-      summary: 'Base64 encoded execution payload identified via Windows Event Log 4688.',
-      risk_score: 82,
-      raw_event: { message: 'powershell.exe -enc SQBFAFgA...' },
-    } as any,
-    {
-      _id: 'alt-003',
-      alert_id: 'ALT-2026-9039',
-      title: 'Periodic Beaconing over HTTPS (T1071.001)',
-      severity: 'HIGH',
-      status: 'TRIAGED',
-      mitre_techniques: ['T1071.001'],
-      mitre_tactics: ['Command and Control'],
-      source_host: { hostname: 'FIN-WORKSTN', ip: '10.0.2.105', os: 'Windows 11 Enterprise' },
-      user: { username: 'finance-clerk', domain: 'CORP' },
-      created_at: new Date(Date.now() - 54 * 60 * 1000).toISOString(),
-      updated_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-      summary: 'Regular interval outbound socket connections to untrusted autonomous system.',
-      risk_score: 76,
-      raw_event: { message: 'TCP 10.0.2.105:49812 -> 198.51.100.23:443 periodic 60s' },
-    } as any,
-    {
-      _id: 'alt-004',
-      alert_id: 'ALT-2026-9038',
-      title: 'Internal Subnet Port Reconnaissance (T1046)',
-      severity: 'MEDIUM',
-      status: 'RESOLVED',
-      mitre_techniques: ['T1046'],
-      mitre_tactics: ['Discovery'],
-      source_host: { hostname: 'SEC-OPS-02', ip: '10.0.4.99', os: 'Windows 10 Enterprise' },
-      user: { username: 'analyst', domain: 'CORP' },
-      created_at: new Date(Date.now() - 180 * 60 * 1000).toISOString(),
-      updated_at: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-      summary: 'High volume TCP SYN probes across RFC1918 range 10.0.4.0/24.',
-      risk_score: 54,
-      raw_event: { message: '254 ports scanned in 3.2s' },
-    } as any,
-  ];
-
-  return {
-    alerts: demoAlerts,
-    total: demoAlerts.length,
-    page: 1,
-    limit: 50,
-    total_pages: 1,
-  };
 }
 
 export async function getAlertDetails(
@@ -273,190 +199,52 @@ export async function getDashboardMetrics(
   authFetch: Fetcher,
   timeWindow: string = '24h'
 ): Promise<DashboardMetrics> {
-  try {
-    const res = await authFetch(`${API_BASE}/api/v1/dashboard/metrics?time_window=${timeWindow}`);
-    if (res.ok) {
-      const body = await res.json();
-      return body.data;
-    }
-  } catch (_e) {
-    // offline fallback
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/metrics?time_window=${timeWindow}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to load dashboard metrics (${res.status})`);
   }
-
-  return {
-    total_alerts: 142,
-    critical_and_high_alerts: 18,
-    open_triage_alerts: 23,
-    active_alerts_by_severity: {
-      CRITICAL: 4,
-      HIGH: 14,
-      MEDIUM: 48,
-      LOW: 52,
-      INFORMATIONAL: 24,
-    },
-    alerts_by_status: {
-      NEW: 12,
-      ACKNOWLEDGED: 8,
-      UNDER_INVESTIGATION: 3,
-      CONFIRMED_TRUE_POSITIVE: 45,
-      CLOSED_FALSE_POSITIVE: 0,
-      RESOLVED: 74,
-      ESCALATED: 2,
-    },
-    agent_status: {
-      online: 4,
-      offline: 0,
-      degraded: 0,
-      total: 4,
-    },
-    total_events: 1845200,
-    ingestion_velocity_eps: 4815,
-    time_window: timeWindow,
-  };
+  const body = await res.json();
+  return body.data;
 }
 
 export async function getAlertTrends(
   authFetch: Fetcher,
   timeWindow: string = '24h'
 ): Promise<AlertTrendPoint[]> {
-  try {
-    const res = await authFetch(`${API_BASE}/api/v1/dashboard/trends?time_window=${timeWindow}`);
-    if (res.ok) {
-      const body = await res.json();
-      return body.data || [];
-    }
-  } catch (_e) {
-    // offline fallback
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/trends?time_window=${timeWindow}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to load alert trends (${res.status})`);
   }
-
-  const now = Date.now();
-  return Array.from({ length: 12 }, (_, i) => {
-    const d = new Date(now - (11 - i) * 2 * 3600 * 1000);
-    const hour = d.getHours().toString().padStart(2, '0') + ':00';
-    return {
-      timestamp: hour,
-      total: 8 + (i % 5) * 3 + (i === 10 ? 12 : 0),
-      CRITICAL: i === 10 ? 2 : i === 4 ? 1 : 0,
-      HIGH: (i % 3 === 0) ? 2 : 1,
-      MEDIUM: 3 + (i % 4),
-      LOW: 4 + (i % 3),
-      INFORMATIONAL: 2,
-    };
-  });
+  const body = await res.json();
+  return Array.isArray(body.data) ? body.data : [];
 }
 
 export async function getTopEndpoints(
   authFetch: Fetcher,
   limit: number = 5
 ): Promise<AffectedEndpointStat[]> {
-  try {
-    const res = await authFetch(`${API_BASE}/api/v1/dashboard/top-endpoints?limit=${limit}`);
-    if (res.ok) {
-      const body = await res.json();
-      return body.data || [];
-    }
-  } catch (_e) {
-    // offline fallback
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/top-endpoints?limit=${limit}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to load top endpoints (${res.status})`);
   }
-
-  return [
-    {
-      hostname: 'WIN-SRV-DC01',
-      total_alerts: 7,
-      critical_count: 2,
-      high_count: 3,
-      medium_count: 2,
-      low_count: 0,
-      last_alert_at: new Date(Date.now() - 4 * 60 * 1000).toISOString(),
-      latest_title: 'T1003.001 LSASS memory dump detected',
-    },
-    {
-      hostname: 'SECENG-WS01',
-      total_alerts: 4,
-      critical_count: 0,
-      high_count: 1,
-      medium_count: 2,
-      low_count: 1,
-      last_alert_at: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
-      latest_title: 'T1059.001 Suspicious PowerShell invocation',
-    },
-    {
-      hostname: 'FIN-WORKSTN',
-      total_alerts: 3,
-      critical_count: 0,
-      high_count: 1,
-      medium_count: 1,
-      low_count: 1,
-      last_alert_at: new Date(Date.now() - 110 * 60 * 1000).toISOString(),
-      latest_title: 'T1071.001 C2 HTTP egress beaconing',
-    },
-    {
-      hostname: 'SEC-OPS-02',
-      total_alerts: 2,
-      critical_count: 0,
-      high_count: 0,
-      medium_count: 1,
-      low_count: 1,
-      last_alert_at: new Date(Date.now() - 210 * 60 * 1000).toISOString(),
-      latest_title: 'T1046 Network Service Scanning',
-    },
-  ];
+  const body = await res.json();
+  return Array.isArray(body.data) ? body.data : [];
 }
 
 export async function getRecentActivity(
   authFetch: Fetcher,
   limit: number = 10
 ): Promise<SecurityActivityItem[]> {
-  try {
-    const res = await authFetch(`${API_BASE}/api/v1/dashboard/recent-activity?limit=${limit}`);
-    if (res.ok) {
-      const body = await res.json();
-      return body.data || [];
-    }
-  } catch (_e) {
-    // offline fallback
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/recent-activity?limit=${limit}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to load recent activity (${res.status})`);
   }
-
-  return [
-    {
-      id: 'act-01',
-      type: 'ALERT',
-      title: 'LSASS Memory Extraction blocked on WIN-SRV-DC01',
-      actor: 'NT AUTHORITY\\SYSTEM',
-      target: 'WIN-SRV-DC01',
-      status: 'Auto-Contained',
-      severity: 'CRITICAL',
-      timestamp: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
-    },
-    {
-      id: 'act-02',
-      type: 'ALERT',
-      title: 'PowerShell Encoded Script Execution',
-      actor: 'svc-backup',
-      target: 'SECENG-WS01',
-      status: 'Triaged',
-      severity: 'HIGH',
-      timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
-    },
-    {
-      id: 'act-03',
-      type: 'ALERT',
-      title: 'Outbound HTTP Beaconing to Suspicious ASN',
-      actor: 'jdoe',
-      target: 'FIN-WORKSTN',
-      status: 'Investigating',
-      severity: 'HIGH',
-      timestamp: new Date(Date.now() - 42 * 60 * 1000).toISOString(),
-    },
-    {
-      id: 'act-04',
-      type: 'AUDIT',
-      title: 'Analyst session authenticated via Argon2id',
-      actor: 'admin',
-      status: 'Success',
-      timestamp: new Date(Date.now() - 75 * 60 * 1000).toISOString(),
-    },
-  ];
+  const body = await res.json();
+  return Array.isArray(body.data) ? body.data : [];
 }
 
 // ----------------------------------------------------
@@ -486,58 +274,24 @@ export async function getIncidents(
     if (params.limit) query.set('limit', params.limit.toString());
 
     const res = await authFetch(`${API_BASE}/api/v1/incidents?${query.toString()}`);
-    if (res.ok) {
-      const body = await res.json();
-      if (body.data && body.data.length > 0) {
-        return {
-          incidents: body.data,
-          pagination: body.pagination || { total: body.data.length, page: 1, limit: 25, total_pages: 1 },
-        };
-      }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Failed to load incidents (${res.status})`);
     }
-  } catch (_e) {
-    // offline fallback
+    const body = await res.json();
+    const list = Array.isArray(body.data) ? body.data : [];
+    return {
+      incidents: list,
+      pagination: body.pagination || {
+        total: list.length,
+        page: params.page || 1,
+        limit: params.limit || 25,
+        total_pages: 1,
+      },
+    };
+  } catch (err: any) {
+    throw new Error(err?.message || 'Unable to reach SentinelX incidents API');
   }
-
-  const demoIncidents: IIncident[] = [
-    {
-      _id: 'inc-001',
-      incident_id: 'INC-2026-004',
-      title: 'Credential Access Attempt on Active Directory Domain Controller',
-      severity: 'CRITICAL',
-      status: 'TRIAGED',
-      priority: 'P1',
-      created_at: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
-      updated_at: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
-      alerts_count: 3,
-      affected_endpoints: ['WIN-SRV-DC01'],
-      assigned_to: { id: 'usr-admin-01', username: 'admin', full_name: 'Priyam Mandal' },
-      lead_analyst: 'admin',
-      classification: 'TRUE_POSITIVE',
-      description: 'LSASS process memory extraction blocked by SentinelX driver defense.',
-    } as any,
-    {
-      _id: 'inc-002',
-      incident_id: 'INC-2026-003',
-      title: 'Suspicious PowerShell Execution with Encoded Payloads',
-      severity: 'HIGH',
-      status: 'INVESTIGATING',
-      priority: 'P2',
-      created_at: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
-      updated_at: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
-      alerts_count: 2,
-      affected_endpoints: ['SECENG-WS01'],
-      assigned_to: { id: 'usr-admin-01', username: 'admin', full_name: 'Priyam Mandal' },
-      lead_analyst: 'admin',
-      classification: 'SUSPICIOUS',
-      description: 'Obfuscated command invocation using encoded base64 parameters.',
-    } as any,
-  ];
-
-  return {
-    incidents: demoIncidents,
-    pagination: { total: demoIncidents.length, page: 1, limit: 25, total_pages: 1 },
-  };
 }
 
 export async function getIncidentDetails(
@@ -720,108 +474,30 @@ export async function getEndpoints(
     if (params.limit) query.set('limit', params.limit.toString());
 
     const res = await authFetch(`${API_BASE}/api/v1/endpoints?${query.toString()}`);
-    if (res.ok) {
-      const body = await res.json();
-      if (body.data && body.data.length > 0) {
-        return {
-          endpoints: body.data,
-          total: body.pagination?.total || body.data.length,
-          page: body.pagination?.page || 1,
-          limit: body.pagination?.limit || 25,
-          total_pages: body.pagination?.total_pages || 1,
-          metrics: body.metrics || {
-            total: body.data.length,
-            online: body.data.filter((e: any) => e.status === 'ONLINE').length,
-            offline: body.data.filter((e: any) => e.status === 'OFFLINE').length,
-            degraded: body.data.filter((e: any) => e.status === 'DEGRADED').length,
-            disabled: body.data.filter((e: any) => e.status === 'DISABLED').length,
-            revoked: 0,
-          },
-        };
-      }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Failed to load endpoints (${res.status})`);
     }
-  } catch (_e) {
-    // offline fallback
+    const body = await res.json();
+    const list = Array.isArray(body.data) ? body.data : [];
+    return {
+      endpoints: list,
+      total: body.pagination?.total ?? list.length,
+      page: body.pagination?.page ?? (params.page || 1),
+      limit: body.pagination?.limit ?? (params.limit || 25),
+      total_pages: body.pagination?.total_pages ?? 1,
+      metrics: body.metrics || {
+        total: list.length,
+        online: list.filter((e: any) => e.status === 'ONLINE').length,
+        offline: list.filter((e: any) => e.status === 'OFFLINE').length,
+        degraded: list.filter((e: any) => e.status === 'DEGRADED').length,
+        disabled: list.filter((e: any) => e.status === 'DISABLED').length,
+        revoked: list.filter((e: any) => e.status === 'REVOKED').length,
+      },
+    };
+  } catch (err: any) {
+    throw new Error(err?.message || 'Unable to reach SentinelX endpoints API');
   }
-
-  const demoEndpoints: IEndpoint[] = [
-    {
-      _id: 'ep-001',
-      endpoint_id: 'ep-win-srv-dc01',
-      hostname: 'WIN-SRV-DC01',
-      ip_address: '10.0.1.10',
-      mac_address: '00:15:5D:01:10:A1',
-      os_family: 'WINDOWS',
-      os_version: 'Windows Server 2022',
-      agent_version: '2.4.0',
-      status: 'ONLINE',
-      health: 'DEGRADED',
-      last_seen: new Date(Date.now() - 30 * 1000).toISOString(),
-      enrolled_at: '2026-01-15T08:00:00.000Z',
-      tags: ['domain-controller', 'tier-0'],
-    } as any,
-    {
-      _id: 'ep-002',
-      endpoint_id: 'ep-seceng-ws01',
-      hostname: 'SECENG-WS01',
-      ip_address: '10.0.4.42',
-      mac_address: '00:15:5D:04:42:B2',
-      os_family: 'WINDOWS',
-      os_version: 'Windows 11 Pro',
-      agent_version: '2.4.0',
-      status: 'ONLINE',
-      health: 'HEALTHY',
-      last_seen: new Date(Date.now() - 15 * 1000).toISOString(),
-      enrolled_at: '2026-02-01T10:30:00.000Z',
-      tags: ['secops', 'workstation'],
-    } as any,
-    {
-      _id: 'ep-003',
-      endpoint_id: 'ep-fin-workstn',
-      hostname: 'FIN-WORKSTN',
-      ip_address: '10.0.2.105',
-      mac_address: '00:15:5D:02:69:C3',
-      os_family: 'WINDOWS',
-      os_version: 'Windows 10 Enterprise',
-      agent_version: '2.4.0',
-      status: 'ONLINE',
-      health: 'HEALTHY',
-      last_seen: new Date(Date.now() - 65 * 1000).toISOString(),
-      enrolled_at: '2026-02-10T14:15:00.000Z',
-      tags: ['finance', 'workstation'],
-    } as any,
-    {
-      _id: 'ep-004',
-      endpoint_id: 'ep-sec-ops-02',
-      hostname: 'SEC-OPS-02',
-      ip_address: '10.0.4.99',
-      mac_address: '00:15:5D:04:99:D4',
-      os_family: 'WINDOWS',
-      os_version: 'Windows 11 Enterprise',
-      agent_version: '2.4.0',
-      status: 'ONLINE',
-      health: 'HEALTHY',
-      last_seen: new Date(Date.now() - 120 * 1000).toISOString(),
-      enrolled_at: '2026-02-15T09:45:00.000Z',
-      tags: ['forensics', 'lab-node'],
-    } as any,
-  ];
-
-  return {
-    endpoints: demoEndpoints,
-    total: demoEndpoints.length,
-    page: 1,
-    limit: 25,
-    total_pages: 1,
-    metrics: {
-      total: 4,
-      online: 4,
-      offline: 0,
-      degraded: 1,
-      disabled: 0,
-      revoked: 0,
-    },
-  };
 }
 
 export async function getEndpoint(
@@ -1030,69 +706,12 @@ export async function getIndicators(
       ? data.indicators
       : [];
 
-  if (indicatorsList.length === 0) {
-    const demoIndicators: IThreatIndicator[] = [
-      {
-        _id: 'ioc-001',
-        value: '185.220.101.5',
-        normalizedValue: '185.220.101.5',
-        type: 'ipv4',
-        classification: 'c2',
-        severity: 'critical',
-        status: 'active',
-        confidence: 95,
-        source: 'AbuseIPDB Threat Stream',
-        description: 'Known Cobalt Strike command and control listener node.',
-        tags: ['c2', 'cobalt-strike', 'apt29'],
-        created_at: new Date(Date.now() - 5 * 86400000).toISOString(),
-        updated_at: new Date(Date.now() - 1 * 86400000).toISOString(),
-      },
-      {
-        _id: 'ioc-002',
-        value: 'auth-portal.secure-office.top',
-        normalizedValue: 'auth-portal.secure-office.top',
-        type: 'domain',
-        classification: 'phishing',
-        severity: 'high',
-        status: 'active',
-        confidence: 88,
-        source: 'URLhaus Real-Time Feed',
-        description: 'Phishing infrastructure impersonating Microsoft 365 identity provider.',
-        tags: ['phishing', 'credential-harvesting'],
-        created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
-        updated_at: new Date(Date.now() - 1 * 86400000).toISOString(),
-      },
-      {
-        _id: 'ioc-003',
-        value: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-        normalizedValue: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-        type: 'sha256',
-        classification: 'malware',
-        severity: 'critical',
-        status: 'active',
-        confidence: 99,
-        source: 'VirusTotal Threat Exchange',
-        description: 'Trojanized loader delivering credential harvesting payload.',
-        tags: ['trojan', 'mimikatz', 'loader'],
-        created_at: new Date(Date.now() - 12 * 86400000).toISOString(),
-        updated_at: new Date(Date.now() - 2 * 86400000).toISOString(),
-      },
-    ];
-    return {
-      indicators: demoIndicators,
-      total: demoIndicators.length,
-      page: 1,
-      limit: 20,
-      totalPages: 1,
-    };
-  }
-
   const pagination = data?.pagination || body.pagination;
   return {
     indicators: indicatorsList,
     total: pagination?.total ?? indicatorsList.length,
-    page: pagination?.page ?? 1,
-    limit: pagination?.limit ?? 20,
+    page: pagination?.page ?? (params.page || 1),
+    limit: pagination?.limit ?? (params.limit || 20),
     totalPages: pagination?.totalPages ?? pagination?.pages ?? 1,
   };
 }
@@ -1324,94 +943,22 @@ export async function getDetectionRules(
     if (params.limit) query.set('limit', params.limit.toString());
 
     const res = await authFetch(`${API_BASE}/api/v1/rules?${query.toString()}`);
-    if (res.ok) {
-      const body = await res.json();
-      if (body.data && body.data.length > 0) {
-        return {
-          rules: body.data,
-          total: body.pagination?.total || body.data.length,
-          page: body.pagination?.page || 1,
-          limit: body.pagination?.limit || 20,
-          total_pages: body.pagination?.total_pages || 1,
-        };
-      }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Failed to load detection rules (${res.status})`);
     }
-  } catch (_e) {
-    // Fallback to demo rules
+    const body = await res.json();
+    const list = Array.isArray(body.data) ? body.data : [];
+    return {
+      rules: list,
+      total: body.pagination?.total ?? list.length,
+      page: body.pagination?.page ?? (params.page || 1),
+      limit: body.pagination?.limit ?? (params.limit || 20),
+      total_pages: body.pagination?.total_pages ?? 1,
+    };
+  } catch (err: any) {
+    throw new Error(err?.message || 'Unable to reach SentinelX detection rules API');
   }
-
-  const demoRules: IDetectionRule[] = [
-    {
-      _id: 'rule-win-001',
-      rule_id: 'WIN-LSASS-DUMP-001',
-      name: 'LSASS Process Memory Read Attempt',
-      description: 'Detects attempts to open process handle with PROCESS_VM_READ access mask targeting lsass.exe.',
-      severity: 'CRITICAL',
-      status: 'ENABLED',
-      rule_type: 'SINGLE_EVENT',
-      confidence: 96,
-      detection_logic: { query_conditions: { 'event.code': 10, 'target.image': 'lsass.exe' } },
-      mitre_techniques: [{ tactic: 'Credential Access', technique_id: 'T1003.001', technique_name: 'OS Credential Dumping: LSASS Memory' }],
-      suppression_window_sec: 300,
-      author: 'SentinelX Detection Engineering',
-      version: 2,
-      created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
-      updated_at: new Date(Date.now() - 2 * 86400000).toISOString(),
-    },
-    {
-      _id: 'rule-win-002',
-      rule_id: 'WIN-POWERSHELL-ENCODED-002',
-      name: 'Encoded Suspicious PowerShell Execution',
-      description: 'Detects base64 encoded command arguments and bypass flags in powershell.exe invocations.',
-      severity: 'HIGH',
-      status: 'ENABLED',
-      rule_type: 'SINGLE_EVENT',
-      confidence: 90,
-      detection_logic: { query_conditions: { 'process.command_line': { $regex: '-(?:enc|encodedcommand)\\s+[A-Za-z0-9+/=]{10,}' } } },
-      mitre_techniques: [{ tactic: 'Execution', technique_id: 'T1059.001', technique_name: 'Command and Scripting Interpreter: PowerShell' }],
-      suppression_window_sec: 300,
-      author: 'SentinelX Detection Engineering',
-      version: 1,
-      created_at: new Date(Date.now() - 25 * 86400000).toISOString(),
-      updated_at: new Date(Date.now() - 5 * 86400000).toISOString(),
-    },
-    {
-      _id: 'rule-net-003',
-      rule_id: 'NET-C2-BEACON-003',
-      name: 'Periodic Beaconing to High-Risk IP',
-      description: 'Identifies recurring outbound TCP egress exhibiting interval jitter < 10% toward known C2 endpoints.',
-      severity: 'CRITICAL',
-      status: 'ENABLED',
-      rule_type: 'THRESHOLD_WINDOW',
-      confidence: 94,
-      detection_logic: { query_conditions: { 'network.direction': 'outbound', 'network.bytes': { $gt: 100 } } },
-      mitre_techniques: [{ tactic: 'Command and Control', technique_id: 'T1071.001', technique_name: 'Application Layer Protocol: Web Protocols' }],
-      suppression_window_sec: 600,
-      author: 'SentinelX Threat Intelligence',
-      version: 1,
-      created_at: new Date(Date.now() - 14 * 86400000).toISOString(),
-      updated_at: new Date(Date.now() - 1 * 86400000).toISOString(),
-    },
-    {
-      _id: 'rule-linux-004',
-      rule_id: 'LINUX-SUDO-PRIV-004',
-      name: 'Unauthorized Sudo Elevation Attempt',
-      description: 'Detects failed or unauthorized sudo execution events across production Linux servers.',
-      severity: 'HIGH',
-      status: 'ENABLED',
-      rule_type: 'SINGLE_EVENT',
-      confidence: 88,
-      detection_logic: { query_conditions: { 'event.category': 'authentication', 'event.outcome': 'failure' } },
-      mitre_techniques: [{ tactic: 'Privilege Escalation', technique_id: 'T1548.003', technique_name: 'Abuse Elevation Control Mechanism: Sudo and Sudoers' }],
-      suppression_window_sec: 300,
-      author: 'SentinelX Detection Engineering',
-      version: 1,
-      created_at: new Date(Date.now() - 10 * 86400000).toISOString(),
-      updated_at: new Date(Date.now() - 3 * 86400000).toISOString(),
-    },
-  ];
-
-  return { rules: demoRules, total: demoRules.length, page: 1, limit: 20, total_pages: 1 };
 }
 
 export async function getDetectionRuleById(
@@ -3337,6 +2884,258 @@ export function getUiAuditScreenshotUrl(filename: string): string {
   const cleanName = filename.replace(/^screenshots[\\/]/, '');
   return `${API_BASE}/api/v1/ui-audit/evidence/screenshot/${encodeURIComponent(cleanName)}`;
 }
+
+// ============================================================================
+// Account Security: MFA, Passkeys, Sessions, Login Activity & Security Alerts
+// ============================================================================
+
+export interface MfaStatusData {
+  enabled: boolean;
+  enabled_at: string | null;
+  recovery_codes_remaining: number;
+  mfa_enforced: boolean;
+}
+
+export interface MfaSetupData {
+  otpauth_uri: string;
+  manual_secret: string;
+  issuer: string;
+  account: string;
+}
+
+export interface PasskeyItem {
+  id: string;
+  credential_id: string;
+  name: string;
+  device_type: 'singleDevice' | 'multiDevice';
+  backed_up: boolean;
+  transports: string[];
+  created_at: string;
+  last_used_at: string | null;
+}
+
+export interface ActiveSessionItem {
+  session_id: string;
+  device_name: string;
+  browser: string;
+  os: string;
+  ip_address: string;
+  auth_method: 'password' | 'passkey' | 'oauth' | 'mfa_totp' | 'mfa_recovery';
+  remember_me: boolean;
+  created_at: string;
+  last_used_at: string;
+  expires_at: string;
+  is_current: boolean;
+}
+
+export interface LoginActivityItem {
+  _id: string;
+  event_type: string;
+  status: 'SUCCESS' | 'FAILURE' | 'CHALLENGE';
+  auth_method: string;
+  ip_address: string;
+  browser: string;
+  os: string;
+  device_name: string;
+  is_new_device: boolean;
+  failure_reason?: string | null;
+  created_at: string;
+}
+
+export interface AccountSecurityAlertItem {
+  _id: string;
+  event_type: string;
+  severity: 'critical' | 'high' | 'warning' | 'info';
+  title: string;
+  description: string;
+  ip_address?: string | null;
+  device?: string | null;
+  browser?: string | null;
+  read: boolean;
+  created_at: string;
+}
+
+export async function getMfaStatus(authFetch: Fetcher): Promise<MfaStatusData> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/mfa/status`);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to load MFA status');
+  return body.data;
+}
+
+export async function setupTotpMfa(authFetch: Fetcher): Promise<MfaSetupData> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/mfa/setup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to initiate MFA setup');
+  return body.data;
+}
+
+export async function enableTotpMfa(
+  authFetch: Fetcher,
+  code: string
+): Promise<{ enabled: boolean; recovery_codes: string[]; recovery_codes_remaining: number }> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/mfa/enable`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to enable MFA');
+  return body.data;
+}
+
+export async function disableTotpMfa(
+  authFetch: Fetcher,
+  verification: { code?: string; password?: string }
+): Promise<{ enabled: boolean }> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/mfa/disable`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(verification),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to disable MFA');
+  return body.data;
+}
+
+export async function regenerateMfaRecoveryCodes(
+  authFetch: Fetcher,
+  verification: { code?: string; password?: string }
+): Promise<{ recovery_codes: string[]; recovery_codes_remaining: number }> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/mfa/recovery-codes/regenerate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(verification),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to regenerate recovery codes');
+  return body.data;
+}
+
+export async function listPasskeys(authFetch: Fetcher): Promise<PasskeyItem[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/passkeys`);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to load passkeys');
+  return body.data?.passkeys || [];
+}
+
+export async function getPasskeyRegistrationOptions(
+  authFetch: Fetcher
+): Promise<{ options: any; challenge_token: string }> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/passkeys/register/options`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to generate passkey registration options');
+  return body.data;
+}
+
+export async function verifyPasskeyRegistration(
+  authFetch: Fetcher,
+  payload: { challenge_token: string; response: any; name?: string }
+): Promise<PasskeyItem> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/passkeys/register/verify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Passkey registration verification failed');
+  return body.data.passkey;
+}
+
+export async function revokePasskey(authFetch: Fetcher, id: string): Promise<void> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/passkeys/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to revoke passkey');
+}
+
+export async function listActiveSessions(authFetch: Fetcher): Promise<ActiveSessionItem[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/sessions`);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to load active sessions');
+  return body.data?.sessions || [];
+}
+
+export async function revokeUserSession(authFetch: Fetcher, sessionId: string): Promise<void> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/sessions/${encodeURIComponent(sessionId)}`, {
+    method: 'DELETE',
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to revoke session');
+}
+
+export async function revokeOtherUserSessions(
+  authFetch: Fetcher
+): Promise<{ revoked_count: number }> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/sessions/revoke-others`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to revoke other sessions');
+  return body.data;
+}
+
+export async function getLoginActivity(
+  authFetch: Fetcher,
+  limit = 30
+): Promise<LoginActivityItem[]> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/login-activity?limit=${limit}`);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to load login activity');
+  return body.data?.activity || [];
+}
+
+export async function getSecurityAlerts(
+  authFetch: Fetcher,
+  limit = 30
+): Promise<{ alerts: AccountSecurityAlertItem[]; unread_count: number }> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/security-alerts?limit=${limit}`);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to load security alerts');
+  return body.data || { alerts: [], unread_count: 0 };
+}
+
+export async function markSecurityAlertRead(authFetch: Fetcher, id: string): Promise<void> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/security-alerts/${encodeURIComponent(id)}/read`, {
+    method: 'PATCH',
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body?.error?.message || 'Failed to mark alert read');
+  }
+}
+
+export async function markAllSecurityAlertsRead(authFetch: Fetcher): Promise<void> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/security-alerts/read-all`, {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body?.error?.message || 'Failed to mark all alerts read');
+  }
+}
+
+export async function changeOwnPassword(
+  authFetch: Fetcher,
+  currentPassword: string,
+  newPassword: string
+): Promise<void> {
+  const res = await authFetch(`${API_BASE}/api/v1/auth/password/change`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body?.error?.message || 'Failed to update password');
+}
+
 
 
 

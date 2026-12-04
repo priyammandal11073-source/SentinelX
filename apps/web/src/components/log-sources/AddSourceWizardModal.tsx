@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   X,
   Plus,
   Terminal,
   Layers,
-  Copy,
   Check,
   Loader2,
   AlertTriangle,
@@ -25,7 +24,14 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { AnimatedSelect } from '../common/AnimatedSelect';
-import { useReducedMotionPreference } from '../../lib/motion';
+import { CopyStateIcon } from '../common/CopyButton';
+import { MotionModal } from '../common';
+import {
+  EASING,
+  tabPanelVariants,
+  getAccessibleVariants,
+  useReducedMotionPreference,
+} from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
 interface AddSourceWizardModalProps {
@@ -219,28 +225,14 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
     ? `.\\sentinelx-agent.exe enroll --token ${enrollmentToken} --gateway ${gatewayUrl}`
     : '';
 
-  if (!isOpen) return null;
-
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={handleClose}
-          className="fixed inset-0 bg-black/60 cursor-pointer"
-        />
-
-        {/* Modal Surface */}
-        <motion.div
-          initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 8 }}
-          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-          className="relative z-10 w-full max-w-xl rounded-2xl border border-[#E4E2DC] dark:border-[#1E222B] bg-white dark:bg-[#0D1017] p-6 shadow-2xl overflow-hidden font-mono"
-        >
+    <MotionModal
+      isOpen={isOpen}
+      onClose={handleClose}
+      maxWidthClassName="max-w-xl"
+      ariaLabel="Register Log Source"
+      className="p-6 overflow-hidden font-mono"
+    >
           {/* Header */}
           <div className="flex items-center justify-between pb-4 border-b border-[#E4E2DC] dark:border-[#1E222B]">
             <div className="flex items-center gap-2.5">
@@ -260,7 +252,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="h-8 w-8 min-h-[32px] min-w-[32px] rounded-lg inline-flex items-center justify-center text-[#646C7B] hover:text-[#181A20] dark:text-[#A6AFBF] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="h-8 w-8 min-h-[32px] min-w-[32px] rounded-lg inline-flex items-center justify-center text-[#646C7B] hover:text-[#181A20] dark:text-[#A6AFBF] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Close modal"
             >
               <X className="h-4 w-4 shrink-0" />
@@ -313,6 +305,14 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
             )}
 
             {/* STEP 1: INTEGRATION PLATFORM */}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={step}
+                variants={getAccessibleVariants(tabPanelVariants, isReduced)}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+              >
             {step === 'integration' && (
               <div className="space-y-3">
                 <span className="text-xs font-semibold text-slate-700 dark:text-[#D4DAE8] block">
@@ -488,9 +488,9 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleCopy(enrollmentToken, 'token')}
-                            className="inline-flex items-center justify-center gap-1 text-primary hover:underline whitespace-nowrap select-none leading-none active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                            className="inline-flex items-center justify-center gap-1 text-primary hover:underline whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                           >
-                            {copiedToken ? <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0" /> : <Copy className="h-3.5 w-3.5 shrink-0" />}
+                            <CopyStateIcon copied={copiedToken} size="md" />
                             <span>{copiedToken ? 'Copied' : 'Copy Token'}</span>
                           </button>
                         )}
@@ -514,9 +514,9 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleCopy(powerShellEnrollCmd, 'script')}
-                          className="inline-flex items-center justify-center gap-1 hover:text-white whitespace-nowrap select-none leading-none active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                          className="inline-flex items-center justify-center gap-1 hover:text-white whitespace-nowrap select-none leading-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                         >
-                          {copiedScript ? <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0" /> : <Copy className="h-3.5 w-3.5 shrink-0" />}
+                          <CopyStateIcon copied={copiedScript} size="md" />
                           <span>{copiedScript ? 'Copied' : 'Copy Command'}</span>
                         </button>
                       </div>
@@ -668,9 +668,14 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
             {/* STEP 4: SUCCESS CONFIRMATION */}
             {step === 'success' && (
               <div className="py-6 text-center space-y-4">
-                <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/25">
+                <motion.div
+                  initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.22, ease: EASING.enter }}
+                  className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/25"
+                >
                   <CheckCircle2 className="h-6 w-6" />
-                </div>
+                </motion.div>
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     Log Source Ready for Ingestion
@@ -696,9 +701,9 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                 </div>
               </div>
             )}
+              </motion.div>
+            </AnimatePresence>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+    </MotionModal>
   );
 };

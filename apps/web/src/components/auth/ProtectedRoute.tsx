@@ -2,8 +2,8 @@ import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from '../../context/RouterContext';
 import { LoginPage } from '../../pages/LoginPage';
-import { ShieldAlert, Loader2 } from 'lucide-react';
-import { BrandLogo } from '../common/BrandLogo';
+import { ShieldAlert } from 'lucide-react';
+import { SentinelLoadingEmblem } from '../common/SocLoadingMotion';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -27,24 +27,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // 1. Initial silent session resolution: do not flash login or protected content
   if (isInitializing) {
-    return (
-      <div
-        className="flex h-screen w-screen items-center justify-center bg-background text-foreground"
-        role="status"
-        aria-live="polite"
-        aria-label="Resolving security session"
-      >
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--card)] border border-[var(--line)]">
-            <BrandLogo variant="icon" size={24} className="shrink-0" priority />
-          </div>
-          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
-            <span>Resolving security session...</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <SentinelLoadingEmblem label="Resolving security session…" />;
   }
 
   // 2. Unauthenticated: render LoginPage with returnTo destination

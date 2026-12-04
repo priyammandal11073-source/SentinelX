@@ -1,4 +1,4 @@
-export type LiquidGlassVariant = 'ios' | 'card' | 'lens' | 'chrome';
+export type LiquidGlassVariant = 'ios' | 'card' | 'lens' | 'chrome' | 'menu';
 
 interface SdfVariantConfig {
   mode: 'sdf';
@@ -28,45 +28,56 @@ type VariantConfig = SdfVariantConfig | SlabVariantConfig;
 const VARIANTS: Record<LiquidGlassVariant, VariantConfig> = {
   ios: {
     mode: 'sdf',
-    blur: 2.0,
+    blur: 0.7,
     slope: 1,
     icpt: 0,
-    noise: 0.015,
-    disp: 0.46,
-    rim: 0.34,
+    noise: 0.01,
+    disp: 0.52,
+    rim: 0.36,
+    mag: 0,
+    sign: 1,
+  },
+  chrome: {
+    mode: 'sdf',
+    blur: 1.2,
+    slope: 1,
+    icpt: 0,
+    noise: 0.01,
+    disp: 0.38,
+    rim: 0.42,
+    mag: 0,
+    sign: 1,
+  },
+  menu: {
+    mode: 'sdf',
+    blur: 1.8,
+    slope: 1,
+    icpt: 0,
+    noise: 0.012,
+    disp: 0.58,
+    rim: 0.48,
     mag: 0,
     sign: 1,
   },
   card: {
     mode: 'slab',
-    blur: 12,
-    slope: 0.98,
+    blur: 3.0,
+    slope: 1,
     icpt: 0,
-    noise: 0.02,
-    disp: 0.22,
+    noise: 0.015,
+    disp: 0.24,
     vr: 0.43,
-    glow: 0.09,
+    glow: 0.11,
   },
   lens: {
     mode: 'sdf',
-    blur: 0.3,
+    blur: 0.25,
     slope: 1,
     icpt: 0,
     noise: 0,
     disp: 0.5,
     rim: 0.55,
     mag: 0.55,
-    sign: 1,
-  },
-  chrome: {
-    mode: 'sdf',
-    blur: 11,
-    slope: 1,
-    icpt: 0,
-    noise: 0.015,
-    disp: 0.32,
-    rim: 0.40,
-    mag: 0,
     sign: 1,
   },
 };
@@ -330,8 +341,14 @@ export function attachLiquidGlassLens(
   const matrices = filterEl.querySelectorAll('feColorMatrix');
   const mapMatrix = matrices[1] || null;
 
+  el.setAttribute('data-lg-variant', variant);
+
+  let emergeFactor = prefersReducedMotionMedia() ? 1 : 0.08;
+  let emergeRaf = 0;
+  let lastTargetScale = 0;
+
   const update = (refMul: number) => {
-    if (prefersReducedTransparencyMedia() || refMul <= 0.01) {
+    if (refMul <= 0.01) {
       el.removeAttribute('data-lg-refracting');
       el.style.removeProperty('--lg-bf');
       return;
@@ -348,7 +365,8 @@ export function attachLiquidGlassLens(
     const pressed = el.classList.contains('lg-pressed');
     const pressScale = pressed && !prefersReducedMotionMedia() ? 1.45 : 1;
     // Cap optical amplitude so wide banners / modals bend cleanly at rims without warping interiors
-    const maxH = Math.min(28, minDim * cfg.disp) * refMul * pressScale;
+    const maxH = Math.min(30, minDim * cfg.disp) * refMul * pressScale;
+    lastTargetScale = 2 * maxH;
 
     let url: string;
     let k = 1;
@@ -360,7 +378,7 @@ export function attachLiquidGlassLens(
       );
       k = cfg.vr;
     } else {
-      const rimThick = Math.round(Math.max(6, Math.min(26, minDim * cfg.rim)));
+      const rimThick = Math.round(Math.max(6, Math.min(28, minDim * cfg.rim)));
       url = getCachedMap(`sdf|${w}|${h}|${r}|${rimThick}|${cfg.sign}|${cfg.mag}`, () => {
         const canvas = document.createElement('canvas');
         canvas.width = w;
@@ -379,7 +397,7 @@ export function attachLiquidGlassLens(
     feImg.setAttribute('width', String(w));
     feImg.setAttribute('height', String(h));
     feImg.setAttribute('href', url);
-    disp.setAttribute('scale', (2 * maxH).toFixed(2));
+    disp.setAttribute('scale', (lastTargetScale * emergeFactor).toFixed(2));
     mapMatrix.setAttribute(
       'values',
       `1 0 0 0 0  0 ${k} 0 0 ${(0.5 * (1 - k)).toFixed(3)}  0 0 1 0 0  0 0 0 1 0`
@@ -401,17 +419,37 @@ export function attachLiquidGlassLens(
   const ro = new ResizeObserver(scheduleUpdate);
   ro.observe(el);
 
-  const onDown = () => {
+  const setPointerCoords = (e: PointerEvent, intensity: string) => {
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    el.style.setProperty('--lg-px', `${xPct.toFixed(1)}%`);
+    el.style.setProperty('--lg-py', `${yPct.toFixed(1)}%`);
+    el.style.setProperty('--lg-active', intensity);
+  };
+
+  const onMove = (e: PointerEvent) => {
     if (prefersReducedMotionMedia()) return;
+    setPointerCoords(e, el.classList.contains('lg-pressed') ? '1' : '0.45');
+  };
+
+  const onDown = (e: PointerEvent) => {
+    if (prefersReducedMotionMedia()) return;
+    setPointerCoords(e, '1');
     el.classList.add('lg-pressed');
+    emergeFactor = 1;
     update(getRefractionMul());
   };
+
   const onUp = () => {
+    el.style.setProperty('--lg-active', '0');
     if (!el.classList.contains('lg-pressed')) return;
     el.classList.remove('lg-pressed');
     update(getRefractionMul());
   };
 
+  el.addEventListener('pointermove', onMove, { passive: true });
   el.addEventListener('pointerdown', onDown);
   el.addEventListener('pointerup', onUp);
   el.addEventListener('pointercancel', onUp);
@@ -419,20 +457,46 @@ export function attachLiquidGlassLens(
 
   update(getRefractionMul());
 
+  // Optical emergence: ramp refraction smoothly from near-zero to target so controls form out of the surface
+  if (!prefersReducedMotionMedia() && disp && lastTargetScale > 0) {
+    const start = performance.now();
+    const duration = 220;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      emergeFactor = 0.08 + 0.92 * (1 - Math.pow(1 - t, 3));
+      disp.setAttribute('scale', (lastTargetScale * emergeFactor).toFixed(2));
+      if (t < 1) {
+        emergeRaf = window.requestAnimationFrame(step);
+      } else {
+        emergeRaf = 0;
+        emergeFactor = 1;
+      }
+    };
+    emergeRaf = window.requestAnimationFrame(step);
+  }
+
   return {
     update,
     destroy: () => {
       if (rafPending) {
         window.cancelAnimationFrame(rafPending);
       }
+      if (emergeRaf) {
+        window.cancelAnimationFrame(emergeRaf);
+      }
       ro.disconnect();
+      el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerdown', onDown);
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('pointercancel', onUp);
       el.removeEventListener('pointerleave', onUp);
       el.removeAttribute('data-lg-refracting');
+      el.removeAttribute('data-lg-variant');
       el.classList.remove('lg-pressed');
       el.style.removeProperty('--lg-bf');
+      el.style.removeProperty('--lg-px');
+      el.style.removeProperty('--lg-py');
+      el.style.removeProperty('--lg-active');
       filterEl.remove();
     },
   };

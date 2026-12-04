@@ -1,12 +1,9 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
   KeyRound,
   ShieldBan,
   Power,
-  Copy,
-  Check,
   X,
   Loader2,
   CheckCircle2,
@@ -19,12 +16,7 @@ import {
 } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
-import {
-  modalBackdropVariants,
-  modalDialogVariants,
-  useReducedMotionPreference,
-  getAccessibleVariants,
-} from '../../lib/motion';
+import { MotionModal, CopyStateIcon } from '../common';
 
 export type ActionDialogType = 'TOGGLE_STATUS' | 'ROTATE_KEY' | 'REVOKE' | null;
 
@@ -52,9 +44,7 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
   const [rotatedKey, setRotatedKey] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<boolean>(false);
 
-  if (!isOpen || !endpoint || !actionType) return null;
-
-  const isDisabling = !endpoint.is_disabled;
+  const isDisabling = endpoint ? !endpoint.is_disabled : false;
 
   const handleCopyKey = () => {
     if (!rotatedKey) return;
@@ -64,6 +54,7 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
   };
 
   const handleConfirm = async () => {
+    if (!endpoint || !actionType) return;
     setIsSubmitting(true);
     setErrorMessage(null);
 
@@ -98,31 +89,19 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
     onClose();
   };
 
-  const isReduced = useReducedMotionPreference();
-  const accessibleBackdrop = getAccessibleVariants(modalBackdropVariants, isReduced);
-  const accessibleDialog = getAccessibleVariants(modalDialogVariants, isReduced);
-
   return (
-    <AnimatePresence>
-      {isOpen && endpoint && (
-        <motion.div
-          key="endpoint-action-backdrop"
-          variants={accessibleBackdrop}
-          initial="initial"
-          animate="animate"
-          exit="exit"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4"
-          onClick={onClose}
-        >
-          <motion.div
-            key="endpoint-action-dialog"
-            variants={accessibleDialog}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="relative w-full max-w-lg rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+    <MotionModal
+      isOpen={isOpen && Boolean(endpoint) && Boolean(actionType)}
+      onClose={() => {
+        setRotatedKey(null);
+        onClose();
+      }}
+      maxWidthClassName="max-w-lg"
+      ariaLabel="Endpoint Administrative Action"
+      className="p-6"
+    >
+      {endpoint && actionType && (
+        <>
             <button
               onClick={() => {
                 setRotatedKey(null);
@@ -171,19 +150,12 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
                     />
                     <button
                       onClick={handleCopyKey}
-                      className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated px-3 text-xs font-medium text-foreground transition-colors"
+                      className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface hover:bg-surface-elevated px-3 text-xs font-medium text-foreground transition-colors cursor-pointer"
                     >
-                      {copiedKey ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-status-online" />
-                          <span className="text-status-online font-semibold">Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          <span>Copy</span>
-                        </>
-                      )}
+                      <CopyStateIcon copied={copiedKey} size="md" />
+                      <span className={copiedKey ? 'text-status-online font-semibold' : undefined}>
+                        {copiedKey ? 'Copied' : 'Copy'}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -323,10 +295,9 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
                 </div>
               </div>
             )}
-          </motion.div>
-        </motion.div>
+        </>
       )}
-    </AnimatePresence>
+    </MotionModal>
   );
 };
 

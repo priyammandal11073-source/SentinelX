@@ -29,6 +29,11 @@ import { GeneratedReport } from './GeneratedReport.js';
 import { ComplianceMapping } from './ComplianceMapping.js';
 import { ThreatIntelMatchLog } from './ThreatIntelMatchLog.js';
 import { OAuthStateRecord } from './OAuthStateRecord.js';
+import { MfaChallenge } from './MfaChallenge.js';
+import { PasskeyCredential } from './PasskeyCredential.js';
+import { WebAuthnChallenge } from './WebAuthnChallenge.js';
+import { LoginActivity } from './LoginActivity.js';
+import { SecurityNotification } from './SecurityNotification.js';
 
 // Re-export all models and associated interfaces/types
 export * from './Role.js';
@@ -55,6 +60,11 @@ export * from './GeneratedReport.js';
 export * from './ComplianceMapping.js';
 export * from './ThreatIntelMatchLog.js';
 export * from './OAuthStateRecord.js';
+export * from './MfaChallenge.js';
+export * from './PasskeyCredential.js';
+export * from './WebAuthnChallenge.js';
+export * from './LoginActivity.js';
+export * from './SecurityNotification.js';
 
 /**
  * Explicit registry hook to guarantee all models are initialized and registered.
@@ -86,6 +96,11 @@ export function registerAllModels(): void {
     ComplianceMapping,
     ThreatIntelMatchLog,
     OAuthStateRecord,
+    MfaChallenge,
+    PasskeyCredential,
+    WebAuthnChallenge,
+    LoginActivity,
+    SecurityNotification,
   ];
   return;
 }

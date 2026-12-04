@@ -37,9 +37,12 @@ import { StatusBadge } from '../alerts/StatusBadge';
 import { SeverityBadge } from '../alerts/SeverityBadge';
 import { EndpointActionDialog, ActionDialogType } from './EndpointActionDialog';
 import { AnimatedSelect } from '../common/AnimatedSelect';
+import { MotionModal } from '../common/MotionModal';
 import {
   modalBackdropVariants,
   modalDialogVariants,
+  tabPanelVariants,
+  SPRINGS,
   useReducedMotionPreference,
   getAccessibleVariants,
 } from '../../lib/motion';
@@ -159,6 +162,15 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
     }
   }, [isOpen, endpointId, activeTab, fetchAlerts]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !actionType) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, actionType, onClose]);
+
   const isReduced = useReducedMotionPreference();
   const accessibleBackdrop = getAccessibleVariants(modalBackdropVariants, isReduced);
   const accessibleDialog = getAccessibleVariants(modalDialogVariants, isReduced);
@@ -177,11 +189,14 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
         >
           <motion.div
             key="endpoint-details-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label={endpoint?.hostname || 'Endpoint Details'}
             variants={accessibleDialog}
             initial="initial"
             animate="animate"
             exit="exit"
-            className="relative flex h-[90vh] w-full max-w-6xl flex-col rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-xl overflow-hidden"
+            className="relative flex h-[90vh] w-full max-w-6xl flex-col glass-prominent rounded-2xl shadow-xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* MODAL HEADER */}
@@ -249,7 +264,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
 
                 <button
                   onClick={onClose}
-                  className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                  className="h-7 w-7 min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-elevated hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                   aria-label="Close modal"
                 >
                   <X className="h-4 w-4 shrink-0" />
@@ -294,9 +309,9 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                     )}
                     {isActive && (
                       <motion.div
-                        layoutId="endpoint-tab-indicator"
+                        layoutId={isReduced ? undefined : 'endpoint-tab-indicator'}
                         className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                        transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                        transition={SPRINGS.tab}
                       />
                     )}
                   </button>
@@ -319,7 +334,14 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                   Endpoint record not found.
                 </div>
               ) : (
-                <>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={activeTab}
+                    variants={getAccessibleVariants(tabPanelVariants, isReduced)}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                  >
                   {/* TAB 1: OVERVIEW */}
                   {activeTab === 'overview' && (
                     <div className="space-y-6">
@@ -619,7 +641,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                                   <td className="px-4 py-2.5 text-right">
                                     <button
                                       onClick={() => setSelectedEvent(evt)}
-                                      className="glass-interactive rounded-lg border border-glass-border p-1.5 text-muted-foreground hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                      className="glass-interactive rounded-lg border border-glass-border p-1.5 text-muted-foreground hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                       title="Inspect CES payload"
                                       aria-label="Inspect CES payload"
                                     >
@@ -642,7 +664,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                           <button
                             onClick={() => setEventsPage((p) => Math.max(1, p - 1))}
                             disabled={eventsPage <= 1 || eventsLoading}
-                            className="glass-interactive rounded-lg border border-glass-border p-1.5 hover:bg-glass-interactive disabled:opacity-40 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            className="glass-interactive rounded-lg border border-glass-border p-1.5 hover:bg-glass-interactive disabled:opacity-40 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             aria-label="Previous page"
                           >
                             <ChevronLeft className="h-4 w-4 shrink-0" />
@@ -653,7 +675,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                           <button
                             onClick={() => setEventsPage((p) => p + 1)}
                             disabled={eventsPage >= Math.ceil(eventsTotal / eventsLimit) || eventsLoading}
-                            className="glass-interactive rounded-lg border border-glass-border p-1.5 hover:bg-glass-interactive disabled:opacity-40 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            className="glass-interactive rounded-lg border border-glass-border p-1.5 hover:bg-glass-interactive disabled:opacity-40 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             aria-label="Next page"
                           >
                             <ChevronRight className="h-4 w-4 shrink-0" />
@@ -759,7 +781,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                           <button
                             onClick={() => setAlertsPage((p) => Math.max(1, p - 1))}
                             disabled={alertsPage <= 1 || alertsLoading}
-                            className="glass-interactive rounded-lg border border-glass-border p-1.5 hover:bg-glass-interactive disabled:opacity-40 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            className="glass-interactive rounded-lg border border-glass-border p-1.5 hover:bg-glass-interactive disabled:opacity-40 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             aria-label="Previous page"
                           >
                             <ChevronLeft className="h-4 w-4 shrink-0" />
@@ -770,7 +792,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                           <button
                             onClick={() => setAlertsPage((p) => p + 1)}
                             disabled={alertsPage >= Math.ceil(alertsTotal / alertsLimit) || alertsLoading}
-                            className="glass-interactive rounded-lg border border-glass-border p-1.5 hover:bg-glass-interactive disabled:opacity-40 active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            className="glass-interactive rounded-lg border border-glass-border p-1.5 hover:bg-glass-interactive disabled:opacity-40 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             aria-label="Next page"
                           >
                             <ChevronRight className="h-4 w-4 shrink-0" />
@@ -866,45 +888,49 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                       )}
                     </div>
                   )}
-                </>
+                  </motion.div>
+                </AnimatePresence>
               )}
             </div>
 
             {/* EVENT PAYLOAD INSPECTION DIALOG */}
-            {selectedEvent && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-in fade-in duration-150">
-                <div className="relative w-full max-w-2xl rounded-2xl glass-floating border border-glass-border-highlight p-6 shadow-glass-floating">
-                  <div className="flex items-center justify-between pb-3 border-b border-glass-border mb-4">
-                    <div className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-primary" />
-                      <h3 className="text-sm font-semibold text-foreground tracking-tight">
-                        Common Event Schema (CES) Payload
-                      </h3>
-                    </div>
-                    <button
-                      onClick={() => setSelectedEvent(null)}
-                      className="rounded-lg p-1.5 min-w-[28px] min-h-[28px] inline-flex items-center justify-center text-muted-foreground hover:bg-glass-interactive hover:text-foreground active:scale-[0.94] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                      aria-label="Close modal"
-                    >
-                      <X className="h-4 w-4 shrink-0" />
-                    </button>
-                  </div>
-
-                  <div className="max-h-96 overflow-y-auto rounded-xl glass-solid-backing p-3.5 font-mono text-[11px] text-foreground border border-glass-border">
-                    <pre>{JSON.stringify(selectedEvent, null, 2)}</pre>
-                  </div>
-
-                  <div className="flex justify-end pt-4 border-t border-glass-border mt-4">
-                    <button
-                      onClick={() => setSelectedEvent(null)}
-                      className="rounded-lg border border-border bg-surface hover:bg-surface-elevated px-4 py-1.5 text-xs font-mono font-medium text-foreground hover:border-[var(--glass-border-highlight)] active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-                    >
-                      Close
-                    </button>
-                  </div>
+            <MotionModal
+              isOpen={Boolean(selectedEvent)}
+              onClose={() => setSelectedEvent(null)}
+              maxWidthClassName="max-w-2xl"
+              backdropClassName="bg-black/40"
+              className="relative rounded-2xl glass-floating border border-glass-border-highlight p-6 shadow-glass-floating"
+              ariaLabel="Common Event Schema (CES) Payload"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-glass-border mb-4">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-primary" />
+                  <h3 className="text-sm font-semibold text-foreground tracking-tight">
+                    Common Event Schema (CES) Payload
+                  </h3>
                 </div>
+                <button
+                  onClick={() => setSelectedEvent(null)}
+                  className="rounded-lg p-1.5 min-w-[28px] min-h-[28px] inline-flex items-center justify-center text-muted-foreground hover:bg-glass-interactive hover:text-foreground cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  aria-label="Close modal"
+                >
+                  <X className="h-4 w-4 shrink-0" />
+                </button>
               </div>
-            )}
+
+              <div className="max-h-96 overflow-y-auto rounded-xl glass-solid-backing p-3.5 font-mono text-[11px] text-foreground border border-glass-border">
+                <pre>{JSON.stringify(selectedEvent, null, 2)}</pre>
+              </div>
+
+              <div className="flex justify-end pt-4 border-t border-glass-border mt-4">
+                <button
+                  onClick={() => setSelectedEvent(null)}
+                  className="rounded-lg border border-border bg-surface hover:bg-surface-elevated px-4 py-1.5 text-xs font-mono font-medium text-foreground hover:border-[var(--glass-border-highlight)] active:scale-[0.975] inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                >
+                  Close
+                </button>
+              </div>
+            </MotionModal>
 
             {/* ACTION CONFIRMATION MODAL */}
             <EndpointActionDialog

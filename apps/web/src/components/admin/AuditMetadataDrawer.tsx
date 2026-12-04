@@ -1,8 +1,7 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { X, Shield, Clock, Terminal, User, Globe, FileCode } from 'lucide-react';
 import { AuditLogEntry } from '../../types/admin';
-import { drawerBackdropVariants, drawerPanelVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
+import { MotionDrawer } from '../common';
 
 interface AuditMetadataDrawerProps {
   isOpen: boolean;
@@ -15,26 +14,15 @@ export const AuditMetadataDrawer: React.FC<AuditMetadataDrawerProps> = ({
   onClose,
   log,
 }) => {
-  const isReduced = useReducedMotionPreference();
-  if (!isOpen || !log) return null;
-
   return (
-    <motion.div
-      variants={getAccessibleVariants(drawerBackdropVariants, isReduced)}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex justify-end bg-black/60"
+    <MotionDrawer
+      isOpen={isOpen && Boolean(log)}
+      onClose={onClose}
+      maxWidthClassName="max-w-xl"
+      ariaLabel="Audit Record Details"
     >
-      <motion.div
-        variants={getAccessibleVariants(drawerPanelVariants, isReduced)}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        onClick={(e) => e.stopPropagation()}
-        className="bg-card border-l border-border w-full max-w-xl h-full shadow-2xl flex flex-col"
-      >
+      {log && (
+        <>
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/40">
           <div className="flex items-center gap-2.5">
@@ -161,7 +149,8 @@ export const AuditMetadataDrawer: React.FC<AuditMetadataDrawerProps> = ({
             </div>
           )}
         </div>
-      </motion.div>
-    </motion.div>
+        </>
+      )}
+    </MotionDrawer>
   );
 };
