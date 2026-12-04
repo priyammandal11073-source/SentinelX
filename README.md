@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-light.svg" />
@@ -10,7 +10,7 @@
 
 **See Threats. Understand Risks. Take Control.**
 
-*An offline-first Security Operations & Threat Intelligence Platform (SOC/SIEM) that collects activity from Windows computers, spots suspicious behavior, and helps security teams investigate and respond from one unified console.*
+*An offline-first Security Operations & Threat Intelligence Platform (SOC/SIEM) that watches Windows computers for suspicious activity, spots signs of cyberattacks, and gives your team one clear screen to investigate and respond.*
 
 <p>
   <img src="https://img.shields.io/badge/version-1.0.0-09090b?style=flat-square&labelColor=18181b&color=2563eb" alt="Version 1.0.0" />
@@ -36,7 +36,7 @@
 <br />
 
 <a href="docs/screenshots/soc-dashboard.png">
-  <img src="docs/screenshots/soc-dashboard.png" alt="SentinelX Security Operations Dashboard" width="900" />
+  <img src="docs/screenshots/soc-dashboard.png" alt="SentinelX Security Operations Console" width="900" />
 </a>
 
 </div>
@@ -70,7 +70,7 @@
 
 Think of SentinelX like a **smart security system for a building—except for your computers**:
 
-- **Door & Window Sensors → Endpoint Agents:** A small background program on each Windows computer quietly records important events (like logins, failed passwords, new programs starting, or new background services).
+- **Door & Window Sensors → Endpoint Agents:** A small background program on each Windows computer quietly records important events (such as logins, failed password attempts, new programs starting, or new background services being installed).
 - **Security Alarm Brain → Detection Engine:** SentinelX automatically checks those records against known attack patterns and dangerous internet addresses.
 - **Guard's Control Room → SOC Console:** When something looks wrong, SentinelX raises a live **alert** on the web dashboard so a person can see *which* computer was affected, *what* happened, and *how* to handle it.
 
@@ -132,7 +132,7 @@ flowchart LR
 4. **The Normalizer standardizes it:** Vendor-specific Windows XML/EventData fields are converted into SentinelX's **Common Event Schema (CES v1.0.0)**.
 5. **MongoDB stores it:** Events are persisted in indexed collections with automatic Time-To-Live (TTL) retention.
 6. **The Detection Engine analyzes it:** The Python FastAPI service evaluates single-event rules, sliding time-window correlations (e.g., repeated failed logins), and in-memory Threat Intelligence (IOC) matches.
-7. **Analysts see it live:** New alerts are pushed immediately via **Socket.IO** to the React web portal, updating KPIs, alert queues, and the host topology map without page refreshes.
+7. **Analysts see it live:** New alerts are pushed immediately via **Socket.IO** to the React web portal, updating KPIs, alert queues, and active incident counters without page refreshes.
 
 > **Everyday Example — Catching a Password-Guessing Attack:**
 > Suppose someone tries the wrong password on a company laptop 5 times in under a minute. The Windows agent records those failed logins (`Event ID 4625`) and sends them to SentinelX. The Detection Engine notices the burst of failures, creates a **High** severity alert, and pops it onto the **Alerts Management** screen in real time—so a responder can lock the account or open an **Incident** case before an attacker breaks in.
@@ -171,10 +171,10 @@ SentinelX organizes its web console into four operational groups (**Monitor**, *
 
 | Module / Capability | Group | What It Does | Why It Matters | Status |
 |---|---|---|---|---|
-| **SOC Dashboard** | Monitor | Live KPIs, ingestion velocity, host topology map, severity breakdown, and active incidents | Gives teams an instant pulse on organizational security health | **Implemented** |
+| **SOC Dashboard** | Monitor | Live KPIs, ingestion velocity, threat activity curve, top affected endpoints, and MITRE summary | Gives teams an instant pulse on organizational security health | **Implemented** |
 | **Alert Management & Triage** | Monitor | Filterable alert queue with severity levels, status workflows, assignment, and detail modals | Helps analysts separate real threats from false alarms quickly | **Implemented** |
 | **Incident Case Management** | Monitor | Links correlated alerts into tracked cases with evidence, notes, and containment checklists | Keeps multi-step investigations organized and accountable | **Implemented** |
-| **Security Event Explorer** | Investigate | Searchable, filterable view of normalized Common Event Schema logs | Lets analysts inspect raw computer activity behind any alert | **Implemented** |
+| **Events & Threat Hunting** | Investigate | Structured query builder and searchable view of normalized Common Event Schema logs | Lets analysts inspect raw computer activity behind any alert | **Implemented** |
 | **Endpoint Management** | Investigate | Live inventory of enrolled computers, OS info, online/offline/degraded status, and heartbeats | Shows which machines are protected and reporting properly | **Implemented** |
 | **Log Sources Workspace** | Investigate | Tracks telemetry channels, subscriptions, and 1-click agent enrollment tokens | Simplifies onboarding new computers and verifying data feeds | **Implemented** |
 | **Threat Intelligence (IOCs)** | Investigate | Repository of malicious IPs, domains, URLs, and hashes with real-time and historical matching | Catches known bad actors the moment they appear | **Implemented** |
@@ -192,7 +192,7 @@ SentinelX organizes its web console into four operational groups (**Monitor**, *
 
 ## Application Screenshots
 
-All screenshots below were captured directly from the running **SentinelX** web application using demo data.
+All screenshots below were captured directly from the **SentinelX** web application using demo data.
 
 ### 1. Public Landing & Analyst Sign-In
 
@@ -203,7 +203,7 @@ All screenshots below were captured directly from the running **SentinelX** web 
         <img src="docs/screenshots/landing-page.png" alt="SentinelX Landing Page" />
       </a>
       <br />
-      <sub><strong>Landing Page (<code>/</code>):</strong> Introduces SentinelX's offline-first architecture, live detection metrics, and direct navigation to the SOC console.</sub>
+      <sub><strong>Landing Page (<code>/</code>):</strong> Introduces SentinelX's offline-first architecture, 3D threat topology preview, and direct navigation to the SOC console.</sub>
     </td>
     <td width="50%">
       <a href="docs/screenshots/login-page.png">
@@ -219,7 +219,7 @@ All screenshots below were captured directly from the running **SentinelX** web 
 
 <div align="center">
   <a href="docs/screenshots/soc-dashboard.png">
-    <img src="docs/screenshots/soc-dashboard.png" alt="SentinelX SOC Dashboard" width="900" />
+    <img src="docs/screenshots/soc-dashboard.png" alt="SentinelX Security Operations Console" width="900" />
   </a>
   <br />
   <sub><strong>Security Operations Console (<code>/dashboard</code>):</strong> The main control room—shows live alerts, active incidents, monitored computers, system health, and activity trends over time.</sub>
@@ -588,6 +588,7 @@ SentinelX/
 │
 ├── docker/                     # MongoDB init scripts & container assets
 ├── docs/                       # Architecture, database, security, UI/UX & deployment docs
+│   ├── assets/                 # README branding logos (light/dark SVG)
 │   └── screenshots/            # Application screenshots used in documentation
 ├── scripts/                    # Cross-platform deploy & healthcheck scripts (.ps1 / .sh)
 ├── tools/                      # UI audit & capture utilities
