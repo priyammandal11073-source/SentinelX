@@ -218,7 +218,7 @@ All screenshots below were captured directly from the running **SentinelX** web 
     <img src="docs/screenshots/soc-dashboard.png" alt="SentinelX SOC Dashboard" width="900" />
   </a>
   <br />
-  <sub><strong>SOC Dashboard (<code>/dashboard</code>):</strong> Real-time Security Operations Overview showing ingested event velocity, active alerts, critical detections, monitored endpoints, and the interactive Host Topology & Event Bus.</sub>
+  <sub><strong>Security Operations Console (<code>/dashboard</code>):</strong> Real-time telemetry and incident command center displaying live KPIs, Threat Activity &amp; Ingestion Curve, Top Affected Endpoints, and the Kill-Chain Spine sidebar.</sub>
 </div>
 
 <br />
@@ -227,17 +227,17 @@ All screenshots below were captured directly from the running **SentinelX** web 
   <tr>
     <td width="50%">
       <a href="docs/screenshots/alerts-management.png">
-        <img src="docs/screenshots/alerts-management.png" alt="SentinelX Detection Alerts Management" />
+        <img src="docs/screenshots/alerts-management.png" alt="SentinelX Alerts Management" />
       </a>
       <br />
-      <sub><strong>Detection Alerts (<code>/alerts</code>):</strong> Centralized triage queue with severity filters (Critical, High, Medium, Low), status workflows, MITRE ATT&CK tags, and one-click Acknowledge / Investigate actions.</sub>
+      <sub><strong>Alerts Management (<code>/alerts</code>):</strong> Real-time detection triage queue with severity filters (Critical, High, Medium, Low), status workflows, MITRE ATT&amp;CK rule IDs, and one-click Acknowledge / Investigate actions.</sub>
     </td>
     <td width="50%">
       <a href="docs/screenshots/endpoints-inventory.png">
-        <img src="docs/screenshots/endpoints-inventory.png" alt="SentinelX Endpoint Management" />
+        <img src="docs/screenshots/endpoints-inventory.png" alt="SentinelX Endpoint Inventory" />
       </a>
       <br />
-      <sub><strong>Endpoint Inventory (<code>/endpoints</code>):</strong> Fleet health overview tracking total, online, degraded, offline, and disabled endpoints alongside OS platform and agent status.</sub>
+      <sub><strong>Endpoint Inventory &amp; Fleet Telemetry (<code>/endpoints</code>):</strong> Fleet health overview tracking total, online, degraded, offline, and disabled endpoints alongside OS platform and agent connectivity.</sub>
     </td>
   </tr>
 </table>
@@ -249,16 +249,17 @@ All screenshots below were captured directly from the running **SentinelX** web 
 
 ## Understanding the Dashboard
 
-If you are opening the **SOC Dashboard** (`/dashboard`) for the first time, here is what each part of the screen tells you:
+If you are opening the **Security Operations Console** (`/dashboard`) for the first time, here is what each part of the screen tells you:
 
 | Screen Area | What You See | What It Means in Plain English |
 |---|---|---|
-| **Top Status Bar** | `Search or jump to... (Ctrl+K)`, `Pipeline: XX.X EPS`, Theme toggle, Notifications, Profile | Shows how many events per second (EPS) SentinelX is currently processing, lets you jump to any page with `Ctrl+K`, and displays your signed-in role. |
-| **Left Navigation Rail** | Grouped into **Operations**, **Detection & Triage**, **Intelligence & Analysis**, **Platform** | Live badges next to **Alerts** and **Incidents** show how many items currently need attention. |
-| **Time Range Controls** | `24 Hours` / `7 Days` / `30 Days` + `Refresh` | Changes the time window for all dashboard charts and counters. |
-| **KPI Summary Cards** | 4 cards: *Total ingested events*, *Active alerts*, *Critical detections*, *Monitored endpoints* | A quick health check: how much activity was collected, how many warnings are open, how many urgent threats need immediate action (< 15m SLA target), and how many computers are online. |
-| **Host Topology & Event Bus** | Visual map linking monitored Windows hosts to the central Detection Core | Highlights which computer triggered a critical detection (e.g., *LSASS memory dump detected* on a Domain Controller) in red so you can spot the affected machine immediately. |
-| **Analytics & Queues** *(below fold)* | Threat Activity Chart, Alert Severity Donut, MITRE Coverage, Top Endpoints, Recent Activity, Active Incidents | Deeper breakdowns of alert trends over time, which MITRE tactics are most active, and which incidents are currently open. |
+| **Top Status Bar** | `Search or jump to... (Ctrl+K)`, `14.5 EPS`, Notifications, User role badge, `Logout` | Shows how many events per second (EPS) SentinelX is currently processing, lets you jump to any module with `Ctrl+K`, and displays your signed-in role. |
+| **Left Navigation Rail** | Grouped into **MONITOR**, **INVESTIGATE**, **OPERATE**, plus **Administration / Settings** and live **SOC Engine** status | Live badges next to **Alerts** and **Incidents** show how many items currently need attention. |
+| **Time Range & Quick Action** | `1h` / `6h` / `24h` / `7d` / `30d` + `+ New Incident` | Changes the time window for all dashboard charts and lets analysts open an incident case immediately. |
+| **KPI Summary Cards** | 4 cards: *Total Alerts*, *Active Incidents*, *Monitored Endpoints*, *System Health* | A quick health check: open alerts, active investigations, reachable endpoints, and live ingestion throughput. |
+| **Threat Activity & Ingestion Curve** | Dual time-series chart (*Total* vs *Crit/High*) | Compares overall computer activity against critical and high-severity threat escalations over time. |
+| **Top Affected Endpoints** | Ranked list of computers by alert volume and severity | Highlights which machines (e.g., `WIN-SRV-DC01`) have the most severe detections so you can prioritize them first. |
+| **Bottom Summary Row** | *MITRE ATT&CK Coverage*, *Alert Severity Breakdown*, *Recent Activity Stream* | Quick-jump cards for rule coverage, risk-tier distribution, and the live audit/triage event stream. |
 
 ---
 
