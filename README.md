@@ -1,9 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/branding/logo-light.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="apps/web/public/branding/logo-dark.svg" />
-  <img alt="SentinelX Logo" src="apps/web/public/branding/logo-light.svg" width="120" height="120" />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-light.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-dark.svg" />
+  <img alt="SentinelX Logo" src="docs/assets/logo-light.svg" width="120" height="120" />
 </picture>
 
 # SentinelX
