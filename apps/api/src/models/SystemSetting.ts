@@ -1,12 +1,25 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 import './User.js';
 
+export type SettingCategory =
+  | 'GENERAL'
+  | 'SECURITY'
+  | 'AGENT'
+  | 'INGESTION'
+  | 'DETECTION'
+  | 'NOTIFICATION'
+  | 'RETENTION';
+
+export type SettingValueType = 'STRING' | 'NUMBER' | 'BOOLEAN' | 'JSON';
+
 export interface ISystemSetting extends Document {
   _id: Types.ObjectId;
   key: string;
   value: unknown;
-  category: 'RETENTION' | 'AGENT' | 'INGESTION' | 'DETECTION' | 'NOTIFICATION';
+  value_type: SettingValueType;
+  category: SettingCategory;
   description: string;
+  is_sensitive: boolean;
   updated_by?: Types.ObjectId | null;
   updated_at: Date;
 }
@@ -24,9 +37,15 @@ const SystemSettingSchema = new Schema<ISystemSetting>(
       type: Schema.Types.Mixed,
       required: true,
     },
+    value_type: {
+      type: String,
+      enum: ['STRING', 'NUMBER', 'BOOLEAN', 'JSON'],
+      default: 'STRING',
+      required: true,
+    },
     category: {
       type: String,
-      enum: ['RETENTION', 'AGENT', 'INGESTION', 'DETECTION', 'NOTIFICATION'],
+      enum: ['GENERAL', 'SECURITY', 'AGENT', 'INGESTION', 'DETECTION', 'NOTIFICATION', 'RETENTION'],
       required: true,
       index: true,
     },
@@ -34,6 +53,10 @@ const SystemSettingSchema = new Schema<ISystemSetting>(
       type: String,
       required: true,
       trim: true,
+    },
+    is_sensitive: {
+      type: Boolean,
+      default: false,
     },
     updated_by: {
       type: Schema.Types.ObjectId,

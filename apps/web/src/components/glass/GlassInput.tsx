@@ -1,4 +1,5 @@
 import React from 'react';
+import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export interface GlassInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -32,11 +33,11 @@ export const GlassInput = React.forwardRef<HTMLInputElement, GlassInputProps>(
           <button
             type="button"
             onClick={onClear}
-            className="absolute right-2.5 rounded-md p-0.5 text-muted-foreground hover:text-foreground transition-colors"
+            className="absolute right-2.5 rounded-md p-0.5 text-muted-foreground hover:text-foreground transition-colors inline-flex items-center justify-center"
             title="Clear"
           >
             <span className="sr-only">Clear</span>
-            ✕
+            <X className="h-3.5 w-3.5" />
           </button>
         )}
       </div>

@@ -21,14 +21,17 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const cleanId = targetId.toLowerCase().replace('#', '').trim();
     if (!cleanId) return false;
 
-    // Prefer mapping friendly IDs to actual full-height section containers
+    // Prefer mapping friendly IDs to the 6 continuous 3D chapter containers
     const TARGET_MAP: Record<string, string[]> = {
-      overview: ['overview', 'hero'],
-      observe: ['threat-investigation', 'observe', 'autonomy'],
-      detect: ['detection-core', 'detect', 'engine'],
-      investigate: ['capabilities', 'investigate'],
-      respond: ['architecture', 'respond', 'architecture-flow'],
-      platform: ['showcase', 'platform', 'product-showcase', 'offline-first'],
+      overview: ['scene-world', 'overview', 'hero'],
+      world: ['scene-world', 'overview'],
+      monitor: ['scene-monitor', 'observe'],
+      observe: ['scene-monitor', 'observe'],
+      detect: ['scene-detect', 'detect'],
+      investigate: ['scene-investigate', 'investigate'],
+      respond: ['scene-respond', 'respond'],
+      guardian: ['scene-guardian', 'guardian', 'platform'],
+      platform: ['scene-guardian', 'guardian', 'platform'],
     };
 
     const candidates = TARGET_MAP[cleanId] || [cleanId];
@@ -60,7 +63,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return true;
       }
 
-      const NAVBAR_OFFSET = 72;
+      const NAVBAR_OFFSET = el.id.startsWith('scene-') ? 0 : 72;
       const rect = el.getBoundingClientRect();
       const initialY = window.scrollY;
       const targetY = Math.max(0, Math.round(rect.top + window.scrollY - NAVBAR_OFFSET));

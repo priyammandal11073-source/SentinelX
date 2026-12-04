@@ -1,0 +1,148 @@
+{
+  "routes_verified": [
+    {
+      "route": "/",
+      "name": "Landing",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/login",
+      "name": "Authentication",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/dashboard",
+      "name": "dashboard",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/alerts",
+      "name": "alerts",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/incidents",
+      "name": "incidents",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/endpoints",
+      "name": "endpoints",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/log-sources",
+      "name": "log_sources",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/threat-intel",
+      "name": "threat_intel",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/events",
+      "name": "events",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/detection-rules",
+      "name": "detection_rules",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/mitre-attack",
+      "name": "mitre_attack",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/playbooks",
+      "name": "playbooks",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/reports",
+      "name": "reports",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/system-admin",
+      "name": "system_admin",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/settings",
+      "name": "settings",
+      "status": "VERIFIED"
+    },
+    {
+      "route": "/ui-audit",
+      "name": "ui_audit",
+      "status": "VERIFIED"
+    }
+  ],
+  "interactions_tested": [
+    "LoginPage: Back to SentinelX button hover",
+    "TopBar: Theme toggle hover rotation",
+    "TopBar: Command palette search button hover slide",
+    "SettingsPage: Appearance category switch",
+    "SettingsPage: Table density card hover & layoutId selection",
+    "SettingsPage: Motion physics card hover & layoutId selection",
+    "UiAuditHeader: Tab switch to Issue Explorer with layoutId sliding pill",
+    "UiAuditIssuesTab: Severity pill click with layoutId active pill",
+    "UiAuditProposalsTab: Filter pill click with layoutId active pill"
+  ],
+  "reduced_motion_verified": true,
+  "themes_verified": [
+    "light",
+    "dark"
+  ],
+  "viewports_verified": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "evidence_files": [
+    "motion_landing_desktop_dark.png",
+    "motion_landing_desktop_light.png",
+    "motion_login_desktop_dark.png",
+    "motion_dashboard_desktop_dark.png",
+    "motion_dashboard_desktop_light.png",
+    "motion_alerts_desktop_dark.png",
+    "motion_alerts_desktop_light.png",
+    "motion_incidents_desktop_dark.png",
+    "motion_incidents_desktop_light.png",
+    "motion_endpoints_desktop_dark.png",
+    "motion_endpoints_desktop_light.png",
+    "motion_log_sources_desktop_dark.png",
+    "motion_log_sources_desktop_light.png",
+    "motion_threat_intel_desktop_dark.png",
+    "motion_threat_intel_desktop_light.png",
+    "motion_events_desktop_dark.png",
+    "motion_events_desktop_light.png",
+    "motion_detection_rules_desktop_dark.png",
+    "motion_detection_rules_desktop_light.png",
+    "motion_mitre_attack_desktop_dark.png",
+    "motion_mitre_attack_desktop_light.png",
+    "motion_playbooks_desktop_dark.png",
+    "motion_playbooks_desktop_light.png",
+    "motion_reports_desktop_dark.png",
+    "motion_reports_desktop_light.png",
+    "motion_system_admin_desktop_dark.png",
+    "motion_system_admin_desktop_light.png",
+    "motion_settings_desktop_dark.png",
+    "motion_settings_desktop_light.png",
+    "motion_ui_audit_desktop_dark.png",
+    "motion_ui_audit_desktop_light.png",
+    "motion_dashboard_tablet_768_dark.png",
+    "motion_ui_audit_tablet_768_dark.png",
+    "motion_landing_mobile_390_dark.png",
+    "motion_dashboard_mobile_390_dark.png",
+    "motion_ui_audit_mobile_390_dark.png",
+    "motion_ui_audit_reduced_motion_dark.png"
+  ],
+  "console_errors": [
+    "CONSOLE error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "CONSOLE error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+}

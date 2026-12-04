@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { ShieldAlert, ArrowRight } from 'lucide-react';
 import { IIncident } from '../../types/incident';
+import { SPRINGS, useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
+import { TableScrollContainer } from '../common/TableScrollContainer';
 
 interface ActiveIncidentsTableProps {
   incidents: IIncident[];
@@ -18,71 +20,9 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
   className,
 }) => {
   const [filter, setFilter] = useState<'ALL' | 'OPEN' | 'INVESTIGATING' | 'CONTAINED'>('ALL');
+  const isReduced = useReducedMotionPreference();
 
-  // Fallback demo incidents if database is fresh
-  const sampleIncidents: IIncident[] =
-    incidents.length > 0
-      ? incidents
-      : [
-          {
-            _id: 'inc-001',
-            incident_id: 'INC-2026-004',
-            title: 'Credential Access Attempt on Active Directory Domain Controller',
-            severity: 'CRITICAL',
-            status: 'INVESTIGATING',
-            priority: 'P1',
-            created_at: new Date(Date.now() - 40 * 60 * 1000).toISOString(),
-            updated_at: new Date(Date.now() - 8 * 60 * 1000).toISOString(),
-            alerts_count: 3,
-            affected_endpoints: ['WIN-SRV-DC01'],
-            assigned_to: { id: 'usr-01', username: 'priyam11073', full_name: 'Priyam Mandal' } as any,
-            description: 'LSASS memory injection blocked by SentinelX kernel driver.',
-          } as any,
-          {
-            _id: 'inc-002',
-            incident_id: 'INC-2026-003',
-            title: 'High-Volume Outbound Data Exfiltration to Unknown CIDR',
-            severity: 'HIGH',
-            status: 'OPEN',
-            priority: 'P2',
-            created_at: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
-            updated_at: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
-            alerts_count: 5,
-            affected_endpoints: ['PROD-DB-CLUSTER-01'],
-            assigned_to: { id: 'usr-02', username: 'admin', full_name: 'Platform Admin' } as any,
-            description: 'Unusual egress pattern detected exceeding baseline by 450%.',
-          } as any,
-          {
-            _id: 'inc-003',
-            incident_id: 'INC-2026-002',
-            title: 'Multiple Failed Root Login Attempts followed by Sudo Spawn',
-            severity: 'MEDIUM',
-            status: 'CONTAINED',
-            priority: 'P3',
-            created_at: new Date(Date.now() - 240 * 60 * 1000).toISOString(),
-            updated_at: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-            alerts_count: 2,
-            affected_endpoints: ['K8S-INGRESS-GW'],
-            assigned_to: { id: 'usr-01', username: 'priyam11073', full_name: 'Priyam Mandal' } as any,
-            description: 'Brute-force attack isolated via automated IP quarantine.',
-          } as any,
-          {
-            _id: 'inc-004',
-            incident_id: 'INC-2026-001',
-            title: 'Unsigned Kernel Driver Installation Request Blocked',
-            severity: 'LOW',
-            status: 'RESOLVED',
-            priority: 'P4',
-            created_at: new Date(Date.now() - 480 * 60 * 1000).toISOString(),
-            updated_at: new Date(Date.now() - 180 * 60 * 1000).toISOString(),
-            alerts_count: 1,
-            affected_endpoints: ['SECENG-WS01'],
-            assigned_to: { id: 'usr-02', username: 'admin', full_name: 'Platform Admin' } as any,
-            description: 'Driver signature verification enforced by host endpoint agent.',
-          } as any,
-        ];
-
-  const filteredIncidents = sampleIncidents.filter((inc) => {
+  const filteredIncidents = incidents.filter((inc) => {
     if (filter === 'ALL') return true;
     return inc.status === filter;
   });
@@ -90,7 +30,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
   const getPriorityBadge = (priority: string) => {
     switch (priority) {
       case 'P1':
-        return 'bg-[#FF4545]/10 text-[#FF4545] border-[#FF4545]/30 font-bold';
+        return 'bg-[#FF4545]/10 text-[#FF4545] border-[var(--line)] font-bold';
       case 'P2':
         return 'bg-[#FF762E]/10 text-[#FF762E] border-[#FF762E]/30 font-bold';
       case 'P3':
@@ -108,7 +48,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
         return 'bg-amber-500/10 text-amber-500 border-amber-500/30';
       case 'OPEN':
       case 'NEW':
-        return 'bg-red-500/10 text-red-500 border-red-500/30';
+        return 'bg-red-500/10 text-red-500 border-[var(--line)]';
       case 'CONTAINED':
         return 'bg-sky-500/10 text-sky-500 border-sky-500/30';
       case 'RESOLVED':
@@ -130,10 +70,10 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
   return (
     <div className={cn('soc-card space-y-4', className)}>
       {/* Header Row: Title & Filter Tabs & View All Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 dark:border-white/[0.06] pb-3.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--line)] pb-3.5">
         <div>
           <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-[#E52D20] dark:text-[#F04444]" />
+            <ShieldAlert className="w-[18px] h-[18px] text-[var(--red)]" strokeWidth={1.75} />
             <span>Active Incidents &amp; Triage Queue</span>
           </h3>
           <p className="text-xs text-muted-foreground font-mono mt-0.5">
@@ -142,55 +82,58 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-auto">
-          {/* Status Filter Tabs (Rectangular with slightly rounded edges) */}
-          <div className="relative flex items-center p-0.5 rounded-lg border border-border/80 dark:border-white/10 bg-surface-elevated/80 dark:bg-zinc-900/80 text-xs font-mono">
+          {/* Status Filter Tabs */}
+          <div className="relative flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] text-xs font-mono">
             {(['ALL', 'OPEN', 'INVESTIGATING', 'CONTAINED'] as const).map((tab) => {
               const isActive = filter === tab;
               return (
-                <motion.button
+                <button
                   key={tab}
-                  whileTap={{ scale: 0.95 }}
-                  whileHover={{ scale: 1.02 }}
                   onClick={() => setFilter(tab)}
                   className={cn(
-                    'relative z-10 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors duration-150 cursor-pointer',
+                    'relative px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap select-none leading-none inline-flex items-center justify-center transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]',
                     isActive
-                      ? 'text-white font-semibold'
+                      ? 'text-primary-foreground font-semibold'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
                   {isActive && (
-                    <motion.div
-                      layoutId="active-incidents-table-tab"
-                      className="absolute inset-0 rounded-md bg-[#E52D20] dark:bg-[#F04444] shadow-xs -z-10"
-                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    <motion.span
+                      layoutId={isReduced ? undefined : 'dashboard-incidents-filter-pill'}
+                      transition={SPRINGS.tab}
+                      className="absolute inset-0 rounded-lg bg-primary z-0"
+                      aria-hidden="true"
                     />
                   )}
-                  {tab === 'ALL' ? 'All' : tab.charAt(0) + tab.slice(1).toLowerCase()}
-                </motion.button>
+                  <span className="relative z-10">
+                    {tab === 'ALL' ? 'All' : tab.charAt(0) + tab.slice(1).toLowerCase()}
+                  </span>
+                </button>
               );
             })}
           </div>
 
           {onNavigateIncidents && (
             <motion.button
-              whileHover={{ scale: 1.04, y: -1 }}
-              whileTap={{ scale: 0.95, y: 1 }}
+              whileTap={{ scale: 0.97 }}
               onClick={onNavigateIncidents}
-              className="group h-7 px-3 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated text-xs font-medium text-foreground flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+              className="group h-7 px-3 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated text-xs font-medium text-foreground inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none transition-all duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             >
-              <span className="transition-transform duration-150 group-hover:translate-x-0.5">Incidents</span>
-              <ArrowRight className="h-3 w-3 text-muted-foreground transition-transform duration-150 group-hover:translate-x-1 group-hover:text-primary" />
+              <span className="leading-none">Incidents</span>
+              <ArrowRight className="h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />
             </motion.button>
           )}
         </div>
       </div>
 
-      {/* Desktop Incidents Table (md:+ / Preserved 100%) */}
-      <div className="hidden md:block overflow-x-auto">
+      {/* Incidents Table (Full Width) */}
+      <TableScrollContainer
+        ariaLabel="Active incidents table"
+        className="rounded-lg"
+      >
         <table className="w-full text-left text-xs font-mono border-collapse min-w-[700px]">
           <thead>
-            <tr className="border-b border-border/60 dark:border-white/[0.06] text-muted-foreground uppercase text-[10px] tracking-wider">
+            <tr className="border-b border-border/60 dark:border-white/[0.06] text-muted-foreground text-[11px] font-medium">
               <th className="py-2.5 px-3 font-semibold">ID</th>
               <th className="py-2.5 px-3 font-semibold">Incident Title</th>
               <th className="py-2.5 px-3 font-semibold">Priority</th>
@@ -205,12 +148,12 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
               const assignedName =
                 typeof inc.assigned_to === 'object' && inc.assigned_to
                   ? (inc.assigned_to as any).full_name ||
-                    (inc.assigned_to.profile
-                      ? `${inc.assigned_to.profile.first_name || ''} ${inc.assigned_to.profile.last_name || ''}`.trim() || inc.assigned_to.username
-                      : inc.assigned_to.username)
+                  (inc.assigned_to.profile
+                    ? `${inc.assigned_to.profile.first_name || ''} ${inc.assigned_to.profile.last_name || ''}`.trim() || inc.assigned_to.username
+                    : inc.assigned_to.username)
                   : typeof inc.assigned_to === 'string'
-                  ? inc.assigned_to
-                  : 'Unassigned';
+                    ? inc.assigned_to
+                    : 'Unassigned';
 
               const initial = assignedName.charAt(0).toUpperCase();
 
@@ -280,10 +223,9 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
                   {/* Actions (Click & Slide Button) */}
                   <td className="py-3 px-3 text-right">
                     <motion.button
-                      whileHover={{ scale: 1.05, x: 2 }}
-                      whileTap={{ scale: 0.95 }}
+                      whileTap={{ scale: 0.97 }}
                       onClick={() => onInvestigateIncident?.(inc)}
-                      className="px-2.5 py-1 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated hover:text-[#E52D20] dark:hover:text-[#F04444] text-[11px] font-medium text-foreground transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated hover:text-[#E52D20] dark:hover:text-[#F04444] text-[11px] font-medium text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     >
                       Investigate
                     </motion.button>
@@ -293,99 +235,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
             })}
           </tbody>
         </table>
-      </div>
-
-      {/* Mobile Incidents Card List (< md / Small Screens) */}
-      <div className="md:hidden space-y-3">
-        {filteredIncidents.length === 0 ? (
-          <div className="text-center py-6 text-xs text-muted-foreground font-mono">
-            No active incidents matching selected filter.
-          </div>
-        ) : (
-          filteredIncidents.map((inc) => {
-            const assignedName =
-              typeof inc.assigned_to === 'object' && inc.assigned_to
-                ? (inc.assigned_to as any).full_name ||
-                  (inc.assigned_to.profile
-                    ? `${inc.assigned_to.profile.first_name || ''} ${inc.assigned_to.profile.last_name || ''}`.trim() || inc.assigned_to.username
-                    : inc.assigned_to.username)
-                : typeof inc.assigned_to === 'string'
-                ? inc.assigned_to
-                : 'Unassigned';
-
-            const initial = assignedName.charAt(0).toUpperCase();
-
-            return (
-              <div
-                key={inc._id || inc.incident_id}
-                className="p-3.5 rounded-xl border border-border/70 dark:border-white/10 bg-surface-elevated/40 dark:bg-white/[0.02] space-y-2.5"
-              >
-                {/* Header: ID + Priority + Status */}
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="font-mono font-bold text-xs text-foreground">
-                    {inc.incident_id}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={cn(
-                        'px-2 py-0.5 rounded-md border text-[10px] font-mono',
-                        getPriorityBadge(inc.priority || 'P2')
-                      )}
-                    >
-                      {inc.priority || 'P2'}
-                    </span>
-                    <span
-                      className={cn(
-                        'px-2 py-0.5 rounded-md border text-[10px] font-mono font-medium',
-                        getStatusBadge(inc.status)
-                      )}
-                    >
-                      {inc.status}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Title */}
-                <div className="text-xs font-sans font-medium text-foreground leading-snug">
-                  {inc.title}
-                </div>
-
-                {/* Hostname info if available */}
-                {inc.affected_endpoints && inc.affected_endpoints.length > 0 && (
-                  <div className="text-[11px] font-mono text-muted-foreground truncate">
-                    Host: {inc.affected_endpoints.map((ep: any) => typeof ep === 'object' ? ep.hostname : ep).join(', ')}
-                  </div>
-                )}
-
-                {/* Footer: Assigned + Updated + Action button (min 44px touch target) */}
-                <div className="pt-2 border-t border-border/50 dark:border-white/[0.05] flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="w-5 h-5 rounded-md bg-surface-elevated dark:bg-white/10 text-[10px] font-bold flex items-center justify-center text-foreground border border-border/80 dark:border-white/10 shrink-0">
-                      {initial}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground font-sans truncate">
-                      {assignedName}
-                    </span>
-                    <span className="text-muted-foreground/40 text-[10px]">•</span>
-                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">
-                      {formatRelativeTime(inc.updated_at || inc.created_at)}
-                    </span>
-                  </div>
-
-                  <motion.button
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => onInvestigateIncident?.(inc)}
-                    className="min-h-[44px] px-3.5 rounded-lg border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] active:bg-surface-elevated text-xs font-mono font-medium text-foreground flex items-center gap-1 cursor-pointer shrink-0"
-                  >
-                    <span>Investigate</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
-                  </motion.button>
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
+      </TableScrollContainer>
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { verifyAccessToken } from '../utils/token.js';
 import { User } from '../models/User.js';
+import { RefreshToken } from '../models/RefreshToken.js';
 import { IRole, RoleName, ActionType } from '../models/Role.js';
 import { ApiError } from '../utils/errors.js';
 import '../types/auth.js';
@@ -43,6 +44,31 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
       return next(ApiError.unauthorized('User role is unassigned or invalid', 'AUTH_REQUIRED'));
     }
 
+    // Invalidate access tokens issued prior to a password reset / revocation event
+    if (user.security?.password_changed_at) {
+      const passwordChangedAtSec = Math.floor(user.security.password_changed_at.getTime() / 1000);
+      if (decoded.iat < passwordChangedAtSec) {
+        return next(
+          ApiError.unauthorized('Password recently changed. Please authenticate again.', 'TOKEN_REVOKED')
+        );
+      }
+    }
+
+    // If token is bound to a session family (sid), verify session has not been revoked
+    if (decoded.sid) {
+      const activeSession = await RefreshToken.exists({
+        family_id: decoded.sid,
+        user_id: user._id,
+        is_revoked: false,
+        expires_at: { $gt: new Date() },
+      });
+      if (!activeSession) {
+        return next(
+          ApiError.unauthorized('Session has been revoked or expired. Please sign in again.', 'SESSION_REVOKED')
+        );
+      }
+    }
+
     // Attach strongly-typed user context
     req.user = {
       id: user._id.toString(),
@@ -52,6 +78,7 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
       role: role.name,
       status: user.status,
       permissions: role.permissions || [],
+      sid: decoded.sid,
     };
 
     next();

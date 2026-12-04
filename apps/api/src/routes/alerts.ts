@@ -7,7 +7,7 @@ import {
   listAnalystsHandler,
   internalAlertWebhookHandler,
 } from '../controllers/alertController.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, authorizePermission } from '../middleware/auth.js';
 import { requireInternalServiceKey } from '../middleware/internalAuth.js';
 
 export const alertRouter = Router();
@@ -16,10 +16,10 @@ export const alertRouter = Router();
 alertRouter.post('/internal', requireInternalServiceKey, internalAlertWebhookHandler);
 
 // Active analysts list for assignment dropdown
-alertRouter.get('/analysts', authenticate, listAnalystsHandler);
+alertRouter.get('/analysts', authenticate, authorizePermission('alerts', 'READ'), listAnalystsHandler);
 
 // Public authenticated API routes
-alertRouter.get('/', authenticate, listAlertsHandler);
-alertRouter.get('/:id', authenticate, getAlertDetailsHandler);
-alertRouter.patch('/:id/status', authenticate, updateAlertStatusHandler);
-alertRouter.patch('/:id/assign', authenticate, assignAlertHandler);
+alertRouter.get('/', authenticate, authorizePermission('alerts', 'READ'), listAlertsHandler);
+alertRouter.get('/:id', authenticate, authorizePermission('alerts', 'READ'), getAlertDetailsHandler);
+alertRouter.patch('/:id/status', authenticate, authorizePermission('alerts', 'UPDATE'), updateAlertStatusHandler);
+alertRouter.patch('/:id/assign', authenticate, authorizePermission('alerts', 'UPDATE'), assignAlertHandler);

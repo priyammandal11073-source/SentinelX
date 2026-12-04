@@ -1,7 +1,9 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useRouter } from '../../context/RouterContext';
 import { LoginPage } from '../../pages/LoginPage';
-import { Shield, ShieldAlert, Loader2 } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
+import { SentinelLoadingEmblem } from '../common/SocLoadingMotion';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -16,38 +18,28 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   requiredModule,
   requiredAction = 'READ',
 }) => {
-  const { isAuthenticated, isLoading, user, role, permissions } = useAuth();
+  const { isAuthenticated, isInitializing, user, role, permissions } = useAuth();
+  const { path } = useRouter();
+
   if (typeof window !== 'undefined') {
-    (window as any).__AUTH_DEBUG__ = { isAuthenticated, isLoading, user, role };
+    (window as any).__AUTH_DEBUG__ = { isAuthenticated, isInitializing, user, role };
   }
 
   // 1. Initial silent session resolution: do not flash login or protected content
-  if (isLoading) {
-    return (
-      <div className="flex h-screen w-screen items-center justify-center bg-background text-foreground">
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-elevated border border-border text-primary shadow-sm">
-            <Shield className="h-6 w-6 animate-pulse" />
-          </div>
-          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            <span>Resolving security session...</span>
-          </div>
-        </div>
-      </div>
-    );
+  if (isInitializing) {
+    return <SentinelLoadingEmblem label="Resolving security session…" />;
   }
 
-  // 2. Unauthenticated: render LoginPage
+  // 2. Unauthenticated: render LoginPage with returnTo destination
   if (!isAuthenticated || !user) {
-    return <LoginPage />;
+    return <LoginPage returnTo={path} />;
   }
 
   // 3. Role-based check (if specified)
   if (requiredRole && role !== 'ADMIN' && role !== requiredRole) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background p-6">
-        <div className="max-w-md rounded-lg border border-severity-critical/30 bg-surface p-6 text-center shadow-lg">
+        <div className="max-w-md rounded-lg border border-[var(--line)] bg-surface p-6 text-center shadow-lg">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-severity-critical/15 text-severity-critical mb-4">
             <ShieldAlert className="h-6 w-6" />
           </div>
@@ -73,7 +65,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     if (!hasPerm) {
       return (
         <div className="flex h-screen w-screen items-center justify-center bg-background p-6">
-          <div className="max-w-md rounded-lg border border-severity-critical/30 bg-surface p-6 text-center shadow-lg">
+          <div className="max-w-md rounded-lg border border-[var(--line)] bg-surface p-6 text-center shadow-lg">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-severity-critical/15 text-severity-critical mb-4">
               <ShieldAlert className="h-6 w-6" />
             </div>

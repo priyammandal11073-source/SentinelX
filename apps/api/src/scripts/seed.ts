@@ -3,8 +3,11 @@ import { Role, RoleName, IPermission } from '../models/Role.js';
 import { User } from '../models/User.js';
 import { SystemSetting } from '../models/SystemSetting.js';
 import { recordAudit } from '../services/auditService.js';
+import { seedComplianceBaselines } from '../services/complianceBaseline.js';
 import { hashPassword, validatePasswordStrength } from '../utils/password.js';
+import { encryptSettingValue } from '../utils/crypto.js';
 import { env } from '../config/env.js';
+import { initializeIndexes } from './initIndexes.js';
 
 interface RoleDefinition {
   name: RoleName;
@@ -29,10 +32,13 @@ export const INITIAL_ROLES: RoleDefinition[] = [
       { module: 'agents', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'iocs', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'reports', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
+      { module: 'compliance', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'users', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'settings', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'audit', actions: ['READ'] },
       { module: 'dashboard', actions: ['READ'] },
+      { module: 'playbooks', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
+      { module: 'admin', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
     ],
   },
   {
@@ -49,10 +55,13 @@ export const INITIAL_ROLES: RoleDefinition[] = [
       { module: 'agents', actions: ['READ', 'UPDATE'] },
       { module: 'iocs', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE'] },
       { module: 'reports', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
+      { module: 'compliance', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
       { module: 'users', actions: ['READ'] },
       { module: 'settings', actions: ['READ'] },
       { module: 'audit', actions: ['READ'] },
       { module: 'dashboard', actions: ['READ'] },
+      { module: 'admin', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
+      { module: 'playbooks', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] },
     ],
   },
   {
@@ -68,8 +77,10 @@ export const INITIAL_ROLES: RoleDefinition[] = [
       { module: 'endpoints', actions: ['READ'] },
       { module: 'agents', actions: ['READ'] },
       { module: 'iocs', actions: ['CREATE', 'READ', 'UPDATE'] },
-      { module: 'reports', actions: ['READ'] },
+      { module: 'reports', actions: ['CREATE', 'READ', 'EXECUTE'] },
+      { module: 'compliance', actions: ['READ'] },
       { module: 'dashboard', actions: ['READ'] },
+      { module: 'playbooks', actions: ['READ', 'UPDATE', 'EXECUTE'] },
     ],
   },
   {
@@ -85,30 +96,102 @@ export const INITIAL_ROLES: RoleDefinition[] = [
       { module: 'endpoints', actions: ['READ'] },
       { module: 'agents', actions: ['READ'] },
       { module: 'iocs', actions: ['READ'] },
-      { module: 'reports', actions: ['READ'] },
+      { module: 'reports', actions: ['CREATE', 'READ', 'EXECUTE'] },
+      { module: 'compliance', actions: ['READ'] },
       { module: 'dashboard', actions: ['READ'] },
+      { module: 'playbooks', actions: ['READ', 'EXECUTE'] },
     ],
   },
 ];
 
 export const INITIAL_SETTINGS = [
   {
+    key: 'system_organization_name',
+    value: 'SentinelX SOC Operations',
+    value_type: 'STRING' as const,
+    category: 'GENERAL' as const,
+    description: 'Enterprise organization name displayed on platform headers and generated reports.',
+    is_sensitive: false,
+  },
+  {
+    key: 'system_banner_message',
+    value: 'UNAUTHORIZED ACCESS PROHIBITED - All activities are monitored and logged.',
+    value_type: 'STRING' as const,
+    category: 'GENERAL' as const,
+    description: 'Security and compliance banner message displayed on user authentication.',
+    is_sensitive: false,
+  },
+  {
+    key: 'session_timeout_minutes',
+    value: 60,
+    value_type: 'NUMBER' as const,
+    category: 'SECURITY' as const,
+    description: 'Inactivity timeout duration before requiring analyst re-authentication (minutes).',
+    is_sensitive: false,
+  },
+  {
+    key: 'mfa_enforced',
+    value: false,
+    value_type: 'BOOLEAN' as const,
+    category: 'SECURITY' as const,
+    description: 'Enforce multi-factor authentication across all privileged SOC analyst roles.',
+    is_sensitive: false,
+  },
+  {
     key: 'retention_days',
     value: 14,
+    value_type: 'NUMBER' as const,
     category: 'RETENTION' as const,
     description: 'Automatic Time-To-Live (TTL) retention period for raw security events (in days).',
+    is_sensitive: false,
+  },
+  {
+    key: 'retention_days_audit',
+    value: 90,
+    value_type: 'NUMBER' as const,
+    category: 'RETENTION' as const,
+    description: 'Retention window for immutable administrative and security audit trail logs (days).',
+    is_sensitive: false,
+  },
+  {
+    key: 'retention_days_reports',
+    value: 30,
+    value_type: 'NUMBER' as const,
+    category: 'RETENTION' as const,
+    description: 'Retention period for generated executive and regulatory report files (days).',
+    is_sensitive: false,
   },
   {
     key: 'agent_heartbeat_timeout_sec',
     value: 90,
+    value_type: 'NUMBER' as const,
     category: 'AGENT' as const,
     description: 'Threshold period before an unresponsive agent is marked OFFLINE (seconds).',
+    is_sensitive: false,
   },
   {
     key: 'rate_limit_per_agent',
     value: 100,
+    value_type: 'NUMBER' as const,
     category: 'INGESTION' as const,
     description: 'Maximum event batches permitted per minute per agent key.',
+    is_sensitive: false,
+  },
+  {
+    key: 'detection_batch_interval_ms',
+    value: 2000,
+    value_type: 'NUMBER' as const,
+    category: 'DETECTION' as const,
+    description: 'Interval in milliseconds between detection engine rule evaluation batches.',
+    is_sensitive: false,
+  },
+  {
+    key: 'detection_api_key',
+    value: 'sk_live_sentinelx_detection_internal_key',
+    value_type: 'STRING' as const,
+    category: 'DETECTION' as const,
+    description: 'Internal shared authentication key for detection service pipeline communications.',
+    is_sensitive: true,
   },
 ];
 
@@ -214,13 +297,16 @@ export async function runSeed(
 
   // 3. Seed Default System Settings
   for (const setting of INITIAL_SETTINGS) {
+    const storedValue = setting.is_sensitive ? encryptSettingValue(String(setting.value)) : setting.value;
     await SystemSetting.findOneAndUpdate(
       { key: setting.key },
       {
         $set: {
-          value: setting.value,
+          value: storedValue,
+          value_type: setting.value_type,
           category: setting.category,
           description: setting.description,
+          is_sensitive: setting.is_sensitive,
           updated_at: new Date(),
         },
       },
@@ -229,7 +315,14 @@ export async function runSeed(
   }
   console.log(`[Seed] Seeded ${INITIAL_SETTINGS.length} system settings.`);
 
-  // 4. Record Audit Log
+  // 4. Seed Baseline Compliance Controls (NIST CSF, CIS, ISO 27001)
+  const complianceSeeded = await seedComplianceBaselines();
+  console.log(`[Seed] Seeded ${complianceSeeded} new baseline compliance mappings.`);
+
+  // 5. Build and Synchronize All Schema Indexes
+  await initializeIndexes();
+
+  // 6. Record Audit Log
   await recordAudit({
     actor: {
       username: 'SYSTEM_SEEDER',
@@ -243,6 +336,7 @@ export async function runSeed(
     metadata: {
       roles_count: INITIAL_ROLES.length,
       settings_count: INITIAL_SETTINGS.length,
+      compliance_controls_seeded: complianceSeeded,
       admin_account_created: adminCreated,
     },
   });

@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { AnimatedCounter } from '../common';
+import { DURATION, EASING, useReducedMotionPreference } from '../../lib/motion';
 
 export interface SeverityCounts {
   CRITICAL: number;
@@ -18,6 +19,7 @@ export const SeverityDonutChart: React.FC<SeverityDonutChartProps> = ({
   counts,
   totalAlerts,
 }) => {
+  const isReduced = useReducedMotionPreference();
   const total = Math.max(
     totalAlerts,
     counts.CRITICAL + counts.HIGH + counts.MEDIUM + counts.LOW,
@@ -88,10 +90,10 @@ export const SeverityDonutChart: React.FC<SeverityDonutChartProps> = ({
                 strokeDasharray={seg.strokeDasharray}
                 strokeDashoffset={seg.strokeDashoffset}
                 strokeLinecap="round"
-                initial={{ strokeDashoffset: circumference }}
+                initial={isReduced ? false : { strokeDashoffset: circumference }}
                 animate={{ strokeDashoffset: seg.strokeDashoffset }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="transition-all hover:opacity-90"
+                transition={isReduced ? { duration: 0 } : { duration: DURATION.drawer, ease: EASING.enter }}
+                className="transition-opacity duration-150 hover:opacity-90"
               />
             );
           })}

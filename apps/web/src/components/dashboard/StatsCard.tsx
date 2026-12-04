@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { LucideIcon, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -23,7 +22,7 @@ export const StatsCard: React.FC<StatsCardProps> = ({
   title,
   value,
   icon: Icon,
-  iconColor = 'text-slate-600 dark:text-slate-300',
+  iconColor = 'text-muted-foreground',
   badge,
   trend,
   subtitle,
@@ -31,24 +30,23 @@ export const StatsCard: React.FC<StatsCardProps> = ({
   className,
 }) => {
   return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+    <div
+      data-lg-surface="true"
       onClick={onClick}
       className={cn(
-        'glass-card relative flex flex-col justify-between overflow-hidden group',
-        onClick && 'cursor-pointer hover:border-slate-300 dark:hover:border-white/20',
+        'soc-card rounded-2xl bg-[var(--card)] p-5 relative flex flex-col justify-between transition-[background-color,box-shadow,transform] duration-[110ms] ease-[cubic-bezier(0.23,1,0.32,1)]',
+        onClick && 'cursor-pointer hover:bg-[var(--card-elevated)] active:scale-[0.985] active:duration-[160ms]',
         className
       )}
     >
-      {/* Top Header Row: Icon Badge & Optional Status/Category Badge */}
+      {/* Top Header Row: Icon & Optional Status Badge */}
       <div className="flex items-center justify-between">
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 shadow-xs group-hover:scale-105 transition-transform">
-          <Icon className={cn('w-4 h-4', iconColor)} />
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)]">
+          <Icon className={cn('w-[18px] h-[18px]', iconColor)} strokeWidth={1.75} />
         </div>
 
         {badge && (
-          <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md border border-slate-200/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/5 text-slate-600 dark:text-slate-300">
+          <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-lg bg-[var(--card-subtle)] text-muted-foreground">
             {badge}
           </span>
         )}
@@ -56,42 +54,42 @@ export const StatsCard: React.FC<StatsCardProps> = ({
 
       {/* Metric Middle Value & Title */}
       <div className="mt-4 space-y-1">
-        <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-mono">
+        <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-mono tabular-nums">
           {value}
         </div>
-        <div className="text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
+        <div className="text-xs font-medium text-muted-foreground">
           {title}
         </div>
       </div>
 
       {/* Bottom Metadata & Trend Delta Line */}
-      <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-xs font-mono">
+      <div className="mt-3 pt-3 border-t border-[var(--line)] flex items-center justify-between text-xs font-mono">
         {trend && (
           <div
             className={cn(
               'flex items-center gap-1 font-medium',
               trend.isNeutral
-                ? 'text-slate-500 dark:text-zinc-400'
+                ? 'text-muted-foreground'
                 : trend.isPositive
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-rose-600 dark:text-rose-400'
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-rose-600 dark:text-rose-400'
             )}
           >
             {trend.isPositive ? (
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-4 h-4" strokeWidth={1.75} />
             ) : trend.isNeutral ? null : (
-              <ArrowDownRight className="w-3.5 h-3.5" />
+              <ArrowDownRight className="w-4 h-4" strokeWidth={1.75} />
             )}
             <span>{trend.value}</span>
           </div>
         )}
 
         {subtitle && (
-          <span className="text-[11px] text-slate-500 dark:text-zinc-400 truncate ml-auto">
+          <span className="text-[11px] text-muted-foreground truncate ml-auto">
             {subtitle}
           </span>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 };

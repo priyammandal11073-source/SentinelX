@@ -3,7 +3,13 @@ import { Agent } from '../models/Agent.js';
 import { Endpoint } from '../models/Endpoint.js';
 import { hashToken } from '../utils/token.js';
 import { ApiError } from '../utils/errors.js';
+import { getSettingBoolean } from '../services/settingsRuntimeService.js';
 import '../types/agent.js';
+
+function isLoopbackIp(ip?: string): boolean {
+  if (!ip) return false;
+  return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+}
 
 /**
  * Authenticates endpoint agents using dedicated custom headers:
@@ -11,6 +17,7 @@ import '../types/agent.js';
  * - X-SentinelX-Agent-Key: Plaintext agent API key ('agk_live_*')
  *
  * Verifies credentials against SHA-256 hash in database.
+ * Enforces strict TLS when agent_require_tls setting is enabled for remote hosts.
  * Rejects revoked or inactive agents.
  */
 export async function authenticateAgent(
@@ -19,6 +26,15 @@ export async function authenticateAgent(
   next: NextFunction
 ): Promise<void> {
   try {
+    const requireTls = await getSettingBoolean('agent_require_tls', false);
+    const forwardedProto = (req.headers['x-forwarded-proto'] as string || '').toLowerCase();
+    const isHttps = req.secure || forwardedProto === 'https';
+    if (requireTls && !isHttps && !isLoopbackIp(req.ip)) {
+      throw ApiError.forbidden(
+        'Strict TLS transport is enforced by system policy. Connect over HTTPS.',
+        'TLS_REQUIRED'
+      );
+    }
     const rawAgentId =
       (req.headers['x-sentinelx-agent-id'] as string) ||
       (req.headers['X-SentinelX-Agent-ID'] as string);

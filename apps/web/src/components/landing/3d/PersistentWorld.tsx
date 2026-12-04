@@ -11,38 +11,62 @@ import {
 import { CameraRig } from './CameraRig';
 import { ScrollProgressController } from './ScrollProgressController';
 import { SceneEnvironment } from './SceneEnvironment';
-import { NetworkEnvironment } from './NetworkEnvironment';
-import { EndpointNodeSystem } from './EndpointNodeSystem';
-import { DataParticleSystem } from './DataParticleSystem';
-import { DetectionCore } from './DetectionCore';
-import { ThreatSignal } from './ThreatSignal';
-import { ArchitecturePipeline } from './ArchitecturePipeline';
-import { FloatingDashboard } from './FloatingDashboard';
 import { LightingSystem } from './LightingSystem';
-import { SovereignFortress } from './SovereignFortress';
-import { CapabilitiesTheater } from './SceneArtifacts';
+import { NetworkEnvironment } from './NetworkEnvironment';
+import { MonitoringEnvironment } from './MonitoringEnvironment';
+import { DetectionEnvironment } from './DetectionEnvironment';
+import { InvestigationEnvironment } from './InvestigationEnvironment';
+import { ResponseEnvironment } from './ResponseEnvironment';
+import { GuardianEnvironment } from './GuardianEnvironment';
+import { MonitorFilter, worldInteraction } from './WorldInteraction';
+
+interface InteractiveMeta {
+  id: string;
+  title: string;
+  detail: string;
+  kind: 'world-pulse' | 'monitor-filter' | 'detect-signal' | 'inv-node' | 'resp-stage' | 'guardian-pulse';
+  filter?: MonitorFilter;
+  signalIdx?: number;
+  nodeIdx?: number | null;
+  stageIdx?: number;
+}
 
 /**
- * PersistentWorld — Master Single-Canvas 3D World for SentinelX Landing Page
- *
- * Core Architectural Guarantees:
- * 1. Exactly ONE Canvas mounted throughout the entire landing page.
- * 2. Shared continuous 3D coordinate space where all security systems co-exist.
- * 3. 6 Storytelling Checkpoints smoothly traversed by one continuous camera timeline.
- * 4. Zero React state updates per frame (uses ScrollProgressController and MotionValues).
- * 5. Instant bidirectional reversal on reverse scrolling.
- * 6. High-performance instanced meshes, clamped DPR, and tab-hidden suspension.
+ * PersistentWorld — Single Continuous, Interactive Three.js World for SentinelX Landing Page
  */
 export const PersistentWorld: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { theme } = useTheme();
   const isReduced = useReducedMotionPreference();
   const { scrollYProgress } = useScroll();
-
   const [hasWebGL, setHasWebGL] = useState<boolean>(true);
 
-  // High-performance scroll controller bridge (bypasses React DOM re-renders)
+  const isDark = theme === 'dark';
+  const isDarkRef = useRef<boolean>(isDark);
+  const isReducedRef = useRef<boolean>(isReduced);
+  const activeColorsRef = useRef<ThemeColors>(
+    isDark ? DARK_THEME_COLORS : LIGHT_THEME_COLORS
+  );
+
+  isDarkRef.current = isDark;
+  isReducedRef.current = isReduced;
+
   const controllerRef = useRef<ScrollProgressController>(new ScrollProgressController());
+
+  const runtimeRef = useRef<{
+    renderer: THREE.WebGLRenderer;
+    scene: THREE.Scene;
+    isMobile: boolean;
+    cameraRig: CameraRig;
+    sceneEnv: SceneEnvironment;
+    lighting: LightingSystem;
+    networkEnv: NetworkEnvironment;
+    monitoringEnv: MonitoringEnvironment;
+    detectionEnv: DetectionEnvironment;
+    investigationEnv: InvestigationEnvironment;
+    responseEnv: ResponseEnvironment;
+    guardianEnv: GuardianEnvironment;
+  } | null>(null);
 
   useEffect(() => {
     const controller = controllerRef.current;
@@ -51,184 +75,346 @@ export const PersistentWorld: React.FC = () => {
   }, [scrollYProgress]);
 
   useEffect(() => {
+    const newColors = isDark ? DARK_THEME_COLORS : LIGHT_THEME_COLORS;
+    activeColorsRef.current = newColors;
+
+    const rt = runtimeRef.current;
+    if (!rt) return;
+
+    rt.sceneEnv.setColors(newColors, isDark);
+    rt.lighting.setColors(newColors, isDark);
+    rt.networkEnv.setColors(newColors, isDark);
+    rt.monitoringEnv.setColors(newColors, isDark);
+    rt.detectionEnv.setColors(newColors, isDark);
+    rt.investigationEnv.setColors(newColors, isDark);
+    rt.responseEnv.setColors(newColors, isDark);
+    rt.guardianEnv.setColors(newColors, isDark);
+
+    rt.renderer.toneMappingExposure = isDark ? 1.24 : 0.98;
+
+    if (rt.scene.fog instanceof THREE.FogExp2) {
+      rt.scene.fog.color.setHex(newColors.fog);
+      rt.scene.fog.density = isDark
+        ? rt.isMobile ? 0.0095 : 0.011
+        : rt.isMobile ? 0.010 : 0.0115;
+    }
+  }, [isDark]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    // 1. Initialize Single WebGL Renderer
+    const isMobile = window.innerWidth < 768;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: true,
+        antialias: !isMobile && (window.devicePixelRatio || 1) <= 2,
         alpha: true,
         powerPreference: 'high-performance',
+        stencil: false,
+        depth: true,
       });
-    } catch (e) {
-      console.warn('[PersistentWorld] WebGL initialization failed; switching to fallback:', e);
+      const gl = renderer.getContext();
+      if (!gl || gl.isContextLost()) {
+        setHasWebGL(false);
+        return;
+      }
+    } catch (err) {
+      console.warn('[PersistentWorld] WebGL unavailable; using fallback:', err);
       setHasWebGL(false);
       return;
     }
 
-    const isMobile = window.innerWidth < 768;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2.0);
     renderer.setPixelRatio(pixelRatio);
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
 
-    // 2. Persistent Scene & Camera in Shared World Coordinates
-    const isDark = theme === 'dark';
-    const activeColors: ThemeColors = isDark ? DARK_THEME_COLORS : LIGHT_THEME_COLORS;
+    const initialDark = isDarkRef.current;
+    const initialColors = initialDark ? DARK_THEME_COLORS : LIGHT_THEME_COLORS;
+    activeColorsRef.current = initialColors;
+
+    renderer.toneMappingExposure = initialDark ? 1.24 : 0.98;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(activeColors.fog, 0.015);
-
-    const camera = new THREE.PerspectiveCamera(
-      isMobile ? 65 : 48,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      250
+    scene.fog = new THREE.FogExp2(
+      initialColors.fog,
+      initialDark
+        ? isMobile ? 0.0095 : 0.011
+        : isMobile ? 0.010 : 0.0115
     );
 
-    // 3. Subsystem Architecture (All co-exist in one persistent coordinate world)
+    const camera = new THREE.PerspectiveCamera(
+      isMobile ? 60 : 46,
+      window.innerWidth / Math.max(window.innerHeight, 1),
+      0.2,
+      195
+    );
+
     const cameraRig = new CameraRig(camera, isMobile);
     const scrollController = controllerRef.current;
 
-    // Scene Environment (Floor grid & deep cyber starfield)
-    const sceneEnv = new SceneEnvironment(activeColors, isDark);
-    scene.add(sceneEnv.group);
+    const sceneEnv = new SceneEnvironment(initialColors, isMobile, initialDark);
+    const lighting = new LightingSystem(initialColors, initialDark);
+    const networkEnv = new NetworkEnvironment(initialColors, isMobile, initialDark);
+    const monitoringEnv = new MonitoringEnvironment(initialColors, isMobile, initialDark);
+    const detectionEnv = new DetectionEnvironment(initialColors, isMobile, initialDark);
+    const investigationEnv = new InvestigationEnvironment(initialColors, isMobile, initialDark);
+    const responseEnv = new ResponseEnvironment(initialColors, isMobile, initialDark);
+    const guardianEnv = new GuardianEnvironment(initialColors, initialDark);
 
-    // Network Environment (Macro perimeter clusters, backbone conduits, orbital coordinate rings)
-    const networkEnv = new NetworkEnvironment(activeColors, isDark);
-    scene.add(networkEnv.group);
+    scene.add(
+      sceneEnv.group,
+      lighting.group,
+      networkEnv.group,
+      monitoringEnv.group,
+      detectionEnv.group,
+      investigationEnv.group,
+      responseEnv.group,
+      guardianEnv.group
+    );
 
-    // Dynamic Lighting System (Radiant core accent, threat point light, key/fill)
-    const lighting = new LightingSystem(activeColors, isDark);
-    scene.add(lighting.group);
+    runtimeRef.current = {
+      renderer,
+      scene,
+      isMobile,
+      cameraRig,
+      sceneEnv,
+      lighting,
+      networkEnv,
+      monitoringEnv,
+      detectionEnv,
+      investigationEnv,
+      responseEnv,
+      guardianEnv,
+    };
 
-    // Endpoint Fleet (24 security endpoints, targeting reticles, status beacons)
-    const endpointNodes = new EndpointNodeSystem(activeColors);
-    scene.add(endpointNodes.group);
+    const interactiveObjects: THREE.Object3D[] = [
+      ...networkEnv.interactiveTargets,
+      ...monitoringEnv.interactiveTargets,
+      ...detectionEnv.interactiveTargets,
+      ...investigationEnv.interactiveTargets,
+      ...responseEnv.interactiveTargets,
+      ...guardianEnv.interactiveTargets,
+    ];
 
-    // Central Detection Core (Nucleus, gyroscope rings, outer armor, radar sweep, egress beams)
-    const detectionCore = new DetectionCore(activeColors);
-    scene.add(detectionCore.group);
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let lastRaycastMs = 0;
+    let elapsedTotal = 0;
 
-    // Threat Signal (Crimson traveling telemetry packet, WIN-SRV-DC01 conduit, alert marker)
-    const threatSignal = new ThreatSignal(activeColors);
-    scene.add(threatSignal.group);
+    const runRaycast = (clientX: number, clientY: number): InteractiveMeta | null => {
+      pointerNdc.set(
+        (clientX / window.innerWidth) * 2 - 1,
+        -(clientY / Math.max(window.innerHeight, 1)) * 2 + 1
+      );
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(interactiveObjects, false);
+      for (let i = 0; i < hits.length; i++) {
+        if (hits[i].distance > 42) continue;
+        const meta = hits[i].object.userData?.sxInteract as InteractiveMeta | undefined;
+        if (meta) return meta;
+      }
+      return null;
+    };
 
-    // Instanced Telemetry Particles (Thousands of kernel events flowing into core)
-    const particleSystem = new DataParticleSystem(activeColors, isMobile, isDark);
-    scene.add(particleSystem.group);
+    const isInteractiveDomElement = (target: EventTarget | null): boolean => {
+      if (!(target instanceof HTMLElement)) return false;
+      return Boolean(target.closest('button, a, header, aside, input, select, textarea'));
+    };
 
-    // Architecture Defense Highway (6-stage pipeline from Hook to Containment)
-    const pipelineHighway = new ArchitecturePipeline(activeColors);
-    scene.add(pipelineHighway.group);
-
-    // Dimensional Floating Dashboard (Emerging 3D SOC console that tilts upright)
-    const floatingDashboard = new FloatingDashboard(activeColors, isDark);
-    scene.add(floatingDashboard.group);
-
-    // Sovereign Air-Gap Fortress Dome (Geodesic perimeter & severed WAN link)
-    const fortressDome = new SovereignFortress(activeColors);
-    scene.add(fortressDome.group);
-
-    // Capabilities Interactive Instruments (Orbiting fleet, radar cone, triage prism)
-    const capabilitiesTheater = new CapabilitiesTheater(activeColors);
-    scene.add(capabilitiesTheater.group);
-
-    // 4. Interactive Cursor Parallax
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
+      if (isReducedRef.current) return;
       const x = (e.clientX / window.innerWidth) * 2 - 1;
-      const y = -(e.clientY / window.innerHeight) * 2 + 1;
+      const y = -(e.clientY / Math.max(window.innerHeight, 1)) * 2 + 1;
       cameraRig.setMouse(x, y);
+      guardianEnv.setPointer(x, y);
+      lighting.setCursorWorldTarget(camera.position, cameraRig.currentTarget, x, y);
+
+      if (isInteractiveDomElement(e.target)) {
+        worldInteraction.setHovered(null);
+        document.body.style.cursor = '';
+        return;
+      }
+
+      const now = performance.now();
+      if (now - lastRaycastMs < 45) return;
+      lastRaycastMs = now;
+
+      const hit = runRaycast(e.clientX, e.clientY);
+      if (hit) {
+        document.body.style.cursor = 'pointer';
+        worldInteraction.setHovered({
+          id: hit.id,
+          title: hit.title,
+          detail: hit.detail,
+          x: e.clientX,
+          y: e.clientY,
+        });
+      } else {
+        document.body.style.cursor = '';
+        worldInteraction.setHovered(null);
+      }
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    const handleClick = (e: MouseEvent) => {
+      if (isInteractiveDomElement(e.target)) return;
+      const hit = runRaycast(e.clientX, e.clientY);
+      if (!hit) return;
 
-    // 5. Responsive Resize Handling
+      if (hit.kind === 'world-pulse') {
+        networkEnv.triggerPulse();
+      } else if (hit.kind === 'monitor-filter' && hit.filter) {
+        worldInteraction.setMonitorFilter(hit.filter);
+      } else if (hit.kind === 'detect-signal' && hit.signalIdx !== undefined) {
+        worldInteraction.setDetectionSignal(hit.signalIdx);
+      } else if (hit.kind === 'inv-node') {
+        worldInteraction.setInvestigationNode(hit.nodeIdx ?? null);
+      } else if (hit.kind === 'resp-stage' && hit.stageIdx !== undefined) {
+        worldInteraction.setResponseStage(hit.stageIdx);
+      } else if (hit.kind === 'guardian-pulse') {
+        worldInteraction.triggerGuardianPulse(elapsedTotal);
+      }
+    };
+
     const handleResize = () => {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      camera.aspect = width / height;
+      const w = window.innerWidth;
+      const h = Math.max(window.innerHeight, 1);
+      const mobileNow = w < 768;
+      const nextRatio = Math.min(window.devicePixelRatio || 1, mobileNow ? 1.5 : 2.0);
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
+      cameraRig.setResponsive(mobileNow);
+      renderer.setPixelRatio(nextRatio);
+      renderer.setSize(w, h, false);
     };
 
-    window.addEventListener('resize', handleResize);
-
-    // 6. Continuous 60fps Frame Loop (Driven by Motion Scroll Bridge)
-    let animationFrameId: number;
+    let rafId: number | null = null;
+    let isDisposed = false;
     const clock = new THREE.Clock();
 
-    const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
+    const stepFrame = (delta: number) => {
+      const reduced = isReducedRef.current;
+      const clampedDelta = reduced ? 0 : Math.min(delta, 0.05);
+      elapsedTotal += clampedDelta;
 
-      const elapsedTime = clock.getElapsedTime();
+      const currentColors = activeColorsRef.current;
+      const scrollProgress = scrollController.update(clampedDelta, reduced);
 
-      // Smooth scroll delta damping (0.08 factor)
-      const scrollProgress = scrollController.update(0.08, isReduced);
-
-      // Update camera waypoint motion across the 6 checkpoints
-      cameraRig.update(scrollProgress, isReduced);
-
-      // Update dynamic lighting (threat red pulse in Scene 2, core flare in Scene 3)
-      lighting.update(scrollProgress, activeColors);
-
-      // Update persistent subsystems (each responds to continuous scroll and time)
-      sceneEnv.update(elapsedTime, isReduced);
-      networkEnv.update(elapsedTime, scrollProgress, isReduced);
-      endpointNodes.update(elapsedTime, scrollProgress, isReduced);
-      detectionCore.update(elapsedTime, scrollProgress, activeColors, isReduced);
-      threatSignal.update(elapsedTime, scrollProgress, isReduced);
-      particleSystem.update(elapsedTime, scrollProgress, activeColors, isReduced);
-      pipelineHighway.update(elapsedTime, scrollProgress, isReduced);
-      floatingDashboard.update(elapsedTime, scrollProgress, isReduced);
-      fortressDome.update(elapsedTime, scrollProgress, isReduced);
-      capabilitiesTheater.update(elapsedTime, scrollProgress, isReduced);
+      cameraRig.update(scrollProgress, clampedDelta, reduced);
+      lighting.update(elapsedTotal, scrollProgress, camera.position, currentColors, reduced);
+      sceneEnv.update(elapsedTotal, camera.position, reduced);
+      networkEnv.update(elapsedTotal, clampedDelta, reduced);
+      monitoringEnv.update(elapsedTotal, clampedDelta, reduced);
+      detectionEnv.update(elapsedTotal, clampedDelta, scrollProgress, reduced);
+      investigationEnv.update(elapsedTotal, clampedDelta, camera.position, reduced);
+      responseEnv.update(elapsedTotal, clampedDelta, scrollProgress, reduced);
+      guardianEnv.update(elapsedTotal, clampedDelta, reduced);
 
       renderer.render(scene, camera);
     };
 
-    animate();
+    const tick = () => {
+      if (isDisposed || document.hidden) {
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+      stepFrame(clock.getDelta());
+    };
+
+    const syncVisibility = () => {
+      if (isDisposed) return;
+      if (document.hidden) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else if (rafId === null) {
+        clock.getDelta();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      setHasWebGL(false);
+    };
+
+    const handleContextRestored = () => {
+      setHasWebGL(true);
+      syncVisibility();
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('click', handleClick);
+    window.addEventListener('resize', handleResize, { passive: true });
+    document.addEventListener('visibilitychange', syncVisibility);
+    canvas.addEventListener('webglcontextlost', handleContextLost, false);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
+
+    stepFrame(0.016);
+    syncVisibility();
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('mousemove', handleMouseMove);
+      isDisposed = true;
+      document.body.style.cursor = '';
+      worldInteraction.reset();
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('click', handleClick);
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', syncVisibility);
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
 
-      // Clean disposal
-      renderer.dispose();
+      runtimeRef.current = null;
+      sceneEnv.dispose();
+      lighting.dispose();
+      networkEnv.dispose();
+      monitoringEnv.dispose();
+      detectionEnv.dispose();
+      investigationEnv.dispose();
+      responseEnv.dispose();
+      guardianEnv.dispose();
       scene.clear();
+      renderer.dispose();
     };
-  }, [theme, isReduced]);
-
-  if (!hasWebGL) {
-    return (
-      <div
-        className="fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-background flex items-center justify-center"
-        aria-hidden="true"
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_35%,rgba(255,51,34,0.12),transparent_75%)]" />
-        <div className="w-80 h-80 rounded-full border border-primary/20 flex items-center justify-center opacity-40">
-          <div className="w-56 h-56 rounded-full border border-primary/30 flex items-center justify-center">
-            <div className="w-32 h-32 rounded-full border border-primary/40 bg-primary/5 animate-pulse" />
-          </div>
-        </div>
-      </div>
-    );
-  }
+  }, []);
 
   return (
     <div
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
       aria-hidden="true"
+      style={{
+        background: isDark
+          ? 'radial-gradient(ellipse 88% 62% at 50% 34%, rgba(255, 54, 78, 0.16) 0%, rgba(56, 189, 248, 0.08) 40%, rgba(12, 16, 28, 0.94) 74%, #070a12 100%)'
+          : 'radial-gradient(ellipse 85% 65% at 50% 38%, rgba(215, 37, 23, 0.045) 0%, rgba(244, 246, 250, 0.96) 54%, #e5e9f2 100%)',
+      }}
     >
-      <canvas
-        ref={canvasRef}
-        className="w-full h-full block"
-      />
+      {hasWebGL ? (
+        <canvas ref={canvasRef} className="w-full h-full block" />
+      ) : (
+        <div
+          className="w-full h-full opacity-25"
+          style={{
+            backgroundImage: isDark
+              ? 'linear-gradient(rgba(255, 54, 78, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 54, 78, 0.16) 1px, transparent 1px)'
+              : 'linear-gradient(rgba(215, 37, 23, 0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(215, 37, 23, 0.10) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+          }}
+        />
+      )}
     </div>
   );
 };

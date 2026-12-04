@@ -15,21 +15,21 @@ export interface GlassButtonProps extends React.ButtonHTMLAttributes<HTMLButtonE
 
 const VARIANT_STYLES: Record<GlassButtonVariant, string> = {
   glass:
-    'glass-interactive text-foreground hover:text-foreground font-medium border border-border hover:border-border/80 focus-visible:ring-primary/50',
+    'glass-pill bg-surface hover:bg-surface-muted text-foreground font-medium focus-visible:ring-ring',
   glassProminent:
-    'bg-primary text-primary-foreground font-medium border border-primary/40 hover:bg-primary/90 focus-visible:ring-primary',
+    'bg-primary text-primary-foreground font-medium hover:bg-primary/90 focus-visible:ring-ring',
   pill:
-    'glass-pill text-foreground hover:text-foreground font-medium focus-visible:ring-primary/50',
+    'glass-pill bg-surface hover:bg-surface-muted text-foreground font-medium focus-visible:ring-ring',
   pillProminent:
-    'bg-primary text-primary-foreground font-medium border border-primary/40 hover:bg-primary/90 focus-visible:ring-primary',
+    'bg-primary text-primary-foreground font-medium hover:bg-primary/90 focus-visible:ring-ring',
   subtle:
-    'bg-transparent hover:bg-surface-elevated text-muted-foreground hover:text-foreground border border-transparent hover:border-border focus-visible:ring-ring font-medium',
+    'bg-transparent hover:bg-surface-muted text-muted-foreground hover:text-foreground focus-visible:ring-ring font-medium',
   destructive:
-    'bg-severity-critical/15 hover:bg-severity-critical/25 text-severity-critical font-medium border border-severity-critical/30 focus-visible:ring-severity-critical',
+    'bg-severity-critical/12 hover:bg-severity-critical/20 text-severity-critical font-medium focus-visible:ring-ring',
 };
 
 const SIZE_STYLES: Record<GlassButtonSize, string> = {
-  xs: 'h-7 px-2.5 text-[11px] gap-1.5 rounded-md',
+  xs: 'h-7 px-2.5 text-xs gap-1.5 rounded-md',
   sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
   md: 'h-9 px-3.5 text-xs gap-2 rounded-lg',
   lg: 'h-10 px-4 text-sm gap-2 rounded-lg',
@@ -56,11 +56,12 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
     return (
       <button
         ref={ref}
+        data-lg-surface={variant === 'glass' || variant === 'pill' ? 'true' : undefined}
         disabled={disabled || loading}
         className={cn(
-          'relative inline-flex items-center justify-center select-none transition-[transform,background-color,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]',
-          'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
-          'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',
+          'relative inline-flex items-center justify-center select-none overflow-hidden whitespace-nowrap',
+          'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+          'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed cursor-pointer',
           VARIANT_STYLES[variant],
           SIZE_STYLES[size],
           isPill && 'rounded-lg px-3',
@@ -71,11 +72,11 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
         {loading ? (
           <span className="inline-block h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />
         ) : (
-          icon && iconPosition === 'left' && <span className="shrink-0">{icon}</span>
+          icon && iconPosition === 'left' && <span className="shrink-0 relative z-10 flex items-center justify-center">{icon}</span>
         )}
-        {children && <span>{children}</span>}
+        {children && <span className="relative z-10 inline-flex items-center leading-none">{children}</span>}
         {!loading && icon && iconPosition === 'right' && (
-          <span className="shrink-0">{icon}</span>
+          <span className="shrink-0 relative z-10 flex items-center justify-center">{icon}</span>
         )}
       </button>
     );

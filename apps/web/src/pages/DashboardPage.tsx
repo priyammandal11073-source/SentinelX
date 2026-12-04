@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  socSectionVariants,
+  staggerContainerVariants,
+  staggerItemVariants,
+  useReducedMotionPreference,
+  getAccessibleVariants,
+} from '../lib/motion';
 import {
   ShieldAlert,
   Zap,
@@ -23,23 +30,23 @@ import {
   getRecentActivity,
   getAlerts,
   getIncidents,
+  getMitreOverview,
 } from '../services/api';
+import { MitreCoverageOverview } from '../types/detection';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import { AlertDetailsModal } from '../components/alerts/AlertDetailsModal';
 import { CreateIncidentModal } from '../components/incidents/CreateIncidentModal';
 import { useToast } from '../components/toast/ToastContext';
 import { HostTopologyWidget } from '../components/topology';
-import { SocAmbientBackdrop } from '../components/dashboard/SocAmbientBackdrop';
 import { DashboardHeader, TimeRange } from '../components/dashboard/DashboardHeader';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
 import { ThreatActivityChart } from '../components/dashboard/ThreatActivityChart';
 import { TopEndpointsPanel } from '../components/dashboard/TopEndpointsPanel';
-import { MitreCoverageCard } from '../components/dashboard/MitreCoverageCard';
+import { MitreCoverageCard, type MitreTacticSummary } from '../components/dashboard/MitreCoverageCard';
 import { AlertSeverityDonutCard } from '../components/dashboard/AlertSeverityDonutCard';
 import { RecentActivityFeed } from '../components/dashboard/RecentActivityFeed';
 import { ActiveIncidentsTable } from '../components/dashboard/ActiveIncidentsTable';
-import { useReducedMotionPreference } from '../lib/motion';
 
 interface DashboardPageProps {
   onNavigate?: (moduleId: string) => void;
@@ -50,6 +57,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const { onMetricsUpdate, onAlertNew, onAlertStatus, onEndpointStatus } = useSocket();
   const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
+  const sectionVars = getAccessibleVariants(socSectionVariants, isReduced);
+  const staggerVars = getAccessibleVariants(staggerContainerVariants, isReduced);
+  const itemVars = getAccessibleVariants(staggerItemVariants, isReduced);
 
   // Active time range state
   const [timeRange, setTimeRange] = useState<TimeRange>('24h');
@@ -61,6 +71,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const [recentActivity, setRecentActivity] = useState<SecurityActivityItem[]>([]);
   const [priorityAlerts, setPriorityAlerts] = useState<IAlert[]>([]);
   const [incidents, setIncidents] = useState<IIncident[]>([]);
+  const [mitreOverview, setMitreOverview] = useState<MitreCoverageOverview | null>(null);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -76,45 +87,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     hasMountedRef.current = true;
   }, []);
 
-  // Track parent scroll container (<main> in AppShell) or window for 60fps ambient parallax
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
-  const [scrollY, setScrollY] = useState<number>(0);
-
-  useEffect(() => {
-    const scrollContainer = document.querySelector('main') || window;
-
-    const handleScroll = () => {
-      let progress = 0;
-      let yOffset = 0;
-      if (scrollContainer instanceof HTMLElement) {
-        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
-        yOffset = scrollTop;
-        const maxScroll = scrollHeight - clientHeight;
-        if (maxScroll > 0) {
-          progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
-        }
-      } else {
-        yOffset = window.scrollY;
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        if (maxScroll > 0) {
-          progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        }
-      }
-      setScrollProgress(progress);
-      setScrollY(yOffset);
-    };
-
-    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => scrollContainer.removeEventListener('scroll', handleScroll);
-  }, []);
-
   // Fetch all dashboard data from SentinelX APIs
   const loadDashboardData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [metricsRes, trendsRes, endpointsRes, activityRes, alertsRes, incidentsRes] =
+      const [metricsRes, trendsRes, endpointsRes, activityRes, alertsRes, incidentsRes, mitreRes] =
         await Promise.all([
           getDashboardMetrics(authFetch, timeRange),
           getAlertTrends(authFetch, timeRange),
@@ -122,6 +100,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           getRecentActivity(authFetch, 10),
           getAlerts(authFetch, { limit: 10, sort_by: 'created_at', sort_order: 'desc' }),
           getIncidents(authFetch, { limit: 10, sort_by: 'created_at', sort_order: 'desc' }),
+          getMitreOverview(authFetch).catch(() => null),
         ]);
 
       setMetrics(metricsRes);
@@ -130,6 +109,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       setRecentActivity(activityRes || []);
       setPriorityAlerts(alertsRes?.alerts || []);
       setIncidents(incidentsRes?.incidents || []);
+      setMitreOverview(mitreRes);
     } catch (err: any) {
       console.error('Failed to load dashboard data:', err);
       setError(err.message || 'Failed to communicate with SentinelX analytics APIs');
@@ -205,78 +185,73 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     };
   }, [onMetricsUpdate, onAlertNew, onAlertStatus, onEndpointStatus, toast]);
 
-  // Derived metrics with realistic defaults
-  const totalAlertsCount = metrics?.total_alerts ?? 38;
-  const activeIncidentsCount =
-    incidents.filter((i) => i.status !== 'RESOLVED' && i.status !== 'CLOSED').length || 4;
-  const totalEndpointsCount = metrics?.agent_status?.total ?? 8;
-  const onlineEndpointsCount = metrics?.agent_status?.online ?? 8;
+  // Derived metrics from real backend telemetry (no synthetic fallbacks)
+  const totalAlertsCount = metrics?.total_alerts ?? 0;
+  const activeIncidentsList = incidents.filter((i) => i.status !== 'RESOLVED' && i.status !== 'CLOSED');
+  const activeIncidentsCount = activeIncidentsList.length;
+  const p1IncidentsCount = activeIncidentsList.filter((i) => i.priority === 'P1').length;
+  const investigatingIncidentsCount = activeIncidentsList.filter(
+    (i) => i.status === 'INVESTIGATING' || i.status === 'OPEN'
+  ).length;
+  const totalEndpointsCount = metrics?.agent_status?.total ?? 0;
+  const onlineEndpointsCount = metrics?.agent_status?.online ?? 0;
+  const offlineEndpointsCount = metrics?.agent_status?.offline ?? 0;
+  const degradedEndpointsCount = metrics?.agent_status?.degraded ?? 0;
   const systemHealthPct =
     totalEndpointsCount > 0
       ? Math.round((onlineEndpointsCount / totalEndpointsCount) * 100)
-      : 100;
+      : 0;
+  const epsValue = metrics?.ingestion_velocity_eps ?? 0;
+  const epsFormatted = Number.isInteger(epsValue) ? epsValue.toLocaleString() : epsValue.toFixed(1);
 
   const severityCounts = {
-    CRITICAL: metrics?.active_alerts_by_severity?.CRITICAL ?? 6,
-    HIGH: metrics?.active_alerts_by_severity?.HIGH ?? 14,
-    MEDIUM: metrics?.active_alerts_by_severity?.MEDIUM ?? 12,
-    LOW: metrics?.active_alerts_by_severity?.LOW ?? 6,
+    CRITICAL: metrics?.active_alerts_by_severity?.CRITICAL ?? 0,
+    HIGH: metrics?.active_alerts_by_severity?.HIGH ?? 0,
+    MEDIUM: metrics?.active_alerts_by_severity?.MEDIUM ?? 0,
+    LOW: metrics?.active_alerts_by_severity?.LOW ?? 0,
     INFORMATIONAL: metrics?.active_alerts_by_severity?.INFORMATIONAL ?? 0,
   };
 
-  // Sparkline data sequences derived from trends or calibrated baseline
+  // Sparkline data sequences from real series only
   const alertSparkline =
-    trends.length >= 4
-      ? trends.map((t) => t.total)
-      : [8, 12, 10, 16, 24, 20, 28, totalAlertsCount];
+    trends.length >= 2 ? trends.map((t) => t.total) : [totalAlertsCount, totalAlertsCount];
 
-  const incidentSparkline = [1, 2, 1, 3, 2, 4, 3, activeIncidentsCount];
-  const endpointSparkline = [
-    totalEndpointsCount,
-    totalEndpointsCount,
-    totalEndpointsCount,
-    totalEndpointsCount,
-    totalEndpointsCount,
-    onlineEndpointsCount,
-  ];
-  const healthSparkline = [98, 99, 99, 100, 99, systemHealthPct];
+  const incidentSparkline = [activeIncidentsCount, activeIncidentsCount];
+  const endpointSparkline = [onlineEndpointsCount, onlineEndpointsCount];
+  const healthSparkline = [systemHealthPct, systemHealthPct];
 
-  // Viewport reveal animation variants for smooth scroll-aware transitions
-  const sectionVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 26, scale: 0.985 },
-    visible: (customDelay: number = 0) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1], delay: customDelay },
-    }),
-  };
-
-  const kpiItemVariants = {
-    hidden: isReduced
-      ? { opacity: 1, y: 0, scale: 1 }
-      : { opacity: 0, y: 22, scale: 0.98 },
-    visible: (idx: number) => ({
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1], delay: idx * 0.06 },
-    }),
-  };
+  // Top covered MITRE tactics derived from real overview
+  const tacticColors = ['#FF4545', '#FF762E', '#F5B83D', '#4C9BFF'];
+  const topMitreTactics: MitreTacticSummary[] = React.useMemo(() => {
+    if (!mitreOverview?.techniques) return [];
+    const counts = new Map<string, number>();
+    for (const tech of mitreOverview.techniques) {
+      if (tech.coverage_status === 'COVERED' || tech.coverage_status === 'ALERTS_ACTIVE') {
+        const label = tech.tactic_name || tech.tactic;
+        counts.set(label, (counts.get(label) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([name, count], idx) => ({
+        name,
+        count,
+        color: tacticColors[idx % tacticColors.length],
+      }));
+  }, [mitreOverview]);
 
   return (
-    <div className="m-0 md:-m-6 min-h-[calc(100vh-3.5rem)] bg-[#F7F6F2] dark:bg-[#08090D] p-3 sm:p-4 md:p-6 text-foreground relative flex flex-col space-y-5 sm:space-y-6 md:space-y-8 pb-24 md:pb-16 overflow-x-hidden transition-colors duration-200">
-      {/* Real-time 3D Detection Core & Constellation Network Ambient Backdrop */}
-      <SocAmbientBackdrop scrollProgress={scrollProgress} scrollY={scrollY} />
+    <div
+      data-sx-scene="monitor"
+      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
+    >
 
       {/* Row 1: Dashboard Header & Time-Range Selector */}
       <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-        variants={sectionVariants}
+        variants={sectionVars}
+        initial={isReduced ? false : 'hidden'}
+        animate="visible"
         custom={0}
       >
         <DashboardHeader
@@ -289,33 +264,30 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
       {/* Offline / Error Banner Notification */}
       {error && (
-        <div className="p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-xs font-mono text-red-500 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>Telemetry degraded: {error} (Falling back to sovereign cached mode)</span>
+        <div className="p-3.5 rounded-2xl border border-[var(--line)] bg-red-500/10 text-xs font-mono text-[var(--red)] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+            <span className="truncate">Telemetry unavailable: {error}</span>
           </div>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+          <button
+            type="button"
             onClick={() => loadDashboardData()}
-            className="px-2.5 py-1 rounded-md bg-red-500/20 hover:bg-red-500/30 font-semibold cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 font-semibold cursor-pointer transition-colors duration-150 shrink-0"
           >
             Retry
-          </motion.button>
+          </button>
         </div>
       )}
 
-      {/* Row 2: 4 KPI Metric Cards with Inline Sparklines (4-Column Grid) */}
+      {/* Row 2: 4 KPI Metric Cards with Inline Sparklines (4-Column Staggered Grid) */}
       <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-        variants={sectionVariants}
-        custom={0.04}
+        variants={staggerVars}
+        initial={isReduced ? false : 'hidden'}
+        animate="visible"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 relative z-10"
       >
         {/* KPI 1: Total Alerts */}
-        <motion.div variants={kpiItemVariants} custom={0}>
+        <motion.div variants={itemVars}>
           <KpiSparklineCard
             title="Total Alerts"
             value={totalAlertsCount}
@@ -324,14 +296,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             sparklineColor="#FF4545"
             sparklineData={alertSparkline}
             badge={`${severityCounts.CRITICAL} Critical`}
-            trend={{ value: '+12.4%', isPositive: false }}
-            supportingText={`${metrics?.open_triage_alerts ?? 18} open triage`}
+            trend={{ value: `${metrics?.open_triage_alerts ?? 0} open`, isNeutral: true }}
+            supportingText={`${severityCounts.HIGH} high severity`}
             onClick={() => onNavigate?.('alerts')}
           />
         </motion.div>
 
         {/* KPI 2: Active Incidents */}
-        <motion.div variants={kpiItemVariants} custom={1}>
+        <motion.div variants={itemVars}>
           <KpiSparklineCard
             title="Active Incidents"
             value={activeIncidentsCount}
@@ -339,15 +311,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             iconColor="#F5B83D"
             sparklineColor="#F5B83D"
             sparklineData={incidentSparkline}
-            badge="P1 / P2 Priority"
-            trend={{ value: '2 Under Review', isNeutral: true }}
-            supportingText="Immediate containment"
+            badge={`${p1IncidentsCount} P1`}
+            trend={{ value: `${investigatingIncidentsCount} Investigating`, isNeutral: true }}
+            supportingText={activeIncidentsCount > 0 ? 'Active case queue' : 'No open incidents'}
             onClick={() => onNavigate?.('incidents')}
           />
         </motion.div>
 
         {/* KPI 3: Monitored Endpoints */}
-        <motion.div variants={kpiItemVariants} custom={2}>
+        <motion.div variants={itemVars}>
           <KpiSparklineCard
             title="Monitored Endpoints"
             value={totalEndpointsCount}
@@ -356,14 +328,29 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             sparklineColor="#4C9BFF"
             sparklineData={endpointSparkline}
             badge={`${onlineEndpointsCount}/${totalEndpointsCount} Online`}
-            trend={{ value: '100% Reachable', isPositive: true }}
-            supportingText="Zero sensor timeouts"
+            trend={{
+              value:
+                totalEndpointsCount === 0
+                  ? 'No agents'
+                  : offlineEndpointsCount === 0
+                    ? '100% Online'
+                    : `${offlineEndpointsCount} Offline`,
+              isPositive: totalEndpointsCount > 0 && offlineEndpointsCount === 0,
+              isNeutral: totalEndpointsCount === 0,
+            }}
+            supportingText={
+              totalEndpointsCount === 0
+                ? 'Enroll an endpoint agent'
+                : degradedEndpointsCount > 0
+                  ? `${degradedEndpointsCount} degraded sensor(s)`
+                  : 'All sensors healthy'
+            }
             onClick={() => onNavigate?.('endpoints')}
           />
         </motion.div>
 
         {/* KPI 4: System Health */}
-        <motion.div variants={kpiItemVariants} custom={3}>
+        <motion.div variants={itemVars}>
           <KpiSparklineCard
             title="System Health"
             value={systemHealthPct}
@@ -372,19 +359,26 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             iconColor="#27C58B"
             sparklineColor="#27C58B"
             sparklineData={healthSparkline}
-            badge="Nominal"
-            trend={{ value: '14.5 EPS Ingestion', isPositive: true }}
-            supportingText="Zero pipeline backlog"
+            badge={error ? 'Offline' : degradedEndpointsCount > 0 ? 'Degraded' : totalEndpointsCount > 0 ? 'Nominal' : 'Standby'}
+            trend={{
+              value: metrics ? `${epsFormatted} EPS` : '— EPS',
+              isPositive: Boolean(metrics) && !error,
+              isNeutral: !metrics,
+            }}
+            supportingText={
+              metrics
+                ? `${(metrics.total_events ?? 0).toLocaleString()} events indexed`
+                : 'Awaiting telemetry'
+            }
           />
         </motion.div>
       </motion.div>
 
       {/* Row 3: Primary Analytics (12-Column Split: 7 Cols + 5 Cols) */}
       <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-        variants={sectionVariants}
+        variants={sectionVars}
+        initial={isReduced ? false : 'hidden'}
+        animate="visible"
         custom={0.08}
         className="grid grid-cols-1 lg:grid-cols-12 gap-5 relative z-10"
       >
@@ -400,26 +394,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         <div className="lg:col-span-5">
           <TopEndpointsPanel
             endpoints={topEndpoints}
-            onNavigateEndpoints={() => onNavigate?.('endpoints')}
+            onNavigateEndpoints={(hostname) =>
+              onNavigate?.(hostname ? `endpoints?search=${encodeURIComponent(hostname)}` : 'endpoints')
+            }
           />
         </div>
       </motion.div>
 
       {/* Row 4: Secondary Analytics (3 Coordinated Panels — 4 Cols Each) */}
       <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-        variants={sectionVariants}
+        variants={sectionVars}
+        initial={isReduced ? false : 'hidden'}
+        animate="visible"
         custom={0.12}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 relative z-10"
       >
         {/* Panel 1: MITRE ATT&CK Coverage (4 Cols) */}
         <div className="lg:col-span-4">
           <MitreCoverageCard
-            coveragePercent={74}
-            coveredTechniques={28}
-            totalTechniques={38}
+            coveragePercent={mitreOverview?.coverage_percent ?? 0}
+            coveredTechniques={mitreOverview?.covered_techniques ?? 0}
+            totalTechniques={mitreOverview?.total_techniques ?? 0}
+            topTactics={topMitreTactics}
             onViewDetails={() => onNavigate?.('mitre-attack')}
           />
         </div>
@@ -445,10 +441,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
       {/* Row 5: Active Incidents Table (Full Width) */}
       <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-        variants={sectionVariants}
+        variants={sectionVars}
+        initial={isReduced ? false : 'hidden'}
+        animate="visible"
         custom={0.16}
         className="relative z-10"
       >
@@ -469,65 +464,92 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
       {/* Infrastructure Topology Section (Collapsible Accordion) */}
       <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-        variants={sectionVariants}
-        custom={0.2}
+        variants={sectionVars}
+        initial={isReduced ? false : 'hidden'}
+        animate="visible"
+        custom={0.20}
         className="relative z-10"
       >
         <div className="soc-card space-y-4">
-          <div className="flex items-center justify-between border-b border-border/60 dark:border-white/[0.06] pb-3.5">
+          <div className="flex items-center justify-between border-b border-[var(--line)] pb-3.5">
             <div>
               <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight flex items-center gap-2">
-                <Activity className="w-4 h-4 text-[#E52D20] dark:text-[#F04444]" />
+                <Activity className="w-[18px] h-[18px] text-muted-foreground" strokeWidth={1.75} />
                 <span>Host Mesh &amp; Sensor Topology</span>
               </h3>
               <p className="text-xs text-muted-foreground font-mono mt-0.5">
                 Real-time node status and network adjacency visualization
               </p>
             </div>
-            <motion.button
-              whileHover={{ scale: 1.04, y: -1 }}
-              whileTap={{ scale: 0.95, y: 1 }}
+            <button
               onClick={() => setIsTopologyExpanded(!isTopologyExpanded)}
-              className="h-7 px-3 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated text-xs font-mono font-medium text-foreground transition-colors cursor-pointer shadow-xs"
+              aria-expanded={isTopologyExpanded}
+              className="h-7 px-3 rounded-lg bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-mono font-medium text-foreground transition-colors duration-150 cursor-pointer inline-flex items-center justify-center leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             >
               {isTopologyExpanded ? 'Collapse Topology' : 'Expand Topology'}
-            </motion.button>
+            </button>
           </div>
 
-          {isTopologyExpanded && (
-            <div className="pt-2">
-              <HostTopologyWidget
-                onSelectHost={(_hostId) => {
-                  if (onNavigate) onNavigate('endpoints');
-                }}
-              />
+          <div
+            aria-hidden={!isTopologyExpanded}
+            className={`grid ${
+              isReduced
+                ? 'transition-opacity duration-150'
+                : 'transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)]'
+            } ${
+              isTopologyExpanded
+                ? 'grid-rows-[1fr] opacity-100'
+                : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+            }`}
+          >
+            <div className="overflow-hidden min-h-0">
+              <div
+                className={`pt-2 ${
+                  isReduced
+                    ? ''
+                    : `transition-[clip-path] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                        isTopologyExpanded
+                          ? '[clip-path:inset(0%_0%_0%_0%)]'
+                          : '[clip-path:inset(0%_0%_100%_0%)]'
+                      }`
+                }`}
+              >
+                <HostTopologyWidget
+                  onSelectHost={(hostId) => {
+                    if (onNavigate) {
+                      onNavigate(hostId ? `endpoints?search=${encodeURIComponent(hostId)}` : 'endpoints');
+                    }
+                  }}
+                />
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </motion.div>
 
       {/* Investigation Details Modal */}
-      {selectedAlertId && (
-        <AlertDetailsModal
-          alertId={selectedAlertId}
-          onClose={() => setSelectedAlertId(null)}
-          onAlertUpdated={() => loadDashboardData()}
-        />
-      )}
+      <AnimatePresence>
+        {selectedAlertId && (
+          <AlertDetailsModal
+            alertId={selectedAlertId}
+            onClose={() => setSelectedAlertId(null)}
+            onAlertUpdated={() => loadDashboardData()}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Create Incident Modal */}
-      {isCreateIncidentOpen && (
-        <CreateIncidentModal
-          onClose={() => setIsCreateIncidentOpen(false)}
-          onSuccess={() => {
-            setIsCreateIncidentOpen(false);
-            loadDashboardData();
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {isCreateIncidentOpen && (
+          <CreateIncidentModal
+            onClose={() => setIsCreateIncidentOpen(false)}
+            onSuccess={() => {
+              setIsCreateIncidentOpen(false);
+              loadDashboardData();
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };

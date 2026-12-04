@@ -1,12 +1,22 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 import './User.js';
 
+export type AuthSessionMethod = 'password' | 'passkey' | 'oauth' | 'mfa_totp' | 'mfa_recovery';
+
 export interface IRefreshToken extends Document {
   _id: Types.ObjectId;
   token_hash: string;
   user_id: Types.ObjectId;
   family_id: string;
   is_revoked: boolean;
+  remember_me: boolean;
+  auth_method: AuthSessionMethod;
+  device_name: string;
+  browser: string;
+  os: string;
+  last_used_at: Date;
+  revoked_at?: Date | null;
+  revoked_reason?: string | null;
   expires_at: Date;
   created_at: Date;
   created_by_ip: string;
@@ -37,6 +47,39 @@ const RefreshTokenSchema = new Schema<IRefreshToken>(
       default: false,
       index: true,
     },
+    remember_me: {
+      type: Boolean,
+      default: true,
+    },
+    auth_method: {
+      type: String,
+      enum: ['password', 'passkey', 'oauth', 'mfa_totp', 'mfa_recovery'],
+      default: 'password',
+    },
+    device_name: {
+      type: String,
+      default: 'Unknown Device',
+    },
+    browser: {
+      type: String,
+      default: 'Unknown Browser',
+    },
+    os: {
+      type: String,
+      default: 'Unknown OS',
+    },
+    last_used_at: {
+      type: Date,
+      default: Date.now,
+    },
+    revoked_at: {
+      type: Date,
+      default: null,
+    },
+    revoked_reason: {
+      type: String,
+      default: null,
+    },
     expires_at: {
       type: Date,
       required: true,
@@ -60,6 +103,7 @@ const RefreshTokenSchema = new Schema<IRefreshToken>(
 
 // Compound index for family lookup and bulk revocation
 RefreshTokenSchema.index({ family_id: 1, is_revoked: 1 });
+RefreshTokenSchema.index({ user_id: 1, is_revoked: 1, expires_at: 1 });
 
 export const RefreshToken =
   (mongoose.models.RefreshToken as mongoose.Model<IRefreshToken>) ||

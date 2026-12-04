@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { ShieldAlert, ArrowRight } from 'lucide-react';
 import { useReducedMotionPreference } from '../../lib/motion';
 import { AnimatedCounter } from '../common';
@@ -77,11 +76,12 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
 
         {onViewAlerts && (
           <button
+            type="button"
             onClick={onViewAlerts}
-            className="text-xs font-mono font-medium text-[#E52D20] dark:text-[#F04444] hover:underline flex items-center gap-1 shrink-0"
+            className="h-7 px-3 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-mono font-medium text-foreground flex items-center gap-1.5 transition-colors duration-150 shrink-0 cursor-pointer"
           >
             <span>Triage</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.75} />
           </button>
         )}
       </div>
@@ -111,7 +111,7 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
             {segments.map((seg) => {
               if (seg.count === 0) return null;
               return (
-                <motion.circle
+                <circle
                   key={seg.key}
                   cx={size / 2}
                   cy={size / 2}
@@ -122,10 +122,7 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
                   strokeDasharray={seg.strokeDasharray}
                   strokeDashoffset={seg.strokeDashoffset}
                   strokeLinecap="round"
-                  initial={isReduced ? { strokeDashoffset: seg.strokeDashoffset } : { strokeDashoffset: circumference }}
-                  whileInView={{ strokeDashoffset: seg.strokeDashoffset }}
-                  viewport={{ once: false }}
-                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ transition: isReduced ? 'none' : 'stroke-dashoffset 0.25s cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
               );
             })}

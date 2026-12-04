@@ -244,6 +244,8 @@ env/
 
 # Backups & Local Data
 backups/
+storage/
+reports/
 *.archive
 agent_buffer.db
 agent_buffer.db-wal
@@ -252,6 +254,10 @@ agent_buffer.db-shm
 .sentinelx/
 .mongo_data/
 scratch_screenshots/
+apps/api/storage/
+storage/
 
 
 
+
+.ui-audit/

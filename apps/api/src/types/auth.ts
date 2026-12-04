@@ -10,6 +10,7 @@ export interface IAuthUser {
   role: RoleName;
   status: UserStatus;
   permissions: IPermission[];
+  sid?: string;
 }
 
 declare global {

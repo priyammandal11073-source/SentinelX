@@ -16,6 +16,19 @@
     "build": "npm run build:web && npm run build:api",
     "typecheck": "npm run typecheck:web && npm run typecheck:api",
     "test:api": "npm run test --workspace=@sentinelx/api",
-    "db:seed": "npm run db:seed --workspace=@sentinelx/api"
+    "audit:ui": "python tools/audit_engine/cli.py",
+    "audit:repair:plan": "python tools/audit_engine/cli.py --repair-plan",
+    "audit:repair:status": "python tools/audit_engine/cli.py --repair-status",
+    "audit:repair:test": "python tools/audit_engine/test_repair_workflow.py",
+    "db:seed": "npm run db:seed --workspace=@sentinelx/api",
+    "db:indexes": "npm run db:indexes --workspace=@sentinelx/api",
+    "admin:update": "npm run admin:update --workspace=@sentinelx/api",
+    "docker:db:up": "docker compose -f docker-compose.db.yml up -d",
+    "docker:db:down": "docker compose -f docker-compose.db.yml down",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:build": "docker compose build",
+    "docker:logs": "docker compose logs -f",
+    "docker:ps": "docker compose ps"
   }
 }

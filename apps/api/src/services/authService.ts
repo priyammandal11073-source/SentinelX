@@ -2,58 +2,233 @@ import crypto from 'crypto';
 import mongoose from 'mongoose';
 import { User, IUser } from '../models/User.js';
 import { Role, IRole } from '../models/Role.js';
-import { RefreshToken } from '../models/RefreshToken.js';
-import { hashPassword, verifyPassword } from '../utils/password.js';
+import { RefreshToken, AuthSessionMethod } from '../models/RefreshToken.js';
+import { hashPassword, verifyPassword, validatePasswordStrength } from '../utils/password.js';
 import {
   generateAccessToken,
   generateRefreshToken,
   hashToken,
 } from '../utils/token.js';
+import { parseUserAgent } from '../utils/userAgent.js';
 import { recordAudit } from './auditService.js';
+import { AuthSecurityService } from './authSecurityService.js';
+import { MfaService } from './mfaService.js';
 import { ApiError } from '../utils/errors.js';
 import { env } from '../config/env.js';
+import { getSettingBoolean, getSettingNumber } from './settingsRuntimeService.js';
 
 // Pre-computed dummy Argon2id hash for constant-time mitigation of user enumeration
 const DUMMY_HASH =
   '$argon2id$v=19$m=65536,t=3,p=4$c2VudGluZWx4X2R1bW15X3NhbHQ$51Jg0v/r1sM4+Lz04n1f6jC6p6zF6b7c8d9e0f1a2b3';
 
+const REMEMBER_ME_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const EPHEMERAL_SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+
 export interface LoginParams {
   usernameOrEmail: string;
   password: string;
+  rememberMe?: boolean;
+  previousRefreshToken?: string;
   ipAddress: string;
   userAgent?: string;
 }
 
+export interface AuthSessionUser {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+  mfa_enabled?: boolean;
+  profile: {
+    first_name: string;
+    last_name: string;
+    title?: string;
+    department?: string;
+    avatar_url?: string;
+  };
+}
+
 export interface AuthResult {
+  mfaRequired?: false;
   accessToken: string;
   refreshToken: string;
+  rememberMe: boolean;
   expiresIn: number;
-  user: {
-    id: string;
+  user: AuthSessionUser;
+}
+
+export interface MfaChallengeResult {
+  mfaRequired: true;
+  mfaToken: string;
+  expiresIn: number;
+  methods: Array<'totp' | 'recovery_code'>;
+  userHint: {
     username: string;
-    email: string;
-    role: string;
-    profile: {
-      first_name: string;
-      last_name: string;
-      title?: string;
-      department?: string;
-    };
   };
 }
 
 export interface RefreshResult {
   accessToken: string;
   refreshToken: string;
+  rememberMe: boolean;
   expiresIn: number;
 }
 
 export class AuthService {
   /**
+   * Issues a new session (fresh family_id, refresh token, access token) for a verified user.
+   * Revokes any prior session token passed in to prevent session fixation.
+   */
+  static async issueSessionForUser(
+    user: IUser,
+    options: {
+      rememberMe?: boolean;
+      authMethod: AuthSessionMethod;
+      ipAddress: string;
+      userAgent?: string;
+      previousRefreshToken?: string;
+      auditAction?: string;
+      auditMetadata?: Record<string, unknown>;
+    }
+  ): Promise<AuthResult> {
+    const now = new Date();
+    const rememberMe = options.rememberMe !== false;
+    const role = user.role_id as IRole;
+    if (!role) {
+      throw ApiError.internal('Assigned user role not found in system');
+    }
+
+    // Session fixation defense: invalidate any pre-existing refresh token family carried into login
+    if (options.previousRefreshToken) {
+      const prevHash = hashToken(options.previousRefreshToken);
+      const prevDoc = await RefreshToken.findOne({ token_hash: prevHash });
+      if (prevDoc && !prevDoc.is_revoked) {
+        await RefreshToken.updateMany(
+          { family_id: prevDoc.family_id, is_revoked: false },
+          {
+            $set: {
+              is_revoked: true,
+              revoked_at: now,
+              revoked_reason: 'SESSION_ROTATED_ON_LOGIN',
+            },
+          }
+        );
+      }
+    }
+
+    const familyId = crypto.randomUUID();
+    const rawRefreshToken = generateRefreshToken();
+    const hashedRefreshToken = hashToken(rawRefreshToken);
+    const ttlMs = rememberMe ? REMEMBER_ME_TTL_MS : EPHEMERAL_SESSION_TTL_MS;
+    const refreshExpiresAt = new Date(now.getTime() + ttlMs);
+    const deviceInfo = parseUserAgent(options.userAgent);
+
+    await RefreshToken.create({
+      token_hash: hashedRefreshToken,
+      user_id: user._id,
+      family_id: familyId,
+      is_revoked: false,
+      remember_me: rememberMe,
+      auth_method: options.authMethod,
+      device_name: deviceInfo.device_name,
+      browser: deviceInfo.browser,
+      os: deviceInfo.os,
+      last_used_at: now,
+      expires_at: refreshExpiresAt,
+      created_by_ip: options.ipAddress,
+      user_agent: deviceInfo.user_agent,
+    });
+
+    const accessToken = generateAccessToken({
+      sub: user._id.toString(),
+      username: user.username,
+      email: user.email,
+      role: role.name,
+      sid: familyId,
+    });
+
+    const activityEventMap: Record<AuthSessionMethod, 'LOGIN_SUCCESS' | 'MFA_SUCCESS' | 'RECOVERY_CODE_USED' | 'PASSKEY_SUCCESS' | 'OAUTH_SUCCESS'> = {
+      password: 'LOGIN_SUCCESS',
+      mfa_totp: 'MFA_SUCCESS',
+      mfa_recovery: 'RECOVERY_CODE_USED',
+      passkey: 'PASSKEY_SUCCESS',
+      oauth: 'OAUTH_SUCCESS',
+    };
+    const activityMethodMap: Record<AuthSessionMethod, 'password' | 'totp' | 'recovery_code' | 'passkey' | 'oauth'> = {
+      password: 'password',
+      mfa_totp: 'totp',
+      mfa_recovery: 'recovery_code',
+      passkey: 'passkey',
+      oauth: 'oauth',
+    };
+
+    await AuthSecurityService.recordLoginActivityAndEvaluate({
+      userId: user._id,
+      username: user.username,
+      email: user.email,
+      role: role.name,
+      eventType: activityEventMap[options.authMethod],
+      status: 'SUCCESS',
+      authMethod: activityMethodMap[options.authMethod],
+      ipAddress: options.ipAddress,
+      userAgent: options.userAgent,
+      sessionFamilyId: familyId,
+    });
+
+    await recordAudit({
+      actor: {
+        user_id: user._id,
+        username: user.username,
+        role: role.name,
+        ip_address: options.ipAddress,
+        user_agent: options.userAgent,
+      },
+      action: options.auditAction || 'AUTH_LOGIN_SUCCESS',
+      target_resource: { collection_name: 'users', resource_id: user._id.toString() },
+      status: 'SUCCESS',
+      metadata: {
+        family_id: familyId,
+        auth_method: options.authMethod,
+        remember_me: rememberMe,
+        ...(options.auditMetadata || {}),
+      },
+    });
+
+    return {
+      mfaRequired: false,
+      accessToken,
+      refreshToken: rawRefreshToken,
+      rememberMe,
+      expiresIn: 900,
+      user: {
+        id: user._id.toString(),
+        username: user.username,
+        email: user.email,
+        role: role.name,
+        mfa_enabled: Boolean(user.mfa?.enabled),
+        profile: {
+          first_name: user.profile.first_name,
+          last_name: user.profile.last_name,
+          title: user.profile.title,
+          department: user.profile.department,
+          avatar_url: user.profile.avatar_url,
+        },
+      },
+    };
+  }
+
+  /**
    * Authenticate a user with email/username and password.
    */
-  static async login(params: LoginParams): Promise<AuthResult> {
-    const { usernameOrEmail, password, ipAddress, userAgent } = params;
+  static async login(params: LoginParams): Promise<AuthResult | MfaChallengeResult> {
+    const {
+      usernameOrEmail,
+      password,
+      rememberMe = true,
+      previousRefreshToken,
+      ipAddress,
+      userAgent,
+    } = params;
     const identifier = usernameOrEmail.toLowerCase().trim();
 
     // Defensive check: verify database connection readyState
@@ -81,12 +256,21 @@ export class AuthService {
         status: 'FAILURE',
         metadata: { reason: 'User not found' },
       });
+      await AuthSecurityService.recordLoginActivityAndEvaluate({
+        username: identifier,
+        eventType: 'LOGIN_FAILURE',
+        status: 'FAILURE',
+        authMethod: 'password',
+        ipAddress,
+        userAgent,
+        failureReason: 'Invalid credentials',
+      });
       throw ApiError.unauthorized('Invalid username or password', 'INVALID_CREDENTIALS');
     }
 
     const now = new Date();
 
-    // 3. Account lockout verification (5 failed attempts within 15m)
+    // 3. Account lockout verification (auto-unlock once lockout window expires)
     if (user.security.lockout_until && user.security.lockout_until > now) {
       const remainingSeconds = Math.ceil((user.security.lockout_until.getTime() - now.getTime()) / 1000);
       await recordAudit({
@@ -102,14 +286,32 @@ export class AuthService {
         status: 'FAILURE',
         metadata: { remaining_lockout_seconds: remainingSeconds },
       });
+      await AuthSecurityService.recordLoginActivityAndEvaluate({
+        userId: user._id,
+        username: user.username,
+        email: user.email,
+        role: (user.role_id as IRole)?.name,
+        eventType: 'ACCOUNT_LOCKED',
+        status: 'FAILURE',
+        authMethod: 'password',
+        ipAddress,
+        userAgent,
+        failureReason: `Account locked (${remainingSeconds}s remaining)`,
+      });
       throw ApiError.locked(
         `Account is locked due to excessive failed attempts. Try again in ${remainingSeconds} seconds.`,
         'ACCOUNT_LOCKED'
       );
+    } else if (user.status === 'LOCKED' && (!user.security.lockout_until || user.security.lockout_until <= now)) {
+      user.status = 'ACTIVE';
+      user.security.failed_login_attempts = 0;
+      user.security.lockout_until = undefined;
+      await user.save();
     }
 
-    // 4. Check account status
+    // 4. Check account status (generic error message to avoid user/status enumeration)
     if (user.status !== 'ACTIVE') {
+      await verifyPassword(DUMMY_HASH, password).catch(() => false);
       await recordAudit({
         actor: {
           user_id: user._id,
@@ -123,20 +325,50 @@ export class AuthService {
         status: 'FAILURE',
         metadata: { status: user.status },
       });
-      throw ApiError.unauthorized('User account is disabled or suspended', 'INVALID_CREDENTIALS');
+      await AuthSecurityService.recordLoginActivityAndEvaluate({
+        userId: user._id,
+        username: user.username,
+        email: user.email,
+        role: (user.role_id as IRole)?.name,
+        eventType: 'LOGIN_FAILURE',
+        status: 'FAILURE',
+        authMethod: 'password',
+        ipAddress,
+        userAgent,
+        failureReason: `Account status: ${user.status}`,
+      });
+      throw ApiError.unauthorized('Invalid username or password', 'INVALID_CREDENTIALS');
     }
 
     // 5. Verify password via Argon2id
+    if (!user.password_hash) {
+      await verifyPassword(DUMMY_HASH, password).catch(() => false);
+      await AuthSecurityService.recordLoginActivityAndEvaluate({
+        userId: user._id,
+        username: user.username,
+        email: user.email,
+        role: (user.role_id as IRole)?.name,
+        eventType: 'LOGIN_FAILURE',
+        status: 'FAILURE',
+        authMethod: 'password',
+        ipAddress,
+        userAgent,
+        failureReason: 'Password login attempted on federated OAuth account',
+      });
+      throw ApiError.unauthorized('Invalid username or password', 'INVALID_CREDENTIALS');
+    }
     const isPasswordValid = await verifyPassword(user.password_hash, password);
 
     if (!isPasswordValid) {
+      const maxFailedLogins = await getSettingNumber('max_failed_logins', 5, 3, 10);
+      const lockoutMinutes = await getSettingNumber('lockout_duration_minutes', 15, 5, 1440);
       const failedAttempts = (user.security.failed_login_attempts || 0) + 1;
       user.security.failed_login_attempts = failedAttempts;
 
       let isLockedNow = false;
-      if (failedAttempts >= 5) {
-        // Lock for 15 minutes
-        user.security.lockout_until = new Date(now.getTime() + 15 * 60 * 1000);
+      if (failedAttempts >= maxFailedLogins) {
+        // Lock for configured lockout duration
+        user.security.lockout_until = new Date(now.getTime() + lockoutMinutes * 60 * 1000);
         user.status = 'LOCKED';
         isLockedNow = true;
       }
@@ -154,12 +386,25 @@ export class AuthService {
         action: isLockedNow ? 'AUTH_ACCOUNT_LOCKED' : 'AUTH_LOGIN_FAILURE',
         target_resource: { collection_name: 'users', resource_id: user._id.toString() },
         status: 'FAILURE',
-        metadata: { failed_attempts: failedAttempts, locked: isLockedNow },
+        metadata: { failed_attempts: failedAttempts, locked: isLockedNow, max_failed_logins: maxFailedLogins },
+      });
+
+      await AuthSecurityService.recordLoginActivityAndEvaluate({
+        userId: user._id,
+        username: user.username,
+        email: user.email,
+        role: (user.role_id as IRole)?.name,
+        eventType: isLockedNow ? 'ACCOUNT_LOCKED' : 'LOGIN_FAILURE',
+        status: 'FAILURE',
+        authMethod: 'password',
+        ipAddress,
+        userAgent,
+        failureReason: isLockedNow ? 'Exceeded maximum failed login attempts' : 'Invalid password',
       });
 
       if (isLockedNow) {
         throw ApiError.locked(
-          'Maximum failed attempts reached. Account has been locked for 15 minutes.',
+          `Maximum failed attempts reached. Account has been locked for ${lockoutMinutes} minutes.`,
           'ACCOUNT_LOCKED'
         );
       }
@@ -167,7 +412,7 @@ export class AuthService {
       throw ApiError.unauthorized('Invalid username or password', 'INVALID_CREDENTIALS');
     }
 
-    // 6. Reset failed login attempts on successful login
+    // 6. Reset failed login attempts on successful credential check
     if (user.security.failed_login_attempts > 0 || user.security.lockout_until) {
       user.security.failed_login_attempts = 0;
       user.security.lockout_until = undefined;
@@ -179,62 +424,38 @@ export class AuthService {
       throw ApiError.internal('Assigned user role not found in system');
     }
 
-    // 7. Generate Token Family and Refresh Token
-    const familyId = crypto.randomUUID();
-    const rawRefreshToken = generateRefreshToken();
-    const hashedRefreshToken = hashToken(rawRefreshToken);
-    const refreshExpiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days
-
-    await RefreshToken.create({
-      token_hash: hashedRefreshToken,
-      user_id: user._id,
-      family_id: familyId,
-      is_revoked: false,
-      expires_at: refreshExpiresAt,
-      created_by_ip: ipAddress,
-      user_agent: userAgent || 'Unknown',
-    });
-
-    // 8. Generate Access Token
-    const accessToken = generateAccessToken({
-      sub: user._id.toString(),
-      username: user.username,
-      email: user.email,
-      role: role.name,
-    });
-
-    // 9. Record Audit Log
-    await recordAudit({
-      actor: {
-        user_id: user._id,
-        username: user.username,
-        role: role.name,
-        ip_address: ipAddress,
-        user_agent: userAgent,
-      },
-      action: 'AUTH_LOGIN_SUCCESS',
-      target_resource: { collection_name: 'users', resource_id: user._id.toString() },
-      status: 'SUCCESS',
-      metadata: { family_id: familyId },
-    });
-
-    return {
-      accessToken,
-      refreshToken: rawRefreshToken,
-      expiresIn: 900, // 15 minutes
-      user: {
-        id: user._id.toString(),
+    // 7. Enforce TOTP MFA challenge when MFA is enabled on user account
+    if (user.mfa?.enabled) {
+      const challenge = await MfaService.createLoginChallenge({
+        userId: user._id.toString(),
         username: user.username,
         email: user.email,
-        role: role.name,
-        profile: {
-          first_name: user.profile.first_name,
-          last_name: user.profile.last_name,
-          title: user.profile.title,
-          department: user.profile.department,
+        roleName: role.name,
+        rememberMe,
+        authSource: 'password',
+        ipAddress,
+        userAgent,
+      });
+
+      return {
+        mfaRequired: true,
+        mfaToken: challenge.mfaToken,
+        expiresIn: challenge.expiresIn,
+        methods: ['totp', 'recovery_code'],
+        userHint: {
+          username: user.username,
         },
-      },
-    };
+      };
+    }
+
+    // 8. Issue full session tokens
+    return this.issueSessionForUser(user, {
+      rememberMe,
+      authMethod: 'password',
+      ipAddress,
+      userAgent,
+      previousRefreshToken,
+    });
   }
 
   /**
@@ -252,7 +473,16 @@ export class AuthService {
     // REUSE DETECTION: If token doc was already revoked, an attacker/victim attempted to reuse it
     if (tokenDoc && tokenDoc.is_revoked) {
       // Invalidate the entire family immediately
-      await RefreshToken.updateMany({ family_id: tokenDoc.family_id }, { is_revoked: true });
+      await RefreshToken.updateMany(
+        { family_id: tokenDoc.family_id },
+        {
+          $set: {
+            is_revoked: true,
+            revoked_at: new Date(),
+            revoked_reason: 'TOKEN_REUSE_DETECTED',
+          },
+        }
+      );
 
       await recordAudit({
         actor: {
@@ -268,6 +498,16 @@ export class AuthService {
           family_id: tokenDoc.family_id,
           threat_description: 'Attempted reuse of already rotated refresh token. Revoked all family sessions.',
         },
+      });
+
+      await AuthSecurityService.createSecurityAlert({
+        userId: tokenDoc.user_id,
+        eventType: 'TOKEN_REUSE_DETECTED',
+        severity: 'critical',
+        title: 'Suspicious session token reuse detected',
+        description: `A previously rotated refresh token was replayed from ${ipAddress}. That session has been terminated.`,
+        ipAddress,
+        userAgent,
       });
 
       throw ApiError.unauthorized(
@@ -294,33 +534,45 @@ export class AuthService {
     }
 
     const role = user.role_id as IRole;
+    const rememberMe = tokenDoc.remember_me !== false;
 
     // ROTATE: Revoke old token
     tokenDoc.is_revoked = true;
+    tokenDoc.revoked_at = new Date();
+    tokenDoc.revoked_reason = 'ROTATED';
     await tokenDoc.save();
 
-    // Generate new refresh token in the same family
+    // Generate new refresh token in the same family preserving rememberMe and device info
     const newRawRefreshToken = generateRefreshToken();
     const newHashedRefreshToken = hashToken(newRawRefreshToken);
     const now = new Date();
-    const refreshExpiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const ttlMs = rememberMe ? REMEMBER_ME_TTL_MS : EPHEMERAL_SESSION_TTL_MS;
+    const refreshExpiresAt = new Date(now.getTime() + ttlMs);
+    const deviceInfo = parseUserAgent(userAgent || tokenDoc.user_agent);
 
     await RefreshToken.create({
       token_hash: newHashedRefreshToken,
       user_id: user._id,
       family_id: tokenDoc.family_id,
       is_revoked: false,
+      remember_me: rememberMe,
+      auth_method: tokenDoc.auth_method || 'password',
+      device_name: tokenDoc.device_name || deviceInfo.device_name,
+      browser: tokenDoc.browser || deviceInfo.browser,
+      os: tokenDoc.os || deviceInfo.os,
+      last_used_at: now,
       expires_at: refreshExpiresAt,
       created_by_ip: ipAddress,
-      user_agent: userAgent || 'Unknown',
+      user_agent: deviceInfo.user_agent,
     });
 
-    // Generate new access token
+    // Generate new access token bound to session family
     const newAccessToken = generateAccessToken({
       sub: user._id.toString(),
       username: user.username,
       email: user.email,
       role: role.name,
+      sid: tokenDoc.family_id,
     });
 
     await recordAudit({
@@ -340,6 +592,7 @@ export class AuthService {
     return {
       accessToken: newAccessToken,
       refreshToken: newRawRefreshToken,
+      rememberMe,
       expiresIn: 900,
     };
   }
@@ -348,16 +601,30 @@ export class AuthService {
    * Logout user and invalidate the current refresh token family.
    */
   static async logout(rawRefreshToken?: string, currentUserId?: string, ipAddress = '127.0.0.1', userAgent?: string): Promise<void> {
+    let resolvedUserId = currentUserId;
+    let familyId: string | undefined;
+
     if (rawRefreshToken) {
       const hashedToken = hashToken(rawRefreshToken);
       const tokenDoc = await RefreshToken.findOne({ token_hash: hashedToken });
       if (tokenDoc) {
-        await RefreshToken.updateMany({ family_id: tokenDoc.family_id }, { is_revoked: true });
+        familyId = tokenDoc.family_id;
+        if (!resolvedUserId) resolvedUserId = tokenDoc.user_id.toString();
+        await RefreshToken.updateMany(
+          { family_id: tokenDoc.family_id },
+          {
+            $set: {
+              is_revoked: true,
+              revoked_at: new Date(),
+              revoked_reason: 'LOGOUT',
+            },
+          }
+        );
       }
     }
 
-    if (currentUserId) {
-      const user = await User.findById(currentUserId).populate<{ role_id: IRole }>('role_id');
+    if (resolvedUserId) {
+      const user = await User.findById(resolvedUserId).populate<{ role_id: IRole }>('role_id');
       if (user) {
         await recordAudit({
           actor: {
@@ -370,9 +637,101 @@ export class AuthService {
           action: 'AUTH_LOGOUT',
           target_resource: { collection_name: 'users', resource_id: user._id.toString() },
           status: 'SUCCESS',
+          metadata: familyId ? { family_id: familyId } : undefined,
+        });
+
+        await AuthSecurityService.recordLoginActivityAndEvaluate({
+          userId: user._id,
+          username: user.username,
+          email: user.email,
+          role: (user.role_id as IRole)?.name,
+          eventType: 'LOGOUT',
+          status: 'SUCCESS',
+          authMethod: 'system',
+          ipAddress,
+          userAgent,
+          sessionFamilyId: familyId,
         });
       }
     }
+  }
+
+  /**
+   * Allows an authenticated user to change their own password and revoke other active sessions.
+   */
+  static async changePassword(params: {
+    userId: string;
+    currentPassword: string;
+    newPassword: string;
+    currentSessionId?: string;
+    ipAddress: string;
+    userAgent?: string;
+  }) {
+    const user = await User.findById(params.userId)
+      .select('+password_hash')
+      .populate<{ role_id: IRole }>('role_id');
+
+    if (!user) {
+      throw ApiError.notFound('User not found', 'RESOURCE_NOT_FOUND');
+    }
+
+    if (user.password_hash) {
+      const valid = await verifyPassword(user.password_hash, params.currentPassword);
+      if (!valid) {
+        throw ApiError.unauthorized('Current password is incorrect', 'INVALID_CREDENTIALS');
+      }
+    }
+
+    const minLength = await getSettingNumber('password_min_length', 8, 8, 32);
+    const strength = validatePasswordStrength(params.newPassword, minLength);
+    if (!strength.isValid) {
+      throw ApiError.badRequest(strength.message || 'Password does not meet complexity requirements');
+    }
+
+    user.password_hash = await hashPassword(params.newPassword, minLength);
+    user.security.password_changed_at = new Date();
+    await user.save();
+
+    // Revoke all sessions except current so compromised sessions cannot persist
+    const revokeFilter: Record<string, unknown> = {
+      user_id: user._id,
+      is_revoked: false,
+    };
+    if (params.currentSessionId) {
+      revokeFilter.family_id = { $ne: params.currentSessionId };
+    }
+    await RefreshToken.updateMany(revokeFilter, {
+      $set: {
+        is_revoked: true,
+        revoked_at: new Date(),
+        revoked_reason: 'PASSWORD_CHANGED',
+      },
+    });
+
+    await recordAudit({
+      actor: {
+        user_id: user._id,
+        username: user.username,
+        role: (user.role_id as IRole)?.name,
+        ip_address: params.ipAddress,
+        user_agent: params.userAgent,
+      },
+      action: 'AUTH_PASSWORD_CHANGED',
+      target_resource: { collection_name: 'users', resource_id: user._id.toString() },
+      status: 'SUCCESS',
+    });
+
+    await AuthSecurityService.createSecurityAlert({
+      userId: user._id,
+      eventType: 'PASSWORD_CHANGED',
+      severity: 'warning',
+      title: 'Account password changed',
+      description: `Your password was updated from ${params.ipAddress}. Other active sessions were signed out.`,
+      ipAddress: params.ipAddress,
+      userAgent: params.userAgent,
+    });
+
+    return { changed: true };
   }
 
   /**
@@ -385,6 +744,8 @@ export class AuthService {
     }
 
     const role = user.role_id as IRole;
+    const mfaEnforced = await getSettingBoolean('mfa_enforced', false);
+    const sessionTimeoutMinutes = await getSettingNumber('session_timeout_minutes', 60, 15, 480);
 
     return {
       user: {
@@ -393,6 +754,8 @@ export class AuthService {
         email: user.email,
         role: role.name,
         status: user.status,
+        has_password: Boolean(user.password_hash),
+        mfa_enabled: Boolean(user.mfa?.enabled),
         profile: user.profile,
         created_at: user.created_at,
       },
@@ -402,6 +765,10 @@ export class AuthService {
         description: role.description,
       },
       permissions: role.permissions,
+      security_policy: {
+        mfa_enforced: mfaEnforced,
+        session_timeout_minutes: sessionTimeoutMinutes,
+      },
     };
   }
 }

@@ -4,6 +4,8 @@ import { User } from '../models/User.js';
 import { ApiError } from '../utils/errors.js';
 import { recordAudit } from './auditService.js';
 import { broadcastNewAlert, broadcastAlertStatus } from './socketService.js';
+import { enrichAlertWithThreatIntel } from './threatIntelService.js';
+import { getSettingBoolean } from './settingsRuntimeService.js';
 
 export interface ListAlertsFilter {
   search?: string;
@@ -292,8 +294,10 @@ export async function assignAlert(
 }
 
 export async function createInternalAlert(payload: any) {
-  // Check for duplicate alert via suppression fingerprint
-  if (payload.suppression_fingerprint) {
+  const autoSuppress = await getSettingBoolean('alert_auto_suppress_duplicates', true);
+
+  // Check for duplicate alert via suppression fingerprint when duplicate suppression is enabled
+  if (autoSuppress && payload.suppression_fingerprint) {
     const existing = await Alert.findOne({
       suppression_fingerprint: payload.suppression_fingerprint,
       created_at: { $gte: new Date(Date.now() - 300 * 1000) },
@@ -320,6 +324,12 @@ export async function createInternalAlert(payload: any) {
     mitre_mappings: payload.mitre_mappings || [],
     suppression_fingerprint: payload.suppression_fingerprint,
   });
+
+  try {
+    await enrichAlertWithThreatIntel(alert);
+  } catch {
+    // Non-blocking threat intel enrichment
+  }
 
   await alert.save();
 

@@ -14,6 +14,7 @@ import {
 import { ApiError } from '../utils/errors.js';
 import { recordAudit } from './auditService.js';
 import { broadcastEndpointStatus, broadcastEndpointTelemetry } from './socketService.js';
+import { getSettingNumber } from './settingsRuntimeService.js';
 
 export interface CreateEnrollmentTokenParams {
   userId: string | Types.ObjectId;
@@ -107,9 +108,25 @@ export async function registerAgent(
   context: { ipAddress: string; userAgent?: string }
 ) {
   const tokenHash = hashToken(input.enrollment_token);
-  const tokenDoc = await EnrollmentToken.findOne({ token_hash: tokenHash });
+  const now = new Date();
 
-  if (!tokenDoc || tokenDoc.is_used || tokenDoc.expires_at < new Date()) {
+  // Atomically claim the enrollment token to guarantee single-use and prevent TOCTOU race conditions
+  const tokenDoc = await EnrollmentToken.findOneAndUpdate(
+    {
+      token_hash: tokenHash,
+      is_used: false,
+      expires_at: { $gt: now },
+    },
+    {
+      $set: {
+        is_used: true,
+        used_at: now,
+      },
+    },
+    { new: true }
+  );
+
+  if (!tokenDoc) {
     await recordAudit({
       actor: {
         username: input.hostname || 'UNREGISTERED_AGENT',
@@ -123,11 +140,7 @@ export async function registerAgent(
       },
       status: 'FAILURE',
       metadata: {
-        reason: !tokenDoc
-          ? 'TOKEN_NOT_FOUND'
-          : tokenDoc.is_used
-          ? 'TOKEN_ALREADY_USED'
-          : 'TOKEN_EXPIRED',
+        reason: 'TOKEN_INVALID_EXPIRED_OR_ALREADY_USED',
       },
     });
 
@@ -222,8 +235,6 @@ export async function registerAgent(
   await logSource.save();
 
   // Consume enrollment token (single-use)
-  tokenDoc.is_used = true;
-  tokenDoc.used_at = new Date();
   tokenDoc.used_by_agent_id = agent._id;
   tokenDoc.used_by_endpoint_id = endpoint._id;
   await tokenDoc.save();
@@ -250,25 +261,36 @@ export async function registerAgent(
     },
   });
 
+  const heartbeatIntervalSec = await getSettingNumber('agent_heartbeat_interval_sec', 30, 10, 300);
+
   return {
     agent_id: agent.agent_id,
     agent_api_key: plaintextApiKey,
-    heartbeat_interval_sec: 30,
+    heartbeat_interval_sec: heartbeatIntervalSec,
   };
 }
 
-export const HEARTBEAT_TIMEOUT_MS = 90_000; // 90 seconds timeout
+export const HEARTBEAT_TIMEOUT_MS = 90_000; // 90 seconds default timeout
+
+async function getHeartbeatTimeoutMs(): Promise<number> {
+  const sec = await getSettingNumber('agent_heartbeat_timeout_sec', 90, 30, 600);
+  return sec * 1000;
+}
 
 /**
  * Computes the real-time effective status of an agent based on administrative state,
  * heartbeat recency, and performance health metrics.
  */
-export function computeAgentEffectiveStatus(agent: IAgent, isEndpointDisabled?: boolean): AgentStatus {
+export function computeAgentEffectiveStatus(
+  agent: IAgent,
+  isEndpointDisabled?: boolean,
+  timeoutMs = HEARTBEAT_TIMEOUT_MS
+): AgentStatus {
   if (agent.status === 'REVOKED') return 'REVOKED';
   if (isEndpointDisabled) return 'DISABLED';
 
   const elapsed = Date.now() - new Date(agent.last_heartbeat_at).getTime();
-  if (elapsed > HEARTBEAT_TIMEOUT_MS) return 'OFFLINE';
+  if (elapsed > timeoutMs) return 'OFFLINE';
 
   if (agent.health.spool_queue_depth > 1000 || agent.health.cpu_usage_pct > 80) {
     return 'DEGRADED';
@@ -284,7 +306,8 @@ let staleSweeperInterval: NodeJS.Timeout | null = null;
  * Broadcasts status updates over Socket.IO.
  */
 export async function sweepStaleAgents(): Promise<number> {
-  const threshold = new Date(Date.now() - HEARTBEAT_TIMEOUT_MS);
+  const timeoutMs = await getHeartbeatTimeoutMs();
+  const threshold = new Date(Date.now() - timeoutMs);
   const staleAgents = await Agent.find({
     status: { $in: ['ONLINE', 'DEGRADED'] },
     last_heartbeat_at: { $lt: threshold },
@@ -390,9 +413,12 @@ export async function recordHeartbeat(
     });
   }
 
+  const heartbeatIntervalSec = await getSettingNumber('agent_heartbeat_interval_sec', 30, 10, 300);
+
   return {
     status: 'ACK',
     acknowledged_at: now.toISOString(),
+    heartbeat_interval_sec: heartbeatIntervalSec,
   };
 }
 
@@ -603,14 +629,17 @@ export async function listEndpointsPaginated(params: ListEndpointsParams = {}): 
     query.os_family = params.os_family.toLowerCase();
   }
 
-  const endpoints = await Endpoint.find(query)
-    .populate<{ active_agent_id: IAgent }>('active_agent_id')
-    .sort({ last_seen_at: -1 });
+  const [endpoints, timeoutMs] = await Promise.all([
+    Endpoint.find(query)
+      .populate<{ active_agent_id: IAgent }>('active_agent_id')
+      .sort({ last_seen_at: -1 }),
+    getHeartbeatTimeoutMs(),
+  ]);
 
   const mapped = endpoints.map((ep) => {
     const agent = ep.active_agent_id as IAgent | undefined;
     const computedStatus = agent
-      ? computeAgentEffectiveStatus(agent, ep.is_disabled)
+      ? computeAgentEffectiveStatus(agent, ep.is_disabled, timeoutMs)
       : ep.is_disabled
       ? 'DISABLED'
       : 'OFFLINE';
@@ -740,9 +769,10 @@ export async function getEndpointDetails(endpointIdentifier: string): Promise<En
     throw ApiError.notFound('Endpoint not found', 'RESOURCE_NOT_FOUND');
   }
 
+  const timeoutMs = await getHeartbeatTimeoutMs();
   const agent = endpoint.active_agent_id as IAgent | undefined;
   const computedStatus = agent
-    ? computeAgentEffectiveStatus(agent, endpoint.is_disabled)
+    ? computeAgentEffectiveStatus(agent, endpoint.is_disabled, timeoutMs)
     : endpoint.is_disabled
     ? 'DISABLED'
     : 'OFFLINE';
@@ -935,7 +965,8 @@ export async function toggleEndpointStatus(
 
   const agent = endpoint.active_agent_id as IAgent | undefined;
   if (agent && agent.status !== 'REVOKED') {
-    agent.status = isDisabled ? 'DISABLED' : computeAgentEffectiveStatus(agent, false);
+    const timeoutMs = await getHeartbeatTimeoutMs();
+    agent.status = isDisabled ? 'DISABLED' : computeAgentEffectiveStatus(agent, false, timeoutMs);
     await agent.save();
 
     broadcastEndpointStatus({

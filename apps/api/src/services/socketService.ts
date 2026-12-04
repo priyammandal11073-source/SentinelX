@@ -65,11 +65,14 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
   });
 
   io.on('connection', (socket: Socket) => {
-    // Auto-join primary broadcast rooms
+    // Auto-join primary broadcast rooms + personal security alert room
     socket.join('alerts');
     socket.join('dashboard');
     socket.join('incidents');
     socket.join('endpoints');
+    if (socket.data.user?.id) {
+      socket.join(`user:${socket.data.user.id}`);
+    }
 
     socket.on('disconnect', (_reason) => {
       // Clean disconnect
@@ -192,6 +195,18 @@ export function broadcastIncidentUpdated(incident: any): void {
     event: 'incident:updated',
     timestamp: new Date().toISOString(),
     data: incident,
+  });
+}
+
+/**
+ * Emits a real-time account security notification to the specific authenticated operator.
+ */
+export function emitUserSecurityNotification(userId: string, notification: any): void {
+  if (!io || !userId) return;
+  io.to(`user:${userId}`).emit('security:notification', {
+    event: 'security:notification',
+    timestamp: new Date().toISOString(),
+    data: notification,
   });
 }
 

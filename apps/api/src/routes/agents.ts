@@ -8,7 +8,7 @@ import {
   listAgentsHandler,
   getAgentHandler,
 } from '../controllers/agentController.js';
-import { authenticate, authorizeRoles } from '../middleware/auth.js';
+import { authenticate, authorizeRoles, authorizePermission } from '../middleware/auth.js';
 import { authenticateAgent } from '../middleware/agentAuth.js';
 
 const router = Router();
@@ -30,9 +30,9 @@ router.post('/rotate-key', authenticateAgent, rotateKeyHandler);
 router.post('/:id/revoke', authenticate, authorizeRoles('ADMIN'), revokeAgentHandler);
 router.delete('/:id', authenticate, authorizeRoles('ADMIN'), revokeAgentHandler);
 
-// 6. Agent listing and inspection (Authenticated Users)
-router.get('/', authenticate, listAgentsHandler);
-router.get('/:id', authenticate, getAgentHandler);
+// 6. Agent listing and inspection (Authenticated Users with agents:READ permission)
+router.get('/', authenticate, authorizePermission('agents', 'READ'), listAgentsHandler);
+router.get('/:id', authenticate, authorizePermission('agents', 'READ'), getAgentHandler);
 
 export { router as agentRouter };
 

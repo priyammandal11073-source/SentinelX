@@ -2,4 +2,11 @@ export * from './CopyButton';
 export * from './AnimatedSelect';
 export * from './AnimatedCounter';
 export * from './LivePulse';
-
+export * from './MotionSwitch';
+export * from './MotionButton';
+export * from './MotionModal';
+export * from './ConfirmActionModal';
+export * from './MotionDrawer';
+export * from './AnimatedTabs';
+export * from './SocPageHeader';
+export * from './BrandLogo';

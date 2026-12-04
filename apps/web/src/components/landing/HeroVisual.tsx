@@ -122,12 +122,12 @@ export const HeroVisual: React.FC = () => {
   }, [isReducedMotion]);
 
   return (
-    <div className="relative w-full rounded-2xl border border-white/10 dark:border-white/10 bg-white/[0.03] dark:bg-white/[0.025] backdrop-blur-md p-4 sm:p-5 shadow-2xl overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent dark:before:via-white/15">
+    <div className="relative w-full rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5 shadow-sm overflow-hidden">
       {/* Header Info Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10 dark:border-white/10 text-left">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--line)] text-left">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-white/[0.05] dark:bg-white/[0.04] text-primary border border-white/10 dark:border-white/10">
-            <Zap className="h-3.5 w-3.5" />
+          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--card-subtle)] text-foreground border border-[var(--line)]">
+            <Zap className="h-3.5 w-3.5" strokeWidth={1.75} />
           </div>
           <div>
             <span className="text-xs font-semibold text-foreground">
@@ -198,17 +198,6 @@ export const HeroVisual: React.FC = () => {
                   strokeWidth="1"
                   className="transition-all duration-150"
                 />
-
-                {/* Subtly Travelling Telemetry Packet Along Fixed Conduit */}
-                {!isReducedMotion && (
-                  <circle r="2.5" fill={isAlert ? '#ef4444' : '#60a5fa'} opacity="0.85">
-                    <animateMotion
-                      path={node.pathD}
-                      dur={isAlert ? '2.2s' : '3.4s'}
-                      repeatCount="indefinite"
-                    />
-                  </circle>
-                )}
               </g>
             );
           })}
@@ -221,10 +210,10 @@ export const HeroVisual: React.FC = () => {
               cy="220"
               r="38"
               fill="#3b82f6"
-              fillOpacity="0.08"
+              fillOpacity="0.06"
             />
 
-            {/* Revolving Orbit Ring via Dash-Offset (Zero Bounding Box Shifts) */}
+            {/* Static Concentric Orbit Ring */}
             <circle
               cx="400"
               cy="220"
@@ -234,17 +223,7 @@ export const HeroVisual: React.FC = () => {
               strokeWidth="1"
               strokeDasharray="4 6"
               opacity="0.35"
-            >
-              {!isReducedMotion && (
-                <animate
-                  attributeName="stroke-dashoffset"
-                  from="0"
-                  to="20"
-                  dur="4s"
-                  repeatCount="indefinite"
-                />
-              )}
-            </circle>
+            />
 
             {/* Core Circle Container */}
             <circle
@@ -322,19 +301,19 @@ export const HeroVisual: React.FC = () => {
                     isAlert
                       ? 'rgba(239, 68, 68, 0.08)'
                       : isSelected
-                      ? 'rgba(59, 130, 246, 0.08)'
-                      : isHovered
-                      ? 'rgba(255, 255, 255, 0.06)'
-                      : 'rgba(255, 255, 255, 0.03)'
+                        ? 'rgba(59, 130, 246, 0.08)'
+                        : isHovered
+                          ? 'rgba(255, 255, 255, 0.06)'
+                          : 'rgba(255, 255, 255, 0.03)'
                   }
                   stroke={
                     isAlert
                       ? '#ef4444'
                       : isSelected
-                      ? '#3b82f6'
-                      : isHovered
-                      ? 'rgba(255, 255, 255, 0.25)'
-                      : 'rgba(255, 255, 255, 0.10)'
+                        ? '#3b82f6'
+                        : isHovered
+                          ? 'rgba(255, 255, 255, 0.25)'
+                          : 'rgba(255, 255, 255, 0.10)'
                   }
                   strokeWidth={isSelected ? 1.5 : 1}
                   className="transition-[fill,stroke,stroke-width] duration-150"
@@ -419,7 +398,7 @@ export const HeroVisual: React.FC = () => {
                     <span className="text-[10px] font-mono font-medium text-red-500 truncate">
                       Detection trigger
                     </span>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-red-500/25 bg-red-500/10 text-red-500 font-semibold shrink-0">
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-[var(--line)] bg-red-500/10 text-red-500 font-semibold shrink-0">
                       Critical
                     </span>
                   </div>
@@ -437,12 +416,12 @@ export const HeroVisual: React.FC = () => {
       </div>
 
       {/* Selected Node Inspector Drawer (Fixed Height, Responsive Scalability, No Layout Jumps) */}
-      <div id="hero-node-drawer" className="mt-2.5 pt-2.5 border-t border-white/10 dark:border-white/10 min-h-[44px] flex items-center overflow-hidden">
+      <div id="hero-node-drawer" className="mt-2.5 pt-2.5 border-t border-[var(--line)] min-h-[44px] flex items-center overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2.5 text-left w-full transition-opacity duration-150">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-xs font-mono text-muted-foreground shrink-0">Inspecting host:</span>
             <span id="hero-inspecting-hostname" className="text-xs font-mono font-semibold text-foreground truncate">{selectedNode.hostname}</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-white/10 dark:border-white/10 bg-white/[0.04] dark:bg-white/[0.03] backdrop-blur-sm text-muted-foreground shrink-0">
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-[var(--line)] bg-[var(--card-subtle)] text-muted-foreground shrink-0">
               {selectedNode.os}
             </span>
           </div>
@@ -459,9 +438,8 @@ export const HeroVisual: React.FC = () => {
             <div>
               <span className="text-[10px] text-muted-foreground">Status: </span>
               <span
-                className={`font-medium ${
-                  selectedNode.status === 'alert' ? 'text-red-500' : 'text-emerald-500'
-                }`}
+                className={`font-medium ${selectedNode.status === 'alert' ? 'text-red-500' : 'text-emerald-500'
+                  }`}
               >
                 {selectedNode.status === 'alert' ? 'Threat flagged' : 'Normal'}
               </span>

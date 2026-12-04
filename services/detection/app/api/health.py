@@ -41,7 +41,7 @@ async def get_health():
     return HealthResponse(
         status="ok",
         service="sentinelx-detection-service",
-        version="0.1.0",
+        version="1.0.0",
         timestamp=datetime.now(timezone.utc).isoformat(),
         database_connected=is_db_connected,
         active_rules_loaded=len(engine.rules)

@@ -20,14 +20,21 @@ export function errorHandler(
 
   // Gracefully handle Mongoose connection buffer timeouts without exposing raw driver internals
   if (
-    err.name === 'MongooseError' &&
-    (err.message.includes('buffering timed out') ||
-      err.message.includes('before initial connection') ||
-      err.message.includes('bufferCommands'))
+    (err.name === 'MongooseError' &&
+      (err.message.includes('buffering timed out') ||
+        err.message.includes('before initial connection') ||
+        err.message.includes('bufferCommands') ||
+        err.message.includes('disconnected'))) ||
+    err.message?.includes('before initial connection is complete') ||
+    err.message?.includes('bufferCommands = false')
   ) {
     statusCode = 503;
     errorCode = 'DATABASE_UNAVAILABLE';
     message = 'Security operations database is currently connecting or unavailable. Please retry in a moment.';
+  } else if (err.name === 'CastError') {
+    statusCode = 400;
+    errorCode = 'INVALID_RESOURCE_ID';
+    message = 'Invalid resource identifier format.';
   } else if (statusCode >= 500 && process.env.NODE_ENV === 'production') {
     message = 'An internal server error occurred. Please contact the administrator.';
   }

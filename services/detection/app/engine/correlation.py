@@ -1,7 +1,10 @@
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 from app.engine.evaluator import get_nested_field
 from app.core.logging import logger
+
+MAX_WINDOW_EVENTS = 500       # Maximum stored events per individual window key
+MAX_TRACKED_WINDOWS = 5000    # Maximum number of concurrent active sliding windows
 
 
 def parse_event_timestamp(event: Dict[str, Any]) -> datetime:
@@ -29,8 +32,8 @@ def parse_event_timestamp(event: Dict[str, Any]) -> datetime:
 
 class SlidingWindowManager:
     """
-    In-memory stateful sliding window manager for threshold and correlation rules.
-    Maintains time-ordered event queues partitioned by rule and entity group keys.
+    In-memory stateful sliding window manager for threshold, sequence, and cross-endpoint correlation.
+    Maintains time-ordered event queues partitioned by rule and entity group keys with strict bounded capacity.
     """
 
     def __init__(self):
@@ -71,10 +74,17 @@ class SlidingWindowManager:
         """
         Records an event into the sliding window for a rule and entity key.
         Prunes events older than window_seconds relative to the event timestamp.
+        Enforces MAX_WINDOW_EVENTS bound to prevent memory exhaustion.
         Returns the active list of events currently within the window.
         """
         event_time = parse_event_timestamp(event)
         window_key = f"{rule_id}::{group_key}"
+
+        # Global window capacity ceiling protection
+        if len(self._windows) >= MAX_TRACKED_WINDOWS and window_key not in self._windows:
+            # Purge the oldest window
+            oldest_key = next(iter(self._windows))
+            del self._windows[oldest_key]
 
         if window_key not in self._windows:
             self._windows[window_key] = []
@@ -85,8 +95,12 @@ class SlidingWindowManager:
         # Prune expired events: keep only those within window_seconds of event_time
         cutoff = event_time.timestamp() - window_seconds
         active_window = [item for item in window if item[0].timestamp() >= cutoff]
-        self._windows[window_key] = active_window
 
+        # Enforce strict bounded queue size per window
+        if len(active_window) > MAX_WINDOW_EVENTS:
+            active_window = active_window[-MAX_WINDOW_EVENTS:]
+
+        self._windows[window_key] = active_window
         return [item[1] for item in active_window]
 
     def check_threshold(
@@ -103,6 +117,30 @@ class SlidingWindowManager:
         """
         active_events = self.record_event(rule_id, group_key, event, window_seconds)
         if len(active_events) >= threshold_count:
+            return True, active_events
+        return False, []
+
+    def check_cross_endpoint_threshold(
+        self,
+        rule_id: str,
+        group_key: str,
+        event: Dict[str, Any],
+        distinct_endpoint_threshold: int = 2,
+        window_seconds: int = 300
+    ) -> Tuple[bool, List[Dict[str, Any]]]:
+        """
+        Cross-endpoint correlation: evaluates whether an action (e.g. user authentication or
+        process execution) occurred across at least distinct_endpoint_threshold different hostnames
+        within window_seconds.
+        """
+        active_events = self.record_event(rule_id, group_key, event, window_seconds)
+        distinct_hosts: Set[str] = set()
+        for ev in active_events:
+            host = get_nested_field(ev, "host.hostname")
+            if host:
+                distinct_hosts.add(str(host).lower())
+
+        if len(distinct_hosts) >= distinct_endpoint_threshold:
             return True, active_events
         return False, []
 
@@ -145,4 +183,3 @@ class SlidingWindowManager:
     def clear(self) -> None:
         """Clears all sliding windows from memory."""
         self._windows.clear()
-

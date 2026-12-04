@@ -1,21 +1,28 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { ArrowRight, Layers } from 'lucide-react';
 import { useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
+export interface MitreTacticSummary {
+  name: string;
+  count: number;
+  color: string;
+}
+
 interface MitreCoverageCardProps {
-  coveragePercent?: number; // e.g. 74
-  coveredTechniques?: number; // e.g. 28
-  totalTechniques?: number; // e.g. 38
+  coveragePercent?: number;
+  coveredTechniques?: number;
+  totalTechniques?: number;
+  topTactics?: MitreTacticSummary[];
   onViewDetails?: () => void;
   className?: string;
 }
 
 export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
-  coveragePercent = 74,
-  coveredTechniques = 28,
-  totalTechniques = 38,
+  coveragePercent = 0,
+  coveredTechniques = 0,
+  totalTechniques = 0,
+  topTactics = [],
   onViewDetails,
   className,
 }) => {
@@ -26,14 +33,8 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
   const strokeWidth = 10;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (coveragePercent / 100) * circumference;
-
-  const topTactics = [
-    { name: 'Credential Access', count: 8, color: '#FF4545' },
-    { name: 'Privilege Escalation', count: 6, color: '#FF762E' },
-    { name: 'Execution', count: 5, color: '#F5B83D' },
-    { name: 'Command & Control', count: 4, color: '#4C9BFF' },
-  ];
+  const safePercent = Math.max(0, Math.min(100, coveragePercent));
+  const strokeDashoffset = circumference - (safePercent / 100) * circumference;
 
   return (
     <div className={cn('soc-card flex flex-col justify-between h-full space-y-4', className)}>
@@ -51,11 +52,12 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
 
         {onViewDetails && (
           <button
+            type="button"
             onClick={onViewDetails}
-            className="text-xs font-mono font-medium text-[#E52D20] dark:text-[#F04444] hover:underline flex items-center gap-1 shrink-0"
+            className="h-7 px-3 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-mono font-medium text-foreground flex items-center gap-1.5 transition-colors duration-150 shrink-0 cursor-pointer"
           >
             <span>View Details</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.75} />
           </button>
         )}
       </div>
@@ -82,25 +84,23 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
             />
 
             {/* Coverage Fill Arc */}
-            <motion.circle
+            <circle
               cx={size / 2}
               cy={size / 2}
               r={radius}
               fill="none"
-              stroke="#F04444"
+              stroke="var(--red)"
               strokeWidth={strokeWidth}
               strokeDasharray={circumference}
-              initial={isReduced ? { strokeDashoffset } : { strokeDashoffset: circumference }}
-              whileInView={{ strokeDashoffset }}
-              viewport={{ once: false }}
-              transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+              strokeDashoffset={strokeDashoffset}
               strokeLinecap="round"
+              style={{ transition: isReduced ? 'none' : 'stroke-dashoffset 0.25s cubic-bezier(0.22, 1, 0.36, 1)' }}
             />
           </svg>
 
           {/* Center Percentage Display */}
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-xl font-bold font-mono tracking-tight text-foreground">
+            <span className="text-xl font-bold font-mono tracking-tight text-foreground tabular-nums">
               {coveragePercent}%
             </span>
             <span className="text-[9px] font-mono text-muted-foreground uppercase">
@@ -114,8 +114,8 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
           <div className="text-xs font-mono text-muted-foreground">
             Techniques Tested:
           </div>
-          <div className="text-base font-bold font-mono text-foreground">
-            <span className="text-[#E52D20] dark:text-[#F04444]">{coveredTechniques}</span>
+          <div className="text-base font-bold font-mono text-foreground tabular-nums">
+            <span className="text-foreground">{coveredTechniques}</span>
             <span className="text-muted-foreground"> / {totalTechniques}</span>
           </div>
           <p className="text-[11px] font-mono text-muted-foreground leading-snug">
@@ -124,22 +124,28 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
         </div>
       </div>
 
-      {/* Bottom Tactics Pill Cloud */}
-      <div className="pt-2 border-t border-border/60 dark:border-white/[0.06] space-y-1.5">
+      {/* Bottom Tactics List */}
+      <div className="pt-3 border-t border-[var(--line)] space-y-1.5">
         <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
           Top Covered Tactics
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {topTactics.map((t) => (
-            <span
-              key={t.name}
-              className="text-[10px] font-mono px-2 py-0.5 rounded-md border border-border/80 dark:border-white/10 bg-surface-elevated/70 dark:bg-white/[0.03] text-foreground flex items-center gap-1.5"
-            >
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: t.color }} />
-              <span>{t.name}</span>
-              <span className="text-muted-foreground font-semibold">({t.count})</span>
+          {topTactics.length === 0 ? (
+            <span className="text-[11px] text-muted-foreground">
+              No covered MITRE tactics recorded yet.
             </span>
-          ))}
+          ) : (
+            topTactics.map((t) => (
+              <span
+                key={t.name}
+                className="text-[10px] font-mono px-2 py-0.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] text-foreground flex items-center gap-1.5"
+              >
+                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: t.color }} />
+                <span>{t.name}</span>
+                <span className="text-muted-foreground font-semibold">({t.count})</span>
+              </span>
+            ))
+          )}
         </div>
       </div>
     </div>

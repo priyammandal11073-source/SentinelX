@@ -38,8 +38,12 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
   'aria-label': ariaLabel,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [highlightedIdx, setHighlightedIdx] = useState<number>(() =>
+    Math.max(0, options.findIndex((o) => o.value === value))
+  );
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const isReduced = useReducedMotionPreference();
 
   // Floating coordinates for the portaled menu
@@ -86,8 +90,10 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
   useLayoutEffect(() => {
     if (isOpen) {
       updatePosition();
+      const idx = options.findIndex((o) => o.value === value);
+      setHighlightedIdx(idx >= 0 ? idx : 0);
     }
-  }, [isOpen, updatePosition]);
+  }, [isOpen, updatePosition, options, value]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -110,8 +116,29 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         setIsOpen(false);
         triggerRef.current?.focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setHighlightedIdx((prev) => (prev + 1) % Math.max(1, options.length));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setHighlightedIdx((prev) => (prev - 1 + Math.max(1, options.length)) % Math.max(1, options.length));
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        setHighlightedIdx(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        setHighlightedIdx(Math.max(0, options.length - 1));
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        const chosen = options[highlightedIdx];
+        if (chosen && document.activeElement?.closest('[role="listbox"]')) {
+          e.preventDefault();
+          onChange(chosen.value);
+          setIsOpen(false);
+          triggerRef.current?.focus();
+        }
       }
     };
 
@@ -126,7 +153,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, updatePosition]);
+  }, [isOpen, updatePosition, options, highlightedIdx, onChange]);
 
   const selectedOption = options.find((opt) => opt.value === value);
 
@@ -140,28 +167,33 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
   );
 
   return (
-    <div className="relative inline-block text-left select-none">
+    <div className={cn("relative inline-block text-left select-none", className?.includes('w-full') && 'w-full min-w-0')}>
       {/* Trigger Button */}
       <button
         ref={triggerRef}
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (!isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+            e.preventDefault();
+            setIsOpen(true);
+          }
+        }}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={ariaLabel || placeholder}
         className={cn(
-          'relative flex items-center justify-between gap-2 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-[#11141C]/80 text-[#20232B] dark:text-[#F4F5F8] font-medium shadow-xs',
-          'transition-[transform,border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
-          'hover:border-[#E52D20]/40 dark:hover:border-[#F04444]/40 hover:bg-white dark:hover:bg-[#171B25] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-[0.97]',
+          'relative flex items-center justify-between gap-2 rounded-lg glass-pill bg-[var(--field)] text-foreground font-medium cursor-pointer min-w-0',
+          'hover:bg-[var(--card-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           size === 'sm' ? 'h-8 px-2.5 text-xs' : 'h-9 px-3 text-sm',
-          disabled && 'opacity-50 cursor-not-allowed',
+          disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
           className
         )}
       >
-        <span className="truncate flex items-center gap-1.5 min-w-0">
+        <span className="truncate flex items-center gap-2 min-w-0">
           {selectedOption?.icon && (
-            <selectedOption.icon className="h-3.5 w-3.5 text-[#646C7B] dark:text-[#A6AFBF] shrink-0" />
+            <selectedOption.icon className="h-4 w-4 text-muted-foreground shrink-0" />
           )}
           <span className="truncate">
             {selectedOption ? selectedOption.label : placeholder}
@@ -171,14 +203,14 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
 
         <motion.span
           animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="shrink-0 text-[#646C7B] dark:text-[#A6AFBF] ml-1"
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="shrink-0 text-muted-foreground ml-1"
         >
-          <ChevronDown className="h-3.5 w-3.5" />
+          <ChevronDown className="h-4 w-4" strokeWidth={1.75} />
         </motion.span>
       </button>
 
-      {/* Portaled Dropdown Menu escaping tile boundaries */}
+      {/* Portaled Dropdown Menu (Nested corner radius: 12px outer, 4px padding, 8px item) */}
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
@@ -191,10 +223,10 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                   isReduced
                     ? { opacity: 0 }
                     : {
-                        opacity: 0,
-                        scale: 0.96,
-                        y: coords.openUpward ? 6 : -6,
-                      }
+                      opacity: 0,
+                      scale: 0.97,
+                      y: coords.openUpward ? 4 : -4,
+                    }
                 }
                 animate={{
                   opacity: 1,
@@ -205,16 +237,14 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                   isReduced
                     ? { opacity: 0 }
                     : {
-                        opacity: 0,
-                        scale: 0.96,
-                        y: coords.openUpward ? 4 : -4,
-                      }
+                      opacity: 0,
+                      scale: 0.97,
+                      y: coords.openUpward ? 4 : -4,
+                    }
                 }
                 transition={{
-                  type: 'spring',
-                  stiffness: 450,
-                  damping: 32,
-                  mass: 0.7,
+                  duration: isReduced ? 0.01 : 0.16,
+                  ease: [0.22, 1, 0.36, 1],
                 }}
                 style={{
                   position: 'fixed',
@@ -227,46 +257,48 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                       ? 'bottom right'
                       : 'bottom left'
                     : align === 'right'
-                    ? 'top right'
-                    : 'top left',
+                      ? 'top right'
+                      : 'top left',
                   transform: coords.openUpward ? 'translateY(-100%)' : undefined,
                 }}
                 className={cn(
-                  'max-w-[320px] max-h-64 overflow-y-auto z-[99999] p-1.5 rounded-xl',
-                  'border border-[#E4E2DC] dark:border-[#292E3A]',
-                  'bg-white/95 dark:bg-[#11141C]/95 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.7)]',
+                  'max-w-[320px] max-h-64 overflow-y-auto z-[99999] p-1 rounded-xl',
+                  'glass-floating bg-[var(--card)] shadow-[var(--glass-shadow-prominent)]',
                   'text-xs select-none',
                   menuClassName
                 )}
               >
-                {options.map((option) => {
+                {options.map((option, optIdx) => {
                   const isSelected = option.value === value;
+                  const isHighlighted = optIdx === highlightedIdx;
                   const Icon = option.icon;
 
                   return (
-                    <motion.button
+                    <button
                       key={option.value}
+                      ref={(el) => {
+                        optionRefs.current[optIdx] = el;
+                      }}
                       type="button"
                       role="option"
                       aria-selected={isSelected}
-                      whileHover={isReduced ? {} : { x: 2 }}
-                      whileTap={{ scale: 0.98 }}
+                      onMouseEnter={() => setHighlightedIdx(optIdx)}
                       onClick={() => handleSelect(option.value)}
                       className={cn(
-                        'relative w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-normal text-left transition-colors duration-100 cursor-pointer',
+                        'relative w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-normal text-left transition-colors duration-150 cursor-pointer',
                         isSelected
-                          ? 'bg-[#E52D20]/10 dark:bg-[#F04444]/15 text-[#E52D20] dark:text-[#F04444] font-semibold'
-                          : 'text-[#20232B] dark:text-[#F4F5F8] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25]'
+                          ? 'bg-[var(--card-subtle)] text-foreground font-medium'
+                          : isHighlighted
+                            ? 'bg-[var(--card-elevated)] text-foreground'
+                            : 'text-muted-foreground hover:bg-[var(--card-elevated)] hover:text-foreground'
                       )}
                     >
                       <div className="flex items-center gap-2 min-w-0 truncate">
                         {Icon && (
                           <Icon
                             className={cn(
-                              'h-3.5 w-3.5 shrink-0',
-                              isSelected
-                                ? 'text-[#E52D20] dark:text-[#F04444]'
-                                : 'text-[#646C7B] dark:text-[#A6AFBF]'
+                              'h-4 w-4 shrink-0',
+                              isSelected ? 'text-foreground' : 'text-muted-foreground'
                             )}
                           />
                         )}
@@ -276,10 +308,10 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                       <div className="flex items-center gap-1.5 shrink-0">
                         {option.badge}
                         {isSelected && (
-                          <Check className="h-3.5 w-3.5 text-[#E52D20] dark:text-[#F04444] shrink-0" />
+                          <Check className="h-4 w-4 text-foreground shrink-0" strokeWidth={1.75} />
                         )}
                       </div>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </motion.div>

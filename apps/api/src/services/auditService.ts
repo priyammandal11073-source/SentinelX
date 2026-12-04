@@ -22,9 +22,52 @@ export interface RecordAuditParams {
   metadata?: Record<string, unknown>;
 }
 
+const SENSITIVE_KEY_PATTERN = /(password|hash|token|secret|api[_-]?key|credential|auth|cookie|jwt)/i;
+
+/**
+ * Recursively redacts sensitive credentials, tokens, and cryptographic secrets from audit payloads.
+ * Protects against circular references, Mongoose document metadata, and excessive depth.
+ */
+export function sanitizeAuditPayload<T>(input: T, seen = new WeakSet<object>(), depth = 0): T {
+  if (input === null || input === undefined) return input;
+  if (typeof input !== 'object') return input;
+  if (depth > 8) return '[TRUNCATED]' as unknown as T;
+
+  if (input instanceof Date || input instanceof RegExp) return input;
+  if (Types.ObjectId.isValid(input as any) && (input as any)._bsontype === 'ObjectId') {
+    return (input as any).toString() as unknown as T;
+  }
+
+  // Convert Mongoose documents to plain JS objects if necessary
+  const target = typeof (input as any).toObject === 'function' ? (input as any).toObject() : input;
+
+  if (typeof target !== 'object' || target === null) return target;
+
+  if (seen.has(target)) {
+    return '[CIRCULAR]' as unknown as T;
+  }
+  seen.add(target);
+
+  if (Array.isArray(target)) {
+    return target.map((item) => sanitizeAuditPayload(item, seen, depth + 1)) as unknown as T;
+  }
+
+  const cleaned: Record<string, any> = {};
+  for (const [key, value] of Object.entries(target)) {
+    if (SENSITIVE_KEY_PATTERN.test(key)) {
+      cleaned[key] = '[REDACTED]';
+    } else if (typeof value === 'object' && value !== null) {
+      cleaned[key] = sanitizeAuditPayload(value, seen, depth + 1);
+    } else {
+      cleaned[key] = value;
+    }
+  }
+  return cleaned as T;
+}
+
 /**
  * Persists an immutable security audit record.
- * Secrets, credentials, and raw tokens are strictly prohibited.
+ * Secrets, credentials, and raw tokens are strictly prohibited and automatically redacted.
  */
 export async function recordAudit(params: RecordAuditParams): Promise<IAuditLog | null> {
   try {
@@ -45,8 +88,8 @@ export async function recordAudit(params: RecordAuditParams): Promise<IAuditLog 
       action: params.action,
       target_resource: params.target_resource,
       status: params.status,
-      change_delta: params.change_delta || null,
-      metadata: params.metadata || null,
+      change_delta: params.change_delta ? sanitizeAuditPayload(params.change_delta) : null,
+      metadata: params.metadata ? sanitizeAuditPayload(params.metadata) : null,
     });
 
     return await logEntry.save();

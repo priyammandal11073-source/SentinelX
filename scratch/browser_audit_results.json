@@ -1,0 +1,199 @@
+{
+  "console_errors": [
+    "[error] Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "[error] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "failed_requests": [],
+  "asset_fetches": {
+    "/branding/logo.svg": {
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "size_bytes": 321457
+    },
+    "/branding/logo-dark.svg": {
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "size_bytes": 321515
+    },
+    "/branding/logo-light.svg": {
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "size_bytes": 321515
+    },
+    "/branding/logo-icon.svg": {
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "size_bytes": 291499
+    },
+    "/branding/logo-monochrome.svg": {
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "size_bytes": 102480
+    },
+    "/branding/logo.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 237094
+    },
+    "/branding/logo-dark.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 236401
+    },
+    "/branding/logo-light.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 238978
+    },
+    "/branding/logo-icon.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 320373
+    },
+    "/branding/favicon.ico": {
+      "status": 200,
+      "content_type": "image/x-icon",
+      "size_bytes": 15839
+    },
+    "/branding/favicon-32x32.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 4994
+    },
+    "/branding/apple-touch-icon.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 33940
+    },
+    "/branding/android-chrome-192x192.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 37996
+    },
+    "/branding/android-chrome-512x512.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 171494
+    },
+    "/branding/icon-1024x1024.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 274691
+    },
+    "/branding/og-image.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 118699
+    },
+    "/favicon.ico": {
+      "status": 200,
+      "content_type": "image/x-icon",
+      "size_bytes": 15839
+    },
+    "/favicon-32x32.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 4994
+    },
+    "/apple-touch-icon.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 33940
+    },
+    "/android-chrome-192x192.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 37996
+    },
+    "/android-chrome-512x512.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 171494
+    },
+    "/icon-1024x1024.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 274691
+    },
+    "/og-image.png": {
+      "status": 200,
+      "content_type": "image/png",
+      "size_bytes": 118699
+    },
+    "/site.webmanifest": {
+      "status": 200,
+      "content_type": "application/manifest+json",
+      "size_bytes": 765
+    }
+  },
+  "rendered_dimensions": {
+    "landing_navbar_dark": {
+      "src": "http://localhost:5173/branding/logo-icon.svg",
+      "currentSrc": "http://localhost:5173/branding/logo-icon.svg",
+      "offsetWidth": 18,
+      "offsetHeight": 18,
+      "naturalWidth": 1024,
+      "naturalHeight": 1024,
+      "visible": true
+    },
+    "landing_footer_dark": {
+      "src": "http://localhost:5173/branding/logo-icon.svg",
+      "currentSrc": "http://localhost:5173/branding/logo-icon.svg",
+      "offsetWidth": 18,
+      "offsetHeight": 18,
+      "naturalWidth": 1024,
+      "naturalHeight": 1024,
+      "visible": true
+    },
+    "landing_navbar_light": {
+      "src": "http://localhost:5173/branding/logo-icon.svg",
+      "offsetWidth": 18,
+      "offsetHeight": 18,
+      "visible": true
+    },
+    "login_form_logo": {
+      "src": "http://localhost:5173/assets/fox_guardian_3d.png",
+      "offsetWidth": 385,
+      "offsetHeight": 385,
+      "naturalWidth": 900,
+      "naturalHeight": 900,
+      "visible": true
+    },
+    "login_footer_logo": {
+      "src": "http://localhost:5173/branding/logo-icon.svg",
+      "offsetWidth": 16,
+      "offsetHeight": 16,
+      "visible": true
+    },
+    "sidebar_expanded_logo": {
+      "src": "http://localhost:5173/branding/logo-icon.svg",
+      "offsetWidth": 18,
+      "offsetHeight": 18,
+      "naturalWidth": 1024,
+      "naturalHeight": 1024,
+      "visible": true
+    },
+    "sidebar_collapsed_logo": {
+      "src": "http://localhost:5173/branding/logo-icon.svg",
+      "offsetWidth": 20,
+      "offsetHeight": 20,
+      "visible": true
+    },
+    "mobile_drawer_images": [
+      {
+        "src": "http://localhost:5173/branding/logo-icon.svg",
+        "offsetWidth": 0,
+        "offsetHeight": 0,
+        "visible": false,
+        "parentRole": null
+      },
+      {
+        "src": "http://localhost:5173/branding/logo-icon.svg",
+        "offsetWidth": 18,
+        "offsetHeight": 18,
+        "visible": true,
+        "parentRole": "dialog"
+      }
+    ]
+  }
+}

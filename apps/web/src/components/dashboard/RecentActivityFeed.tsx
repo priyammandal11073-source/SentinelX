@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { ArrowRight, Clock } from 'lucide-react';
 import { SecurityActivityItem } from '../../types/dashboard';
 import { cn } from '../../lib/utils';
@@ -17,66 +16,13 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
   onViewActivity,
   className,
 }) => {
-  // Fallback demo activities if API response is empty
-  const items: SecurityActivityItem[] =
-    activity.length > 0
-      ? activity
-      : [
-          {
-            id: 'act-1',
-            type: 'ALERT',
-            title: 'LSASS Memory Extraction blocked on WIN-SRV-DC01',
-            actor: 'System Engine',
-            target: 'WIN-SRV-DC01',
-            status: 'NEW',
-            severity: 'CRITICAL',
-            timestamp: new Date(Date.now() - 4 * 60 * 1000).toISOString(),
-          },
-          {
-            id: 'act-2',
-            type: 'AUDIT',
-            title: 'Endpoint Agent Registered: SECENG-WS01',
-            actor: 'admin',
-            target: 'SECENG-WS01',
-            status: 'SUCCESS',
-            timestamp: new Date(Date.now() - 18 * 60 * 1000).toISOString(),
-          },
-          {
-            id: 'act-3',
-            type: 'ALERT',
-            title: 'Suspicious PowerShell Command Execution',
-            actor: 'priyam11073',
-            target: 'PROD-DB-CLUSTER-01',
-            status: 'UNDER_INVESTIGATION',
-            severity: 'HIGH',
-            timestamp: new Date(Date.now() - 32 * 60 * 1000).toISOString(),
-          },
-          {
-            id: 'act-4',
-            type: 'ALERT',
-            title: 'Inbound Port Scan from External IP',
-            actor: 'Network Sensor',
-            target: 'K8S-INGRESS-GW',
-            status: 'RESOLVED',
-            severity: 'MEDIUM',
-            timestamp: new Date(Date.now() - 55 * 60 * 1000).toISOString(),
-          },
-          {
-            id: 'act-5',
-            type: 'AUDIT',
-            title: 'Incident Containment Action Executed',
-            actor: 'admin',
-            target: 'INC-2026-004',
-            status: 'SUCCESS',
-            timestamp: new Date(Date.now() - 85 * 60 * 1000).toISOString(),
-          },
-        ];
+  const items: SecurityActivityItem[] = activity;
 
   const getSeverityDot = (item: SecurityActivityItem) => {
     if (item.type === 'ALERT') {
       switch (item.severity) {
         case 'CRITICAL':
-          return 'bg-[#FF4545] shadow-[0_0_8px_#FF4545]';
+          return 'bg-[#FF4545]';
         case 'HIGH':
           return 'bg-[#FF762E]';
         case 'MEDIUM':
@@ -101,10 +47,10 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
   return (
     <div className={cn('soc-card flex flex-col justify-between h-full space-y-4', className)}>
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border/60 dark:border-white/[0.06] pb-3.5">
+      <div className="flex items-center justify-between border-b border-[var(--line)] pb-3.5">
         <div>
           <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#E52D20] dark:text-[#F04444]" />
+            <Clock className="w-[18px] h-[18px] text-muted-foreground" strokeWidth={1.75} />
             <span>Recent Activity Stream</span>
           </h3>
           <p className="text-xs text-muted-foreground font-mono mt-0.5">
@@ -113,56 +59,78 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
         </div>
 
         {onViewActivity && (
-          <motion.button
-            whileHover={{ scale: 1.05, y: -1 }}
-            whileTap={{ scale: 0.95, y: 1 }}
+          <button
             onClick={onViewActivity}
-            className="group h-7 px-3 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated text-xs font-mono font-medium text-[#E52D20] dark:text-[#F04444] flex items-center gap-1.5 transition-colors shadow-xs shrink-0 cursor-pointer"
+            className="h-7 px-3 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-mono font-medium text-foreground flex items-center gap-1.5 transition-colors duration-150 shrink-0 cursor-pointer"
           >
-            <span className="transition-transform duration-150 group-hover:translate-x-0.5">Log</span>
-            <ArrowRight className="w-3 h-3 transition-transform duration-150 group-hover:translate-x-1" />
-          </motion.button>
+            <span>Log</span>
+            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.75} />
+          </button>
         )}
       </div>
 
       {/* Chronological Vertical Timeline Feed */}
-      <div className="space-y-3 flex-1 overflow-y-auto max-h-[220px] pr-1">
-        {items.slice(0, 6).map((item) => {
-          const isClickable = item.type === 'ALERT' && onSelectAlert;
-          return (
-            <div
-              key={item.id}
-              onClick={() => isClickable && onSelectAlert(item.id)}
-              className={cn(
-                'flex items-start gap-3 p-2 rounded-lg border border-transparent hover:border-border/50 hover:bg-surface-elevated/50 dark:hover:bg-white/[0.03] transition-colors',
-                isClickable && 'cursor-pointer group'
-              )}
-            >
-              {/* Colored Severity / Status Dot */}
-              <div className="mt-1.5 shrink-0 flex items-center justify-center">
-                <span className={cn('w-2 h-2 rounded-full', getSeverityDot(item))} />
-              </div>
+      <div
+        className="divide-y divide-[var(--line)] flex-1 overflow-y-auto max-h-[220px] pr-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] rounded-lg"
+        tabIndex={0}
+        role="region"
+        aria-label="Recent activity feed"
+      >
+        {items.length === 0 ? (
+          <div className="py-10 text-center space-y-1">
+            <Clock className="w-6 h-6 text-muted-foreground/60 mx-auto" strokeWidth={1.75} />
+            <p className="text-xs font-medium text-foreground">No recent activity</p>
+            <p className="text-[11px] text-muted-foreground">
+              Alerts and analyst audit actions will appear here as they happen.
+            </p>
+          </div>
+        ) : (
+          items.slice(0, 6).map((item) => {
+            const isClickable = item.type === 'ALERT' && onSelectAlert;
+            const inner = (
+              <>
+                <div className="mt-1.5 shrink-0 flex items-center justify-center">
+                  <span className={cn('w-2 h-2 rounded-full', getSeverityDot(item))} />
+                </div>
 
-              {/* Event Content & Relative Timestamp */}
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-mono font-medium text-foreground truncate group-hover:text-[#E52D20] dark:group-hover:text-[#F04444] transition-colors">
-                  {item.title}
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-mono font-medium text-foreground truncate group-hover:text-[#E52D20] dark:group-hover:text-[#F04444] transition-colors">
+                    {item.title}
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground mt-0.5">
+                    <span className="truncate">{item.actor}</span>
+                    {item.target && (
+                      <>
+                        <span>&bull;</span>
+                        <span className="truncate text-foreground/80">{item.target}</span>
+                      </>
+                    )}
+                    <span>&bull;</span>
+                    <span className="shrink-0">{formatRelativeTime(item.timestamp)}</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground mt-0.5">
-                  <span className="truncate">{item.actor}</span>
-                  {item.target && (
-                    <>
-                      <span>&bull;</span>
-                      <span className="truncate text-foreground/80">{item.target}</span>
-                    </>
-                  )}
-                  <span>&bull;</span>
-                  <span className="shrink-0">{formatRelativeTime(item.timestamp)}</span>
-                </div>
+              </>
+            );
+
+            return isClickable ? (
+              <button
+                type="button"
+                key={item.id}
+                onClick={() => onSelectAlert(item.id)}
+                className="w-full text-left flex items-start gap-3 py-2.5 px-2 rounded-lg hover:bg-[var(--card-subtle)]/50 transition-colors duration-150 cursor-pointer group"
+              >
+                {inner}
+              </button>
+            ) : (
+              <div
+                key={item.id}
+                className="flex items-start gap-3 py-2.5 px-2 rounded-lg"
+              >
+                {inner}
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </div>
   );
