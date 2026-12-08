@@ -21,7 +21,7 @@ import {
   RefreshCw,
   HelpCircle,
   X,
-} from 'lucide-react';
+} from '../icons';
 import { cn } from '../../lib/utils';
 import { useLiquidGlassRef } from './LiquidGlassProvider';
 import { useAuth } from '../../context/AuthContext';

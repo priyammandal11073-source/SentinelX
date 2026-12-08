@@ -56,15 +56,15 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
 
           {/* Matte Graphite Armor Plates Gradient */}
           <linearGradient id="armor-plate-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? '#222838' : '#2A3040'} />
-            <stop offset="45%" stopColor={isDark ? '#141824' : '#1C202C'} />
-            <stop offset="100%" stopColor={isDark ? '#0C0E15' : '#10131B'} />
+            <stop offset="0%" stopColor={isDark ? '#252A30' : '#2A3040'} />
+            <stop offset="45%" stopColor={isDark ? '#181B1F' : '#1C202C'} />
+            <stop offset="100%" stopColor={isDark ? '#121416' : '#10131B'} />
           </linearGradient>
 
           {/* Secondary Armor Gradient for Inset Panels */}
           <linearGradient id="armor-inset-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? '#181E2B' : '#222736'} />
-            <stop offset="100%" stopColor={isDark ? '#090B10' : '#11141D'} />
+            <stop offset="0%" stopColor={isDark ? '#1E2227' : '#222736'} />
+            <stop offset="100%" stopColor={isDark ? '#121416' : '#11141D'} />
           </linearGradient>
 
           {/* Beveled Chamfer Edge Highlight */}

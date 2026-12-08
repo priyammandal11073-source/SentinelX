@@ -11,7 +11,7 @@ import {
   Monitor,
   Sun,
   Moon,
-} from 'lucide-react';
+} from '../icons';
 import { AuditEvidence } from '../../types/audit';
 import { getUiAuditScreenshotUrl } from '../../services/api';
 import { MotionModal } from '../common';
@@ -64,7 +64,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
       {evidence && (
         <>
           {/* Header */}
-          <div className="flex items-start justify-between p-4 sm:p-5 border-b border-neutral-200 dark:border-neutral-800 shrink-0 bg-neutral-50/50 dark:bg-neutral-900/40">
+          <div className="flex items-start justify-between p-4 sm:p-5 border-b border-neutral-200 dark:border-[#2B3037] shrink-0 bg-neutral-50/50 dark:bg-[#1E2227]/40">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 {issueSeverity && (
@@ -86,7 +86,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
               </div>
               <h2
                 id="evidence-modal-title"
-                className="text-base sm:text-lg font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-1"
+                className="text-base sm:text-lg font-semibold text-neutral-900 dark:text-[#E6E8EB] line-clamp-1"
               >
                 {issueTitle || 'Diagnostic Inspection & DOM Evidence'}
               </h2>
@@ -104,7 +104,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
           <div className="p-4 sm:p-6 overflow-y-auto space-y-6">
             {/* Viewport and Context Badges */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 text-neutral-700 dark:text-neutral-300 font-medium">
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 text-neutral-700 dark:text-[#A1A8B1] font-medium">
                 {isMobileViewport ? (
                   <Smartphone className="w-3.5 h-3.5 text-blue-500" />
                 ) : isTabletViewport ? (
@@ -116,7 +116,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
               </div>
 
               {evidence.theme && (
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 text-neutral-700 dark:text-neutral-300 font-medium">
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 text-neutral-700 dark:text-[#A1A8B1] font-medium">
                   {evidence.theme.toLowerCase() === 'dark' ? (
                     <Moon className="w-3.5 h-3.5 text-cyan-400" />
                   ) : (
@@ -127,7 +127,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
               )}
 
               {evidence.route && (
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 text-neutral-700 dark:text-neutral-300 font-mono text-[11px]">
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 text-neutral-700 dark:text-[#A1A8B1] font-mono text-[11px]">
                   <span>Route: {evidence.route}</span>
                 </div>
               )}
@@ -136,7 +136,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
             {/* Visual Screenshot Evidence */}
             {screenshotUrl ? (
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                <div className="flex items-center justify-between text-xs font-semibold text-neutral-700 dark:text-[#A1A8B1]">
                   <span>Captured Screen State</span>
                   <button
                     onClick={() => setIsZoomed(!isZoomed)}
@@ -155,7 +155,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
                 </div>
                 <div
                   className={cn(
-                    'rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-900/60 overflow-hidden flex items-center justify-center p-2',
+                    'rounded-xl border border-neutral-200 dark:border-[#2B3037] bg-neutral-900/60 overflow-hidden flex items-center justify-center p-2',
                     isZoomed ? 'overflow-auto max-h-[600px]' : 'max-h-[360px]'
                   )}
                 >
@@ -173,7 +173,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-800 p-6 text-center text-xs text-neutral-500">
+              <div className="rounded-xl border border-dashed border-neutral-300 dark:border-[#2B3037] p-6 text-center text-xs text-neutral-500">
                 No visual screenshot artifact associated with this finding.
               </div>
             )}
@@ -185,7 +185,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
                   <AlertTriangle className="w-3.5 h-3.5" />
                   <span>Failure Diagnostic Analysis</span>
                 </div>
-                <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed font-mono">
+                <p className="text-xs text-neutral-700 dark:text-[#A1A8B1] leading-relaxed font-mono">
                   {evidence.failure_summary}
                 </p>
               </div>
@@ -194,7 +194,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
             {/* DOM Selector & Element Context */}
             {evidence.selector && (
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                <div className="flex items-center justify-between text-xs font-semibold text-neutral-700 dark:text-[#A1A8B1]">
                   <span>Target DOM Selector</span>
                   <button
                     onClick={() => copyToClipboard(evidence.selector!, 'selector')}
@@ -211,7 +211,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
                     )}
                   </button>
                 </div>
-                <div className="p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 font-mono text-xs text-blue-600 dark:text-blue-400 select-all overflow-x-auto">
+                <div className="p-2.5 rounded-lg border border-neutral-200 dark:border-[#2B3037] bg-neutral-50 dark:bg-[#1E2227] font-mono text-xs text-blue-600 dark:text-blue-400 select-all overflow-x-auto">
                   {evidence.selector}
                 </div>
               </div>
@@ -220,7 +220,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
             {/* HTML Snippet */}
             {evidence.html_snippet && (
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                <div className="flex items-center justify-between text-xs font-semibold text-neutral-700 dark:text-[#A1A8B1]">
                   <span>DOM Markup Snippet</span>
                   <button
                     onClick={() => copyToClipboard(evidence.html_snippet!, 'html')}
@@ -237,7 +237,7 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
                     )}
                   </button>
                 </div>
-                <div className="p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-950 text-neutral-200 font-mono text-xs overflow-x-auto max-h-48 whitespace-pre-wrap select-all">
+                <div className="p-3 rounded-xl border border-neutral-200 dark:border-[#2B3037] bg-neutral-950 text-neutral-200 font-mono text-xs overflow-x-auto max-h-48 whitespace-pre-wrap select-all">
                   {evidence.html_snippet}
                 </div>
               </div>
@@ -246,14 +246,14 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
             {/* Computed Styles */}
             {evidence.computed_styles && Object.keys(evidence.computed_styles).length > 0 && (
               <div className="space-y-2">
-                <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                <span className="text-xs font-semibold text-neutral-700 dark:text-[#A1A8B1]">
                   Computed Layout Properties
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {Object.entries(evidence.computed_styles).map(([key, value]) => (
                     <div
                       key={key}
-                      className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60"
+                      className="p-2 rounded-lg border border-neutral-200 dark:border-[#2B3037] bg-neutral-50 dark:bg-[#1E2227]/60"
                     >
                       <div className="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase tracking-wider font-semibold">
                         {key}
@@ -269,10 +269,10 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="p-4 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 flex justify-end shrink-0">
+          <div className="p-4 border-t border-neutral-200 dark:border-[#2B3037] bg-neutral-50/50 dark:bg-[#1E2227]/40 flex justify-end shrink-0">
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 shadow-sm"
+              className="px-4 py-2 rounded-xl text-xs font-medium border border-neutral-300 dark:border-[#353B44] bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 shadow-sm"
             >
               Close Viewer
             </button>

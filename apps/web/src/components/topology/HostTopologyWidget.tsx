@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Server, Laptop, Shield, Radio, Terminal, AlertTriangle } from 'lucide-react';
+import { Server, Laptop, Shield, Radio, Terminal, AlertTriangle } from '../icons';
 
 export interface TopologyNode {
   id: string;
@@ -151,9 +151,9 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
           </defs>
 
           {/* Concentric Ambient Radar Rings from (400, 240) */}
-          <circle cx="400" cy="240" r="210" stroke="currentColor" strokeWidth="0.8" strokeDasharray="3 6" className="text-white/10 dark:text-white/5" fill="none" />
-          <circle cx="400" cy="240" r="140" stroke="currentColor" strokeWidth="0.8" strokeDasharray="4 6" className="text-white/10 dark:text-white/5" fill="none" />
-          <circle cx="400" cy="240" r="75" stroke="currentColor" strokeWidth="1" className="text-white/15 dark:text-white/10" fill="url(#widget-core-glow)" />
+          <circle cx="400" cy="240" r="210" stroke="currentColor" strokeWidth="0.8" strokeDasharray="3 6" className="text-white/10 dark:text-[#E6E8EB]/5" fill="none" />
+          <circle cx="400" cy="240" r="140" stroke="currentColor" strokeWidth="0.8" strokeDasharray="4 6" className="text-white/10 dark:text-[#E6E8EB]/5" fill="none" />
+          <circle cx="400" cy="240" r="75" stroke="currentColor" strokeWidth="1" className="text-white/15 dark:text-[#E6E8EB]/10" fill="url(#widget-core-glow)" />
 
           {/* Connection Branches (Permanently Anchored to Detection Core at 400, 240) */}
           {TOPOLOGY_NODES.map((node) => {

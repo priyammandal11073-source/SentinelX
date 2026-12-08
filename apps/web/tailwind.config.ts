@@ -98,17 +98,22 @@ const config: Config = {
       fontFamily: {
         sans: [
           'Inter',
+          '-apple-system',
+          'BlinkMacSystemFont',
           'system-ui',
           'sans-serif',
         ],
         condensed: [
           'Inter',
+          '-apple-system',
+          'BlinkMacSystemFont',
           'system-ui',
           'sans-serif',
         ],
         mono: [
           '"JetBrains Mono"',
           'ui-monospace',
+          'Consolas',
           'monospace',
         ],
       },

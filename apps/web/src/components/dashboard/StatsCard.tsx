@@ -1,5 +1,5 @@
 import React from 'react';
-import { LucideIcon, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { LucideIcon, ArrowUpRight, ArrowDownRight } from '../icons';
 import { cn } from '../../lib/utils';
 
 export interface StatsCardProps {

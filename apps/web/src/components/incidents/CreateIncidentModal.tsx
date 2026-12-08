@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { X, ShieldAlert, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { X, ShieldAlert, AlertTriangle, CheckCircle2 } from '../icons';
 import {
   IncidentSeverity,
   IncidentPriority,

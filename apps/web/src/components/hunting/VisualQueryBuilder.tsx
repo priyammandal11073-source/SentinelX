@@ -8,7 +8,7 @@ import {
   RotateCcw,
   Play,
   SlidersHorizontal,
-} from 'lucide-react';
+} from '../icons';
 import { IHuntCondition, IStructuredHuntQuery, HuntOperator } from '../../types/detection';
 import { useReducedMotionPreference } from '../../lib/motion';
 import { AnimatedSelect } from '../common';
@@ -126,7 +126,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
               {query.group_operator === 'AND' && (
                 <motion.div
                   layoutId="hunt-operator-pill"
-                  className="absolute inset-0 z-[-1] rounded-sm bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                  className="absolute inset-0 z-[-1] rounded-sm bg-[#E52D20] dark:bg-[#F05A60] shadow-xs"
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 />
               )}
@@ -146,7 +146,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
               {query.group_operator === 'OR' && (
                 <motion.div
                   layoutId="hunt-operator-pill"
-                  className="absolute inset-0 z-[-1] rounded-sm bg-[#E52D20] dark:bg-[#F04444] shadow-xs"
+                  className="absolute inset-0 z-[-1] rounded-sm bg-[#E52D20] dark:bg-[#F05A60] shadow-xs"
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 />
               )}
@@ -251,7 +251,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') onExecute();
                   }}
-                  className="w-full sm:flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[#E4E2DC] dark:border-[#292E3A] text-xs text-[#20232B] dark:text-[#F4F5F8] font-mono placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:border-foreground/50 focus:outline-none"
+                  className="w-full sm:flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[#E4E2DC] dark:border-[#2B3037] text-xs text-[#20232B] dark:text-[#E6E8EB] font-mono placeholder:text-[#646C7B] dark:placeholder:text-[#A1A8B1] focus:border-foreground/50 focus:outline-none"
                 />
               ) : (
                 <div className="w-full sm:flex-1 min-w-0 px-3 py-1.5 text-xs text-muted-foreground italic">

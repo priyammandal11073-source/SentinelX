@@ -11,7 +11,7 @@ import {
   Cpu,
   Activity,
   ShieldAlert,
-} from 'lucide-react';
+} from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
 
 export const IntroductionSection: React.FC = () => {

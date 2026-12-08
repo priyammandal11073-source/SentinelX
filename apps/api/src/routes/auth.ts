@@ -7,6 +7,11 @@ export const authRouter = Router();
 
 // Public authentication routes (rate-limited against brute-force / credential stuffing)
 authRouter.post(
+  '/register',
+  authRateLimiter({ scope: 'register', maxRequests: 20, maxFailures: 10, blockDurationMs: 10 * 60_000 }),
+  AuthController.register
+);
+authRouter.post(
   '/login',
   authRateLimiter({ scope: 'login', maxRequests: 40, maxFailures: 12, blockDurationMs: 5 * 60_000 }),
   AuthController.login

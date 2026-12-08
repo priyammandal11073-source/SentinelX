@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { X, KeyRound, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { X, KeyRound, AlertTriangle, CheckCircle2 } from '../icons';
 import { AdminUser } from '../../types/admin';
 import { MotionModal } from '../common';
 

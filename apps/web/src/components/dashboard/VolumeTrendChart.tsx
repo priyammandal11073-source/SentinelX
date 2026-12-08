@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, BarChart3 } from 'lucide-react';
+import { ArrowRight, BarChart3 } from '../icons';
 import { AlertTrendPoint } from '../../types/dashboard';
 import { DURATION, EASING, SPRINGS, useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';

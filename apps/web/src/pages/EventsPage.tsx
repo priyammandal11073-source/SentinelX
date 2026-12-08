@@ -13,7 +13,7 @@ import {
   Server,
   User,
   Zap,
-} from 'lucide-react';
+} from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { usePlatformSettings } from '../context/PlatformSettingsContext';
 import { useToast } from '../components/toast/ToastContext';

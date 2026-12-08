@@ -6,7 +6,7 @@ import {
   Trash2,
   Share2,
   Lock,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { getSavedHuntQueries, deleteSavedHuntQuery } from '../../services/api';

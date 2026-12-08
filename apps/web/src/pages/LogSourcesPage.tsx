@@ -17,7 +17,7 @@ import {
   MoreVertical,
   Clock,
   Eye,
-} from 'lucide-react';
+} from '../components/icons';
 import {
   ILogSource,
   LogSourceMetrics,
@@ -376,13 +376,13 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
         <div className="flex flex-wrap items-center gap-3 flex-1">
           {/* Search Input */}
           <div className="relative flex-1 min-w-[200px] max-w-md">
-            <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-[#646C7B] dark:text-[#A6AFBF] pointer-events-none" />
+            <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-[#646C7B] dark:text-[#A1A8B1] pointer-events-none" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search by source name, channel, hostname, ID..."
-              className="h-9 w-full rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 pl-10 pr-3 text-xs text-[#20232B] dark:text-[#F4F5F8] placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:outline-none focus:border-foreground/50 font-mono transition-colors"
+              className="h-9 w-full rounded-xl border border-[var(--line)] bg-[var(--field)] pl-10 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[var(--line-strong)] font-mono transition-colors"
             />
           </div>
 
@@ -429,7 +429,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             <button
               type="button"
               onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-              className="h-9 w-9 rounded-lg inline-flex items-center justify-center border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#4A5160] dark:text-[#A6AFBF] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="h-9 w-9 rounded-lg inline-flex items-center justify-center border border-[#E4E2DC] dark:border-[#2B3037] bg-white/60 dark:bg-[#121416]/50 text-[#4A5160] dark:text-[#A1A8B1] hover:bg-[#F2EFE9] dark:hover:bg-[#1E2227] active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               title={`Sort ${sortOrder === 'asc' ? 'Descending' : 'Ascending'}`}
               aria-label="Toggle sort order"
             >
@@ -449,7 +449,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
               setSelectedActivity('ALL');
               setPage(1);
             }}
-            className="text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium cursor-pointer inline-flex items-center whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+            className="text-xs text-[#C92115] dark:text-[#F05A60] hover:underline font-mono font-medium cursor-pointer inline-flex items-center whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
           >
             Reset filters
           </button>
@@ -458,7 +458,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
 
       {/* ERROR MESSAGE */}
       {error && (
-        <div className="soc-card relative z-10 border-[var(--line)] bg-red-500/10 p-4 text-xs text-[#C92115] dark:text-[#FF4545] font-medium font-mono flex items-center justify-between">
+        <div className="soc-card relative z-10 border-[var(--line)] bg-red-500/10 p-4 text-xs text-[#C92115] dark:text-[#F05A60] font-medium font-mono flex items-center justify-between">
           <span>{error}</span>
           <button
             type="button"
@@ -483,13 +483,13 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
           <SocTableSkeleton rows={6} label="Loading log source inventory…" />
         ) : sources.length === 0 ? (
           <div className="p-16 text-center space-y-3 font-mono">
-            <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-[#E4E2DC]/50 dark:bg-white/[0.04] text-[#646C7B] dark:text-[#A6AFBF]">
+            <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-[#E4E2DC]/50 dark:bg-white/[0.04] text-[#646C7B] dark:text-[#A1A8B1]">
               <Radio className="h-6 w-6 shrink-0" />
             </div>
-            <h3 className="text-sm font-bold text-[#181A20] dark:text-[#F4F5F8]">
+            <h3 className="text-sm font-bold text-[#181A20] dark:text-[#E6E8EB]">
               No Log Sources Found
             </h3>
-            <p className="text-xs text-[#646C7B] dark:text-[#A6AFBF] max-w-sm mx-auto">
+            <p className="text-xs text-[#646C7B] dark:text-[#A1A8B1] max-w-sm mx-auto">
               {hasActiveFilters
                 ? 'No log sources matched your filter criteria. Try adjusting your search parameters.'
                 : 'No log sources are currently configured. Register your first source to start ingesting telemetry.'}
@@ -497,7 +497,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             <button
               type="button"
               onClick={() => setIsAddWizardOpen(true)}
-              className="mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#D72517] hover:bg-[#c92115] dark:bg-[#DC2626] dark:hover:bg-[#b91c1c] text-white active:scale-[0.975] transition-all cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#D72517] hover:bg-[#c92115] dark:bg-[#E5484D] dark:hover:bg-[#b91c1c] text-white active:scale-[0.975] transition-all cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             >
               <Plus className="h-4 w-4 shrink-0" />
               <span>Register New Source</span>
@@ -516,13 +516,13 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4E2DC]/60 dark:divide-[#1E222B]/60">
+              <tbody className="divide-y divide-[#E4E2DC]/60 dark:divide-[#1E2227]/60">
                 {sources.map((src) => {
                   return (
                     <tr
                       key={src.id}
                       onClick={() => setActiveDrawerSourceId(src.source_id)}
-                      className="group hover:bg-[#F2EFE9] dark:hover:bg-[#151923] border-b border-[#E4E2DC]/60 dark:border-[#1E222B]/60 transition-colors cursor-pointer"
+                      className="group hover:bg-[#F2EFE9] dark:hover:bg-[#181B1F] border-b border-[#E4E2DC]/60 dark:border-[#1E2227]/60 transition-colors cursor-pointer"
                     >
                       {/* 1. Source Name & Channel */}
                       <td className="py-3.5 px-4">
@@ -531,10 +531,10 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                             <Radio className="h-4 w-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-semibold text-[#181A20] dark:text-[#F4F5F8] truncate max-w-[220px]">
+                            <div className="font-semibold text-[#181A20] dark:text-[#E6E8EB] truncate max-w-[220px]">
                               {src.name}
                             </div>
-                            <div className="flex items-center gap-1.5 text-[11px] text-[#646C7B] dark:text-[#A6AFBF] font-mono mt-0.5 truncate">
+                            <div className="flex items-center gap-1.5 text-[11px] text-[#646C7B] dark:text-[#A1A8B1] font-mono mt-0.5 truncate">
                               <span>{src.channel}</span>
                             </div>
                           </div>
@@ -550,10 +550,10 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                             <Terminal className="h-4 w-4 text-amber-500 shrink-0" />
                           )}
                           <div>
-                            <div className="font-semibold text-[#20232B] dark:text-[#D4DAE8] truncate max-w-[160px]">
+                            <div className="font-semibold text-[#20232B] dark:text-[#E6E8EB] truncate max-w-[160px]">
                               {src.hostname}
                             </div>
-                            <span className="text-[10px] text-[#646C7B] dark:text-[#A6AFBF] capitalize">
+                            <span className="text-[10px] text-[#646C7B] dark:text-[#A1A8B1] capitalize">
                               {src.os_type}
                             </span>
                           </div>
@@ -568,10 +568,10 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                       {/* 4. Event Volume */}
                       <td className="py-3.5 px-4">
                         <div>
-                          <span className="font-bold text-[#181A20] dark:text-[#F4F5F8] font-mono">
+                          <span className="font-bold text-[#181A20] dark:text-[#E6E8EB] font-mono">
                             {src.event_count_24h.toLocaleString()}
                           </span>
-                          <span className="text-[11px] text-[#646C7B] dark:text-[#A6AFBF] block">
+                          <span className="text-[11px] text-[#646C7B] dark:text-[#A1A8B1] block">
                             {src.event_count_total.toLocaleString()} total
                           </span>
                         </div>
@@ -579,8 +579,8 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
 
                       {/* 5. Last Event Received */}
                       <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-1.5 text-[#4A5160] dark:text-[#D4DAE8]">
-                          <Clock className="h-3.5 w-3.5 text-[#646C7B] dark:text-[#A6AFBF] shrink-0" />
+                        <div className="flex items-center gap-1.5 text-[#4A5160] dark:text-[#E6E8EB]">
+                          <Clock className="h-3.5 w-3.5 text-[#646C7B] dark:text-[#A1A8B1] shrink-0" />
                           <span
                             title={src.last_event_at ? new Date(src.last_event_at).toLocaleString() : undefined}
                           >
@@ -599,7 +599,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                           <button
                             type="button"
                             onClick={() => setActiveDrawerSourceId(src.source_id)}
-                            className="h-8 w-8 rounded-lg flex items-center justify-center text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#181A20] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                            className="h-8 w-8 rounded-lg flex items-center justify-center text-[#646C7B] dark:text-[#A1A8B1] hover:text-[#181A20] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                             title="Inspect Details"
                             aria-label="Inspect Details"
                           >
@@ -613,7 +613,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                             className={cn(
                               'h-8 w-8 rounded-lg flex items-center justify-center active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-primary',
                               src.is_enabled
-                                ? 'text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#181A20] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.08]'
+                                ? 'text-[#646C7B] dark:text-[#A1A8B1] hover:text-[#181A20] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.08]'
                                 : 'text-emerald-500 hover:bg-emerald-500/10'
                             )}
                             title={src.is_enabled ? 'Disable Source' : 'Enable Source'}
@@ -629,7 +629,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                               onClick={() =>
                                 setActionMenuOpenId(actionMenuOpenId === src.id ? null : src.id)
                               }
-                              className="h-8 w-8 rounded-lg flex items-center justify-center text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#181A20] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                              className="h-8 w-8 rounded-lg flex items-center justify-center text-[#646C7B] dark:text-[#A1A8B1] hover:text-[#181A20] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                               title="More Options"
                               aria-label="More Options"
                             >
@@ -638,14 +638,14 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
 
                             {/* Dropdown Menu */}
                             {actionMenuOpenId === src.id && (
-                              <div className="absolute right-0 top-full mt-1 w-44 rounded-xl border border-[var(--line)] bg-[var(--card-elevated)] backdrop-blur-md shadow-xl py-1 z-30 text-xs font-mono">
+                              <div className="absolute right-0 top-full mt-1 w-44 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] backdrop-blur-xl shadow-xl py-1 z-30 text-xs font-mono">
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setActionMenuOpenId(null);
                                     setActiveDrawerSourceId(src.source_id);
                                   }}
-                                  className="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-[#F2EFE9] dark:hover:bg-[#1A1F2B] text-[#20232B] dark:text-[#D4DAE8] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                  className="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-[var(--card-subtle)] text-foreground active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 >
                                   <Eye className="h-3.5 w-3.5 shrink-0" />
                                   <span>View details</span>
@@ -658,14 +658,14 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                                       setActionMenuOpenId(null);
                                       onNavigate('events', { search: src.channel });
                                     }}
-                                    className="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-[#F2EFE9] dark:hover:bg-[#1A1F2B] text-[#20232B] dark:text-[#D4DAE8] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    className="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-[#F2EFE9] dark:hover:bg-[#252A30] text-[#20232B] dark:text-[#E6E8EB] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                   >
                                     <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                                     <span>Query events</span>
                                   </button>
                                 )}
 
-                                <div className="h-px bg-[#E4E2DC] dark:bg-[#292E3A] my-1" />
+                                <div className="h-px bg-[#E4E2DC] dark:bg-[#2B3037] my-1" />
 
                                 <button
                                   type="button"
@@ -694,13 +694,13 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
 
         {/* Pagination Footer */}
         {!isLoading && sources.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/50 dark:bg-[#12151D]/50 text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-[#E4E2DC] dark:border-[#1E2227] bg-[#F7F5EE]/50 dark:bg-[#12151D]/50 text-xs text-[#646C7B] dark:text-[#A1A8B1] font-mono">
             <div>
-              Showing <span className="font-semibold text-[#181A20] dark:text-[#F4F5F8]">{(page - 1) * limit + 1}</span> to{' '}
-              <span className="font-semibold text-[#181A20] dark:text-[#F4F5F8]">
+              Showing <span className="font-semibold text-[#181A20] dark:text-[#E6E8EB]">{(page - 1) * limit + 1}</span> to{' '}
+              <span className="font-semibold text-[#181A20] dark:text-[#E6E8EB]">
                 {Math.min(page * limit, totalSources)}
               </span>{' '}
-              of <span className="font-semibold text-[#181A20] dark:text-[#F4F5F8]">{totalSources}</span> log sources
+              of <span className="font-semibold text-[#181A20] dark:text-[#E6E8EB]">{totalSources}</span> log sources
             </div>
 
             <div className="flex items-center gap-2">
@@ -708,14 +708,14 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="h-8 w-8 rounded-lg flex items-center justify-center border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#181A20] dark:text-[#F4F5F8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="h-8 w-8 rounded-lg flex items-center justify-center border border-[#E4E2DC] dark:border-[#2B3037] bg-white/60 dark:bg-[#121416]/50 text-[#181A20] dark:text-[#E6E8EB] hover:bg-[#F2EFE9] dark:hover:bg-[#1E2227] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 title="Previous page"
                 aria-label="Previous page"
               >
                 <ChevronLeft className="h-4 w-4 shrink-0" />
               </button>
 
-              <span className="px-2 text-xs font-medium text-[#181A20] dark:text-[#F4F5F8]">
+              <span className="px-2 text-xs font-medium text-[#181A20] dark:text-[#E6E8EB]">
                 Page {page} of {totalPages}
               </span>
 
@@ -723,7 +723,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="h-8 w-8 rounded-lg flex items-center justify-center border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#181A20] dark:text-[#F4F5F8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="h-8 w-8 rounded-lg flex items-center justify-center border border-[#E4E2DC] dark:border-[#2B3037] bg-white/60 dark:bg-[#121416]/50 text-[#181A20] dark:text-[#E6E8EB] hover:bg-[#F2EFE9] dark:hover:bg-[#1E2227] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 title="Next page"
                 aria-label="Next page"
               >

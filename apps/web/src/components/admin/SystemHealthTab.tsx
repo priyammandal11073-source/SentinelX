@@ -10,7 +10,7 @@ import {
   XCircle,
   Clock,
   Layers,
-} from 'lucide-react';
+} from '../icons';
 import { SystemHealthData } from '../../types/admin';
 
 interface SystemHealthTabProps {

@@ -1,23 +1,23 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  LayoutGrid,
-  TriangleAlert,
-  ShieldAlert,
-  Activity,
-  Server,
-  Database,
-  Globe,
-  Layers,
-  Cpu,
-  Workflow,
-  FileText,
-  Users,
-  ShieldCheck,
-  Settings,
+  DashboardIcon,
+  AlertsIcon,
+  IncidentsIcon,
+  EventsIcon,
+  EndpointsIcon,
+  LogSourcesIcon,
+  ThreatIntelIcon,
+  MitreAttackIcon,
+  DetectionRulesIcon,
+  PlaybooksIcon,
+  ReportsIcon,
+  AdministrationIcon,
+  UiAuditIcon,
+  SettingsIcon,
   PanelLeftClose,
-  type LucideIcon,
-} from 'lucide-react';
+  type SentinelIcon,
+} from '../icons';
 import { cn } from '../../lib/utils';
 import { EASING, useReducedMotionPreference } from '../../lib/motion';
 import { BrandLogo } from '../common/BrandLogo';
@@ -28,7 +28,7 @@ import type { EngineStatus } from './TopBar';
 export interface NavItem {
   id: string;
   label: string;
-  icon: LucideIcon | React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
+  icon: SentinelIcon | React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
   badge?: string | number;
   badgeColor?: 'red' | 'amber' | 'blue';
   permissionModule?: string;
@@ -52,37 +52,37 @@ export const NAV_GROUPS: NavGroup[] = [
     id: 'monitor',
     label: 'Monitor',
     items: [
-      { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid, permissionModule: 'dashboard' },
-      { id: 'alerts', label: 'Alerts', icon: TriangleAlert, badgeColor: 'amber', permissionModule: 'alerts' },
-      { id: 'incidents', label: 'Incidents', icon: ShieldAlert, badgeColor: 'red', permissionModule: 'incidents' },
+      { id: 'dashboard', label: 'Dashboard', icon: DashboardIcon, permissionModule: 'dashboard' },
+      { id: 'alerts', label: 'Alerts', icon: AlertsIcon, badgeColor: 'amber', permissionModule: 'alerts' },
+      { id: 'incidents', label: 'Incidents', icon: IncidentsIcon, badgeColor: 'red', permissionModule: 'incidents' },
     ],
   },
   {
     id: 'investigate',
     label: 'Investigate',
     items: [
-      { id: 'events', label: 'Events', icon: Activity, permissionModule: 'events' },
-      { id: 'endpoints', label: 'Endpoints', icon: Server, permissionModule: 'endpoints' },
-      { id: 'log-sources', label: 'Log Sources', icon: Database, permissionModule: 'endpoints' },
-      { id: 'threat-intel', label: 'Threat Intelligence', icon: Globe, permissionModule: 'iocs' },
-      { id: 'mitre-attack', label: 'MITRE ATT&CK', icon: Layers, permissionModule: 'rules' },
-      { id: 'detection-rules', label: 'Detection Rules', icon: Cpu, permissionModule: 'rules' },
+      { id: 'events', label: 'Events', icon: EventsIcon, permissionModule: 'events' },
+      { id: 'endpoints', label: 'Endpoints', icon: EndpointsIcon, permissionModule: 'endpoints' },
+      { id: 'log-sources', label: 'Log Sources', icon: LogSourcesIcon, permissionModule: 'endpoints' },
+      { id: 'threat-intel', label: 'Threat Intelligence', icon: ThreatIntelIcon, permissionModule: 'iocs' },
+      { id: 'mitre-attack', label: 'MITRE ATT&CK', icon: MitreAttackIcon, permissionModule: 'rules' },
+      { id: 'detection-rules', label: 'Detection Rules', icon: DetectionRulesIcon, permissionModule: 'rules' },
     ],
   },
   {
     id: 'operate',
     label: 'Operate',
     items: [
-      { id: 'playbooks', label: 'Playbooks', icon: Workflow, permissionModule: 'playbooks' },
-      { id: 'reports', label: 'Reports', icon: FileText, permissionModule: 'reports' },
+      { id: 'playbooks', label: 'Playbooks', icon: PlaybooksIcon, permissionModule: 'playbooks' },
+      { id: 'reports', label: 'Reports', icon: ReportsIcon, permissionModule: 'reports' },
     ],
   },
 ];
 
 export const SYSTEM_ITEMS: NavItem[] = [
-  { id: 'admin', label: 'Administration', icon: Users, requiredRoles: ['ADMIN'] },
-  { id: 'ui-audit', label: 'UI Audit & Repair', icon: ShieldCheck, requiredRoles: ['ADMIN', 'SOC_MANAGER'] },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'admin', label: 'Administration', icon: AdministrationIcon, requiredRoles: ['ADMIN'] },
+  { id: 'ui-audit', label: 'UI Audit & Repair', icon: UiAuditIcon, requiredRoles: ['ADMIN', 'SOC_MANAGER'] },
+  { id: 'settings', label: 'Settings', icon: SettingsIcon },
 ];
 
 // Preserves backward compatibility with TopBar.tsx and other consumers
@@ -138,7 +138,7 @@ function getSpineGradient(startT: number, endT: number, isDark = true): string {
   if (!isDark) {
     return `linear-gradient(to bottom, rgba(215, 37, 23, ${startAlpha}), rgba(215, 37, 23, ${endAlpha}))`;
   }
-  return `linear-gradient(to bottom, rgba(242, 69, 90, ${startAlpha}), rgba(242, 69, 90, ${endAlpha}))`;
+  return `linear-gradient(to bottom, rgba(229, 72, 77, ${startAlpha}), rgba(229, 72, 77, ${endAlpha}))`;
 }
 
 function buildSparklinePath(values: number[]): string {
@@ -284,11 +284,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* 1. DESKTOP / TABLET IN-FLOW FLOATING LIQUID GLASS SIDEBAR */}
-      <aside
+      <motion.aside
         ref={asideRef}
         data-lg-adaptive="true"
+        initial={false}
+        animate={{ width: collapsed ? 72 : 264 }}
+        transition={isReduced ? { duration: 0.01 } : { duration: 0.26, ease: EASING.drawer }}
         className={cn(
-          collapsed ? 'w-[72px]' : 'w-[264px]',
           'lg lg-chrome relative hidden md:flex flex-col select-none z-30 shrink-0 h-full overflow-hidden rounded-2xl glass-sidebar',
           'text-[var(--sx-text)]'
         )}
@@ -305,17 +307,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[rgba(242,69,90,0.12)] border border-[rgba(242,69,90,0.35)] cursor-pointer transition-colors hover:bg-[rgba(242,69,90,0.18)]"
+              className="flex h-9 w-9 items-center justify-center rounded-[10px] cursor-pointer transition-colors hover:bg-[var(--card-subtle)]"
               title="Expand Sidebar (Ctrl+B)"
               aria-label="Expand Sidebar"
             >
-              <BrandLogo variant="icon" size={20} priority className="shrink-0" />
+              <BrandLogo variant="icon" size={24} priority className="shrink-0" />
             </button>
           ) : (
             <>
               <div className="flex items-center gap-2.5 overflow-hidden">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[rgba(242,69,90,0.12)] border border-[rgba(242,69,90,0.35)]">
-                  <BrandLogo variant="icon" size={20} priority className="shrink-0" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center">
+                  <BrandLogo variant="icon" size={24} priority className="shrink-0" />
                 </div>
 
                 {/* Wordmark (Brand Red retained on SentinelX 'X') */}
@@ -379,7 +381,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         aria-hidden="true"
                         className="absolute top-0 bottom-0 w-[2px]"
                         style={{
-                          left: '14px',
+                          left: '19px',
                           ...gapStyle,
                         }}
                       />
@@ -439,7 +441,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             aria-hidden="true"
                             className="absolute top-0 h-1/2 w-[2px]"
                             style={{
-                              left: '14px',
+                              left: '19px',
                               ...topConnectorStyle,
                             }}
                           />
@@ -450,7 +452,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             aria-hidden="true"
                             className="absolute top-1/2 bottom-0 w-[2px]"
                             style={{
-                              left: '14px',
+                              left: '19px',
                               ...bottomConnectorStyle,
                             }}
                           />
@@ -462,13 +464,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           style={
                             isActive
                               ? {
-                                  background:
-                                    'linear-gradient(90deg, rgba(242, 69, 90, 0.18), rgba(242, 69, 90, 0.06))',
-                                }
+                                background: isDark
+                                  ? 'linear-gradient(90deg, rgba(229, 72, 77, 0.16), rgba(229, 72, 77, 0.06))'
+                                  : 'linear-gradient(90deg, rgba(215, 37, 23, 0.11), rgba(215, 37, 23, 0.04))',
+                                boxShadow: isDark
+                                  ? 'inset 0 0 0 1px rgba(229, 72, 77, 0.24)'
+                                  : 'inset 0 0 0 1px rgba(215, 37, 23, 0.18)',
+                              }
                               : undefined
                           }
                           className={cn(
-                            'group relative flex w-full h-10 items-center gap-3 pr-2.5 rounded-[20px] text-left select-none cursor-pointer',
+                            'group relative flex w-full h-10 items-center gap-3 pl-[5px] pr-3 rounded-[20px] text-left select-none cursor-pointer',
                             'transition-[background-color,color] duration-150',
                             isActive
                               ? 'font-semibold text-[var(--sx-text-strong)]'
@@ -478,17 +484,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         >
                           {/* Circular Kill-Chain Node (30x30) */}
                           <div
-                            style={
-                              isActive
-                                ? {
-                                    boxShadow: '0 0 0 4px rgba(242, 69, 90, 0.20), 0 0 18px rgba(242, 69, 90, 0.65)',
-                                  }
-                                : undefined
-                            }
                             className={cn(
                               'relative z-10 flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full transition-colors duration-150',
                               isActive
-                                ? 'bg-[var(--sx-accent,#F2455A)] text-[#1A0509]'
+                                ? 'bg-[var(--sx-accent,#E5484D)] text-white shadow-[0_2px_8px_rgba(215,37,23,0.28)] dark:shadow-[0_2px_8px_rgba(229,72,77,0.28)]'
                                 : 'bg-[var(--sx-node-bg)] border border-[var(--sx-node-ring,var(--line))] text-[var(--sx-text)] group-hover:text-[var(--sx-text-strong)]'
                             )}
                           >
@@ -568,17 +567,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             });
                           }}
                           onBlur={hideTooltip}
-                          style={
-                            isActive
-                              ? {
-                                  boxShadow: '0 0 0 4px rgba(242, 69, 90, 0.20), 0 0 18px rgba(242, 69, 90, 0.65)',
-                                }
-                              : undefined
-                          }
                           className={cn(
                             'group relative z-10 flex h-9 w-9 items-center justify-center rounded-full cursor-pointer transition-colors duration-150',
                             isActive
-                              ? 'bg-[var(--sx-accent,#F2455A)] text-[#1A0509]'
+                              ? 'bg-[var(--sx-accent,#E5484D)] text-white shadow-[0_2px_8px_rgba(215,37,23,0.28)] dark:shadow-[0_2px_8px_rgba(229,72,77,0.28)]'
                               : 'bg-[var(--sx-node-bg)] border border-[var(--sx-node-ring,var(--line))] text-[var(--sx-text)] hover:text-[var(--sx-text-strong)]'
                           )}
                           aria-label={`${item.label}${formattedBadgeVal ? `, ${formattedBadgeVal} open` : ''}`}
@@ -777,7 +769,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }
               style={{ top: tooltip.top, transformOrigin: 'left center' }}
               className={cn(
-                'fixed left-[82px] -translate-y-1/2 z-[99999] flex h-[34px] items-center gap-2 rounded-[17px] border border-[var(--line-strong)] bg-[var(--card)] shadow-[0_8px_24px_rgba(0,0,0,0.45)] px-3.5 pointer-events-none whitespace-nowrap',
+                'fixed left-[82px] -translate-y-1/2 z-[99999] flex h-[34px] items-center gap-2 rounded-lg border border-[var(--line-strong)] bg-[var(--card)] backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.45)] px-3 pointer-events-none whitespace-nowrap',
                 'text-[var(--sx-text-strong)]'
               )}
             >
@@ -799,7 +791,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </motion.div>
           )}
         </AnimatePresence>
-      </aside>
+      </motion.aside>
 
       {/* 2. MOBILE OFF-CANVAS NAVIGATION DRAWER (< 768px) */}
       <AnimatePresence>
@@ -834,14 +826,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             >
               <div className="flex h-[68px] min-h-[68px] items-center justify-between px-3 border-b border-[var(--line)] shrink-0">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[rgba(242,69,90,0.12)] border border-[rgba(242,69,90,0.35)]">
-                    <BrandLogo variant="icon" size={20} priority className="shrink-0" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center">
+                    <BrandLogo variant="icon" size={24} priority className="shrink-0" />
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-[17px] font-bold tracking-[-0.01em] text-[var(--sx-text-strong)]">
                       Sentinel<span className="text-[var(--sx-accent)]">X</span>
                     </span>
-                    <span className="px-[7px] py-1 rounded-full border border-[var(--line)] text-[10px] font-mono font-semibold text-[var(--sx-text-label)] leading-none select-none">
+                    <span className="px-[7px] py-1 rounded-md border border-[var(--line)] bg-[var(--card-subtle)] text-[10px] font-mono font-semibold text-[var(--sx-text-label)] leading-none select-none">
                       SOC
                     </span>
                   </div>
@@ -884,7 +876,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             aria-hidden="true"
                             className="absolute top-0 bottom-0 w-[2px]"
                             style={{
-                              left: '14px',
+                              left: '19px',
                               ...gapStyle,
                             }}
                           />
@@ -929,7 +921,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                   aria-hidden="true"
                                   className="absolute top-0 h-1/2 w-[2px]"
                                   style={{
-                                    left: '14px',
+                                    left: '19px',
                                     ...topConnectorStyle,
                                   }}
                                 />
@@ -939,7 +931,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                   aria-hidden="true"
                                   className="absolute top-1/2 bottom-0 w-[2px]"
                                   style={{
-                                    left: '14px',
+                                    left: '19px',
                                     ...bottomConnectorStyle,
                                   }}
                                 />
@@ -951,13 +943,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 style={
                                   isActive
                                     ? {
-                                        background:
-                                          'linear-gradient(90deg, rgba(242, 69, 90, 0.18), rgba(242, 69, 90, 0.06))',
-                                      }
+                                      background: isDark
+                                        ? 'linear-gradient(90deg, rgba(229, 72, 77, 0.16), rgba(229, 72, 77, 0.06))'
+                                        : 'linear-gradient(90deg, rgba(215, 37, 23, 0.11), rgba(215, 37, 23, 0.04))',
+                                      boxShadow: isDark
+                                        ? 'inset 0 0 0 1px rgba(229, 72, 77, 0.24)'
+                                        : 'inset 0 0 0 1px rgba(215, 37, 23, 0.18)',
+                                    }
                                     : undefined
                                 }
                                 className={cn(
-                                  'group relative flex w-full h-11 min-h-[44px] items-center gap-3 pr-2.5 rounded-[20px] text-left select-none cursor-pointer',
+                                  'group relative flex w-full h-11 min-h-[44px] items-center gap-3 pl-[7px] pr-3 rounded-[22px] text-left select-none cursor-pointer',
                                   'transition-colors duration-150',
                                   isActive
                                     ? 'font-semibold text-[var(--sx-text-strong)]'
@@ -969,7 +965,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                   className={cn(
                                     'relative z-10 flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full',
                                     isActive
-                                      ? 'bg-[var(--sx-accent,#F2455A)] text-[#1A0509]'
+                                      ? 'bg-[var(--sx-accent,#E5484D)] text-white shadow-[0_2px_8px_rgba(215,37,23,0.28)] dark:shadow-[0_2px_8px_rgba(229,72,77,0.28)]'
                                       : 'bg-[var(--sx-node-bg)] border border-[var(--line)] text-[var(--sx-text)]'
                                   )}
                                 >

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from '../icons';
 import { cn } from '../../lib/utils';
 import { useReducedMotionPreference } from '../../lib/motion';
 import type { HandshakeStage } from './authTheme';
@@ -329,19 +329,41 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
 
       {/* SentinelX SOC Guard Pill + Mode Switch Prompt & Toggle CTA */}
       <div className="relative z-10 max-w-[300px] flex flex-col items-center space-y-3">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-white/95 shadow-xs">
-          <ShieldCheck className="h-3 w-3 text-emerald-400 shrink-0" strokeWidth={2} />
-          <span>SentinelX SOC Guard</span>
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-white/95 shadow-xs">
+          <ShieldCheck
+            className={cn(
+              'h-3 w-3 shrink-0',
+              isGrantState
+                ? 'text-emerald-400'
+                : isErrorState
+                  ? 'text-amber-400'
+                  : isMfaScan
+                    ? 'text-sky-400'
+                    : 'text-emerald-400'
+            )}
+            strokeWidth={2}
+          />
+          <span>
+            {isGrantState
+              ? 'Access Granted'
+              : isVerifying
+                ? 'Verifying Keys'
+                : isMfaScan
+                  ? 'MFA Challenge'
+                  : isErrorState
+                    ? 'Auth Rejected'
+                    : 'SentinelX SOC Guard'}
+          </span>
         </div>
 
         <div className="space-y-1.5">
-          <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.02em] text-white">
-            {mode === 'signin' ? 'Hello, Analyst!' : 'Welcome Back!'}
+          <h2 className="text-2xl sm:text-[26px] font-semibold tracking-[-0.025em] text-white">
+            {mode === 'signin' ? 'New Operator' : 'Operator Sign In'}
           </h2>
-          <p className="text-xs sm:text-[13px] text-white leading-relaxed">
+          <p className="text-xs sm:text-[13px] text-white/90 leading-relaxed">
             {mode === 'signin'
-              ? 'Register with your SOC operator details to access autonomous threat defense & telemetry.'
-              : 'Sign in with your provisioned SentinelX operator key to enter the SOC console.'}
+              ? 'Request SOC operator credentials to access host telemetry, detection rules, and incident response.'
+              : 'Sign in with your provisioned SentinelX operator credentials to enter the SOC console.'}
           </p>
         </div>
 
@@ -349,10 +371,18 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
           type="button"
           disabled={disabled}
           onClick={onToggleMode}
-          className="h-10 px-8 rounded-full border border-white/65 bg-transparent hover:bg-white/15 text-xs font-mono font-semibold uppercase tracking-[0.12em] text-white inline-flex items-center justify-center gap-2 cursor-pointer transition-colors duration-150 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-red-900"
+          className="h-10 px-6 rounded-lg border border-white/25 bg-white/10 hover:bg-white/15 hover:border-white/50 active:scale-[0.98] text-xs font-mono font-semibold uppercase tracking-[0.12em] text-white inline-flex items-center justify-center gap-2 cursor-pointer transition-[background-color,border-color,transform] duration-150 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
         >
-          <span>{mode === 'signin' ? 'SIGN UP' : 'SIGN IN'}</span>
+          <span>{mode === 'signin' ? 'Request Access' : 'Sign In'}</span>
         </button>
+
+        <div className="pt-3 border-t border-white/10 w-full flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-mono text-white/70">
+          <span>TLS 1.3</span>
+          <span>·</span>
+          <span>Memory-Only Token</span>
+          <span>·</span>
+          <span>MFA &amp; FIDO2</span>
+        </div>
       </div>
     </div>
   );

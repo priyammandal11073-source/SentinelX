@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { X, Trash2, AlertTriangle, ShieldCheck, Database, Calendar } from 'lucide-react';
+import { X, Trash2, AlertTriangle, ShieldCheck, Database, Calendar } from '../icons';
 import { RetentionSummaryData } from '../../types/admin';
 import { MotionModal } from '../common';
 

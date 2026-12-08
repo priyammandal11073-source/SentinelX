@@ -28,19 +28,20 @@ export const SocPageHeader: React.FC<SocPageHeaderProps> = ({
         className
       )}
     >
-      <div className="space-y-1 min-w-0">
+      <div className="space-y-1.5 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono font-medium text-muted-foreground">
-            {eyebrow}
+          <span className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--red)] shrink-0" aria-hidden="true" />
+            <span>{eyebrow}</span>
           </span>
           {statusBadge}
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-foreground">
           {title}
         </h1>
 
-        <p className="text-xs sm:text-sm text-muted-foreground font-mono">
+        <p className="text-xs sm:text-sm text-muted-foreground">
           {description}
         </p>
       </div>

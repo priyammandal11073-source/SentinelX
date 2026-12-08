@@ -23,15 +23,21 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // Prefer mapping friendly IDs to the 6 continuous 3D chapter containers
     const TARGET_MAP: Record<string, string[]> = {
-      overview: ['scene-world', 'overview', 'hero'],
-      world: ['scene-world', 'overview'],
-      monitor: ['scene-monitor', 'observe'],
-      observe: ['scene-monitor', 'observe'],
-      detect: ['scene-detect', 'detect'],
-      investigate: ['scene-investigate', 'investigate'],
-      respond: ['scene-respond', 'respond'],
-      guardian: ['scene-guardian', 'guardian', 'platform'],
-      platform: ['scene-guardian', 'guardian', 'platform'],
+      overview: ['overview', 'hero'],
+      world: ['overview', 'hero'],
+      capabilities: ['capabilities'],
+      detection: ['detection', 'detect'],
+      detect: ['detection', 'detect'],
+      monitor: ['detection', 'capabilities'],
+      observe: ['capabilities', 'detection'],
+      response: ['response', 'respond'],
+      respond: ['response', 'respond'],
+      visibility: ['visibility', 'investigate'],
+      investigate: ['visibility', 'investigate'],
+      architecture: ['architecture'],
+      deploy: ['deploy', 'guardian'],
+      guardian: ['deploy', 'guardian'],
+      platform: ['architecture', 'capabilities'],
     };
 
     const candidates = TARGET_MAP[cleanId] || [cleanId];

@@ -12,7 +12,7 @@ import {
   CornerDownRight,
   RefreshCw,
   Search,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { getProcessTree } from '../../services/api';
 import { IProcessTreeNode, IProcessTreeResponse } from '../../types/forensics';

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CheckCircle2, AlertTriangle, Info, AlertOctagon, X } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Info, AlertOctagon, X } from '../icons';
 import { cn } from '../../lib/utils';
 import { DURATION, EASING, useReducedMotionPreference } from '../../lib/motion';
 

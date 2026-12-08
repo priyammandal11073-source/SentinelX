@@ -71,7 +71,7 @@ export const SeverityDonutChart: React.FC<SeverityDonutChartProps> = ({
             r={radius}
             fill="none"
             stroke="currentColor"
-            className="text-slate-100 dark:text-white/5"
+            className="text-slate-100 dark:text-[#E6E8EB]/5"
             strokeWidth={strokeWidth}
           />
 

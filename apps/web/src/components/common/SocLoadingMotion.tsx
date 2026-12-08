@@ -16,7 +16,7 @@ interface TopProgressBarProps {
  */
 export const TopProgressBar: React.FC<TopProgressBarProps> = ({
   active,
-  colorClassName = 'bg-[#E52D20] dark:bg-[#F04444]',
+  colorClassName = 'bg-[#E52D20] dark:bg-[#F05A60]',
 }) => {
   const isReduced = useReducedMotionPreference();
 
@@ -157,7 +157,7 @@ export const SentinelLoadingEmblem: React.FC<SentinelLoadingEmblemProps> = ({
               initial={{ opacity: 0.45, scale: 0.95 }}
               animate={{ opacity: [0.45, 0.12, 0.45], scale: [0.95, 1.18, 0.95] }}
               transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute inset-0 rounded-xl border border-[#E52D20]/40 dark:border-[#F04444]/40"
+              className="absolute inset-0 rounded-xl border border-[#E52D20]/40 dark:border-[#F05A60]/40"
             />
           )}
           <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--card)] border border-[var(--line)] shadow-xs">
@@ -165,7 +165,7 @@ export const SentinelLoadingEmblem: React.FC<SentinelLoadingEmblemProps> = ({
           </div>
         </div>
         <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F04444]" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F05A60]" aria-hidden="true" />
           <span>{label}</span>
         </div>
       </motion.div>
@@ -210,8 +210,8 @@ export const SocTableSkeleton: React.FC<SocTableSkeletonProps> = ({
         <span
           className={
             isReduced
-              ? 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F04444]'
-              : 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F04444] animate-pulse'
+              ? 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F05A60]'
+              : 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F05A60] animate-pulse'
           }
           aria-hidden="true"
         />
@@ -273,8 +273,8 @@ export const SocCardGridSkeleton: React.FC<SocCardGridSkeletonProps> = ({
         <span
           className={
             isReduced
-              ? 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F04444]'
-              : 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F04444] animate-pulse'
+              ? 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F05A60]'
+              : 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F05A60] animate-pulse'
           }
           aria-hidden="true"
         />

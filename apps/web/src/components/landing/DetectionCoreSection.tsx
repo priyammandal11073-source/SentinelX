@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'motion/react';
-import { Cpu, Zap, ShieldCheck, Layers } from 'lucide-react';
+import { Cpu, Zap, ShieldCheck, Layers } from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
 import { AegisCharacter } from '../character';
 

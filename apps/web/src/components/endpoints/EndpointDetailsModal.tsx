@@ -20,7 +20,7 @@ import {
   RefreshCw,
   Code,
   FileText,
-} from 'lucide-react';
+} from '../icons';
 import {
   IEndpoint,
   IEndpointSecurityEvent,

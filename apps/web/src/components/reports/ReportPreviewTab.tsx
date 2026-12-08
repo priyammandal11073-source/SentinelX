@@ -6,7 +6,7 @@ import {
   Download,
   Layers,
   ArrowLeft,
-} from 'lucide-react';
+} from '../icons';
 import { IReportPreview } from '../../types/reporting';
 
 interface ReportPreviewTabProps {

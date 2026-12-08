@@ -11,7 +11,7 @@ import {
   Layers,
   CheckCircle2,
   X,
-} from 'lucide-react';
+} from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import { getMitreOverview } from '../services/api';

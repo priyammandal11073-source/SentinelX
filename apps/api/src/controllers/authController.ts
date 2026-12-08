@@ -108,6 +108,13 @@ function normalizeProviderParam(raw: string): OAuthProviderName {
 }
 
 // Zod validation schemas
+const registerSchema = z.object({
+  name: z.string().trim().min(1, 'Operator name is required').max(100),
+  email: z.string().trim().email('Valid work email is required').max(150),
+  password: z.string().min(1, 'Password is required').max(128),
+  remember_me: z.boolean().optional(),
+});
+
 const loginSchema = z.object({
   username: z.string().trim().min(1, 'Username or email is required').max(100),
   password: z.string().min(1, 'Password is required').max(128),
@@ -150,6 +157,52 @@ const recoveryRequestSchema = z.object({
 });
 
 export class AuthController {
+  /**
+   * POST /api/v1/auth/register
+   */
+  static async register(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const validation = registerSchema.safeParse(req.body);
+      if (!validation.success) {
+        throw ApiError.badRequest(
+          'Validation failed',
+          'VALIDATION_FAILED',
+          validation.error.issues.map((i) => ({ field: i.path.join('.'), issue: i.message }))
+        );
+      }
+
+      const { name, email, password, remember_me } = validation.data;
+      const rememberMe = remember_me !== false;
+      const ipAddress = extractClientIp(req);
+      const userAgent = req.headers['user-agent'];
+      const previousRefreshToken = req.cookies?.[REFRESH_COOKIE_NAME];
+
+      const result = await AuthService.register({
+        name,
+        email,
+        password,
+        rememberMe,
+        previousRefreshToken,
+        ipAddress,
+        userAgent,
+      });
+
+      setRefreshCookies(res, result.refreshToken, result.rememberMe);
+
+      res.status(201).json({
+        success: true,
+        data: {
+          access_token: result.accessToken,
+          expires_in: result.expiresIn,
+          remember_me: result.rememberMe,
+          user: result.user,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   /**
    * POST /api/v1/auth/login
    */

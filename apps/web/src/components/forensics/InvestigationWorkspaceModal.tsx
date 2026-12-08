@@ -11,7 +11,7 @@ import {
   Activity,
   AlertTriangle,
   ChevronRight,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { getIncidentDetails } from '../../services/api';
 import { IIncident } from '../../types/incident';
@@ -106,11 +106,11 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
         initial="initial"
         animate="animate"
         exit="exit"
-        className="relative w-full max-w-7xl h-[94vh] rounded-2xl border border-glass-border-highlight bg-surface/95 dark:bg-[#08090D]/95 shadow-2xl overflow-hidden flex flex-col"
+        className="relative w-full max-w-7xl h-[94vh] rounded-2xl border border-glass-border-highlight bg-surface/95 dark:bg-[#121416]/95 shadow-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border bg-surface-elevated/40 dark:bg-[#11141C]/80 px-6 py-3.5 shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border bg-surface-elevated/40 dark:bg-[#181B1F]/80 px-6 py-3.5 shrink-0">
           <div className="flex items-center gap-3">
             <div className="rounded-xl p-2.5 bg-primary/10 text-primary border border-[var(--line)] shrink-0">
               <ShieldAlert className="h-5 w-5" />
@@ -147,7 +147,7 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
         </div>
 
         {/* Tab Navigation Ribbon */}
-        <div className="flex items-center gap-1 border-b border-border bg-surface/60 dark:bg-[#0c0e15] px-6 overflow-x-auto shrink-0 scrollbar-none">
+        <div className="flex items-center gap-1 border-b border-border bg-surface/60 dark:bg-[#121416] px-6 overflow-x-auto shrink-0 scrollbar-none">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;

@@ -8,7 +8,7 @@ import {
   AlertTriangle,
   RefreshCw,
   X,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { getRelationshipGraph } from '../../services/api';
 import { IRelationshipGraph, IGraphNode } from '../../types/forensics';

@@ -8,7 +8,7 @@ import {
   Edit3,
   Activity,
   Search,
-} from 'lucide-react';
+} from '../icons';
 import {
   IComplianceControl,
   IComplianceMatrixStats,

@@ -9,7 +9,7 @@ import {
   Server,
   Play,
   Pause
-} from 'lucide-react';
+} from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
 import { useLiquidGlassRef } from '../glass/LiquidGlassProvider';
 

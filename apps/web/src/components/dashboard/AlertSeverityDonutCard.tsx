@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldAlert, ArrowRight } from 'lucide-react';
+import { ShieldAlert, ArrowRight } from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
 import { AnimatedCounter } from '../common';
 import { cn } from '../../lib/utils';
@@ -103,7 +103,7 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
               r={radius}
               fill="none"
               stroke="currentColor"
-              className="text-muted/50 dark:text-white/[0.06]"
+              className="text-muted/50 dark:text-[#E6E8EB]/[0.06]"
               strokeWidth={strokeWidth}
             />
 

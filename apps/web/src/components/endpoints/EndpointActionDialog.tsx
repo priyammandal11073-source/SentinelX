@@ -7,7 +7,7 @@ import {
   X,
   Loader2,
   CheckCircle2,
-} from 'lucide-react';
+} from '../icons';
 import { IEndpoint } from '../../types/endpoint';
 import {
   toggleEndpointStatus,

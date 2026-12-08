@@ -5,7 +5,7 @@ import {
   Flame,
   Rss,
   Activity,
-} from 'lucide-react';
+} from '../icons';
 import { ThreatIntelOverviewMetrics } from '../../types/threatIntel';
 import { KpiSparklineCard } from '../dashboard/KpiSparklineCard';
 import { getAccessibleVariants, socSectionVariants, useReducedMotionPreference } from '../../lib/motion';

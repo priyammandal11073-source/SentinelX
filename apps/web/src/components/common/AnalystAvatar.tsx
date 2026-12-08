@@ -35,7 +35,7 @@ export const AnalystAvatar: React.FC<AnalystAvatarProps> = ({
     return (
       <div
         className={cn(
-          'relative rounded-lg overflow-hidden border border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA] dark:bg-[#171B25] shrink-0 shadow-xs select-none',
+          'relative rounded-lg overflow-hidden border border-[#E4E2DC] dark:border-[#2B3037] bg-[#F0EFEA] dark:bg-[#1E2227] shrink-0 shadow-xs select-none',
           sizeClasses[size],
           className
         )}
@@ -57,7 +57,7 @@ export const AnalystAvatar: React.FC<AnalystAvatarProps> = ({
   return (
     <div
       className={cn(
-        'relative rounded-lg overflow-hidden border border-[#E4E2DC] dark:border-[#292E3A] bg-gradient-to-b from-[#FFF0ED] via-[#F7F6F2] to-[#E4E2DC] dark:from-[#202533] dark:via-[#161922] dark:to-[#0F1117] shrink-0 shadow-xs select-none flex items-center justify-center',
+        'relative rounded-lg overflow-hidden border border-[#E4E2DC] dark:border-[#2B3037] bg-gradient-to-b from-[#FFF0ED] via-[#F7F6F2] to-[#E4E2DC] dark:from-[#252A30] dark:via-[#161922] dark:to-[#121416] shrink-0 shadow-xs select-none flex items-center justify-center',
         sizeClasses[size],
         className
       )}

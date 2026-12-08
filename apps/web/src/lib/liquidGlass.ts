@@ -437,7 +437,9 @@ export function attachLiquidGlassLens(
   const onDown = (e: PointerEvent) => {
     if (prefersReducedMotionMedia()) return;
     setPointerCoords(e, '1');
-    el.classList.add('lg-pressed');
+    if (variant !== 'chrome') {
+      el.classList.add('lg-pressed');
+    }
     emergeFactor = 1;
     update(getRefractionMul());
   };

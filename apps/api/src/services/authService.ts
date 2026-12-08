@@ -33,6 +33,16 @@ export interface LoginParams {
   userAgent?: string;
 }
 
+export interface RegisterParams {
+  name: string;
+  email: string;
+  password: string;
+  rememberMe?: boolean;
+  previousRefreshToken?: string;
+  ipAddress: string;
+  userAgent?: string;
+}
+
 export interface AuthSessionUser {
   id: string;
   username: string;
@@ -770,6 +780,109 @@ export class AuthService {
         session_timeout_minutes: sessionTimeoutMinutes,
       },
     };
+  }
+
+  /**
+   * Self-service analyst registration. Creates an ACTIVE SECURITY_ANALYST account
+   * and issues an authenticated session.
+   */
+  static async register(params: RegisterParams): Promise<AuthResult> {
+    const {
+      name,
+      email,
+      password,
+      rememberMe = true,
+      previousRefreshToken,
+      ipAddress,
+      userAgent,
+    } = params;
+
+    if (mongoose.connection.readyState !== 1) {
+      throw ApiError.serviceUnavailable(
+        'Security operations database is currently connecting or offline. Please retry in a moment.',
+        'DATABASE_DISCONNECTED'
+      );
+    }
+
+    const emailClean = email.toLowerCase().trim();
+    const existingByEmail = await User.findOne({ email: emailClean });
+    if (existingByEmail) {
+      throw ApiError.conflict(
+        `An account with email '${emailClean}' is already registered`,
+        'EMAIL_TAKEN'
+      );
+    }
+
+    const minLength = await getSettingNumber('password_min_length', 8, 8, 32);
+    const passValidation = validatePasswordStrength(password, minLength);
+    if (!passValidation.isValid) {
+      throw ApiError.badRequest(
+        passValidation.message || 'Password does not meet complexity requirements',
+        'WEAK_PASSWORD'
+      );
+    }
+
+    const defaultRole = await Role.findOne({ name: 'SECURITY_ANALYST' });
+    if (!defaultRole) {
+      throw ApiError.internal('Default role SECURITY_ANALYST not configured in database');
+    }
+
+    const nameParts = name.trim().split(/\s+/).filter(Boolean);
+    const firstName = (nameParts[0] || 'SecOps').slice(0, 50);
+    const lastName = (nameParts.slice(1).join(' ') || 'Analyst').slice(0, 50);
+
+    let baseUsername = emailClean
+      .split('@')[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '')
+      .slice(0, 20);
+    if (baseUsername.length < 3) {
+      baseUsername = `${baseUsername}analyst`.slice(0, 20);
+    }
+
+    let finalUsername = baseUsername;
+    let suffix = 1;
+    while (await User.exists({ username: finalUsername })) {
+      finalUsername = `${baseUsername.slice(0, 16)}_${suffix++}`;
+    }
+
+    const hashedPassword = await hashPassword(password, minLength);
+
+    const createdUserDoc = await User.create({
+      username: finalUsername,
+      email: emailClean,
+      password_hash: hashedPassword,
+      role_id: defaultRole._id,
+      status: 'ACTIVE',
+      profile: {
+        first_name: firstName,
+        last_name: lastName,
+        title: 'Security Operations Analyst',
+        department: 'Threat Defense',
+      },
+      security: {
+        failed_login_attempts: 0,
+        lockout_until: null,
+        password_changed_at: new Date(),
+      },
+    });
+
+    const populatedUser = await User.findById(createdUserDoc._id).populate<{ role_id: IRole }>(
+      'role_id'
+    );
+    if (!populatedUser) {
+      throw ApiError.internal('Failed to load newly registered analyst account');
+    }
+
+    return AuthService.issueSessionForUser(populatedUser, {
+      rememberMe,
+      authMethod: 'password',
+      ipAddress,
+      userAgent,
+      previousRefreshToken,
+      auditAction: 'AUTH_REGISTER_SUCCESS',
+      auditMetadata: { registration_method: 'self_service' },
+    });
   }
 }
 

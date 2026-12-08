@@ -11,7 +11,7 @@ import {
   Download,
   CheckSquare,
   Square,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { CopyStateIcon } from '../common/CopyButton';
 import { useToast } from '../toast/ToastContext';
@@ -349,7 +349,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
             {/* Desktop Table View (Hidden on mobile) */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="border-b border-[#E4E2DC] dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.02] text-[11px] font-semibold text-[#4A5160] dark:text-[#A6AFBF] uppercase tracking-wider font-mono">
+                <thead className="border-b border-[#E4E2DC] dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.02] text-[11px] font-semibold text-[#4A5160] dark:text-[#A1A8B1] uppercase tracking-wider font-mono">
                   <tr>
                     <th className="py-3 px-3 w-8 text-center">
                       <button

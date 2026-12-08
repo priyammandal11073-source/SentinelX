@@ -9,7 +9,7 @@ interface UiAuditDiffViewerProps {
 export const UiAuditDiffViewer: React.FC<UiAuditDiffViewerProps> = ({ diff, className }) => {
   if (!diff || !diff.trim()) {
     return (
-      <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50 p-4 text-center text-xs text-neutral-500 dark:text-neutral-400 font-mono">
+      <div className="rounded-xl border border-neutral-200 dark:border-[#2B3037] bg-neutral-50/50 dark:bg-[#1E2227]/50 p-4 text-center text-xs text-neutral-500 dark:text-neutral-400 font-mono">
         No unified diff preview available for this proposal. Manual developer intervention required.
       </div>
     );
@@ -20,7 +20,7 @@ export const UiAuditDiffViewer: React.FC<UiAuditDiffViewerProps> = ({ diff, clas
   return (
     <div
       className={cn(
-        'rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-950 text-neutral-100 font-mono text-xs overflow-hidden shadow-inner',
+        'rounded-xl border border-neutral-200 dark:border-[#2B3037] bg-neutral-950 text-neutral-100 font-mono text-xs overflow-hidden shadow-inner',
         className
       )}
     >

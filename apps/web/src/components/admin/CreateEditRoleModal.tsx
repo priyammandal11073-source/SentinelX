@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { X, Shield, Check } from 'lucide-react';
+import { X, Shield, Check } from '../icons';
 import { AdminRole, PermissionCatalogItem } from '../../types/admin';
 import { MotionModal } from '../common';
 

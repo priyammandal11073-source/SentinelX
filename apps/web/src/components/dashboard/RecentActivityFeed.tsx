@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Clock } from 'lucide-react';
+import { ArrowRight, Clock } from '../icons';
 import { SecurityActivityItem } from '../../types/dashboard';
 import { cn } from '../../lib/utils';
 
@@ -94,7 +94,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-mono font-medium text-foreground truncate group-hover:text-[#E52D20] dark:group-hover:text-[#F04444] transition-colors">
+                  <div className="text-xs font-mono font-medium text-foreground truncate group-hover:text-[#E52D20] dark:group-hover:text-[#F05A60] transition-colors">
                     {item.title}
                   </div>
                   <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground mt-0.5">

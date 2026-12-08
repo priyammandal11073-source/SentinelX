@@ -12,26 +12,26 @@ export function getAuthThemeStyle(theme: 'light' | 'dark'): React.CSSProperties 
   if (theme === 'dark') {
     return {
       '--auth-canvas': 'transparent',
-      '--auth-card-bg': 'rgba(11, 14, 22, 0.38)',
-      '--auth-card-border': 'rgba(255, 255, 255, 0.16)',
-      '--auth-input-bg': 'rgba(10, 12, 18, 0.66)',
-      '--auth-text': '#F8FAFC',
-      '--auth-muted': '#CBD5E1',
+      '--auth-card-bg': 'rgba(18, 20, 26, 0.78)',
+      '--auth-card-border': 'rgba(230, 232, 235, 0.12)',
+      '--auth-input-bg': 'rgba(12, 14, 18, 0.82)',
+      '--auth-text': '#E6E8EB',
+      '--auth-muted': '#9CA3AF',
       '--auth-accent': '#DC2626',
       '--auth-accent-hover': '#B91C1C',
-      '--auth-glow': 'rgba(220, 38, 38, 0.38)',
+      '--auth-glow': 'rgba(220, 38, 38, 0.28)',
     } as React.CSSProperties;
   }
 
   return {
     '--auth-canvas': 'transparent',
-    '--auth-card-bg': 'rgba(255, 255, 255, 0.56)',
-    '--auth-card-border': 'rgba(15, 23, 42, 0.14)',
-    '--auth-input-bg': 'rgba(255, 255, 255, 0.78)',
+    '--auth-card-bg': 'rgba(255, 255, 255, 0.84)',
+    '--auth-card-border': 'rgba(15, 23, 42, 0.12)',
+    '--auth-input-bg': 'rgba(248, 250, 252, 0.90)',
     '--auth-text': '#0F172A',
-    '--auth-muted': '#334155',
-    '--auth-accent': '#E11D48',
-    '--auth-accent-hover': '#BE123C',
-    '--auth-glow': 'rgba(225, 29, 72, 0.28)',
+    '--auth-muted': '#475569',
+    '--auth-accent': '#B91C1C',
+    '--auth-accent-hover': '#991B1B',
+    '--auth-glow': 'rgba(185, 28, 28, 0.22)',
   } as React.CSSProperties;
 }

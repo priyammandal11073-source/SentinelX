@@ -10,7 +10,7 @@ import {
   Calendar,
   Clock,
   X,
-} from 'lucide-react';
+} from '../icons';
 import { IGeneratedReport } from '../../types/reporting';
 import { AnimatedSelect } from '../common';
 

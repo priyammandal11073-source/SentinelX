@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Flame,
   Activity,
-} from 'lucide-react';
+} from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import {

@@ -10,7 +10,7 @@ import {
   ArrowRight,
   AlertCircle,
   History,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { getPlaybookExecutions } from '../../services/api';
 import {

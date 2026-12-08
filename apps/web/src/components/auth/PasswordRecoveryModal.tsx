@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { KeyRound, ShieldCheck, X, CheckCircle2 } from 'lucide-react';
+import { KeyRound, ShieldCheck, X, CheckCircle2 } from '../icons';
 import { MotionModal } from '../common/MotionModal';
 import { getAuthThemeStyle } from './authTheme';
 

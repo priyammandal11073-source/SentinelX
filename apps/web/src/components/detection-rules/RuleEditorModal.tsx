@@ -8,7 +8,7 @@ import {
   Sliders,
   Shield,
   Code2,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { createDetectionRule, updateDetectionRule } from '../../services/api';

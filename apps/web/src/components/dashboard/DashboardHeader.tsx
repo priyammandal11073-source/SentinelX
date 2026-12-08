@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus } from 'lucide-react';
+import { Plus } from '../icons';
 import { AnimatedTabs } from '../common/AnimatedTabs';
 import { SocPageHeader } from '../common/SocPageHeader';
 

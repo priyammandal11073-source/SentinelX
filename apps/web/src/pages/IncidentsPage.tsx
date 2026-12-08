@@ -17,7 +17,7 @@ import {
   Clock,
   AlertTriangle,
   Cpu,
-} from 'lucide-react';
+} from '../components/icons';
 import { InvestigationWorkspaceModal } from '../components/forensics/InvestigationWorkspaceModal';
 import {
   IIncident,
@@ -344,18 +344,18 @@ export const IncidentsPage: React.FC = () => {
       >
         {/* Row 1: Search */}
         <div className="relative">
-          <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-[#646C7B] dark:text-[#A6AFBF] pointer-events-none" />
+          <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-[#646C7B] dark:text-[#A1A8B1] pointer-events-none" />
           <input
             type="text"
             placeholder="Search by incident ID, title, description, hostname, or user..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="h-9 w-full rounded-lg glass-input pl-10 pr-8 text-xs text-[#20232B] dark:text-[#F4F5F8] placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] font-mono"
+            className="h-9 w-full rounded-lg glass-input pl-10 pr-8 text-xs text-[#20232B] dark:text-[#E6E8EB] placeholder:text-[#646C7B] dark:placeholder:text-[#A1A8B1] font-mono"
           />
           {searchInput && (
             <button
               onClick={() => setSearchInput('')}
-              className="absolute right-3 top-2.5 text-[#646C7B] dark:text-[#A6AFBF] hover:text-[#20232B] dark:hover:text-[#F4F5F8]"
+              className="absolute right-3 top-2.5 text-[#646C7B] dark:text-[#A1A8B1] hover:text-[#20232B] dark:hover:text-[#E6E8EB]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -363,10 +363,10 @@ export const IncidentsPage: React.FC = () => {
         </div>
 
         {/* Row 2: Severity, Priority, Status, Assignee Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E4E2DC] dark:border-[#292E3A] text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E4E2DC] dark:border-[#2B3037] text-xs">
           {/* Severity quick filters: Rounded Rectangular with Sliding Indicator */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-medium text-[#4A5160] dark:text-[#A6AFBF] font-mono mr-1">
+            <span className="text-xs font-medium text-[#4A5160] dark:text-[#A1A8B1] font-mono mr-1">
               Severity:
             </span>
             <div className="relative flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] select-none">
@@ -404,7 +404,7 @@ export const IncidentsPage: React.FC = () => {
           <div className="flex items-center gap-3 flex-wrap">
             {/* Priority Filter */}
             <div className="flex items-center gap-1.5">
-              <label className="text-xs text-[#4A5160] dark:text-[#A6AFBF] font-mono font-medium">Priority:</label>
+              <label className="text-xs text-[#4A5160] dark:text-[#A1A8B1] font-mono font-medium">Priority:</label>
               <AnimatedSelect
                 value={selectedPriority}
                 onChange={(val) => {
@@ -424,7 +424,7 @@ export const IncidentsPage: React.FC = () => {
 
             {/* Status Dropdown */}
             <div className="flex items-center gap-1.5">
-              <label className="text-xs text-[#4A5160] dark:text-[#A6AFBF] font-mono font-medium">Status:</label>
+              <label className="text-xs text-[#4A5160] dark:text-[#A1A8B1] font-mono font-medium">Status:</label>
               <AnimatedSelect
                 value={selectedStatus}
                 onChange={(val) => {
@@ -446,7 +446,7 @@ export const IncidentsPage: React.FC = () => {
 
             {/* Assignee Filter */}
             <div className="flex items-center gap-1.5">
-              <label className="text-xs text-[#4A5160] dark:text-[#A6AFBF] font-mono font-medium">Assignee:</label>
+              <label className="text-xs text-[#4A5160] dark:text-[#A1A8B1] font-mono font-medium">Assignee:</label>
               <AnimatedSelect
                 value={assignedTo}
                 onChange={(val) => {
@@ -466,7 +466,7 @@ export const IncidentsPage: React.FC = () => {
             {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium cursor-pointer whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                className="inline-flex items-center gap-1 text-xs text-[#C92115] dark:text-[#F05A60] hover:underline font-mono font-medium cursor-pointer whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
               >
                 <X className="h-3 w-3 shrink-0" />
                 <span>Reset</span>
@@ -486,10 +486,10 @@ export const IncidentsPage: React.FC = () => {
         className="soc-card relative z-10 p-0 overflow-hidden shadow-xs"
       >
         {/* Table Toolbar / Meta */}
-        <div className="flex items-center justify-between border-b border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA]/40 dark:bg-[#171B25]/40 px-5 py-3 text-xs text-[#4A5160] dark:text-[#A6AFBF]">
+        <div className="flex items-center justify-between border-b border-[#E4E2DC] dark:border-[#2B3037] bg-[#F0EFEA]/40 dark:bg-[#1E2227]/40 px-5 py-3 text-xs text-[#4A5160] dark:text-[#A1A8B1]">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-[#20232B] dark:text-[#F4F5F8] font-mono">Total incidents:</span>
-            <span className="font-mono font-medium text-[#C92115] dark:text-[#F04444]">
+            <span className="font-medium text-[#20232B] dark:text-[#E6E8EB] font-mono">Total incidents:</span>
+            <span className="font-mono font-medium text-[#C92115] dark:text-[#F05A60]">
               <AnimatedCounter value={totalIncidents} />
             </span>
           </div>
@@ -523,12 +523,12 @@ export const IncidentsPage: React.FC = () => {
         {!isLoading && error && (
           <div className="p-12 text-center space-y-3">
             <AlertTriangle className="h-8 w-8 text-[#FF762E] mx-auto" />
-            <p className="text-sm font-semibold text-[#20232B] dark:text-[#F4F5F8]">Error loading incidents</p>
-            <p className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono max-w-md mx-auto">{error}</p>
+            <p className="text-sm font-semibold text-[#20232B] dark:text-[#E6E8EB]">Error loading incidents</p>
+            <p className="text-xs text-[#646C7B] dark:text-[#A1A8B1] font-mono max-w-md mx-auto">{error}</p>
             <motion.button
               whileTap={{ scale: 0.95 }}
               onClick={() => fetchIncidents()}
-              className="rounded-xl bg-[#D72517] dark:bg-[#DC2626] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
+              className="rounded-xl bg-[#D72517] dark:bg-[#E5484D] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
             >
               Retry
             </motion.button>
@@ -539,8 +539,8 @@ export const IncidentsPage: React.FC = () => {
         {!isLoading && !error && incidents.length === 0 && (
           <div className="p-16 text-center space-y-3">
             <CheckCircle2 className="h-8 w-8 text-emerald-500 mx-auto" />
-            <h3 className="text-sm font-semibold text-[#20232B] dark:text-[#F4F5F8]">No incidents match criteria</h3>
-            <p className="text-xs text-[#4A5160] dark:text-[#A6AFBF] max-w-md mx-auto font-mono">
+            <h3 className="text-sm font-semibold text-[#20232B] dark:text-[#E6E8EB]">No incidents match criteria</h3>
+            <p className="text-xs text-[#4A5160] dark:text-[#A1A8B1] max-w-md mx-auto font-mono">
               {hasActiveFilters
                 ? 'No declared security incidents match your active filters. Try adjusting your parameters.'
                 : 'All clear. No active security incidents are currently open in the SOC queue.'}
@@ -549,7 +549,7 @@ export const IncidentsPage: React.FC = () => {
               <motion.button
                 whileTap={{ scale: 0.96 }}
                 onClick={handleResetFilters}
-                className="rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-[var(--card)] px-4 py-2 text-xs text-[#20232B] dark:text-[#F4F5F8] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors cursor-pointer"
+                className="rounded-xl border border-[#E4E2DC] dark:border-[#2B3037] bg-[var(--card)] px-4 py-2 text-xs text-[#20232B] dark:text-[#E6E8EB] hover:bg-[#F0EFEA] dark:hover:bg-[#1E2227] transition-colors cursor-pointer"
               >
                 Clear all filters
               </motion.button>
@@ -557,7 +557,7 @@ export const IncidentsPage: React.FC = () => {
               <motion.button
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setShowCreateModal(true)}
-                className="rounded-xl bg-[#D72517] dark:bg-[#DC2626] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
+                className="rounded-xl bg-[#D72517] dark:bg-[#E5484D] px-4 py-2 text-xs font-medium text-white hover:opacity-90 shadow-sm cursor-pointer"
               >
                 Declare an incident
               </motion.button>
@@ -570,10 +570,10 @@ export const IncidentsPage: React.FC = () => {
           <TableScrollContainer ariaLabel="Incidents data table">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA]/60 dark:bg-[#171B25]/60 text-xs font-semibold text-[#4A5160] dark:text-[#D4DAE8]">
+                <tr className="border-b border-[#E4E2DC] dark:border-[#2B3037] bg-[#F0EFEA]/60 dark:bg-[#1E2227]/60 text-xs font-semibold text-[#4A5160] dark:text-[#E6E8EB]">
                   <th
                     onClick={() => handleSort('priority')}
-                    className="cursor-pointer px-5 py-3 hover:text-[#20232B] dark:hover:text-[#F4F5F8] select-none"
+                    className="cursor-pointer px-5 py-3 hover:text-[#20232B] dark:hover:text-[#E6E8EB] select-none"
                   >
                     <div className="flex items-center gap-1 font-mono">
                       <span>Priority</span>
@@ -582,7 +582,7 @@ export const IncidentsPage: React.FC = () => {
                   </th>
                   <th
                     onClick={() => handleSort('severity')}
-                    className="cursor-pointer px-5 py-3 hover:text-[#20232B] dark:hover:text-[#F4F5F8] select-none"
+                    className="cursor-pointer px-5 py-3 hover:text-[#20232B] dark:hover:text-[#E6E8EB] select-none"
                   >
                     <div className="flex items-center gap-1 font-mono">
                       <span>Severity</span>
@@ -594,7 +594,7 @@ export const IncidentsPage: React.FC = () => {
                   <th className="px-5 py-3 font-mono">Affected Assets</th>
                   <th
                     onClick={() => handleSort('status')}
-                    className="cursor-pointer px-5 py-3 hover:text-[#20232B] dark:hover:text-[#F4F5F8] select-none"
+                    className="cursor-pointer px-5 py-3 hover:text-[#20232B] dark:hover:text-[#E6E8EB] select-none"
                   >
                     <div className="flex items-center gap-1 font-mono">
                       <span>Status</span>
@@ -604,7 +604,7 @@ export const IncidentsPage: React.FC = () => {
                   <th className="px-5 py-3 font-mono">Assignee</th>
                   <th
                     onClick={() => handleSort('created_at')}
-                    className="cursor-pointer px-5 py-3 hover:text-[#20232B] dark:hover:text-[#F4F5F8] select-none"
+                    className="cursor-pointer px-5 py-3 hover:text-[#20232B] dark:hover:text-[#E6E8EB] select-none"
                   >
                     <div className="flex items-center gap-1 font-mono">
                       <span>Declared</span>
@@ -614,7 +614,7 @@ export const IncidentsPage: React.FC = () => {
                   <th className="px-5 py-3 text-right font-mono">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4E2DC] dark:divide-[#292E3A]">
+              <tbody className="divide-y divide-[#E4E2DC] dark:divide-[#2B3037]">
                 {incidents.map((inc) => {
                   const assigneeName =
                     typeof inc.assigned_to === 'object' && inc.assigned_to
@@ -635,7 +635,7 @@ export const IncidentsPage: React.FC = () => {
                           setSelectedIncidentId(inc.incident_id);
                         }
                       }}
-                      className="cursor-pointer transition-colors hover:bg-[#F0EFEA]/80 dark:hover:bg-[#171B25]/70 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--fg)] focus-visible:outline-offset-[-2px]"
+                      className="cursor-pointer transition-colors hover:bg-[#F0EFEA]/80 dark:hover:bg-[#1E2227]/70 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--fg)] focus-visible:outline-offset-[-2px]"
                     >
                       {/* Priority */}
                       <td className="px-5 py-3.5 whitespace-nowrap">
@@ -649,11 +649,11 @@ export const IncidentsPage: React.FC = () => {
 
                       {/* ID & Title */}
                       <td className="px-5 py-3.5 max-w-sm">
-                        <div className="font-medium text-[#20232B] dark:text-[#F4F5F8] group-hover:text-[#E52D20] dark:group-hover:text-[#F04444] transition-colors line-clamp-1">
+                        <div className="font-medium text-[#20232B] dark:text-[#E6E8EB] group-hover:text-[#E52D20] dark:group-hover:text-[#F05A60] transition-colors line-clamp-1">
                           {inc.title}
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5 text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">
-                          <span className="text-[#C92115] dark:text-[#F04444] font-medium">{inc.incident_id}</span>
+                        <div className="flex items-center gap-2 mt-0.5 text-xs text-[#646C7B] dark:text-[#A1A8B1] font-mono">
+                          <span className="text-[#C92115] dark:text-[#F05A60] font-medium">{inc.incident_id}</span>
                           <span>&bull;</span>
                           <span>{inc.classification}</span>
                         </div>
@@ -661,24 +661,24 @@ export const IncidentsPage: React.FC = () => {
 
                       {/* Linked Alerts */}
                       <td className="px-5 py-3.5 whitespace-nowrap font-mono text-xs">
-                        <span className="inline-flex items-center gap-1 rounded-sm bg-[#F0EFEA] dark:bg-[#171B25] px-2.5 py-0.5 text-[#20232B] dark:text-[#F4F5F8] border border-[#E4E2DC] dark:border-[#292E3A]">
-                          <Layers className="h-3 w-3 text-[#E52D20] dark:text-[#F04444]" />
+                        <span className="inline-flex items-center gap-1 rounded-sm bg-[#F0EFEA] dark:bg-[#1E2227] px-2.5 py-0.5 text-[#20232B] dark:text-[#E6E8EB] border border-[#E4E2DC] dark:border-[#2B3037]">
+                          <Layers className="h-3 w-3 text-[#E52D20] dark:text-[#F05A60]" />
                           <span>{inc.alert_ids?.length ?? 0} alerts</span>
                         </span>
                       </td>
 
                       {/* Affected Assets */}
                       <td className="px-5 py-3.5 whitespace-nowrap text-xs">
-                        <div className="flex items-center gap-1.5 font-mono text-[#20232B] dark:text-[#F4F5F8] font-medium">
-                          <Server className="h-3 w-3 text-[#646C7B] dark:text-[#A6AFBF]" />
+                        <div className="flex items-center gap-1.5 font-mono text-[#20232B] dark:text-[#E6E8EB] font-medium">
+                          <Server className="h-3 w-3 text-[#646C7B] dark:text-[#A1A8B1]" />
                           <span>
                             {endpoints.length > 0 ? endpoints[0].hostname : 'None'}
                             {endpoints.length > 1 && ` (+${endpoints.length - 1})`}
                           </span>
                         </div>
                         {users.length > 0 && (
-                          <div className="flex items-center gap-1.5 text-[#646C7B] dark:text-[#A6AFBF] font-mono mt-0.5">
-                            <UserIcon className="h-3 w-3 text-[#646C7B] dark:text-[#A6AFBF]" />
+                          <div className="flex items-center gap-1.5 text-[#646C7B] dark:text-[#A1A8B1] font-mono mt-0.5">
+                            <UserIcon className="h-3 w-3 text-[#646C7B] dark:text-[#A1A8B1]" />
                             <span>
                               {users[0]}
                               {users.length > 1 && ` (+${users.length - 1})`}
@@ -695,18 +695,18 @@ export const IncidentsPage: React.FC = () => {
                       {/* Assignee */}
                       <td className="px-5 py-3.5 whitespace-nowrap font-mono text-xs">
                         {assigneeName ? (
-                          <span className="inline-flex items-center gap-1 rounded-sm bg-[#F0EFEA] dark:bg-[#171B25] px-2.5 py-0.5 text-[#20232B] dark:text-[#F4F5F8] border border-[#E4E2DC] dark:border-[#292E3A] font-medium">
-                            <UserIcon className="h-3 w-3 text-[#E52D20] dark:text-[#F04444]" />
+                          <span className="inline-flex items-center gap-1 rounded-sm bg-[#F0EFEA] dark:bg-[#1E2227] px-2.5 py-0.5 text-[#20232B] dark:text-[#E6E8EB] border border-[#E4E2DC] dark:border-[#2B3037] font-medium">
+                            <UserIcon className="h-3 w-3 text-[#E52D20] dark:text-[#F05A60]" />
                             {assigneeName}
                           </span>
                         ) : (
-                          <span className="text-[#646C7B] dark:text-[#A6AFBF] italic font-normal">Unassigned</span>
+                          <span className="text-[#646C7B] dark:text-[#A1A8B1] italic font-normal">Unassigned</span>
                         )}
                       </td>
 
                       {/* Declared timestamp */}
-                      <td className="px-5 py-3.5 whitespace-nowrap text-[#646C7B] dark:text-[#A6AFBF] font-mono text-xs">
-                        <span className="font-medium text-[#20232B] dark:text-[#F4F5F8]" title={formatTimestamp(inc.created_at)}>
+                      <td className="px-5 py-3.5 whitespace-nowrap text-[#646C7B] dark:text-[#A1A8B1] font-mono text-xs">
+                        <span className="font-medium text-[#20232B] dark:text-[#E6E8EB]" title={formatTimestamp(inc.created_at)}>
                           {formatTimestamp(inc.created_at)}
                         </span>
                       </td>

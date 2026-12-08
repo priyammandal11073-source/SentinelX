@@ -20,7 +20,7 @@ import {
   Moon,
   Sun,
   Fingerprint,
-} from 'lucide-react';
+} from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import { useTheme } from '../context/ThemeContext';
@@ -545,7 +545,7 @@ export const SettingsPage: React.FC = () => {
                             : 'border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-foreground'
                             }`}
                         >
-                          <div className="h-6 w-6 rounded-md bg-[#0B0D11] border border-white/15 flex items-center justify-center shrink-0">
+                          <div className="h-6 w-6 rounded-md bg-[#121416] border border-[#353B44] flex items-center justify-center shrink-0">
                             <Moon className="h-3.5 w-3.5 text-zinc-200" strokeWidth={1.75} />
                           </div>
                           <div>

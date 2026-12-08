@@ -11,7 +11,7 @@ import {
   AlertCircle,
   XCircle,
   HelpCircle,
-} from 'lucide-react';
+} from '../icons';
 import { IPlaybookExecution, ExecutionStatus } from '../../types/playbook';
 import { MotionDrawer } from '../common';
 

@@ -7,7 +7,7 @@ import {
   Eye,
   ChevronLeft,
   ChevronRight,
-} from 'lucide-react';
+} from '../icons';
 import { AuditLogEntry, PaginationMeta } from '../../types/admin';
 import { AnimatedSelect } from '../common';
 

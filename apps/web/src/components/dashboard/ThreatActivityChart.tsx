@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '../icons';
 import { AlertTrendPoint } from '../../types/dashboard';
 import { useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
@@ -113,17 +113,17 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
         <div className="absolute inset-x-0 inset-y-6 flex flex-col justify-between pointer-events-none opacity-40 dark:opacity-25">
           <div className="flex items-center gap-2 w-full">
             <span className="text-[9px] font-mono text-muted-foreground w-6 text-right">{maxVal}</span>
-            <div className="border-b border-dashed border-border dark:border-[#292E3A] flex-1" />
+            <div className="border-b border-dashed border-border dark:border-[#2B3037] flex-1" />
           </div>
           <div className="flex items-center gap-2 w-full">
             <span className="text-[9px] font-mono text-muted-foreground w-6 text-right">
               {Math.round(maxVal / 2)}
             </span>
-            <div className="border-b border-dashed border-border dark:border-[#292E3A] flex-1" />
+            <div className="border-b border-dashed border-border dark:border-[#2B3037] flex-1" />
           </div>
           <div className="flex items-center gap-2 w-full">
             <span className="text-[9px] font-mono text-muted-foreground w-6 text-right">0</span>
-            <div className="border-b border-dashed border-border dark:border-[#292E3A] flex-1" />
+            <div className="border-b border-dashed border-border dark:border-[#2B3037] flex-1" />
           </div>
         </div>
 
@@ -240,11 +240,11 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
             }}
           >
             <div className="inline-block -translate-x-1/2">
-              <div className="rounded-xl border border-border/80 dark:border-white/10 bg-surface/95 dark:bg-[#11141C]/95 p-2.5 shadow-xl text-[10px] font-mono whitespace-nowrap space-y-1">
+              <div className="rounded-xl border border-border/80 dark:border-white/10 bg-surface/95 dark:bg-[#181B1F]/95 p-2.5 shadow-xl text-[10px] font-mono whitespace-nowrap space-y-1">
                 <div className="font-semibold text-foreground text-[11px] border-b border-border/50 dark:border-white/10 pb-1">
                   {hoveredPoint.data.timestamp}
                 </div>
-                <div className="text-[#E52D20] dark:text-[#F04444] font-medium flex items-center justify-between gap-3">
+                <div className="text-[#E52D20] dark:text-[#F05A60] font-medium flex items-center justify-between gap-3">
                   <span>Total detections:</span>
                   <span className="font-bold">{hoveredPoint.data.total}</span>
                 </div>

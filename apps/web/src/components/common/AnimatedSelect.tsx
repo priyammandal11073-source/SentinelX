@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, Check } from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
@@ -263,7 +263,8 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                 }}
                 className={cn(
                   'max-w-[320px] max-h-64 overflow-y-auto z-[99999] p-1 rounded-xl',
-                  'glass-floating bg-[var(--card)] shadow-[var(--glass-shadow-prominent)]',
+                  'border border-[#E4E2DC] dark:border-[#353B44] bg-white dark:bg-[#1E2227]',
+                  'shadow-[0_18px_46px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_52px_-8px_rgba(0,0,0,0.62)]',
                   'text-xs select-none',
                   menuClassName
                 )}
@@ -287,10 +288,10 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                       className={cn(
                         'relative w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-normal text-left transition-colors duration-150 cursor-pointer',
                         isSelected
-                          ? 'bg-[var(--card-subtle)] text-foreground font-medium'
+                          ? 'bg-[#F4F5F8] dark:bg-[#252A30] text-foreground font-medium'
                           : isHighlighted
-                            ? 'bg-[var(--card-elevated)] text-foreground'
-                            : 'text-muted-foreground hover:bg-[var(--card-elevated)] hover:text-foreground'
+                            ? 'bg-[#F4F5F8] dark:bg-[#292F36] text-foreground'
+                            : 'text-muted-foreground hover:bg-[#F4F5F8] dark:hover:bg-[#292F36] hover:text-foreground'
                       )}
                     >
                       <div className="flex items-center gap-2 min-w-0 truncate">

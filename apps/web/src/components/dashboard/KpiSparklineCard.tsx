@@ -1,5 +1,5 @@
 import React from 'react';
-import { LucideIcon, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { LucideIcon, ArrowUpRight, ArrowDownRight } from '../icons';
 import { AnimatedCounter } from '../common';
 import { cn } from '../../lib/utils';
 
@@ -69,14 +69,14 @@ export const KpiSparklineCard: React.FC<KpiSparklineCardProps> = ({
       onClick={onClick}
       className={cn(
         'soc-card relative flex flex-col justify-between overflow-hidden group select-none',
-        onClick && 'cursor-pointer hover:bg-[var(--card-elevated)] transition-[background-color,box-shadow,transform] duration-150',
+        onClick && 'cursor-pointer hover:-translate-y-0.5 hover:border-[var(--line-strong)] hover:bg-[var(--card-elevated)] transition-[background-color,border-color,box-shadow,transform] duration-150',
         className
       )}
     >
       {/* Top Row: Clean Icon + Metric Title */}
       <div className="flex items-center gap-2.5">
         <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0"
+          className="w-8 h-8 rounded-lg border border-[var(--line)] flex items-center justify-center bg-[var(--card-subtle)] shrink-0"
           style={{ color: iconColor }}
         >
           <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} />

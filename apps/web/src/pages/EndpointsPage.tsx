@@ -13,7 +13,7 @@ import {
   ShieldBan,
   ArrowUpDown,
   MoreVertical,
-} from 'lucide-react';
+} from '../components/icons';
 import {
   IEndpoint,
   EndpointStatus,
@@ -349,13 +349,13 @@ export const EndpointsPage: React.FC = () => {
       >
         <div className="flex flex-wrap items-center gap-3 flex-1">
           <div className="relative flex-1 min-w-[200px] max-w-md">
-            <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-[#646C7B] dark:text-[#A6AFBF] pointer-events-none" />
+            <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-[#646C7B] dark:text-[#A1A8B1] pointer-events-none" />
             <input
               type="text"
               placeholder="Search by hostname, endpoint ID..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="h-9 w-full rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 pl-10 pr-3 text-xs text-[#20232B] dark:text-[#F4F5F8] placeholder:text-[#646C7B] dark:placeholder:text-[#A6AFBF] focus:outline-none focus:border-foreground/50 font-mono transition-colors"
+              className="h-9 w-full rounded-xl border border-[var(--line)] bg-[var(--field)] pl-10 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[var(--line-strong)] font-mono transition-colors"
             />
           </div>
 
@@ -390,7 +390,7 @@ export const EndpointsPage: React.FC = () => {
               setSelectedStatus('ALL');
               setPage(1);
             }}
-            className="inline-flex items-center text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
+            className="inline-flex items-center text-xs text-[#C92115] dark:text-[#F05A60] hover:underline font-mono font-medium whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
           >
             Reset filters
           </button>
@@ -399,7 +399,7 @@ export const EndpointsPage: React.FC = () => {
 
       {/* ERROR MESSAGE */}
       {error && (
-        <div className="soc-card relative z-10 border-[var(--line)] bg-red-500/10 p-4 text-xs text-[#C92115] dark:text-[#FF4545] font-medium font-mono">
+        <div className="soc-card relative z-10 border-[var(--line)] bg-red-500/10 p-4 text-xs text-[#C92115] dark:text-[#F05A60] font-medium font-mono">
           {error}
         </div>
       )}
@@ -416,11 +416,11 @@ export const EndpointsPage: React.FC = () => {
         <TableScrollContainer ariaLabel="Endpoint inventory table">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-[#E4E2DC] dark:border-[#292E3A] bg-[#F0EFEA]/60 dark:bg-[#171B25]/60 text-xs font-semibold text-[#4A5160] dark:text-[#D4DAE8]">
+              <tr className="border-b border-[#E4E2DC] dark:border-[#2B3037] bg-[#F0EFEA]/60 dark:bg-[#1E2227]/60 text-xs font-semibold text-[#4A5160] dark:text-[#E6E8EB]">
                 <th className="px-5 py-3 font-mono">
                   <button
                     onClick={() => handleSort('hostname')}
-                    className="inline-flex items-center gap-1 min-h-[24px] py-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8] cursor-pointer whitespace-nowrap select-none leading-none active:scale-[0.98] transition-all rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    className="inline-flex items-center gap-1 min-h-[24px] py-1 hover:text-[#20232B] dark:hover:text-[#E6E8EB] cursor-pointer whitespace-nowrap select-none leading-none active:scale-[0.98] transition-all rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                   >
                     <span>Hostname / ID</span>
                     <ArrowUpDown className="h-3 w-3 shrink-0" />
@@ -432,7 +432,7 @@ export const EndpointsPage: React.FC = () => {
                 <th className="px-5 py-3 font-mono">
                   <button
                     onClick={() => handleSort('status')}
-                    className="inline-flex items-center gap-1 min-h-[24px] py-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8] cursor-pointer whitespace-nowrap select-none leading-none active:scale-[0.98] transition-all rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    className="inline-flex items-center gap-1 min-h-[24px] py-1 hover:text-[#20232B] dark:hover:text-[#E6E8EB] cursor-pointer whitespace-nowrap select-none leading-none active:scale-[0.98] transition-all rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                   >
                     <span>Status</span>
                     <ArrowUpDown className="h-3 w-3 shrink-0" />
@@ -443,7 +443,7 @@ export const EndpointsPage: React.FC = () => {
                 <th className="px-5 py-3 font-mono">
                   <button
                     onClick={() => handleSort('last_seen_at')}
-                    className="inline-flex items-center gap-1 min-h-[24px] py-1 hover:text-[#20232B] dark:hover:text-[#F4F5F8] cursor-pointer whitespace-nowrap select-none leading-none active:scale-[0.98] transition-all rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    className="inline-flex items-center gap-1 min-h-[24px] py-1 hover:text-[#20232B] dark:hover:text-[#E6E8EB] cursor-pointer whitespace-nowrap select-none leading-none active:scale-[0.98] transition-all rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                   >
                     <span>Last seen</span>
                     <ArrowUpDown className="h-3 w-3 shrink-0" />
@@ -452,13 +452,13 @@ export const EndpointsPage: React.FC = () => {
                 <th className="px-5 py-3 font-mono text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E4E2DC] dark:divide-[#292E3A]">
+            <tbody className="divide-y divide-[#E4E2DC] dark:divide-[#2B3037]">
               {isLoading ? (
                 <SocTableSkeleton colSpan={9} rows={6} label="Loading endpoint assets…" />
               ) : endpoints.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="text-center py-16 text-[#646C7B] dark:text-[#A6AFBF] font-mono">
-                    <Server className="h-8 w-8 mx-auto mb-2 text-[#646C7B] dark:text-[#A6AFBF] opacity-50" />
+                  <td colSpan={9} className="text-center py-16 text-[#646C7B] dark:text-[#A1A8B1] font-mono">
+                    <Server className="h-8 w-8 mx-auto mb-2 text-[#646C7B] dark:text-[#A1A8B1] opacity-50" />
                     No endpoints found matching the active filters.
                   </td>
                 </tr>
@@ -480,30 +480,30 @@ export const EndpointsPage: React.FC = () => {
                       initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                      className="cursor-pointer hover:bg-[#F0EFEA]/80 dark:hover:bg-[#171B25]/70 transition-colors duration-fast"
+                      className="cursor-pointer hover:bg-[#F0EFEA]/80 dark:hover:bg-[#1E2227]/70 transition-colors duration-fast"
                       onClick={() => setSelectedEndpointId(ep.endpoint_id)}
                     >
                       <td className="px-5 py-3.5">
-                        <span className="font-medium text-[#20232B] dark:text-[#F4F5F8] block">{ep.hostname}</span>
-                        <span className="font-mono text-xs text-[#646C7B] dark:text-[#A6AFBF]">
+                        <span className="font-medium text-[#20232B] dark:text-[#E6E8EB] block">{ep.hostname}</span>
+                        <span className="font-mono text-xs text-[#646C7B] dark:text-[#A1A8B1]">
                           {ep.endpoint_id}
                         </span>
                       </td>
                       <td className="px-5 py-3.5">
-                        <span className="capitalize font-medium text-[#20232B] dark:text-[#F4F5F8] block font-mono">
+                        <span className="capitalize font-medium text-[#20232B] dark:text-[#E6E8EB] block font-mono">
                           {ep.os_family}
                         </span>
-                        <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+                        <span className="text-xs text-[#646C7B] dark:text-[#A1A8B1] font-mono">
                           {ep.os_details?.platform || 'Unknown'}
                         </span>
                       </td>
                       <td className="px-5 py-3.5 font-mono text-xs">
-                        <span className="text-[#20232B] dark:text-[#F4F5F8] font-medium block">{ipStr}</span>
-                        <span className="text-[#646C7B] dark:text-[#A6AFBF]">
+                        <span className="text-[#20232B] dark:text-[#E6E8EB] font-medium block">{ipStr}</span>
+                        <span className="text-[#646C7B] dark:text-[#A1A8B1]">
                           {primaryIface?.mac_address || 'No MAC'}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-xs text-[#20232B] dark:text-[#F4F5F8] font-medium">
+                      <td className="px-5 py-3.5 font-mono text-xs text-[#20232B] dark:text-[#E6E8EB] font-medium">
                         {ep.active_agent ? `v${ep.active_agent.version}` : 'No Agent'}
                       </td>
                       <td className="px-5 py-3.5">
@@ -515,18 +515,18 @@ export const EndpointsPage: React.FC = () => {
                             <span
                               className={
                                 (ep.active_agent.health.cpu_usage_pct ?? 0) > 80
-                                  ? 'text-[#C92115] dark:text-[#FF4545] font-medium'
-                                  : 'text-[#20232B] dark:text-[#F4F5F8]'
+                                  ? 'text-[#C92115] dark:text-[#F05A60] font-medium'
+                                  : 'text-[#20232B] dark:text-[#E6E8EB]'
                               }
                             >
                               CPU: {(ep.active_agent.health.cpu_usage_pct ?? 0).toFixed(0)}%
                             </span>
-                            <span className="text-[#646C7B] dark:text-[#A6AFBF] block">
+                            <span className="text-[#646C7B] dark:text-[#A1A8B1] block">
                               RAM: {(ep.active_agent.health.ram_usage_mb ?? 0).toFixed(0)} MB
                             </span>
                           </>
                         ) : (
-                          <span className="text-[#646C7B] dark:text-[#A6AFBF]">Unavailable</span>
+                          <span className="text-[#646C7B] dark:text-[#A1A8B1]">Unavailable</span>
                         )}
                       </td>
                       <td className="px-5 py-3.5 text-center">
@@ -541,7 +541,7 @@ export const EndpointsPage: React.FC = () => {
                           {ep.alert_count ?? 0}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-xs text-[#646C7B] dark:text-[#A6AFBF] whitespace-nowrap">
+                      <td className="px-5 py-3.5 font-mono text-xs text-[#646C7B] dark:text-[#A1A8B1] whitespace-nowrap">
                         {ep.last_seen_at ? formatTimestamp(ep.last_seen_at) : 'Unknown'}
                       </td>
                       <td
@@ -590,7 +590,7 @@ export const EndpointsPage: React.FC = () => {
                                       transformOrigin: actionMenuCoords.openUpward ? 'bottom right' : 'top right',
                                       transform: actionMenuCoords.openUpward ? 'translateY(-100%)' : undefined,
                                     }}
-                                    className="w-48 rounded-xl border border-[var(--line)] bg-[var(--card)] shadow-lg p-1.5 z-[99999]"
+                                    className="w-48 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] backdrop-blur-xl shadow-lg p-1.5 z-[99999]"
                                     onClick={(e) => e.stopPropagation()}
                                   >
                                     <button
@@ -612,7 +612,7 @@ export const EndpointsPage: React.FC = () => {
                                             setActionType('TOGGLE_STATUS');
                                             setActionMenuOpenId(null);
                                           }}
-                                          className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-[#20232B] dark:text-[#F4F5F8] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors flex items-center gap-2 active:scale-[0.98] font-mono whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                          className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-[#20232B] dark:text-[#E6E8EB] hover:bg-[#F0EFEA] dark:hover:bg-[#1E2227] transition-colors flex items-center gap-2 active:scale-[0.98] font-mono whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                         >
                                           <Power className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                                           <span>{ep.is_disabled ? 'Enable ingestion' : 'Disable ingestion'}</span>
@@ -626,9 +626,9 @@ export const EndpointsPage: React.FC = () => {
                                                 setActionType('ROTATE_KEY');
                                                 setActionMenuOpenId(null);
                                               }}
-                                              className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-[#20232B] dark:text-[#F4F5F8] hover:bg-[#F0EFEA] dark:hover:bg-[#171B25] transition-colors flex items-center gap-2 active:scale-[0.98] font-mono whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                              className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-[#20232B] dark:text-[#E6E8EB] hover:bg-[#F0EFEA] dark:hover:bg-[#1E2227] transition-colors flex items-center gap-2 active:scale-[0.98] font-mono whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                             >
-                                              <KeyRound className="h-3.5 w-3.5 text-[#E52D20] dark:text-[#F04444] shrink-0" />
+                                              <KeyRound className="h-3.5 w-3.5 text-[#E52D20] dark:text-[#F05A60] shrink-0" />
                                               <span>Rotate API key</span>
                                             </button>
 
@@ -638,7 +638,7 @@ export const EndpointsPage: React.FC = () => {
                                                 setActionType('REVOKE');
                                                 setActionMenuOpenId(null);
                                               }}
-                                              className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#C92115] dark:text-[#FF4545] hover:bg-red-500/10 transition-colors flex items-center gap-2 active:scale-[0.98] font-mono whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                                              className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#C92115] dark:text-[#F05A60] hover:bg-red-500/10 transition-colors flex items-center gap-2 active:scale-[0.98] font-mono whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                                             >
                                               <ShieldBan className="h-3.5 w-3.5 shrink-0" />
                                               <span>Revoke agent</span>

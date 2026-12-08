@@ -2,7 +2,7 @@ import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from '../../context/RouterContext';
 import { LoginPage } from '../../pages/LoginPage';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from '../icons';
 import { SentinelLoadingEmblem } from '../common/SocLoadingMotion';
 
 interface ProtectedRouteProps {

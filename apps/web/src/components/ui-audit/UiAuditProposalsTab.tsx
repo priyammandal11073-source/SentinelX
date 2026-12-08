@@ -17,7 +17,7 @@ import {
   Loader2,
   ChevronDown,
   ChevronRight,
-} from 'lucide-react';
+} from '../icons';
 import { RepairProposal, RepairApprovalState } from '../../types/audit';
 import { UiAuditDiffViewer } from './UiAuditDiffViewer';
 import { cn } from '../../lib/utils';
@@ -133,7 +133,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-[#353B44]">
             {state}
           </span>
         );
@@ -163,7 +163,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
       )}
 
       {/* 2. Filter Bar */}
-      <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#11141C] shadow-sm space-y-3">
+      <div className="p-4 rounded-2xl border border-neutral-200 dark:border-[#2B3037] bg-white dark:bg-[#181B1F] shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search */}
           <div className="relative flex-1">
@@ -173,7 +173,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search repair proposals by ID, title, problem statement, or target file..."
-              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-neutral-200 dark:border-[#2B3037] bg-neutral-50 dark:bg-[#1E2227] text-neutral-900 dark:text-[#E6E8EB] placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
             {searchQuery && (
               <button
@@ -188,7 +188,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
         </div>
 
         {/* State Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-neutral-100 dark:border-neutral-800/60">
+        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-neutral-100 dark:border-[#2B3037]/60">
           {stateFilters.map((flt) => {
             const isSelected = selectedStateFilter === flt.value;
             return (
@@ -219,7 +219,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
       {/* 3. Results Count */}
       <div className="flex items-center justify-between text-xs text-neutral-500 px-1">
         <span>
-          Showing <strong className="text-neutral-900 dark:text-neutral-100 font-mono">{filteredProposals.length}</strong>{' '}
+          Showing <strong className="text-neutral-900 dark:text-[#E6E8EB] font-mono">{filteredProposals.length}</strong>{' '}
           of <span className="font-mono">{proposals.length}</span> repair proposals
         </span>
         <span className="text-neutral-400 text-[11px]">
@@ -229,9 +229,9 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
 
       {/* 4. Proposals List */}
       {filteredProposals.length === 0 ? (
-        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#11141C] p-12 text-center space-y-3">
+        <div className="rounded-2xl border border-neutral-200 dark:border-[#2B3037] bg-white dark:bg-[#181B1F] p-12 text-center space-y-3">
           <ShieldCheck className="w-10 h-10 text-neutral-400 mx-auto" />
-          <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
+          <h3 className="text-base font-semibold text-neutral-900 dark:text-[#E6E8EB]">
             No Repair Proposals Found
           </h3>
           <p className="text-xs text-neutral-500 max-w-sm mx-auto">
@@ -249,16 +249,16 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
             return (
               <div
                 key={prop.proposal_id}
-                className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#11141C] shadow-sm overflow-hidden divide-y divide-neutral-200 dark:divide-neutral-800"
+                className="rounded-2xl border border-neutral-200 dark:border-[#2B3037] bg-white dark:bg-[#181B1F] shadow-sm overflow-hidden divide-y divide-neutral-200 dark:divide-[#2B3037]"
               >
                 {/* Header */}
                 <div className="p-5 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700">
+                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-[#353B44]">
                         {prop.proposal_id}
                       </span>
-                      <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+                      <h3 className="text-base font-bold text-neutral-900 dark:text-[#E6E8EB]">
                         {prop.title}
                       </h3>
                     </div>
@@ -270,7 +270,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                     {/* Hash */}
                     <div className="flex items-center gap-1.5 font-mono">
                       <span>Hash:</span>
-                      <span className="text-neutral-700 dark:text-neutral-300 font-semibold">
+                      <span className="text-neutral-700 dark:text-[#A1A8B1] font-semibold">
                         {prop.content_hash ? prop.content_hash.slice(0, 12) : 'N/A'}
                       </span>
                       {prop.content_hash && (
@@ -293,14 +293,14 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                     {prop.issue_id && (
                       <div className="flex items-center gap-1 font-mono">
                         <span>Linked Issue:</span>
-                        <span className="text-neutral-700 dark:text-neutral-300">{prop.issue_id}</span>
+                        <span className="text-neutral-700 dark:text-[#A1A8B1]">{prop.issue_id}</span>
                       </div>
                     )}
 
                     {/* Target Files */}
                     <div className="flex items-center gap-1 font-mono">
                       <span>Files:</span>
-                      <span className="text-neutral-700 dark:text-neutral-300">
+                      <span className="text-neutral-700 dark:text-[#A1A8B1]">
                         {prop.target_files.join(', ')}
                       </span>
                     </div>
@@ -315,7 +315,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                       <h4 className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                         Problem Statement & Root Cause
                       </h4>
-                      <div className="bg-neutral-50 dark:bg-neutral-900/60 p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 space-y-2 text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                      <div className="bg-neutral-50 dark:bg-[#1E2227]/60 p-3.5 rounded-xl border border-neutral-200 dark:border-[#2B3037] space-y-2 text-neutral-700 dark:text-[#A1A8B1] leading-relaxed">
                         <p><strong>Defect:</strong> {prop.problem_statement}</p>
                         <p><strong>Root Cause:</strong> {prop.root_cause}</p>
                       </div>
@@ -326,7 +326,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                       <h4 className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                         Expected Behavior & Scope Assessment
                       </h4>
-                      <div className="bg-neutral-50 dark:bg-neutral-900/60 p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 space-y-2 text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                      <div className="bg-neutral-50 dark:bg-[#1E2227]/60 p-3.5 rounded-xl border border-neutral-200 dark:border-[#2B3037] space-y-2 text-neutral-700 dark:text-[#A1A8B1] leading-relaxed">
                         <p><strong>Expected:</strong> {prop.expected_behavior}</p>
                         <p><strong>Risks / Side Effects:</strong> {prop.risks_and_side_effects}</p>
                       </div>
@@ -349,7 +349,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                     <div className="flex items-center justify-between">
                       <button
                         onClick={() => toggleDiff(prop.proposal_id)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 select-none active:scale-[0.98] transition-all rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-[#A1A8B1] hover:text-neutral-900 dark:hover:text-neutral-100 select-none active:scale-[0.98] transition-all rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {isDiffExpanded ? (
                           <ChevronDown className="w-4 h-4 text-neutral-500 shrink-0" />
@@ -385,11 +385,11 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                 </div>
 
                 {/* Footer Actions */}
-                <div className="p-4 bg-neutral-50/70 dark:bg-neutral-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 bg-neutral-50/70 dark:bg-[#1E2227]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="text-xs text-neutral-500">
                     {prop.approved_by ? (
                       <span>
-                        Approved by <strong className="text-neutral-700 dark:text-neutral-300">{prop.approved_by}</strong> at{' '}
+                        Approved by <strong className="text-neutral-700 dark:text-[#A1A8B1]">{prop.approved_by}</strong> at{' '}
                         {new Date(prop.approved_at || '').toLocaleTimeString()}
                       </span>
                     ) : (

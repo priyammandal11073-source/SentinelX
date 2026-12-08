@@ -1,5 +1,5 @@
 import React from 'react';
-import { Server, ArrowRight } from 'lucide-react';
+import { Server, ArrowRight } from '../icons';
 import { AffectedEndpointStat } from '../../types/dashboard';
 import { cn } from '../../lib/utils';
 

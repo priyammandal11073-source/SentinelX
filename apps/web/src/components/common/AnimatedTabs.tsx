@@ -61,7 +61,7 @@ export function AnimatedTabs<T extends string = string>({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        'relative inline-flex flex-wrap items-center p-1 rounded-xl bg-[var(--card-subtle)] text-xs font-mono select-none gap-1',
+        'relative inline-flex flex-wrap items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] text-xs font-mono select-none gap-1',
         className
       )}
     >

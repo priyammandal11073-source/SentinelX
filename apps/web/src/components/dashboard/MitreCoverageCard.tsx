@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Layers } from 'lucide-react';
+import { ArrowRight, Layers } from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 
@@ -42,7 +42,7 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
       <div className="flex items-center justify-between border-b border-border/60 dark:border-white/[0.06] pb-3.5">
         <div>
           <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#E52D20] dark:text-[#F04444]" />
+            <Layers className="w-4 h-4 text-[#E52D20] dark:text-[#F05A60]" />
             <span>MITRE ATT&amp;CK Coverage</span>
           </h3>
           <p className="text-xs text-muted-foreground font-mono mt-0.5">
@@ -79,7 +79,7 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
               r={radius}
               fill="none"
               stroke="currentColor"
-              className="text-muted/50 dark:text-white/[0.06]"
+              className="text-muted/50 dark:text-[#E6E8EB]/[0.06]"
               strokeWidth={strokeWidth}
             />
 

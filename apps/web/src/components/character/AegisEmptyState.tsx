@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { ShieldCheck, ArrowRight } from '../icons';
 import { AegisCharacter } from './AegisCharacter';
 import {
   socSectionVariants,

@@ -11,7 +11,7 @@ import {
   RefreshCw,
   Workflow,
   Layers,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import {

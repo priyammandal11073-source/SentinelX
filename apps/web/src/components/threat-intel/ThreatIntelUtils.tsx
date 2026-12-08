@@ -9,7 +9,7 @@ import {
   Ban,
   Radio,
   FileText,
-} from 'lucide-react';
+} from '../icons';
 import {
   IndicatorType,
   IndicatorSeverity,

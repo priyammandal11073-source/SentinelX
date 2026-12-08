@@ -47,7 +47,7 @@ export const TableScrollContainer: React.FC<TableScrollContainerProps> = ({
       {/* Subtle Left Scroll Fade Indicator */}
       <div
         className={cn(
-          'pointer-events-none absolute left-0 top-0 bottom-0 w-6 z-10 transition-opacity duration-200 bg-gradient-to-r from-[#F7F6F2] dark:from-[#08090D] to-transparent',
+          'pointer-events-none absolute left-0 top-0 bottom-0 w-6 z-10 transition-opacity duration-200 bg-gradient-to-r from-[#F7F6F2] dark:from-[#121416] to-transparent',
           canScrollLeft ? 'opacity-90' : 'opacity-0'
         )}
         aria-hidden="true"
@@ -72,7 +72,7 @@ export const TableScrollContainer: React.FC<TableScrollContainerProps> = ({
       {/* Subtle Right Scroll Fade Indicator (SX-UI-011) */}
       <div
         className={cn(
-          'pointer-events-none absolute right-0 top-0 bottom-0 w-8 z-10 transition-opacity duration-200 bg-gradient-to-l from-[#F7F6F2] dark:from-[#08090D] to-transparent flex items-center justify-end pr-1',
+          'pointer-events-none absolute right-0 top-0 bottom-0 w-8 z-10 transition-opacity duration-200 bg-gradient-to-l from-[#F7F6F2] dark:from-[#121416] to-transparent flex items-center justify-end pr-1',
           canScrollRight ? 'opacity-90' : 'opacity-0'
         )}
         aria-hidden="true"
