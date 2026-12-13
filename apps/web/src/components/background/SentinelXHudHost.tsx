@@ -3,23 +3,26 @@ import { useRouter } from '../../context/RouterContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useReducedMotionPreference } from '../../lib/motion';
 
+import type { SentinelXHudMode } from '../../types/sentinelx-hud';
+
 const APP_SCROLLER_SELECTOR = 'main.sentinelx-3d-main';
 
 interface HudTargetConfig {
+  mode: SentinelXHudMode;
   intensity: number;
   scroller: string | null;
 }
 
 function resolveHudConfig(path: string): HudTargetConfig | null {
-  const normalized = path.trim() || '/';
+  const normalized = path.split('?')[0].trim() || '/';
   // Landing page renders its own dedicated single-canvas Three.js PersistentWorld
   if (normalized === '/' || normalized === '') {
     return null;
   }
-  if (normalized === '/login') {
-    return { intensity: 0.5, scroller: null };
+  if (normalized === '/login' || normalized === '/signup') {
+    return { mode: 'login', intensity: 0.9, scroller: null };
   }
-  return { intensity: 0.5, scroller: APP_SCROLLER_SELECTOR };
+  return { mode: 'soc', intensity: 0.65, scroller: APP_SCROLLER_SELECTOR };
 }
 
 export const SentinelXHudHost: React.FC = () => {
@@ -31,6 +34,7 @@ export const SentinelXHudHost: React.FC = () => {
 
   const scriptReadyRef = useRef<boolean>(false);
   const activeConfigRef = useRef<{
+    mode: SentinelXHudMode;
     intensity: number;
     speed: number;
     scrollerSelector: string | null;
@@ -89,6 +93,7 @@ export const SentinelXHudHost: React.FC = () => {
       const prev = activeConfigRef.current;
       const unchanged =
         prev !== null &&
+        prev.mode === config.mode &&
         prev.intensity === config.intensity &&
         prev.speed === hudSpeed &&
         prev.scrollerSelector === config.scroller &&
@@ -99,6 +104,7 @@ export const SentinelXHudHost: React.FC = () => {
       }
 
       activeConfigRef.current = {
+        mode: config.mode,
         intensity: config.intensity,
         speed: hudSpeed,
         scrollerSelector: config.scroller,
@@ -107,6 +113,7 @@ export const SentinelXHudHost: React.FC = () => {
 
       window.SentinelXHUD.init({
         theme: getChosenTheme(),
+        mode: config.mode,
         intensity: config.intensity,
         speed: hudSpeed,
         scroller: config.scroller,
@@ -136,7 +143,7 @@ export const SentinelXHudHost: React.FC = () => {
         observer.disconnect();
       }
     };
-  }, [config?.intensity, config?.scroller, hudSpeed, getChosenTheme]);
+  }, [config?.mode, config?.intensity, config?.scroller, hudSpeed, getChosenTheme]);
 
   return null;
 };

@@ -6,7 +6,6 @@ import {
   Workflow,
   Zap,
   Crosshair,
-  type LucideIcon,
 } from 'lucide-react';
 
 interface CapabilityItem {
@@ -14,7 +13,7 @@ interface CapabilityItem {
   title: string;
   description: string;
   spec: string;
-  icon: LucideIcon;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   accent?: boolean;
 }
 
@@ -109,11 +108,10 @@ export const CapabilitiesSection: React.FC = () => {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-xl border ${
-                        item.accent
-                          ? 'border-[var(--red)]/30 bg-[var(--red)]/10 text-[var(--red)]'
-                          : 'border-[var(--line)] bg-[var(--card-elevated)] text-foreground'
-                      }`}
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl border ${item.accent
+                        ? 'border-[var(--red)]/30 bg-[var(--red)]/10 text-[var(--red)]'
+                        : 'border-[var(--line)] bg-[var(--card-elevated)] text-foreground'
+                        }`}
                     >
                       <Icon className="h-5 w-5" strokeWidth={1.75} />
                     </div>
@@ -135,9 +133,8 @@ export const CapabilitiesSection: React.FC = () => {
                 <div className="mt-6 pt-4 border-t border-[var(--line)] flex items-center justify-between text-[11px] font-mono text-muted-foreground">
                   <span>{item.spec}</span>
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      item.accent ? 'bg-[var(--red)]' : 'bg-emerald-500'
-                    }`}
+                    className={`h-1.5 w-1.5 rounded-full ${item.accent ? 'bg-[var(--red)]' : 'bg-emerald-500'
+                      }`}
                   />
                 </div>
               </article>
