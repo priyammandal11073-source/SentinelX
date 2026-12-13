@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Laptop, Radio, Database, Cpu, ShieldAlert, Workflow, type LucideIcon } from 'lucide-react';
+import { Laptop, Radio, Database, Cpu, ShieldAlert, Workflow } from 'lucide-react';
 
 interface ArchitectureStage {
   id: number;
@@ -12,7 +12,7 @@ interface ArchitectureStage {
   inputs: string[];
   outputs: string[];
   guarantee: string;
-  icon: LucideIcon;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }
 
 const STAGES: ArchitectureStage[] = [
@@ -128,24 +128,21 @@ export const ArchitectureFlowSection: React.FC = () => {
                 key={stage.id}
                 type="button"
                 onClick={() => setActiveId(stage.id)}
-                className={`text-left rounded-xl border p-4 transition-[border-color,background-color] duration-150 cursor-pointer flex flex-col justify-between gap-3 ${
-                  isActive
-                    ? 'border-[var(--red)]/60 bg-[var(--card-elevated)] shadow-[var(--glass-shadow-subtle)]'
-                    : 'border-[var(--line)] bg-[var(--card)]/85 hover:border-[var(--line-strong)]'
-                }`}
+                className={`text-left rounded-xl border p-4 transition-[border-color,background-color] duration-150 cursor-pointer flex flex-col justify-between gap-3 ${isActive
+                  ? 'border-[var(--red)]/60 bg-[var(--card-elevated)] shadow-[var(--glass-shadow-subtle)]'
+                  : 'border-[var(--line)] bg-[var(--card)]/85 hover:border-[var(--line-strong)]'
+                  }`}
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className={`text-xs font-mono font-semibold ${
-                      isActive ? 'text-[var(--red)]' : 'text-muted-foreground'
-                    }`}
+                    className={`text-xs font-mono font-semibold ${isActive ? 'text-[var(--red)]' : 'text-muted-foreground'
+                      }`}
                   >
                     STAGE {stage.code}
                   </span>
                   <Icon
-                    className={`h-4 w-4 ${
-                      isActive ? 'text-[var(--red)]' : 'text-muted-foreground'
-                    }`}
+                    className={`h-4 w-4 ${isActive ? 'text-[var(--red)]' : 'text-muted-foreground'
+                      }`}
                     strokeWidth={1.75}
                   />
                 </div>

@@ -1608,20 +1608,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
             {/* Left Stage: Guardian Fox Theater & Mode Switcher */}
             <aside
               aria-label="Cyber Fox Guardian panel"
-              className="md:col-span-5 relative overflow-hidden border-b md:border-b-0 md:border-r border-white/10"
+              className="md:col-span-5 relative overflow-hidden border-b md:border-b-0 md:border-r border-[#443438]/60"
               style={{
                 background:
-                  'linear-gradient(155deg, rgba(168, 22, 22, 0.94) 0%, rgba(112, 16, 20, 0.96) 52%, rgba(16, 18, 24, 0.98) 100%)',
+                  theme === 'dark'
+                    ? 'linear-gradient(155deg, rgba(121, 11, 19, 0.92) 0%, rgba(41, 33, 36, 0.96) 52%, rgba(23, 20, 22, 0.98) 100%)'
+                    : 'linear-gradient(155deg, rgba(149, 27, 38, 0.94) 0%, rgba(121, 11, 19, 0.96) 54%, rgba(32, 27, 29, 0.97) 100%)',
               }}
             >
               {/* Subtle Technical Grid Overlay inside Guardian Chamber */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-[0.08]"
+                className="pointer-events-none absolute inset-0 opacity-[0.06]"
                 style={{
                   backgroundImage:
-                    'linear-gradient(rgba(255,255,255,0.28) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.28) 1px, transparent 1px)',
-                  backgroundSize: '32px 32px',
+                    'linear-gradient(rgba(255,240,220,0.32) 1px, transparent 1px), linear-gradient(90deg, rgba(255,240,220,0.32) 1px, transparent 1px)',
+                  backgroundSize: '36px 36px',
                 }}
               />
               <CyberFoxGuardian

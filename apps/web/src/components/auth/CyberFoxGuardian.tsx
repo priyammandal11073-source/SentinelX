@@ -105,14 +105,14 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
         )}
         style={{
           background: isGrantState
-            ? 'radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.32), transparent 64%)'
+            ? 'radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.30), transparent 64%)'
             : isErrorState
-              ? 'radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.26), transparent 64%)'
+              ? 'radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.24), transparent 64%)'
               : isVerifying
-                ? 'radial-gradient(circle at 50% 42%, rgba(239, 68, 68, 0.26), transparent 64%)'
+                ? 'radial-gradient(circle at 50% 42%, rgba(149, 27, 38, 0.42), transparent 64%)'
                 : isMfaScan
-                  ? 'radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.22), transparent 64%)'
-                  : 'radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.14), transparent 62%)',
+                  ? 'radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.20), transparent 64%)'
+                  : 'radial-gradient(circle at 50% 38%, rgba(255, 240, 220, 0.14), rgba(149, 27, 38, 0.18) 38%, transparent 66%)',
         }}
       />
 

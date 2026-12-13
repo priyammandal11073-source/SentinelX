@@ -33,11 +33,11 @@ function readInitialTheme(): Theme {
     } catch {
       // Ignore storage access errors
     }
-    if (document.documentElement.getAttribute('data-theme') === 'dark') {
-      return 'dark';
+    if (document.documentElement.getAttribute('data-theme') === 'light') {
+      return 'light';
     }
   }
-  return 'light';
+  return 'dark';
 }
 
 function applyDomTheme(nextTheme: Theme): void {

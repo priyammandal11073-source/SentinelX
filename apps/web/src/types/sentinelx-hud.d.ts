@@ -7,8 +7,11 @@ export type SentinelXSceneName =
   | 'detect'
   | 'respond';
 
+export type SentinelXHudMode = 'soc' | 'login';
+
 export interface SentinelXHudOptions {
   theme?: SentinelXTheme | null;
+  mode?: SentinelXHudMode;
   scrollTheme?: boolean;
   intensity?: number;
   speed?: number;
