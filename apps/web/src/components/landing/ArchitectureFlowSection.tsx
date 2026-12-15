@@ -12,7 +12,7 @@ interface ArchitectureStage {
   inputs: string[];
   outputs: string[];
   guarantee: string;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
 }
 
 const STAGES: ArchitectureStage[] = [

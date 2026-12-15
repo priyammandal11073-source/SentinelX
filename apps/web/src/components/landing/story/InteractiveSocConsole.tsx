@@ -66,7 +66,7 @@ interface SidebarItem {
   label: string;
   route: string;
   group: 'Monitor' | 'Investigate' | 'Operate';
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
 }
 
 const SIDEBAR_ITEMS: SidebarItem[] = [

@@ -13,7 +13,7 @@ interface CapabilityItem {
   title: string;
   description: string;
   spec: string;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
   accent?: boolean;
 }
 
