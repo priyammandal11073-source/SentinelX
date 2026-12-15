@@ -136,9 +136,9 @@ function getSpineGradient(startT: number, endT: number, isDark = true): string {
   const startAlpha = (0.14 + clampedStart * 0.86).toFixed(3);
   const endAlpha = (0.14 + clampedEnd * 0.86).toFixed(3);
   if (!isDark) {
-    return `linear-gradient(to bottom, rgba(215, 37, 23, ${startAlpha}), rgba(215, 37, 23, ${endAlpha}))`;
+    return `linear-gradient(to bottom, rgba(121, 11, 19, ${startAlpha}), rgba(121, 11, 19, ${endAlpha}))`;
   }
-  return `linear-gradient(to bottom, rgba(229, 72, 77, ${startAlpha}), rgba(229, 72, 77, ${endAlpha}))`;
+  return `linear-gradient(to bottom, rgba(166, 93, 99, ${startAlpha}), rgba(121, 11, 19, ${endAlpha}))`;
 }
 
 function buildSparklinePath(values: number[]): string {
@@ -325,7 +325,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="text-[17px] font-bold tracking-[-0.01em] text-[var(--sx-text-strong)]">
                     Sentinel<span className="text-[var(--sx-accent)]">X</span>
                   </span>
-                  <span className="px-[7px] py-1 rounded-full border border-[var(--sx-node-ring,var(--line))] text-[10px] font-mono font-semibold text-[var(--sx-text-label)] leading-none select-none">
+                  <span className="px-[7px] py-1 rounded-full bg-[var(--card-subtle)] text-[10px] font-mono font-semibold text-[var(--sx-text-label)] leading-none select-none">
                     SOC
                   </span>
                 </div>
@@ -465,11 +465,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             isActive
                               ? {
                                 background: isDark
-                                  ? 'linear-gradient(90deg, rgba(229, 72, 77, 0.16), rgba(229, 72, 77, 0.06))'
-                                  : 'linear-gradient(90deg, rgba(215, 37, 23, 0.11), rgba(215, 37, 23, 0.04))',
-                                boxShadow: isDark
-                                  ? 'inset 0 0 0 1px rgba(229, 72, 77, 0.24)'
-                                  : 'inset 0 0 0 1px rgba(215, 37, 23, 0.18)',
+                                  ? 'linear-gradient(90deg, rgba(121, 11, 19, 0.34), rgba(166, 93, 99, 0.08))'
+                                  : 'linear-gradient(90deg, rgba(121, 11, 19, 0.14), rgba(166, 93, 99, 0.04))',
                               }
                               : undefined
                           }
@@ -487,8 +484,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             className={cn(
                               'relative z-10 flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full transition-colors duration-150',
                               isActive
-                                ? 'bg-[var(--sx-accent,#E5484D)] text-white shadow-[0_2px_8px_rgba(215,37,23,0.28)] dark:shadow-[0_2px_8px_rgba(229,72,77,0.28)]'
-                                : 'bg-[var(--sx-node-bg)] border border-[var(--sx-node-ring,var(--line))] text-[var(--sx-text)] group-hover:text-[var(--sx-text-strong)]'
+                                ? 'bg-[#790B13] text-[#FFF0DC] shadow-[0_2px_10px_rgba(121,11,19,0.45)]'
+                                : 'bg-[var(--sx-node-bg)] text-[var(--sx-text)] group-hover:text-[var(--sx-text-strong)]'
                             )}
                           >
                             <Icon
@@ -570,8 +567,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           className={cn(
                             'group relative z-10 flex h-9 w-9 items-center justify-center rounded-full cursor-pointer transition-colors duration-150',
                             isActive
-                              ? 'bg-[var(--sx-accent,#E5484D)] text-white shadow-[0_2px_8px_rgba(215,37,23,0.28)] dark:shadow-[0_2px_8px_rgba(229,72,77,0.28)]'
-                              : 'bg-[var(--sx-node-bg)] border border-[var(--sx-node-ring,var(--line))] text-[var(--sx-text)] hover:text-[var(--sx-text-strong)]'
+                              ? 'bg-[#790B13] text-[#FFF0DC] shadow-[0_2px_10px_rgba(121,11,19,0.45)]'
+                              : 'bg-[var(--sx-node-bg)] text-[var(--sx-text)] hover:text-[var(--sx-text-strong)]'
                           )}
                           aria-label={`${item.label}${formattedBadgeVal ? `, ${formattedBadgeVal} open` : ''}`}
                           aria-current={isActive ? 'page' : undefined}
@@ -584,8 +581,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               className={cn(
                                 'absolute top-0 -right-0.5 z-20 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center font-mono text-[10px] font-semibold select-none pointer-events-none',
                                 item.id === 'alerts'
-                                  ? 'bg-[#F5B73B] text-[#1A1200]'
-                                  : 'bg-[var(--sx-accent,#F2455A)] text-[#1A0509]'
+                                  ? 'bg-[#A65D63] text-[#FFF0DC]'
+                                  : 'bg-[#790B13] text-[#FFF0DC]'
                               )}
                             >
                               {formattedBadgeVal}
@@ -769,7 +766,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }
               style={{ top: tooltip.top, transformOrigin: 'left center' }}
               className={cn(
-                'fixed left-[82px] -translate-y-1/2 z-[99999] flex h-[34px] items-center gap-2 rounded-lg border border-[var(--line-strong)] bg-[var(--card)] backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.45)] px-3 pointer-events-none whitespace-nowrap',
+                'fixed left-[82px] -translate-y-1/2 z-[99999] flex h-[34px] items-center gap-2 rounded-lg bg-[var(--card-elevated)] backdrop-blur-xl shadow-[0_14px_34px_-6px_rgba(0,0,0,0.48)] px-3 pointer-events-none whitespace-nowrap',
                 'text-[var(--sx-text-strong)]'
               )}
             >
@@ -944,11 +941,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                   isActive
                                     ? {
                                       background: isDark
-                                        ? 'linear-gradient(90deg, rgba(229, 72, 77, 0.16), rgba(229, 72, 77, 0.06))'
-                                        : 'linear-gradient(90deg, rgba(215, 37, 23, 0.11), rgba(215, 37, 23, 0.04))',
-                                      boxShadow: isDark
-                                        ? 'inset 0 0 0 1px rgba(229, 72, 77, 0.24)'
-                                        : 'inset 0 0 0 1px rgba(215, 37, 23, 0.18)',
+                                        ? 'linear-gradient(90deg, rgba(229, 72, 77, 0.18), rgba(229, 72, 77, 0.05))'
+                                        : 'linear-gradient(90deg, rgba(215, 37, 23, 0.12), rgba(215, 37, 23, 0.03))',
                                     }
                                     : undefined
                                 }
@@ -965,8 +959,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                   className={cn(
                                     'relative z-10 flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full',
                                     isActive
-                                      ? 'bg-[var(--sx-accent,#E5484D)] text-white shadow-[0_2px_8px_rgba(215,37,23,0.28)] dark:shadow-[0_2px_8px_rgba(229,72,77,0.28)]'
-                                      : 'bg-[var(--sx-node-bg)] border border-[var(--line)] text-[var(--sx-text)]'
+                                      ? 'bg-[#790B13] text-[#FFF0DC] shadow-[0_2px_10px_rgba(121,11,19,0.45)]'
+                                      : 'bg-[var(--sx-node-bg)] text-[var(--sx-text)]'
                                   )}
                                 >
                                   <Icon className="h-[15px] w-[15px] shrink-0" strokeWidth={isActive ? 2 : 1.85} />
@@ -979,8 +973,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                     className={cn(
                                       'inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 text-[11px] font-mono font-semibold rounded-[10px] select-none',
                                       item.id === 'alerts'
-                                        ? 'bg-[rgba(245,183,59,0.14)] text-[var(--sx-amber)]'
-                                        : 'bg-[rgba(242,69,90,0.18)] text-[var(--sx-red-text)]'
+                                        ? 'bg-[rgba(166,93,99,0.22)] text-[#FFF0DC]'
+                                        : 'bg-[rgba(121,11,19,0.34)] text-[#FFF0DC]'
                                     )}
                                   >
                                     {formattedBadgeVal}

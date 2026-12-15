@@ -141,8 +141,8 @@ export const TopBar: React.FC<TopBarProps> = ({
       ref={headerRef}
       data-lg-adaptive="true"
       className={cn(
-        'lg lg-chrome relative z-20 flex h-16 min-h-[64px] items-center justify-between px-3 sm:px-5 select-none gap-2 sm:gap-4 md:gap-6 mx-2.5 mt-2 md:m-0 rounded-2xl glass-topbar transition-[border-color,background-color] duration-150',
-        isScrolled && 'border-[var(--line-strong)]'
+        'lg lg-chrome relative z-20 flex h-16 min-h-[64px] items-center justify-between px-3 sm:px-5 select-none gap-2 sm:gap-4 md:gap-6 mx-2.5 mt-2 md:m-0 rounded-2xl glass-topbar transition-[background-color,box-shadow] duration-150',
+        isScrolled && 'shadow-[var(--glass-shadow-prominent)]'
       )}
     >
       {/* 1. Breadcrumb (Left, 220px fixed on desktop; compact on mobile) */}
@@ -179,10 +179,10 @@ export const TopBar: React.FC<TopBarProps> = ({
           type="button"
           onClick={onOpenSearch}
           className={cn(
-            'group relative flex w-full h-10 items-center justify-between rounded-lg text-xs font-normal select-none cursor-pointer overflow-hidden whitespace-nowrap border border-[var(--line)] bg-[var(--field)]',
-            'hover:border-[var(--line-strong)] hover:bg-[var(--card-elevated)]',
+            'group relative flex w-full h-10 items-center justify-between rounded-lg text-xs font-normal select-none cursor-pointer overflow-hidden whitespace-nowrap bg-[var(--field)]',
+            'hover:bg-[var(--card-elevated)]',
             'text-[var(--sx-text-label)] hover:text-[var(--sx-text-strong)]',
-            'transition-[border-color,background-color,color] duration-150',
+            'transition-[background-color,color,box-shadow] duration-150',
             'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             'px-2.5 lg:pl-3.5 lg:pr-2 gap-3',
             'max-lg:w-10 max-lg:px-0 max-lg:justify-center'
@@ -357,8 +357,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                 style={{ transformOrigin: 'top right' }}
                 className={cn(
                   'absolute right-0 top-[calc(100%+8px)] w-[312px] rounded-2xl z-50 overflow-hidden',
-                  'border border-[var(--line-strong)] bg-[var(--card)] backdrop-blur-xl',
-                  'shadow-[0_18px_46px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_52px_-8px_rgba(0,0,0,0.62)]'
+                  'bg-[var(--sx-menu-bg)] backdrop-blur-xl',
+                  'shadow-[var(--glass-shadow-prominent)]'
                 )}
                 role="menu"
                 aria-label="User Account Menu"
@@ -506,7 +506,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           type="button"
           onClick={() => logout()}
-          className="flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-lg select-none cursor-pointer border border-transparent bg-[var(--red)] hover:bg-[#C92115] dark:hover:bg-[#F05A60] active:bg-[#A61528] dark:active:bg-[#C9363C] text-white shadow-xs transition-[background-color,transform] duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--red)] focus-visible:ring-offset-2"
+          className="flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-lg select-none cursor-pointer border border-transparent bg-[#790B13] hover:bg-[#A65D63] active:bg-[#790B13] text-[#FFF0DC] shadow-xs transition-[background-color,transform] duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A65D63] focus-visible:ring-offset-2"
           title="Sign out session"
           aria-label="Sign out session"
         >
