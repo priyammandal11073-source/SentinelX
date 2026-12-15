@@ -7,6 +7,7 @@
     "apps/*"
   ],
   "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev:api\" \"npm run dev:web\"",
     "dev:web": "npm run dev --workspace=@sentinelx/web",
     "dev:api": "npm run dev --workspace=@sentinelx/api",
     "build:web": "npm run build --workspace=@sentinelx/web",
@@ -30,5 +31,8 @@
     "docker:build": "docker compose build",
     "docker:logs": "docker compose logs -f",
     "docker:ps": "docker compose ps"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }
