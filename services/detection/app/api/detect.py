@@ -3,7 +3,7 @@ from fastapi import APIRouter, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from app.engine import get_engine
-from app.core.config import settings
+from app.core.config import verify_internal_service_key
 from app.core.logging import logger
 
 router = APIRouter(tags=["Detection"])
@@ -25,16 +25,8 @@ class BatchDetectionResponse(BaseModel):
 
 
 def verify_internal_key(x_internal_service_key: Optional[str] = Header(None)) -> None:
-    """Verifies inter-service authentication token if required."""
-    if settings.INTERNAL_SERVICE_KEY:
-        if not x_internal_service_key or x_internal_service_key != settings.INTERNAL_SERVICE_KEY:
-            # Allow bypass if key is the dev default and no key is sent in development mode
-            if settings.ENV == "development" and not x_internal_service_key:
-                return
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid or missing X-Internal-Service-Key"
-            )
+    """Verifies inter-service authentication token using constant-time comparison."""
+    verify_internal_service_key(x_internal_service_key)
 
 
 @router.post(
