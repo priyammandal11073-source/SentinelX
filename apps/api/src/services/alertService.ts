@@ -293,10 +293,106 @@ export async function assignAlert(
   return alert;
 }
 
+async function runDownstreamAlertProcessing(alert: any): Promise<void> {
+  const currentState = alert.processing_state || {};
+  const updates: Record<string, any> = {};
+  let tiMatchesChanged = false;
+
+  // 1. Threat Intelligence Enrichment (idempotent per alert)
+  if (!currentState.ti_enriched) {
+    try {
+      await enrichAlertWithThreatIntel(alert);
+      tiMatchesChanged = true;
+      currentState.ti_enriched = true;
+      updates['processing_state.ti_enriched'] = true;
+    } catch {
+      // Non-blocking: leave ti_enriched false so a retry can re-attempt enrichment
+    }
+  }
+
+  if (tiMatchesChanged || Object.keys(updates).length > 0) {
+    try {
+      if (tiMatchesChanged && Array.isArray(alert.threat_intel_matches)) {
+        updates.threat_intel_matches = alert.threat_intel_matches;
+      }
+      await Alert.updateOne({ _id: alert._id }, { $set: updates });
+    } catch {
+      // Continue downstream processing even if state flag write momentarily fails
+    }
+  }
+
+  // 2. Audit Log (atomically claimed once per alert across concurrent retries)
+  if (!currentState.audit_logged) {
+    const claimedAudit = await Alert.findOneAndUpdate(
+      { _id: alert._id, 'processing_state.audit_logged': { $ne: true } },
+      { $set: { 'processing_state.audit_logged': true } },
+      { new: true }
+    );
+    if (claimedAudit) {
+      try {
+        await recordAudit({
+          actor: { username: 'detection-engine', ip_address: '127.0.0.1' },
+          action: 'ALERT_CREATED',
+          target_resource: {
+            collection_name: 'alerts',
+            resource_id: alert.alert_id,
+          },
+          status: 'SUCCESS',
+          metadata: {
+            alert_id: alert.alert_id,
+            rule_id: alert.rule_id,
+            severity: alert.severity,
+            title: alert.title,
+          },
+        });
+        currentState.audit_logged = true;
+      } catch {
+        // Release claim so a subsequent retry can record the audit entry
+        await Alert.updateOne({ _id: alert._id }, { $set: { 'processing_state.audit_logged': false } }).catch(() => {});
+      }
+    } else {
+      currentState.audit_logged = true;
+    }
+  }
+
+  // 3. Real-time Socket.IO Broadcast (only after durable persistence, atomically claimed once)
+  if (!currentState.broadcast_sent) {
+    const claimedBroadcast = await Alert.findOneAndUpdate(
+      { _id: alert._id, 'processing_state.broadcast_sent': { $ne: true } },
+      { $set: { 'processing_state.broadcast_sent': true } },
+      { new: true }
+    );
+    if (claimedBroadcast) {
+      try {
+        broadcastNewAlert(alert);
+        currentState.broadcast_sent = true;
+      } catch {
+        // Release claim so a subsequent retry can emit the notification
+        await Alert.updateOne({ _id: alert._id }, { $set: { 'processing_state.broadcast_sent': false } }).catch(() => {});
+      }
+    } else {
+      currentState.broadcast_sent = true;
+    }
+  }
+
+  alert.processing_state = currentState;
+}
+
 export async function createInternalAlert(payload: any) {
   const autoSuppress = await getSettingBoolean('alert_auto_suppress_duplicates', true);
+  const incomingAlertId = payload.alert_id || `alt_${Date.now().toString(36)}`;
 
-  // Check for duplicate alert via suppression fingerprint when duplicate suppression is enabled
+  // 1. Check exact alert_id match first (handles retries and Python fallback-persisted alerts)
+  const existingById = await Alert.findOne({ alert_id: incomingAlertId }).populate(
+    'assigned_to',
+    'username email profile'
+  );
+  if (existingById) {
+    await runDownstreamAlertProcessing(existingById);
+    return { alert: existingById, deduplicated: true };
+  }
+
+  // 2. Check for duplicate alert via suppression fingerprint when duplicate suppression is enabled
   if (autoSuppress && payload.suppression_fingerprint) {
     const existing = await Alert.findOne({
       suppression_fingerprint: payload.suppression_fingerprint,
@@ -304,12 +400,14 @@ export async function createInternalAlert(payload: any) {
     }).populate('assigned_to', 'username email profile');
 
     if (existing) {
+      await runDownstreamAlertProcessing(existing);
       return { alert: existing, deduplicated: true };
     }
   }
 
+  // 3. Persist new alert durably before executing downstream enrichment, audit, and broadcast
   const alert = new Alert({
-    alert_id: payload.alert_id || `alt_${Date.now().toString(36)}`,
+    alert_id: incomingAlertId,
     rule_id: payload.rule_id,
     title: payload.title,
     severity: payload.severity || 'MEDIUM',
@@ -323,34 +421,31 @@ export async function createInternalAlert(payload: any) {
     evidence: payload.evidence || [],
     mitre_mappings: payload.mitre_mappings || [],
     suppression_fingerprint: payload.suppression_fingerprint,
+    processing_state: {
+      ti_enriched: false,
+      audit_logged: false,
+      broadcast_sent: false,
+    },
   });
 
   try {
-    await enrichAlertWithThreatIntel(alert);
-  } catch {
-    // Non-blocking threat intel enrichment
+    await alert.save();
+  } catch (err: any) {
+    // Handle concurrent insert race condition on unique alert_id gracefully
+    if (err?.code === 11000) {
+      const winner = await Alert.findOne({ alert_id: incomingAlertId }).populate(
+        'assigned_to',
+        'username email profile'
+      );
+      if (winner) {
+        await runDownstreamAlertProcessing(winner);
+        return { alert: winner, deduplicated: true };
+      }
+    }
+    throw err;
   }
 
-  await alert.save();
-
-  await recordAudit({
-    actor: { username: 'detection-engine', ip_address: '127.0.0.1' },
-    action: 'ALERT_CREATED',
-    target_resource: {
-      collection_name: 'alerts',
-      resource_id: alert.alert_id,
-    },
-    status: 'SUCCESS',
-    metadata: {
-      alert_id: alert.alert_id,
-      rule_id: alert.rule_id,
-      severity: alert.severity,
-      title: alert.title,
-    },
-  });
-
-  // Real-time broadcast
-  broadcastNewAlert(alert);
+  await runDownstreamAlertProcessing(alert);
 
   return { alert, deduplicated: false };
 }

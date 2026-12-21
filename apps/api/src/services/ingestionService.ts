@@ -6,7 +6,7 @@ import { IEndpoint } from '../models/Endpoint.js';
 import { ApiError } from '../utils/errors.js';
 import { recordAudit } from './auditService.js';
 import { env } from '../config/env.js';
-import { enrichEventWithThreatIntel } from './threatIntelService.js';
+import { enrichEventsBatchWithThreatIntel } from './threatIntelService.js';
 import { getDecryptedSetting } from './adminService.js';
 
 // Raw agent ingestion event schema
@@ -281,14 +281,18 @@ export async function ingestEventBatch(
       }
 
       const normalized = normalizeToCES(rawItem, agent, endpoint, payload.batch_id, ingestedAt);
-      try {
-        await enrichEventWithThreatIntel(normalized);
-      } catch {
-        // Non-blocking enrichment
-      }
       validDocs.push(normalized);
     } catch (err) {
       rejectedCount += 1;
+    }
+  }
+
+  // Bulk, deduplicated threat-intelligence enrichment across the entire batch (non-blocking)
+  if (validDocs.length > 0) {
+    try {
+      await enrichEventsBatchWithThreatIntel(validDocs);
+    } catch {
+      // Non-blocking enrichment: never drop ingested events on TI lookup failure
     }
   }
 
@@ -334,8 +338,9 @@ export async function ingestEventBatch(
   if (acceptedCount > 0 && env.DETECTION_SERVICE_URL) {
     try {
       const configuredKey = await getDecryptedSetting('detection_api_key').catch(() => null);
+      const isSeedPlaceholder = configuredKey === 'sk_live_sentinelx_detection_internal_key';
       const serviceKey =
-        typeof configuredKey === 'string' && configuredKey.trim().length > 0
+        typeof configuredKey === 'string' && configuredKey.trim().length > 0 && !isSeedPlaceholder
           ? configuredKey.trim()
           : env.INTERNAL_SERVICE_KEY;
       const detectEndpoint = `${env.DETECTION_SERVICE_URL.replace(/\/$/, '')}/internal/detect/batch`;
@@ -350,9 +355,17 @@ export async function ingestEventBatch(
           event_count: validDocs.length,
           events: validDocs,
         }),
-      }).catch(() => {
-        // Non-blocking: Detection engine may be offline or in batch mode
-      });
+      })
+        .then((res) => {
+          if (!res.ok) {
+            console.warn(
+              `[IngestionService] Detection engine rejected batch ${payload.batch_id} with HTTP ${res.status}`
+            );
+          }
+        })
+        .catch(() => {
+          // Non-blocking: Detection engine may be offline or in batch mode
+        });
     } catch {
       // Ignore background dispatch failures
     }
