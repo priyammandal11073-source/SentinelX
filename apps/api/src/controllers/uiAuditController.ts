@@ -1,5 +1,21 @@
 import { Request, Response, NextFunction } from 'express';
 import * as uiAuditService from '../services/uiAuditService.js';
+import { ApiError } from '../utils/errors.js';
+import { extractClientIp } from '../utils/userAgent.js';
+
+function requireAuthenticatedActor(req: Request): uiAuditService.AuditActor {
+  if (!req.user || !req.user.id || !req.user.username || !req.user.username.trim()) {
+    throw ApiError.unauthorized('Authenticated operator identity is required', 'AUTH_REQUIRED');
+  }
+
+  return {
+    user_id: req.user.id,
+    username: req.user.username.trim(),
+    role: req.user.role || 'UNKNOWN',
+    ip_address: extractClientIp(req),
+    user_agent: typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : 'Unknown',
+  };
+}
 
 export async function getAuditOverviewHandler(
   _req: Request,
@@ -101,6 +117,15 @@ export async function getRepairProposalByIdHandler(
   }
 }
 
+function extractOperationId(req: Request): string | undefined {
+  const fromHeader = req.headers['x-idempotency-key'] || req.headers['x-operation-id'];
+  if (typeof fromHeader === 'string' && fromHeader.trim()) return fromHeader.trim();
+  if (typeof req.body?.operation_id === 'string' && req.body.operation_id.trim()) {
+    return req.body.operation_id.trim();
+  }
+  return undefined;
+}
+
 export async function approveProposalHandler(
   req: Request,
   res: Response,
@@ -108,11 +133,9 @@ export async function approveProposalHandler(
 ): Promise<void> {
   try {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-    const actor = {
-      username: req.user?.username || 'admin',
-    };
+    const actor = requireAuthenticatedActor(req);
 
-    const updated = await uiAuditService.approveProposal(id, actor);
+    const updated = await uiAuditService.approveProposal(id, actor, extractOperationId(req));
 
     res.status(200).json({
       success: true,
@@ -131,9 +154,10 @@ export async function rejectProposalHandler(
 ): Promise<void> {
   try {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const actor = requireAuthenticatedActor(req);
     const { reason } = req.body;
 
-    const updated = await uiAuditService.rejectProposal(id, reason);
+    const updated = await uiAuditService.rejectProposal(id, reason, actor, extractOperationId(req));
 
     res.status(200).json({
       success: true,
@@ -152,7 +176,8 @@ export async function applyProposalHandler(
 ): Promise<void> {
   try {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-    const updated = await uiAuditService.applyProposal(id);
+    const actor = requireAuthenticatedActor(req);
+    const updated = await uiAuditService.applyProposal(id, actor, extractOperationId(req));
 
     res.status(200).json({
       success: true,
@@ -171,7 +196,8 @@ export async function rollbackProposalHandler(
 ): Promise<void> {
   try {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-    const updated = await uiAuditService.rollbackProposal(id);
+    const actor = requireAuthenticatedActor(req);
+    const updated = await uiAuditService.rollbackProposal(id, actor, extractOperationId(req));
 
     res.status(200).json({
       success: true,

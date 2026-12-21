@@ -87,6 +87,9 @@ const envSchema = z.object({
   // Client Redirect Base URL (Frontend Portal)
   OAUTH_FRONTEND_REDIRECT_URL: z.string().default('http://localhost:5173/login'),
 
+  // Trusted Python executable for UI Audit CLI execution (optional explicit override)
+  AUDIT_PYTHON_EXECUTABLE: z.string().optional(),
+
   // Production Security Override Flag (Only for non-production testing)
   ALLOW_INSECURE_DEV_SECRETS: z.string().default('false').transform((val) => val === 'true'),
 });

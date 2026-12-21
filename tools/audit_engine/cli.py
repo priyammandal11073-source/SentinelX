@@ -3,6 +3,9 @@ import asyncio
 import sys
 import os
 import json
+import time
+import uuid
+import random
 from typing import List, Optional
 
 # Ensure project root is in sys.path for direct execution
@@ -175,6 +178,137 @@ def parse_args():
     return parser.parse_args()
 
 
+def _is_process_alive(pid: int) -> bool:
+    """Checks whether a local PID appears alive without sending terminating signals."""
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+            PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+            STILL_ACTIVE = 259
+            handle = ctypes.windll.kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+            if not handle:
+                return False
+            try:
+                exit_code = ctypes.c_ulong()
+                if ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+                    return exit_code.value == STILL_ACTIVE
+                return True
+            finally:
+                ctypes.windll.kernel32.CloseHandle(handle)
+        except Exception:
+            return True
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
+class RepairProposalsLock:
+    """
+    Cross-process exclusive lock for repair-proposals.json using atomic O_CREAT|O_EXCL.
+    Works across Windows NTFS and POSIX filesystems with bounded timeouts,
+    owner-verified release, and safe stale-lock tombstone recovery.
+    """
+
+    LOCK_FILENAME = ".repair-proposals.lock"
+
+    def __init__(self, output_dir: str, timeout_sec: float = 15.0, stale_sec: float = 120.0):
+        self.output_dir = os.path.abspath(output_dir)
+        self.lock_path = os.path.join(self.output_dir, self.LOCK_FILENAME)
+        self.timeout_sec = timeout_sec
+        self.stale_sec = stale_sec
+        self.owner_token = f"{os.getpid()}-{uuid.uuid4().hex}"
+        self._acquired = False
+
+    def _try_reclaim_stale_lock(self) -> None:
+        try:
+            with open(self.lock_path, "r", encoding="utf-8") as f:
+                meta = json.load(f)
+        except FileNotFoundError:
+            return
+        except Exception:
+            meta = {}
+
+        created_ms = meta.get("created_at_ms", 0)
+        pid = meta.get("pid")
+        age_sec = (time.time() * 1000 - created_ms) / 1000 if created_ms else self.stale_sec + 1
+
+        is_stale = age_sec >= self.stale_sec
+        if not is_stale and isinstance(pid, int) and not _is_process_alive(pid):
+            is_stale = True
+
+        if not is_stale:
+            return
+
+        # Atomically move stale lock to a unique tombstone so competing processes
+        # never delete each other's freshly acquired lock file.
+        tombstone = f"{self.lock_path}.stale.{uuid.uuid4().hex}"
+        try:
+            os.replace(self.lock_path, tombstone)
+        except OSError:
+            return
+        try:
+            os.unlink(tombstone)
+        except OSError:
+            pass
+
+    def acquire(self) -> None:
+        os.makedirs(self.output_dir, exist_ok=True)
+        deadline = time.monotonic() + self.timeout_sec
+        payload = json.dumps({
+            "pid": os.getpid(),
+            "owner": self.owner_token,
+            "created_at_ms": int(time.time() * 1000),
+        })
+
+        while True:
+            try:
+                fd = os.open(self.lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+                try:
+                    os.write(fd, payload.encode("utf-8"))
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
+                self._acquired = True
+                return
+            except FileExistsError:
+                self._try_reclaim_stale_lock()
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(
+                        f"Timed out after {self.timeout_sec}s waiting for repair proposals lock"
+                    )
+                time.sleep(random.uniform(0.025, 0.075))
+
+    def release(self) -> None:
+        if not self._acquired:
+            return
+        try:
+            with open(self.lock_path, "r", encoding="utf-8") as f:
+                meta = json.load(f)
+            if meta.get("owner") == self.owner_token:
+                os.unlink(self.lock_path)
+        except FileNotFoundError:
+            pass
+        except Exception:
+            pass
+        finally:
+            self._acquired = False
+
+    def __enter__(self) -> "RepairProposalsLock":
+        self.acquire()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        self.release()
+
+
 def load_proposals(output_dir: str) -> List[RepairProposal]:
     """Loads existing repair proposals from reports/ui-audit/repair-proposals.json."""
     proposals_path = os.path.join(output_dir, "repair-proposals.json")
@@ -219,6 +353,49 @@ def print_proposals_table(proposals: List[RepairProposal]):
         title = p.title[:45]
         print(f"{p.proposal_id:<36} | {state_str:<20} | {target:<32} | {title}")
     print("=" * 105)
+
+
+ALLOWED_APPROVAL_TRANSITIONS = {
+    RepairApprovalState.PROPOSED: {RepairApprovalState.APPROVED, RepairApprovalState.REJECTED},
+    RepairApprovalState.AWAITING_APPROVAL: {RepairApprovalState.APPROVED, RepairApprovalState.REJECTED},
+    RepairApprovalState.NEEDS_MANUAL_REVIEW: {RepairApprovalState.APPROVED, RepairApprovalState.REJECTED},
+}
+
+
+def validate_state_transition(current: RepairApprovalState, target: RepairApprovalState) -> None:
+    """
+    Strictly validates human-approval state transitions on the backend CLI.
+    Rejected, applied, or verified proposals cannot transition back to APPROVED
+    or be overwritten by another approval/rejection transition.
+    """
+    allowed = ALLOWED_APPROVAL_TRANSITIONS.get(current, set())
+    if target not in allowed:
+        raise ValueError(
+            f"Invalid state transition: '{current.value}' -> '{target.value}' is not permitted."
+        )
+
+
+def apply_proposal_approval(proposal: RepairProposal, approver: str) -> None:
+    """Validates transition and approves a repair proposal with UTC timestamp."""
+    clean_approver = (approver or "").strip()
+    if not clean_approver:
+        raise ValueError("Explicit authenticated approver identity is required.")
+    validate_state_transition(proposal.state, RepairApprovalState.APPROVED)
+    from datetime import datetime, timezone
+    proposal.state = RepairApprovalState.APPROVED
+    proposal.approved_by = clean_approver
+    proposal.approved_at = datetime.now(timezone.utc).isoformat()
+    proposal.verification_log.append(f"Approved by {clean_approver} at {proposal.approved_at}")
+
+
+def apply_proposal_rejection(proposal: RepairProposal, reason: str) -> None:
+    """Validates transition and rejects a repair proposal with UTC timestamp."""
+    validate_state_transition(proposal.state, RepairApprovalState.REJECTED)
+    from datetime import datetime, timezone
+    clean_reason = (reason or "Rejected by authorized operator").strip()[:500]
+    proposal.state = RepairApprovalState.REJECTED
+    proposal.rejection_reason = clean_reason
+    proposal.verification_log.append(f"Rejected at {datetime.now(timezone.utc).isoformat()}: {clean_reason}")
 
 
 async def handle_repair_cli(args) -> bool:
@@ -306,72 +483,85 @@ async def handle_repair_cli(args) -> bool:
 
     # 4. APPROVE
     if args.repair_approve:
-        proposals = load_proposals(output_dir)
-        target = next((p for p in proposals if p.proposal_id == args.repair_approve), None)
-        if not target:
-            print(f"[Repair] Error: Proposal '{args.repair_approve}' not found.")
+        try:
+            with RepairProposalsLock(output_dir):
+                proposals = load_proposals(output_dir)
+                target = next((p for p in proposals if p.proposal_id == args.repair_approve), None)
+                if not target:
+                    print(f"[Repair] Error: Proposal '{args.repair_approve}' not found.", file=sys.stderr)
+                    return False
+
+                try:
+                    apply_proposal_approval(target, args.approver)
+                except ValueError as e:
+                    print(f"[Repair] Error: {e}", file=sys.stderr)
+                    return False
+
+                save_proposals(proposals, output_dir)
+                print(f"[Repair] ✅ Proposal '{target.proposal_id}' is now APPROVED by {target.approved_by}.")
+                print("Run '--repair-apply " + target.proposal_id + "' to safely apply.")
+                return True
+        except TimeoutError as e:
+            print(f"[Repair] Error: {e}", file=sys.stderr)
             return False
-
-        if target.state not in (RepairApprovalState.AWAITING_APPROVAL, RepairApprovalState.PROPOSED):
-            print(f"[Repair] Warning: Proposal is in state '{target.state.value}'. Transitioning to APPROVED.")
-
-        from datetime import datetime
-        target.state = RepairApprovalState.APPROVED
-        target.approved_by = args.approver
-        target.approved_at = datetime.utcnow().isoformat()
-        target.verification_log.append(f"Approved by {args.approver} at {target.approved_at}")
-
-        save_proposals(proposals, output_dir)
-        print(f"[Repair] ✅ Proposal '{target.proposal_id}' is now APPROVED by {args.approver}.")
-        print("Run '--repair-apply " + target.proposal_id + "' to safely apply.")
-        return True
 
     # 5. REJECT
     if args.repair_reject:
-        proposals = load_proposals(output_dir)
-        target = next((p for p in proposals if p.proposal_id == args.repair_reject), None)
-        if not target:
-            print(f"[Repair] Error: Proposal '{args.repair_reject}' not found.")
+        try:
+            with RepairProposalsLock(output_dir):
+                proposals = load_proposals(output_dir)
+                target = next((p for p in proposals if p.proposal_id == args.repair_reject), None)
+                if not target:
+                    print(f"[Repair] Error: Proposal '{args.repair_reject}' not found.", file=sys.stderr)
+                    return False
+
+                try:
+                    apply_proposal_rejection(target, args.reason)
+                except ValueError as e:
+                    print(f"[Repair] Error: {e}", file=sys.stderr)
+                    return False
+
+                save_proposals(proposals, output_dir)
+                print(f"[Repair] ❌ Proposal '{target.proposal_id}' REJECTED: {target.rejection_reason}")
+                return True
+        except TimeoutError as e:
+            print(f"[Repair] Error: {e}", file=sys.stderr)
             return False
-
-        from datetime import datetime
-        target.state = RepairApprovalState.REJECTED
-        target.rejection_reason = args.reason
-        target.verification_log.append(f"Rejected at {datetime.utcnow().isoformat()}: {args.reason}")
-
-        save_proposals(proposals, output_dir)
-        print(f"[Repair] ❌ Proposal '{target.proposal_id}' REJECTED: {args.reason}")
-        return True
 
     # 6. APPLY
     if args.repair_apply:
-        proposals = load_proposals(output_dir)
-        target = next((p for p in proposals if p.proposal_id == args.repair_apply), None)
-        if not target:
-            print(f"[Repair] Error: Proposal '{args.repair_apply}' not found.")
-            return False
-
-        executor = RepairExecutor(project_root=project_root)
         try:
-            executor.apply_repair(target)
-            save_proposals(proposals, output_dir)
-            print(f"[Repair] 🔧 Successfully applied proposal '{target.proposal_id}'. State: APPLIED.")
-        except RepairExecutionError as e:
-            print(f"[Repair] ❌ Execution failed: {e}", file=sys.stderr)
+            with RepairProposalsLock(output_dir):
+                proposals = load_proposals(output_dir)
+                target = next((p for p in proposals if p.proposal_id == args.repair_apply), None)
+                if not target:
+                    print(f"[Repair] Error: Proposal '{args.repair_apply}' not found.", file=sys.stderr)
+                    return False
+
+                executor = RepairExecutor(project_root=project_root)
+                try:
+                    executor.apply_repair(target)
+                    save_proposals(proposals, output_dir)
+                    print(f"[Repair] 🔧 Successfully applied proposal '{target.proposal_id}'. State: APPLIED.")
+                except RepairExecutionError as e:
+                    print(f"[Repair] ❌ Execution failed: {e}", file=sys.stderr)
+                    return False
+
+                if args.auto_verify:
+                    print("\n[Repair] --auto-verify requested. Running post-repair verification...")
+                    verifier = RepairVerifier(project_root=project_root)
+                    verified = await verifier.verify_proposal(target, skip_audit=True)
+                    save_proposals(proposals, output_dir)
+                    if verified:
+                        print(f"[Repair] 🎉 Post-repair verification PASSED. State: VERIFIED.")
+                    else:
+                        print(f"[Repair] ❌ Post-repair verification FAILED. State: FAILED.")
+                        return False
+
+                return True
+        except TimeoutError as e:
+            print(f"[Repair] Error: {e}", file=sys.stderr)
             return False
-
-        if args.auto_verify:
-            print("\n[Repair] --auto-verify requested. Running post-repair verification...")
-            verifier = RepairVerifier(project_root=project_root)
-            verified = await verifier.verify_proposal(target, skip_audit=True)
-            save_proposals(proposals, output_dir)
-            if verified:
-                print(f"[Repair] 🎉 Post-repair verification PASSED. State: VERIFIED.")
-            else:
-                print(f"[Repair] ❌ Post-repair verification FAILED. State: FAILED.")
-                return False
-
-        return True
 
     # 7. VERIFY
     if args.repair_verify:
@@ -399,20 +589,25 @@ async def handle_repair_cli(args) -> bool:
 
     # 8. ROLLBACK
     if args.repair_rollback:
-        proposals = load_proposals(output_dir)
-        target = next((p for p in proposals if p.proposal_id == args.repair_rollback), None)
-        if not target:
-            print(f"[Repair] Error: Proposal '{args.repair_rollback}' not found.")
-            return False
-
-        executor = RepairExecutor(project_root=project_root)
         try:
-            executor.rollback(target)
-            save_proposals(proposals, output_dir)
-            print(f"[Repair] 🔄 Successfully rolled back proposal '{target.proposal_id}'. Files restored.")
-            return True
-        except RepairExecutionError as e:
-            print(f"[Repair] ❌ Rollback failed: {e}", file=sys.stderr)
+            with RepairProposalsLock(output_dir):
+                proposals = load_proposals(output_dir)
+                target = next((p for p in proposals if p.proposal_id == args.repair_rollback), None)
+                if not target:
+                    print(f"[Repair] Error: Proposal '{args.repair_rollback}' not found.", file=sys.stderr)
+                    return False
+
+                executor = RepairExecutor(project_root=project_root)
+                try:
+                    executor.rollback(target)
+                    save_proposals(proposals, output_dir)
+                    print(f"[Repair] 🔄 Successfully rolled back proposal '{target.proposal_id}'. Files restored.")
+                    return True
+                except RepairExecutionError as e:
+                    print(f"[Repair] ❌ Rollback failed: {e}", file=sys.stderr)
+                    return False
+        except TimeoutError as e:
+            print(f"[Repair] Error: {e}", file=sys.stderr)
             return False
 
     return False
