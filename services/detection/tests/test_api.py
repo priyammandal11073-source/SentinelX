@@ -109,3 +109,32 @@ def test_create_rule_rejects_eval_injection():
     assert res.status_code == 400
     assert "Forbidden keyword detected" in res.json()["detail"]
 
+
+def test_internal_endpoints_reject_missing_empty_and_invalid_keys_even_in_dev(monkeypatch):
+    monkeypatch.setattr(settings, "ENVIRONMENT", "development")
+
+    for headers in [{}, {"X-Internal-Service-Key": ""}, {"X-Internal-Service-Key": "wrong_key"}]:
+        r_rules = client.get("/internal/rules/active", headers=headers)
+        assert r_rules.status_code == 401
+
+        r_detect = client.post(
+            "/internal/detect/batch",
+            json={"batch_id": "bch_unauth", "events": []},
+            headers=headers
+        )
+        assert r_detect.status_code == 401
+
+
+def test_settings_production_rejects_default_internal_key():
+    from pydantic import ValidationError
+    from app.core.config import Settings, DEFAULT_DEV_INTERNAL_SERVICE_KEY
+
+    with pytest.raises(ValidationError):
+        Settings(ENVIRONMENT="production", INTERNAL_SERVICE_KEY=DEFAULT_DEV_INTERNAL_SERVICE_KEY)
+
+    with pytest.raises(ValidationError):
+        Settings(ENVIRONMENT="invalid_env", INTERNAL_SERVICE_KEY="super_secret_custom_key_123456")
+
+    valid_prod = Settings(ENVIRONMENT="production", INTERNAL_SERVICE_KEY="super_secret_custom_key_123456")
+    assert valid_prod.ENVIRONMENT == "production"
+

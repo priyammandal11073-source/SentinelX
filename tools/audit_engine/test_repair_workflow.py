@@ -395,6 +395,115 @@ export const Sidebar: React.FC = () => {
             print("    ❌ FAILED: Code was modified during non-executing phases.")
             all_passed = False
 
+        # TEST 13: Strict State-Transition Guard (REJECTED -> APPROVED blocked, repeated transitions blocked)
+        test_count += 1
+        print("  Test 13: CLI state-transition security (block REJECTED->APPROVED, repeated, empty approver)...")
+        from tools.audit_engine.cli import apply_proposal_approval, apply_proposal_rejection
+        guard_prop = planner.plan_repairs(issues)[0]
+        guard_prop.state = RepairApprovalState.AWAITING_APPROVAL
+        apply_proposal_rejection(guard_prop, "Explicitly rejected")
+        blocked_transitions = 0
+
+        for action in (
+            lambda: apply_proposal_approval(guard_prop, "lead_manager"),  # REJECTED -> APPROVED
+            lambda: apply_proposal_rejection(guard_prop, "Duplicate reject"),  # REJECTED -> REJECTED
+        ):
+            try:
+                action()
+            except ValueError:
+                blocked_transitions += 1
+
+        guard_prop2 = planner.plan_repairs(issues)[0]
+        guard_prop2.state = RepairApprovalState.AWAITING_APPROVAL
+        try:
+            apply_proposal_approval(guard_prop2, "   ")  # empty approver
+        except ValueError:
+            blocked_transitions += 1
+
+        apply_proposal_approval(guard_prop2, "lead_manager")  # valid AWAITING_APPROVAL -> APPROVED
+        for action in (
+            lambda: apply_proposal_approval(guard_prop2, "lead_manager"),  # APPROVED -> APPROVED
+            lambda: apply_proposal_rejection(guard_prop2, "Too late"),  # APPROVED -> REJECTED
+        ):
+            try:
+                action()
+            except ValueError:
+                blocked_transitions += 1
+
+        # Applied/Verified proposals cannot be re-approved or rejected
+        guard_prop2.state = RepairApprovalState.APPLIED
+        try:
+            apply_proposal_approval(guard_prop2, "lead_manager")
+        except ValueError:
+            blocked_transitions += 1
+
+        if blocked_transitions == 6 and guard_prop.state == RepairApprovalState.REJECTED:
+            print("    ✅ PASSED: All 6 invalid/repeated state transitions and empty approver blocked.")
+            pass_count += 1
+        else:
+            print(f"    ❌ FAILED: Expected 6 blocked transitions, got {blocked_transitions}.")
+            all_passed = False
+
+        # TEST 14: Cross-process lock acquisition, release on exception, stale recovery, timeout, atomic write
+        test_count += 1
+        print("  Test 14: Cross-process RepairProposalsLock & atomic JSON write...")
+        import json as _json
+        import time as _time
+        from tools.audit_engine.cli import RepairProposalsLock
+        from tools.audit_engine.repair_reporter import atomic_write_text
+
+        lock_dir = os.path.join(temp_dir, "lock_test")
+        os.makedirs(lock_dir, exist_ok=True)
+        lock_file = os.path.join(lock_dir, RepairProposalsLock.LOCK_FILENAME)
+        lock_ok = True
+
+        # 14a: Release after exception
+        try:
+            with RepairProposalsLock(lock_dir, timeout_sec=0.5):
+                if not os.path.exists(lock_file):
+                    lock_ok = False
+                raise RuntimeError("boom")
+        except RuntimeError:
+            pass
+        if os.path.exists(lock_file):
+            lock_ok = False
+
+        # 14b: Timeout on active live lock
+        with open(lock_file, "w", encoding="utf-8") as lf:
+            _json.dump({"pid": os.getpid(), "owner": "other", "created_at_ms": int(_time.time() * 1000)}, lf)
+        try:
+            with RepairProposalsLock(lock_dir, timeout_sec=0.15, stale_sec=60.0):
+                lock_ok = False
+        except TimeoutError:
+            pass
+        if not os.path.exists(lock_file):
+            lock_ok = False  # must not unlink live owner's lock
+        os.unlink(lock_file)
+
+        # 14c: Stale lock recovery
+        with open(lock_file, "w", encoding="utf-8") as lf:
+            _json.dump({"pid": os.getpid(), "owner": "stale", "created_at_ms": int(_time.time() * 1000) - 300000}, lf)
+        with RepairProposalsLock(lock_dir, timeout_sec=0.5, stale_sec=1.0):
+            pass
+        if os.path.exists(lock_file):
+            lock_ok = False
+
+        # 14d: Atomic write leaves valid JSON and no leftover .tmp files
+        out_json = os.path.join(lock_dir, "atomic.json")
+        atomic_write_text(out_json, _json.dumps({"ok": True}))
+        with open(out_json, "r", encoding="utf-8") as jf:
+            parsed = _json.load(jf)
+        leftover_tmps = [f for f in os.listdir(lock_dir) if f.endswith(".tmp")]
+        if not parsed.get("ok") or leftover_tmps:
+            lock_ok = False
+
+        if lock_ok:
+            print("    ✅ PASSED: Lock release, timeout, stale reclamation, and atomic write verified.")
+            pass_count += 1
+        else:
+            print("    ❌ FAILED: Cross-process lock or atomic write check failed.")
+            all_passed = False
+
     finally:
         # Clean up temporary test directory
         shutil.rmtree(temp_dir, ignore_errors=True)
