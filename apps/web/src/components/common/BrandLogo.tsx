@@ -64,9 +64,8 @@ const HORIZONTAL_TEXT_SIZE: Record<string, string> = {
  * BrandLogo — Centralized SentinelX brand asset renderer.
  *
  * Implements strict theme matching:
- * - Light backgrounds require dark wordmark text (`logo-dark.svg` / `logo-dark.png`)
- * - Dark backgrounds require light/white wordmark text (`logo-light.svg` / `logo-light.png`)
- * - Emblems and icons (`logo-icon.svg`) adapt cleanly across all surface luminosities.
+ * - Light backgrounds require dark emblem/wordmark ink (`logo-icon.svg`, `logo-dark.svg`)
+ * - Dark backgrounds require crisp alabaster emblem/wordmark ink (`logo-icon-light.svg`, `logo-light.svg`)
  */
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   variant = 'full',
@@ -86,6 +85,49 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const ext = format === 'png' ? 'png' : 'svg';
   const defaultAlt = alt || (variant === 'icon' ? 'SentinelX Emblem' : 'SentinelX Logo');
 
+  const renderIconImg = (iconCls: string) => {
+    if (theme === 'light') {
+      return (
+        <img
+          src={`/branding/logo-icon.${ext}`}
+          alt={defaultAlt}
+          className={cn('shrink-0 object-contain aspect-square', iconCls)}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      );
+    }
+    if (theme === 'dark') {
+      return (
+        <img
+          src={`/branding/logo-icon-light.${ext}`}
+          alt={defaultAlt}
+          className={cn('shrink-0 object-contain aspect-square', iconCls)}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      );
+    }
+    return (
+      <>
+        <img
+          src={`/branding/logo-icon.${ext}`}
+          alt={defaultAlt}
+          className={cn('block dark:hidden shrink-0 object-contain aspect-square', iconCls)}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+        <img
+          src={`/branding/logo-icon-light.${ext}`}
+          alt={defaultAlt}
+          className={cn('hidden dark:block shrink-0 object-contain aspect-square', iconCls)}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      </>
+    );
+  };
+
   // 1. Horizontal Lockup (Emblem + Typographic Wordmark)
   if (variant === 'horizontal') {
     const iconCls = typeof size === 'string' ? HORIZONTAL_ICON_SIZE[size] || 'h-6 w-6' : 'h-6 w-6';
@@ -97,15 +139,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         style={mergedStyle}
         {...rest}
       >
-        <img
-          src={`/branding/logo-icon.${ext}`}
-          alt={defaultAlt}
-          className={cn('shrink-0 object-contain aspect-square', iconCls)}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding="async"
-        />
+        {renderIconImg(iconCls)}
         <span className={cn('font-bold tracking-tight text-foreground leading-none', textCls)}>
-          Sentinel<span className="text-primary">X</span>
+          Sentinel<span className="text-[var(--red,#B91C1C)]">X</span>
         </span>
       </div>
     );
@@ -113,7 +149,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   // 2. Icon-only Emblem
   if (variant === 'icon') {
-    const iconSizeCls = typeof size === 'string' ? ICON_SIZE_CLASSES[size] || 'h-8 w-8' : '';
+    const iconSizeCls = typeof size === 'string' ? ICON_SIZE_CLASSES[size] || 'h-8 w-8' : 'h-full w-full';
 
     return (
       <div
@@ -121,13 +157,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         style={mergedStyle}
         {...rest}
       >
-        <img
-          src={`/branding/logo-icon.${ext}`}
-          alt={defaultAlt}
-          className={cn('shrink-0 object-contain aspect-square', iconSizeCls)}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding="async"
-        />
+        {renderIconImg(iconSizeCls)}
       </div>
     );
   }

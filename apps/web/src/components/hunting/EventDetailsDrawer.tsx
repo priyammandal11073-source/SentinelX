@@ -9,7 +9,7 @@ import {
   Filter,
   Network,
   Cpu,
-} from 'lucide-react';
+} from '../icons';
 import { ISecurityEvent } from '../../types/detection';
 import { MotionDrawer } from '../common';
 

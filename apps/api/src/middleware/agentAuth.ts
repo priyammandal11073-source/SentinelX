@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { Agent } from '../models/Agent.js';
 import { Endpoint } from '../models/Endpoint.js';
 import { hashToken } from '../utils/token.js';
+import { timingSafeEqualStrings } from '../utils/crypto.js';
 import { ApiError } from '../utils/errors.js';
 import { getSettingBoolean } from '../services/settingsRuntimeService.js';
 import '../types/agent.js';
@@ -70,9 +71,9 @@ export async function authenticateAgent(
       );
     }
 
-    // Cryptographic SHA-256 verification of the API key
+    // Cryptographic SHA-256 verification of the API key (constant-time)
     const computedHash = hashToken(apiKey);
-    if (agent.auth.api_key_hash !== computedHash) {
+    if (!timingSafeEqualStrings(agent.auth.api_key_hash, computedHash)) {
       throw ApiError.unauthorized('Invalid agent credentials', 'AGENT_UNAUTHENTICATED');
     }
 

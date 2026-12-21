@@ -7,7 +7,7 @@ import {
   PlusCircle,
   X,
   ShieldCheck,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { lookupIndicator } from '../../services/api';
 import { IThreatIndicator, IndicatorType } from '../../types/threatIntel';

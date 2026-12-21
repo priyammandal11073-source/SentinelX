@@ -361,6 +361,153 @@ export async function matchObservables(
 }
 
 /**
+ * Bulk-enriches a batch of normalized security events with active, non-expired
+ * threat intelligence indicators using deduplicated, chunked MongoDB queries,
+ * a single bulkWrite for match counters, and a single unordered insertMany for logs.
+ * Non-blocking: returns match count and never drops events on lookup failure.
+ */
+export async function enrichEventsBatchWithThreatIntel(
+  events: any[],
+  chunkSize = 500
+): Promise<{ totalMatches: number; queryCount: number }> {
+  if (!Array.isArray(events) || events.length === 0) {
+    return { totalMatches: 0, queryCount: 0 };
+  }
+
+  const eventObservables = events.map((ev) => extractObservablesFromEvent(ev));
+  const uniqueNormalized = new Set<string>();
+  for (const obsList of eventObservables) {
+    for (const obs of obsList) {
+      uniqueNormalized.add(obs.normalizedValue);
+    }
+  }
+
+  if (uniqueNormalized.size === 0) {
+    return { totalMatches: 0, queryCount: 0 };
+  }
+
+  const allValues = Array.from(uniqueNormalized);
+  const now = new Date();
+  const indicatorByNormalized = new Map<string, IThreatIndicator[]>();
+  let queryCount = 0;
+
+  // Query active, non-expired indicators in bounded chunks
+  for (let i = 0; i < allValues.length; i += chunkSize) {
+    const chunk = allValues.slice(i, i + chunkSize);
+    queryCount += 1;
+    const found = await ThreatIndicator.find({
+      normalizedValue: { $in: chunk },
+      status: 'active',
+      $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
+    });
+    for (const indicator of found) {
+      const bucket = indicatorByNormalized.get(indicator.normalizedValue) || [];
+      bucket.push(indicator);
+      indicatorByNormalized.set(indicator.normalizedValue, bucket);
+    }
+  }
+
+  if (indicatorByNormalized.size === 0) {
+    return { totalMatches: 0, queryCount };
+  }
+
+  const matchIncrements = new Map<string, { oid: Types.ObjectId; inc: number }>();
+  const matchLogs: any[] = [];
+  let totalMatches = 0;
+
+  for (let idx = 0; idx < events.length; idx++) {
+    const event = events[idx];
+    const obsList = eventObservables[idx];
+    if (!obsList || obsList.length === 0) continue;
+
+    const existingIds = new Set<string>(
+      (event.threat_intel_matches || []).map((m: any) => String(m.indicatorId))
+    );
+    const newMatches: IThreatIntelMatch[] = [];
+
+    for (const obs of obsList) {
+      const indicators = indicatorByNormalized.get(obs.normalizedValue);
+      if (!indicators) continue;
+      for (const indicator of indicators) {
+        const indicatorId = indicator._id.toString();
+        if (existingIds.has(indicatorId)) continue;
+        existingIds.add(indicatorId);
+
+        const match: IThreatIntelMatch = {
+          indicatorId,
+          type: indicator.type,
+          value: indicator.value,
+          classification: indicator.classification,
+          severity: indicator.severity,
+          confidence: indicator.confidence,
+          source: indicator.source,
+          tags: indicator.tags || [],
+          matchedAt: now,
+        };
+        newMatches.push(match);
+        totalMatches += 1;
+
+        const counter = matchIncrements.get(indicatorId);
+        if (counter) {
+          counter.inc += 1;
+        } else {
+          matchIncrements.set(indicatorId, { oid: indicator._id, inc: 1 });
+        }
+
+        matchLogs.push({
+          indicator_id: indicator._id,
+          indicator_value: match.value,
+          indicator_type: match.type,
+          classification: match.classification,
+          severity: match.severity,
+          confidence: match.confidence,
+          target_type: 'event' as const,
+          target_id: String(event.event_uuid || (event._id ? event._id.toString() : 'unknown')),
+          matched_observable: match.value,
+          source: match.source,
+          tags: match.tags,
+          endpoint_hostname: event.host?.hostname || (event.endpoint_id ? event.endpoint_id.toString() : undefined),
+          matched_at: now,
+        });
+      }
+    }
+
+    if (newMatches.length > 0) {
+      event.threat_intel_matches = [...(event.threat_intel_matches || []), ...newMatches];
+    }
+  }
+
+  // Single bulkWrite for indicator match counters
+  if (matchIncrements.size > 0) {
+    try {
+      const ops = Array.from(matchIncrements.values()).map(({ oid, inc }) => ({
+        updateOne: {
+          filter: { _id: oid },
+          update: {
+            $inc: { matchCount: inc },
+            $set: { lastSeen: now, lastMatchedAt: now },
+          },
+        },
+      }));
+      await ThreatIndicator.bulkWrite(ops, { ordered: false });
+    } catch (err) {
+      console.warn('[ThreatIntelService] Bulk match counter update failed:', err);
+    }
+  }
+
+  // Single unordered insertMany for persistent match logs
+  if (matchLogs.length > 0) {
+    try {
+      await ThreatIntelMatchLog.insertMany(matchLogs, { ordered: false });
+    } catch (err) {
+      console.warn('[ThreatIntelService] Bulk match log persistence failed:', err);
+    }
+  }
+
+  return { totalMatches, queryCount };
+}
+
+/**
  * Enriches a security event with matched threat intelligence and persists match history.
  */
 export async function enrichEventWithThreatIntel(event: any): Promise<IThreatIntelMatch[]> {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, ShieldAlert, Loader2, X } from 'lucide-react';
+import { AlertTriangle, ShieldAlert, Loader2, X } from '../icons';
 import { MotionModal } from './MotionModal';
 import { cn } from '../../lib/utils';
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check } from '../icons';
 import { cn } from '../../lib/utils';
 import { useToast } from '../toast/ToastContext';
 import { EASING, useReducedMotionPreference } from '../../lib/motion';

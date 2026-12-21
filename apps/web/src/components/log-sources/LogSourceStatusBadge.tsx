@@ -25,7 +25,7 @@ export const LogSourceStatusBadge: React.FC<LogSourceStatusBadgeProps> = ({
     WARNING: {
       label: 'Warning',
       containerClass:
-        'bg-amber-500/15 text-amber-600 dark:text-[#F5B83D] border-amber-500/30 shadow-xs',
+        'bg-amber-500/15 text-amber-600 dark:text-[#E8B45B] border-amber-500/30 shadow-xs',
       dotClass: 'bg-amber-500',
       pingClass: 'bg-amber-400',
       showPing: false,
@@ -33,22 +33,22 @@ export const LogSourceStatusBadge: React.FC<LogSourceStatusBadgeProps> = ({
     INACTIVE: {
       label: 'Inactive',
       containerClass:
-        'bg-slate-500/10 text-[#646C7B] dark:text-[#A6AFBF] border-[#E4E2DC] dark:border-[#292E3A] shadow-xs',
-      dotClass: 'bg-[#646C7B] dark:bg-[#A6AFBF]',
+        'bg-slate-500/10 text-[#646C7B] dark:text-[#A1A8B1] border-[#E4E2DC] dark:border-[#2B3037] shadow-xs',
+      dotClass: 'bg-[#646C7B] dark:bg-[#A1A8B1]',
       pingClass: '',
       showPing: false,
     },
     ERROR: {
       label: 'Error',
       containerClass:
-        'bg-rose-500/15 text-[#E52D20] dark:text-[#F04444] border-[var(--line)] shadow-xs',
+        'bg-rose-500/15 text-[#E52D20] dark:text-[#F05A60] border-[var(--line)] shadow-xs',
       dotClass: 'bg-rose-500',
       pingClass: 'bg-rose-400',
       showPing: true,
     },
   }[status] || {
     label: status,
-    containerClass: 'bg-slate-500/10 text-[#646C7B] border-[#E4E2DC] dark:border-[#292E3A]',
+    containerClass: 'bg-slate-500/10 text-[#646C7B] border-[#E4E2DC] dark:border-[#2B3037]',
     dotClass: 'bg-slate-400',
     pingClass: '',
     showPing: false,

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertOctagon,
   RefreshCw,
-} from 'lucide-react';
+} from '../components/icons';
 import { SocCardGridSkeleton } from '../components/common/SocLoadingMotion';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';

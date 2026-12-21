@@ -13,7 +13,7 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
-} from 'lucide-react';
+} from '../icons';
 import { AdminUser, AdminRole, PaginationMeta } from '../../types/admin';
 import { AnimatedSelect } from '../common';
 

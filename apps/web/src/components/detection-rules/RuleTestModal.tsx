@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   FileCode,
   Zap,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { testDetectionRule } from '../../services/api';

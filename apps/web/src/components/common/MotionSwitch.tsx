@@ -91,8 +91,8 @@ export const MotionSwitch: React.FC<MotionSwitchProps> = ({
           mass: 0.6,
         }}
         className={cn(
-          'rounded-full bg-white dark:bg-[#0B0D11] shadow-xs relative z-10',
-          !checked && 'dark:bg-[#E7E9EF]',
+          'rounded-full bg-white dark:bg-[#121416] shadow-xs relative z-10',
+          !checked && 'dark:bg-[#E6E8EB]',
           KNOB_SIZES[size],
           checked ? 'ml-auto' : 'mr-auto'
         )}

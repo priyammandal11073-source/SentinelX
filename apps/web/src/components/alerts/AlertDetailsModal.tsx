@@ -16,7 +16,7 @@ import {
   RotateCcw,
   UserCheck,
   ShieldAlert,
-} from 'lucide-react';
+} from '../icons';
 import { IAlert, IAnalyst } from '../../types/alert';
 import { SeverityBadge } from './SeverityBadge';
 import { StatusBadge } from './StatusBadge';
@@ -188,11 +188,11 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
         {error && (
           <div className="p-8 text-center space-y-4">
             <AlertTriangle className="h-10 w-10 text-rose-600 dark:text-rose-400 mx-auto" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Failed to Load Alert</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-[#E6E8EB]">Failed to Load Alert</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-mono font-medium">{error}</p>
             <button
               onClick={onClose}
-              className="rounded-lg px-4 py-1.5 text-xs font-bold border border-black/[0.1] dark:border-white/[0.1] bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] text-slate-800 dark:text-white inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded-lg px-4 py-1.5 text-xs font-bold border border-black/[0.1] dark:border-white/[0.1] bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] text-slate-800 dark:text-[#E6E8EB] inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Close
             </button>

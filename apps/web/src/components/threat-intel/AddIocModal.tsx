@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { X, Plus, AlertTriangle, ShieldAlert } from 'lucide-react';
+import { X, Plus, AlertTriangle, ShieldAlert } from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { createIndicator } from '../../services/api';
 import {

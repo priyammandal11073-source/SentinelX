@@ -209,17 +209,20 @@ class DetectionEngine:
                     # Generate Alert
                     alert = self._build_alert(rule, event, matched_evidence_events, fingerprint, entity_key)
 
-                    # Persist Alert to Database
-                    if self.db is not None:
+                    # Node.js API is the authoritative alert persistence owner so enrichment,
+                    # audit logging, and Socket.IO broadcasts execute reliably.
+                    delivered = False
+                    if self.backend_api_url and self.internal_service_key:
+                        delivered = await self._notify_backend(alert)
+
+                    # Fallback direct MongoDB persistence only when Node.js delivery fails
+                    # or when running standalone without backend webhook configuration.
+                    if not delivered and self.db is not None:
                         await self._persist_alert(alert)
 
                     # Update suppression record
                     self.suppression_mgr.record_suppression(fingerprint, rule.suppression_window_sec)
                     generated_alerts.append(alert)
-
-                    # Forward webhook to backend if configured
-                    if self.backend_api_url and self.internal_service_key:
-                        await self._notify_backend(alert)
 
         elapsed_ms = int((time.perf_counter() - start_time) * 1000)
 
@@ -324,8 +327,12 @@ class DetectionEngine:
         except Exception as e:
             logger.error("Failed to persist alert %s to MongoDB: %s", alert.alert_id, str(e))
 
-    async def _notify_backend(self, alert: AlertModel) -> None:
-        """Dispatches an alert webhook notification to the Node.js API."""
+    async def _notify_backend(self, alert: AlertModel, max_retries: int = 2) -> bool:
+        """
+        Dispatches a synthesized alert to the Node.js API (authoritative persistence owner)
+        with bounded retries for transient network or 5xx failures.
+        Returns True if the backend accepted the alert, False otherwise.
+        """
         webhook_url = f"{self.backend_api_url.rstrip('/')}/api/v1/alerts/internal"
         headers = {
             "Content-Type": "application/json",
@@ -338,16 +345,37 @@ class DetectionEngine:
         payload["created_at"] = alert.created_at.isoformat()
         payload["updated_at"] = alert.updated_at.isoformat()
 
-        try:
-            async with httpx.AsyncClient(timeout=3.0) as client:
-                res = await client.post(webhook_url, json=payload, headers=headers)
-                if res.status_code in (200, 201):
-                    logger.debug("Successfully forwarded alert %s to backend", alert.alert_id)
-                else:
-                    logger.warning("Backend returned HTTP %d for alert webhook %s", res.status_code, alert.alert_id)
-        except Exception as e:
-            # Resilient: Webhook notification failure should not block detection
-            logger.debug("Backend notification skipped or unreachable (%s)", str(e))
+        for attempt in range(max_retries + 1):
+            try:
+                async with httpx.AsyncClient(timeout=3.0) as client:
+                    res = await client.post(webhook_url, json=payload, headers=headers)
+                    if res.status_code in (200, 201):
+                        logger.debug("Successfully forwarded alert %s to backend", alert.alert_id)
+                        return True
+                    # Do not retry client errors (4xx) such as auth or validation failures
+                    if 400 <= res.status_code < 500:
+                        logger.warning(
+                            "Backend rejected alert webhook %s with HTTP %d",
+                            alert.alert_id,
+                            res.status_code
+                        )
+                        return False
+                    logger.warning(
+                        "Backend returned HTTP %d for alert webhook %s (attempt %d/%d)",
+                        res.status_code,
+                        alert.alert_id,
+                        attempt + 1,
+                        max_retries + 1
+                    )
+            except Exception as e:
+                logger.debug(
+                    "Backend notification attempt %d/%d failed (%s)",
+                    attempt + 1,
+                    max_retries + 1,
+                    str(e)
+                )
+
+        return False
 
     async def process_unprocessed_events(self, limit: int = 500) -> Dict[str, Any]:
         """

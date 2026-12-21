@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { NAV_ITEMS } from '../components/layout/Sidebar';
-import { Shield, ArrowRight } from 'lucide-react';
+import { Shield, ArrowRight } from '../components/icons';
 import { AegisCharacter } from '../components/character';
 import {
   socSectionVariants,

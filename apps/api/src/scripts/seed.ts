@@ -187,7 +187,7 @@ export const INITIAL_SETTINGS = [
   },
   {
     key: 'detection_api_key',
-    value: 'sk_live_sentinelx_detection_internal_key',
+    value: env.INTERNAL_SERVICE_KEY,
     value_type: 'STRING' as const,
     category: 'DETECTION' as const,
     description: 'Internal shared authentication key for detection service pipeline communications.',

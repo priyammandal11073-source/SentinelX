@@ -62,8 +62,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-sm font-mono font-medium border select-none',
-        size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-xs',
+        'inline-flex items-center gap-1.5 rounded-md font-mono font-medium border select-none',
+        size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs',
         current.style,
         className
       )}

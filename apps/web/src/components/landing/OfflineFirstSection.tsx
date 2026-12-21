@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, useSpring } from 'motion/react';
-import { WifiOff, Shield, Laptop, Server, Database, Cpu, LayoutDashboard } from 'lucide-react';
+import { WifiOff, Shield, Laptop, Server, Database, Cpu, LayoutDashboard } from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
 
 export const OfflineFirstSection: React.FC = () => {

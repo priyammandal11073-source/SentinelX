@@ -1,412 +1,226 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'motion/react';
-import {
-  Workflow,
-  Laptop,
-  Radio,
-  Database,
-  Cpu,
-  ShieldAlert,
-  FolderGit2,
-  CheckCircle2,
-  Play,
-  Pause
-} from 'lucide-react';
-import { useReducedMotionPreference } from '../../lib/motion';
+import React, { useState } from 'react';
+import { Laptop, Radio, Database, Cpu, ShieldAlert, Workflow } from 'lucide-react';
 
-interface PipelineStage {
+interface ArchitectureStage {
   id: number;
+  code: string;
   title: string;
   subtitle: string;
-  icon: React.ComponentType<{ className?: string }>;
   latency: string;
-  tech: string;
+  stack: string;
   description: string;
   inputs: string[];
   outputs: string[];
-  guarantees: string;
+  guarantee: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }
 
-const STAGES: PipelineStage[] = [
+const STAGES: ArchitectureStage[] = [
   {
     id: 1,
-    title: 'Endpoint agent',
-    subtitle: 'Kernel-level telemetry collection',
-    icon: Laptop,
+    code: '01',
+    title: 'Endpoint Agent',
+    subtitle: 'Kernel-level telemetry hook',
     latency: '< 1ms local hook',
-    tech: 'Rust / Python & Windows Event Tracing',
-    description: 'Intercepts Security Event Logs (4688, 4624, 4672) and Sysmon events. Buffers locally in encrypted SQLite spool when offline.',
-    inputs: ['Windows Event Log API', 'ETW Security Provider', 'Process creation hooks'],
-    outputs: ['Encrypted TLS telemetry payloads', 'Periodic 5s heartbeats with queue metrics'],
-    guarantees: 'Zero event loss during network severance through disk-backed FIFO queue.'
+    stack: 'Windows Event Tracing / Python',
+    description:
+      'Captures Security Event Logs (4688, 4624, 4625, 4672) and process creation hooks. Buffers locally in an encrypted SQLite FIFO spool when disconnected.',
+    inputs: ['Windows Event Log API', 'Process creation hooks'],
+    outputs: ['TLS telemetry batches', '5s heartbeat metrics'],
+    guarantee: 'Zero event loss during network severance via disk-backed FIFO queue.',
+    icon: Laptop,
   },
   {
     id: 2,
-    title: 'Ingestion gateway',
-    subtitle: 'Mutual token authenticated ingest',
-    icon: Radio,
+    code: '02',
+    title: 'Ingestion Gateway',
+    subtitle: 'Authenticated batch intake',
     latency: '< 3ms response',
-    tech: 'Node.js 22 & Express gateway',
-    description: 'Validates agent bearer tokens, checks active revocation status in memory, enforces payload batch limits, and rejects tampered envelopes.',
-    inputs: ['HTTPS batch ingestion POST', 'Agent heartbeat telemetry'],
-    outputs: ['Accepted batch acknowledgment (202 Accepted)', 'Ingestion queue stream'],
-    guarantees: 'Instant revocation termination: revoked keys are rejected within zero clock drift.'
+    stack: 'Node.js 22 LTS · Express',
+    description:
+      'Validates agent bearer tokens against active revocation state, enforces payload schema bounds, and rejects tampered envelopes.',
+    inputs: ['HTTPS batch POST', 'Agent heartbeat frames'],
+    outputs: ['202 Accepted ack', 'Validated event stream'],
+    guarantee: 'Revoked agent keys are terminated immediately with zero clock drift.',
+    icon: Radio,
   },
   {
     id: 3,
-    title: 'Normalization & storage',
-    subtitle: 'Elastic Common Schema (ECS)',
-    icon: Database,
+    code: '03',
+    title: 'ECS Normalizer & Store',
+    subtitle: 'Elastic Common Schema',
     latency: '< 4ms write time',
-    tech: 'TypeScript ECS Mapper & MongoDB 7.0',
-    description: 'Converts disparate XML event payloads into indexed ECS JSON documents with SHA-256 process lineage and parent-child relationship graphs.',
-    inputs: ['Ingestion stream', 'ECS normalization dictionary'],
-    outputs: ['Normalized event collection', 'Deduplicated event indexes'],
-    guarantees: 'Immutable event retention: raw unparsed XML is preserved alongside parsed fields for compliance.'
+    stack: 'TypeScript Mapper · MongoDB 7',
+    description:
+      'Maps raw XML and OS logs into indexed ECS JSON documents while preserving original unparsed payloads for forensic compliance.',
+    inputs: ['Validated event stream', 'ECS field dictionary'],
+    outputs: ['Indexed event documents', 'Process lineage links'],
+    guarantee: 'Immutable raw event retention alongside normalized query fields.',
+    icon: Database,
   },
   {
     id: 4,
-    title: 'Detection engine',
-    subtitle: 'Deterministic MITRE evaluation',
-    icon: Cpu,
+    code: '04',
+    title: 'Detection Engine',
+    subtitle: 'Deterministic rule evaluator',
     latency: '< 5ms rule eval',
-    tech: 'Python microservice / Mongo aggregations',
-    description: 'Executes sliding-window detection rules against normalized telemetry. Maps matches directly to MITRE ATT&CK tactics, techniques, and severity levels.',
-    inputs: ['Normalized event stream', 'Active detection rules (YAML/JSON)'],
-    outputs: ['Security alert objects with trigger summaries and evidence payloads'],
-    guarantees: 'Strict deterministic evaluation: zero cloud roundtrip, zero external AI hallucination.'
+    stack: 'Python 3.11 Microservice',
+    description:
+      'Executes sliding-window detection rules against normalized telemetry and maps matches directly to MITRE ATT&CK techniques.',
+    inputs: ['Normalized ECS stream', 'YAML/JSON rule definitions'],
+    outputs: ['Severity-scored alerts', 'Evidence trigger payloads'],
+    guarantee: '100% deterministic evaluation with zero external AI roundtrips.',
+    icon: Cpu,
   },
   {
     id: 5,
-    title: 'Alert triage & FSM',
-    subtitle: 'Audited finite state management',
+    code: '05',
+    title: 'SOC Console & Response',
+    subtitle: 'Triage, playbooks & audit',
+    latency: 'Real-time WebSocket',
+    stack: 'React 18 · Socket.IO',
+    description:
+      'Streams live alerts to analysts, enforces the 4-stage incident state machine, and executes approval-gated host containment playbooks.',
+    inputs: ['Alert stream', 'Analyst triage commands'],
+    outputs: ['Host isolation policy', 'Tamper-evident audit log'],
+    guarantee: 'Full operational sovereignty inside air-gapped or private networks.',
     icon: ShieldAlert,
-    latency: 'Real-time Socket.IO sync',
-    tech: 'Audited FSM & WebSocket broadcast',
-    description: 'Alerts transition strictly through OPEN -> ACKNOWLEDGED -> INVESTIGATING -> CLOSED. Closing as False Positive enforces mandatory rationale logging.',
-    inputs: ['Detection engine alert triggers', 'Analyst triage decisions'],
-    outputs: ['Real-time WebSocket alerts to SOC console', 'Audit trails for compliance'],
-    guarantees: 'Illegal state transitions are rejected with HTTP 400 Bad Request.'
   },
-  {
-    id: 6,
-    title: 'Incident investigation',
-    subtitle: 'Multi-alert correlation & containment',
-    icon: FolderGit2,
-    latency: 'Sub-second action trigger',
-    tech: 'Incident case dossiers & RBAC',
-    description: 'Correlates related alerts across multiple endpoints into cohesive incident cases. Enacts network containment and agent credential revocation.',
-    inputs: ['Associated alerts', 'Analyst forensic commentary', 'Evidence artifacts'],
-    outputs: ['Incident case dossier', 'Endpoint host isolation commands'],
-    guarantees: 'Strict RBAC enforcement: only authorized Incident Responders can execute containment.'
-  }
 ];
 
+/**
+ * ArchitectureFlowSection — Platform Architecture / How It Works (#architecture)
+ */
 export const ArchitectureFlowSection: React.FC = () => {
-  const isReducedMotion = useReducedMotionPreference();
-  const sectionRef = useRef<HTMLElement>(null);
-  const [selectedStageId, setSelectedStageId] = useState<number>(1);
-  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
-  const activeStage = STAGES.find((s) => s.id === selectedStageId) || STAGES[0];
-
-  // Section-specific scroll tracking
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 28,
-    restDelta: 0.001,
-  });
-
-  // Background circuit diagram parallax shift
-  const circuitShiftY = useTransform(smoothProgress, [0, 1], [isReducedMotion ? 0 : 35, isReducedMotion ? 0 : -35]);
-
-  // Traveling data packet horizontal coordinate along desktop bus conduit (4% to 96%)
-  const packetBusProgress = useTransform(smoothProgress, [0.22, 0.78], ['4%', '96%']);
-
-  // Continuous scroll transforms for header and pipeline stage chassis
-  const headerY = useTransform(smoothProgress, [0, 0.25, 0.5], [isReducedMotion ? 0 : 30, 0, isReducedMotion ? 0 : -20]);
-  const headerOpacity = useTransform(smoothProgress, [0, 0.15, 0.85, 1], [0.5, 1, 1, 0.5]);
-  const pipelineRotateX = useTransform(smoothProgress, [0, 0.45, 1], [isReducedMotion ? 0 : 6, 0, isReducedMotion ? 0 : -5]);
-  const pipelineY = useTransform(smoothProgress, [0, 0.45, 1], [isReducedMotion ? 0 : 35, 0, isReducedMotion ? 0 : -25]);
-  const pipelineScale = useTransform(smoothProgress, [0, 0.45, 1], [0.96, 1, 0.97]);
-
-  // Scroll progression: gradually illuminates each stage as user scrolls through the section
-  useEffect(() => {
-    if (isReducedMotion) return;
-
-    const unsubscribe = smoothProgress.on('change', (latest) => {
-      if (latest >= 0.22 && latest <= 0.78) {
-        const computedStage = Math.min(
-          6,
-          Math.max(1, Math.floor(((latest - 0.22) / (0.78 - 0.22)) * 6) + 1)
-        );
-        setSelectedStageId(computedStage);
-      }
-    });
-
-    return () => unsubscribe();
-  }, [smoothProgress, isReducedMotion]);
-
-  // Timed progression when playback is manually enabled
-  useEffect(() => {
-    if (!isAutoPlaying || isReducedMotion) return;
-
-    const interval = setInterval(() => {
-      setSelectedStageId((prev) => (prev >= 6 ? 1 : prev + 1));
-    }, 4500);
-
-    return () => clearInterval(interval);
-  }, [isAutoPlaying, isReducedMotion]);
+  const [activeId, setActiveId] = useState<number>(1);
+  const current = STAGES.find((s) => s.id === activeId) || STAGES[0];
+  const CurrentIcon = current.icon;
 
   return (
     <section
-      ref={sectionRef}
       id="architecture"
-      data-sx-scene="detect"
-      style={{ perspective: 1200 }}
-      className="scroll-mt-20 py-20 md:py-28 relative overflow-hidden text-left lg:min-h-[175vh]"
+      aria-label="Platform Architecture"
+      className="relative py-20 sm:py-28 scroll-mt-20"
     >
-      <span id="respond" className="absolute -top-20" aria-hidden="true" />
-      {/* Background Circuit Diagram Parallax */}
-      <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
-        <motion.div
-          style={{ y: circuitShiftY }}
-          className="absolute inset-0 opacity-[0.03] dark:opacity-[0.06]"
-        >
-          <svg className="w-full h-full" viewBox="0 0 1200 800" fill="none">
-            <path d="M 80 200 L 400 200 L 600 350 L 900 350 L 1120 500" stroke="currentColor" strokeWidth="1.2" strokeDasharray="6 6" className="text-primary" />
-            <circle cx="400" cy="200" r="3.5" fill="currentColor" className="text-primary" />
-            <circle cx="600" cy="350" r="4.5" fill="currentColor" className="text-emerald-500" />
-            <circle cx="900" cy="350" r="3.5" fill="currentColor" className="text-primary" />
-          </svg>
-        </motion.div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 relative z-10 lg:sticky lg:top-24">
-        {/* Section Header with Parallax Float */}
-        <motion.div style={{ y: headerY, opacity: headerOpacity }} className="max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-muted-foreground">
-            <Workflow className="h-3.5 w-3.5 text-foreground shrink-0" strokeWidth={1.75} />
-            <span>Architecture & data flow</span>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        {/* Header */}
+        <div className="max-w-2xl space-y-3">
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[var(--red)] font-semibold">
+            <Workflow className="h-3.5 w-3.5" strokeWidth={2} />
+            <span>Platform Architecture</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight">
-            How SentinelX operates: telemetry pipeline architecture
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground leading-[1.12]">
+            Five deterministic stages from endpoint to containment
           </h2>
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
-            Every security event follows an audited, deterministic lifecycle from the endpoint agent
-            to final forensic resolution without leaving your sovereign local network.
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            Inspect each layer of the SentinelX pipeline—from local SQLite spooling on the
+            endpoint to real-time WebSocket triage in the SOC console.
           </p>
-        </motion.div>
-
-        {/* Pipeline Controls Bar */}
-        <div className="flex items-center justify-between text-xs font-mono text-muted-foreground pt-2">
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            <span>Pipeline Component <span className="text-foreground tabular-nums font-semibold">{selectedStageId}</span> of 6</span>
-          </div>
-
-          {!isReducedMotion && (
-            <button
-              onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-foreground transition-colors duration-150 cursor-pointer active:scale-[0.98] leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-            >
-              {isAutoPlaying ? (
-                <>
-                  <Pause className="h-3 w-3 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                  <span>Pause stream</span>
-                </>
-              ) : (
-                <>
-                  <Play className="h-3 w-3 shrink-0 text-foreground" strokeWidth={1.75} />
-                  <span>Cycle pipeline</span>
-                </>
-              )}
-            </button>
-          )}
         </div>
 
-        {/* Continuous Scroll Animated Pipeline Chassis */}
-        <motion.div
-          style={{
-            rotateX: pipelineRotateX,
-            y: pipelineY,
-            scale: pipelineScale,
-            transformStyle: 'preserve-3d',
-          }}
-          className="space-y-6 will-change-transform"
-        >
-          {/* Horizontal Pipeline Steps Stepper with Quiet Connected Conduit */}
-          <div className="relative">
-            {/* Desktop Connecting Conduit Track with Scroll-Driven Traveling Packet */}
-            <div className="hidden lg:block absolute top-[28px] left-[8%] right-[8%] h-2 z-0 pointer-events-none">
-              <svg className="w-full h-8 overflow-visible">
-                <line
-                  x1="0%"
-                  y1="4"
-                  x2="100%"
-                  y2="4"
-                  stroke="currentColor"
-                  strokeOpacity="0.14"
-                  strokeWidth="1.5"
-                />
-                {!isReducedMotion && (
-                  <>
-                    <line
-                      x1="0%"
-                      y1="4"
-                      x2="100%"
-                      y2="4"
-                      stroke="#3b82f6"
-                      strokeWidth="1.5"
-                      strokeDasharray="6 14"
-                      strokeOpacity="0.35"
-                    />
-                    {/* Scroll-Responsive Travelling Data Packet */}
-                    <motion.circle
-                      cx={packetBusProgress}
-                      cy="4"
-                      r="4"
-                      fill="#3b82f6"
-                    />
-                  </>
-                )}
-              </svg>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 relative z-10">
-              {STAGES.map((stage) => {
-                const Icon = stage.icon;
-                const isSelected = selectedStageId === stage.id;
-                return (
-                  <button
-                    key={stage.id}
-                    onClick={() => {
-                      setSelectedStageId(stage.id);
-                      setIsAutoPlaying(false);
-                    }}
-                    className={`relative flex flex-col text-left p-3.5 rounded-xl border transition-colors duration-150 select-none cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${isSelected
-                      ? 'border-[var(--fg)]/40 bg-[var(--card)] shadow-sm'
-                      : 'border-[var(--line)] bg-[var(--card)]/70 hover:bg-[var(--card-subtle)]'
+        {/* 5-Stage Pipeline Selector */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {STAGES.map((stage) => {
+            const Icon = stage.icon;
+            const isActive = stage.id === activeId;
+            return (
+              <button
+                key={stage.id}
+                type="button"
+                onClick={() => setActiveId(stage.id)}
+                className={`text-left rounded-xl border p-4 transition-[border-color,background-color] duration-150 cursor-pointer flex flex-col justify-between gap-3 ${isActive
+                  ? 'border-[var(--red)]/60 bg-[var(--card-elevated)] shadow-[var(--glass-shadow-subtle)]'
+                  : 'border-[var(--line)] bg-[var(--card)]/85 hover:border-[var(--line-strong)]'
+                  }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`text-xs font-mono font-semibold ${isActive ? 'text-[var(--red)]' : 'text-muted-foreground'
                       }`}
                   >
-                    <div className="flex items-center justify-between w-full mb-3">
-                      <span className={`text-[11px] font-mono tabular-nums ${isSelected ? 'text-foreground font-semibold' : 'text-muted-foreground'
-                        }`}>
-                        0{stage.id}
-                      </span>
-                      <span className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-primary' : 'bg-muted-foreground/30'
-                        }`} />
-                    </div>
+                    STAGE {stage.code}
+                  </span>
+                  <Icon
+                    className={`h-4 w-4 ${isActive ? 'text-[var(--red)]' : 'text-muted-foreground'
+                      }`}
+                    strokeWidth={1.75}
+                  />
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-foreground">{stage.title}</div>
+                  <div className="text-[11px] font-mono text-muted-foreground mt-0.5">
+                    {stage.latency}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
 
-                    <div className={`flex h-8 w-8 items-center justify-center rounded-lg border mb-3 transition-colors ${isSelected ? 'border-transparent bg-primary text-primary-foreground' : 'border-[var(--line)] bg-[var(--card-subtle)] text-muted-foreground'
-                      }`}>
-                      <Icon className="h-4 w-4" />
-                    </div>
+        {/* Selected Stage Specification Panel */}
+        <div className="rounded-2xl border border-[var(--line-strong)] bg-[var(--card)]/95 backdrop-blur-md p-6 sm:p-8 shadow-[var(--glass-shadow-regular)] grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--red)]/30 bg-[var(--red)]/10 text-[var(--red)]">
+                <CurrentIcon className="h-5 w-5" strokeWidth={1.75} />
+              </div>
+              <div>
+                <div className="text-xs font-mono text-muted-foreground">
+                  STAGE {current.code} · {current.stack}
+                </div>
+                <h3 className="text-xl font-semibold text-foreground tracking-tight">
+                  {current.title}
+                </h3>
+              </div>
+            </div>
 
-                    <span className="text-xs font-medium text-foreground leading-snug line-clamp-1">
-                      {stage.title}
-                    </span>
-                    <span className="text-[11px] font-mono text-muted-foreground mt-1 tabular-nums">
-                      {stage.latency}
-                    </span>
-                  </button>
-                );
-              })}
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {current.description}
+            </p>
+
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] p-4">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                Operational Guarantee
+              </div>
+              <div className="text-xs sm:text-sm font-medium text-foreground mt-1">
+                {current.guarantee}
+              </div>
             </div>
           </div>
 
-          {/* Selected Stage Deep-Dive Card */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeStage.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:p-8 text-left shadow-sm relative"
-            >
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[var(--line)]">
-                <div className="flex items-center gap-3.5">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--card-subtle)] text-foreground border border-[var(--line)]">
-                    <activeStage.icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-medium text-foreground">Pipeline Step {activeStage.id}</span>
-                      <span className="text-xs font-mono text-muted-foreground">•</span>
-                      <span className="text-xs font-mono text-muted-foreground">{activeStage.tech}</span>
-                    </div>
-                    <h3 className="text-xl sm:text-2xl font-semibold text-foreground tracking-tight mt-0.5">
-                      {activeStage.title}
-                    </h3>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="px-3 py-1.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] text-left">
-                    <span className="text-[10px] font-mono text-muted-foreground block">Latency ceiling</span>
-                    <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{activeStage.latency}</span>
-                  </div>
-                </div>
+          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)]/75 p-4 space-y-2">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                Inputs
               </div>
+              <ul className="space-y-1.5 text-xs font-mono text-foreground">
+                {current.inputs.map((inp) => (
+                  <li key={inp} className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground shrink-0" />
+                    <span>{inp}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-              {/* Stage Description & Details */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
-                <div className="md:col-span-2 space-y-4">
-                  <p className="text-sm text-foreground/90 leading-relaxed">
-                    {activeStage.description}
-                  </p>
-
-                  <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-1">
-                    <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      Operational invariant guarantee
-                    </span>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {activeStage.guarantees}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Data Contracts (Inputs / Outputs) */}
-                <div className="space-y-4 md:border-l md:border-border/70 dark:md:border-white/10 md:pl-6">
-                  <div>
-                    <span className="text-[11px] font-mono text-muted-foreground block mb-2">
-                      Stage ingress
-                    </span>
-                    <ul className="space-y-1.5 text-xs font-mono text-foreground">
-                      {activeStage.inputs.map((inp, idx) => (
-                        <li key={idx} className="flex items-center gap-2">
-                          <span className="h-1 w-1 rounded-full bg-primary flex-shrink-0" />
-                          <span>{inp}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="pt-2">
-                    <span className="text-[11px] font-mono text-muted-foreground block mb-2">
-                      Stage egress
-                    </span>
-                    <ul className="space-y-1.5 text-xs font-mono text-foreground">
-                      {activeStage.outputs.map((out, idx) => (
-                        <li key={idx} className="flex items-center gap-2">
-                          <span className="h-1 w-1 rounded-full bg-emerald-500 flex-shrink-0" />
-                          <span>{out}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)]/75 p-4 space-y-2">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                Outputs
               </div>
-            </motion.div>
-          </AnimatePresence>
-        </motion.div>
+              <ul className="space-y-1.5 text-xs font-mono text-foreground">
+                {current.outputs.map((out) => (
+                  <li key={out} className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--red)] shrink-0" />
+                    <span>{out}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
 };
+
+export default ArchitectureFlowSection;

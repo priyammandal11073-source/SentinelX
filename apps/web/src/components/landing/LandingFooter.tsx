@@ -1,5 +1,5 @@
 import React from 'react';
-import { Terminal, ArrowUp, Lock } from 'lucide-react';
+import { Terminal, ArrowUp, Lock } from '../icons';
 import { useRouter } from '../../context/RouterContext';
 import { BrandLogo } from '../common/BrandLogo';
 
@@ -11,7 +11,7 @@ export const LandingFooter: React.FC = () => {
   };
 
   return (
-    <footer className="border-t border-border/80 dark:border-white/10 bg-transparent pt-16 pb-12 text-left relative z-10 overflow-hidden">
+    <footer className="border-t border-[var(--line)] bg-[var(--card)]/70 backdrop-blur-md pt-16 pb-12 text-left relative z-10 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand Info Column */}
@@ -53,13 +53,18 @@ export const LandingFooter: React.FC = () => {
                 </a>
               </li>
               <li>
-                <a href="#showcase" onClick={(e) => { e.preventDefault(); navigate('#showcase'); }} className="hover:text-foreground transition-colors">
-                  Product console tour
+                <a href="#detection" onClick={(e) => { e.preventDefault(); navigate('#detection'); }} className="hover:text-foreground transition-colors">
+                  Monitoring &amp; detection
                 </a>
               </li>
               <li>
-                <a href="#offline-first" onClick={(e) => { e.preventDefault(); navigate('#offline-first'); }} className="hover:text-foreground transition-colors">
-                  Air-gapped operation
+                <a href="#response" onClick={(e) => { e.preventDefault(); navigate('#response'); }} className="hover:text-foreground transition-colors">
+                  Incident response
+                </a>
+              </li>
+              <li>
+                <a href="#visibility" onClick={(e) => { e.preventDefault(); navigate('#visibility'); }} className="hover:text-foreground transition-colors">
+                  Network visibility
                 </a>
               </li>
             </ul>
@@ -125,7 +130,7 @@ export const LandingFooter: React.FC = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-white/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-muted-foreground">
+        <div className="pt-8 border-t border-[var(--line)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-muted-foreground">
           <div className="flex items-center gap-2">
             <Lock className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Zero telemetry egress. Built for private infrastructure and sovereign SOC environments.</span>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { KeyRound, Loader2 } from 'lucide-react';
+import { KeyRound, Loader2 } from '../icons';
 import { cn } from '../../lib/utils';
 
 export type SsoProviderId = 'google' | 'github' | 'entra' | 'fido2';
@@ -20,16 +20,16 @@ export const EnterpriseSsoRow: React.FC<EnterpriseSsoRowProps> = ({
   onSelectProvider,
 }) => {
   const buttonClass = cn(
-    'h-11 w-11 rounded-full border border-[var(--auth-card-border)] bg-[var(--auth-input-bg)]',
-    'hover:border-[var(--auth-accent)] hover:bg-[var(--auth-card-bg)] text-[var(--auth-text)]',
+    'h-11 w-full rounded-xl border border-[var(--auth-card-border)] bg-[var(--auth-input-bg)]',
+    'hover:-translate-y-0.5 hover:border-[var(--auth-accent)] hover:bg-[var(--auth-card-bg)] active:scale-[0.97] text-[var(--auth-text)]',
     'inline-flex items-center justify-center shrink-0 cursor-pointer select-none',
-    'transition-[border-color,background-color,color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+    'transition-[transform,border-color,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
     'disabled:opacity-50 disabled:pointer-events-none',
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500'
   );
 
   return (
-    <div className="flex items-center justify-center gap-3" role="group" aria-label="Enterprise SSO providers">
+    <div className="grid grid-cols-4 gap-2.5 w-full" role="group" aria-label="Enterprise SSO providers">
       {/* 1. Google */}
       <button
         type="button"

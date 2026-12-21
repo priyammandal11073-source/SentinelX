@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowDown, ArrowRight, Terminal } from 'lucide-react';
+import { ArrowDown, ArrowRight, Terminal } from '../icons';
 import { useRouter } from '../../context/RouterContext';
 import { useAuth } from '../../context/AuthContext';
 import { BrandLogo } from '../common/BrandLogo';
@@ -107,11 +107,11 @@ export const LandingSceneHud: React.FC = () => {
       {/* Gentle edge contrast scrims (kept light in dark mode so luminous 3D atmosphere shines through) */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#ebeef5]/85 via-[#ebeef5]/35 to-transparent dark:from-[#070a12]/35 dark:via-transparent dark:to-transparent"
+        className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#ebeef5]/85 via-[#ebeef5]/35 to-transparent dark:from-[#121416]/35 dark:via-transparent dark:to-transparent"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#e5e9f2]/85 via-[#e5e9f2]/35 to-transparent dark:from-[#070a12]/40 dark:via-transparent dark:to-transparent"
+        className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#e5e9f2]/85 via-[#e5e9f2]/35 to-transparent dark:from-[#121416]/40 dark:via-transparent dark:to-transparent"
       />
 
       {/* Interactive 3D Node Hover Tooltip */}

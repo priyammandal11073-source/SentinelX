@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, ShieldAlert, Laptop, Server, Zap } from 'lucide-react';
+import { Shield, ShieldAlert, Laptop, Server, Zap } from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
 
 interface EndpointNode {

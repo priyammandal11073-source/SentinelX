@@ -1,5 +1,6 @@
 import os
 import json
+import uuid
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
 
@@ -8,6 +9,32 @@ from .models import (
     RepairProposal,
     RepairSessionReport,
 )
+
+
+def atomic_write_text(filepath: str, content: str) -> None:
+    """
+    Atomically writes UTF-8 text to filepath using a same-directory temp file,
+    fsync, and os.replace() so readers never observe partially written or corrupted files.
+    """
+    directory = os.path.dirname(os.path.abspath(filepath))
+    os.makedirs(directory, exist_ok=True)
+    tmp_path = os.path.join(
+        directory,
+        f".{os.path.basename(filepath)}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp",
+    )
+    try:
+        with open(tmp_path, "w", encoding="utf-8", newline="") as f:
+            f.write(content)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, filepath)
+    except Exception:
+        try:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
 
 
 class RepairReportGenerator:
@@ -48,11 +75,9 @@ class RepairReportGenerator:
             "proposals": [p.to_dict() for p in proposals],
         }
 
-        with open(filepath, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=2)
-
-        with open(latest_path, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=2)
+        serialized = json.dumps(payload, indent=2)
+        atomic_write_text(filepath, serialized)
+        atomic_write_text(latest_path, serialized)
 
         return filepath
 
@@ -68,11 +93,8 @@ class RepairReportGenerator:
 
         content = self._render_markdown(proposals, title)
 
-        with open(filepath, "w", encoding="utf-8") as f:
-            f.write(content)
-
-        with open(latest_path, "w", encoding="utf-8") as f:
-            f.write(content)
+        atomic_write_text(filepath, content)
+        atomic_write_text(latest_path, content)
 
         return filepath
 

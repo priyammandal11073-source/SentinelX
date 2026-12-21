@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Settings2, Loader2, Plus, Check, AlertCircle } from 'lucide-react';
+import { X, Settings2, Loader2, Plus, Check, AlertCircle } from '../icons';
 import { LogSourceDetails, UpdateLogSourcePayload } from '../../types/logSource';
 import { updateLogSource } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -130,16 +130,16 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
       {source && (
         <>
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-[#E4E2DC] dark:border-[#1E222B]">
+          <div className="flex items-center justify-between pb-4 border-b border-[#E4E2DC] dark:border-[#1E2227]">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-[var(--line)]">
                 <Settings2 className="h-4.5 w-4.5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#181A20] dark:text-[#F4F5F8]">
+                <h3 className="text-base font-bold text-[#181A20] dark:text-[#E6E8EB]">
                   Edit Log Source Configuration
                 </h3>
-                <span className="text-xs font-mono text-[#646C7B] dark:text-[#A6AFBF]">
+                <span className="text-xs font-mono text-[#646C7B] dark:text-[#A1A8B1]">
                   {source.source_id}
                 </span>
               </div>
@@ -148,7 +148,7 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="h-8 w-8 min-h-[32px] min-w-[32px] rounded-lg inline-flex items-center justify-center text-[#646C7B] hover:text-[#181A20] dark:text-[#A6AFBF] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="h-8 w-8 min-h-[32px] min-w-[32px] rounded-lg inline-flex items-center justify-center text-[#646C7B] hover:text-[#181A20] dark:text-[#A1A8B1] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               aria-label="Close modal"
             >
               <X className="h-4 w-4 shrink-0" />
@@ -166,7 +166,7 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
 
             {/* Source Display Name */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-[#D4DAE8] mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-[#E6E8EB] mb-1.5">
                 Display Name
               </label>
               <input
@@ -175,14 +175,14 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Domain Controller Security Logs"
-                className="h-9.5 w-full rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#11141C]/60 px-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-[#646C7B] focus:outline-none focus:border-foreground/50 focus:ring-1 focus:ring-foreground/20 transition-all shadow-xs"
+                className="h-9.5 w-full rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#181B1F]/60 px-3 text-xs text-slate-900 dark:text-[#E6E8EB] placeholder:text-slate-400 dark:placeholder:text-[#858E9A] focus:outline-none focus:border-foreground/50 focus:ring-1 focus:ring-foreground/20 transition-all shadow-xs"
               />
             </div>
 
             {/* Channel & Provider */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-[#D4DAE8] mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-[#E6E8EB] mb-1.5">
                   Event Channel
                 </label>
                 <input
@@ -190,12 +190,12 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
                   required
                   value={channel}
                   onChange={(e) => setChannel(e.target.value)}
-                  className="h-9.5 w-full rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#11141C]/60 px-3 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-foreground/50 focus:ring-1 focus:ring-foreground/20 transition-all shadow-xs"
+                  className="h-9.5 w-full rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#181B1F]/60 px-3 text-xs font-mono text-slate-900 dark:text-[#E6E8EB] focus:outline-none focus:border-foreground/50 focus:ring-1 focus:ring-foreground/20 transition-all shadow-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-[#D4DAE8] mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-[#E6E8EB] mb-1.5">
                   Log Provider
                 </label>
                 <input
@@ -203,14 +203,14 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
                   required
                   value={provider}
                   onChange={(e) => setProvider(e.target.value)}
-                  className="h-9.5 w-full rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#11141C]/60 px-3 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-foreground/50 focus:ring-1 focus:ring-foreground/20 transition-all shadow-xs"
+                  className="h-9.5 w-full rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#181B1F]/60 px-3 text-xs font-mono text-slate-900 dark:text-[#E6E8EB] focus:outline-none focus:border-foreground/50 focus:ring-1 focus:ring-foreground/20 transition-all shadow-xs"
                 />
               </div>
             </div>
 
             {/* Ingestion Filter Event IDs */}
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-[#D4DAE8]">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-[#E6E8EB]">
                 Included Event IDs
               </label>
 
@@ -226,7 +226,7 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
                       className={cn(
                         'px-2 py-0.5 rounded-md text-[11px] font-mono border inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]',
                         isSelected
-                          ? 'border-[var(--glass-border-highlight)] bg-primary/10 text-primary dark:text-white font-semibold'
+                          ? 'border-[var(--glass-border-highlight)] bg-primary/10 text-primary dark:text-[#E6E8EB] font-semibold'
                           : 'border-slate-200 dark:border-white/[0.08] bg-slate-100/50 dark:bg-white/[0.02] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       )}
                     >
@@ -250,7 +250,7 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
                     }
                   }}
                   placeholder="Add custom Event ID (e.g. 4104)..."
-                  className="h-8 flex-1 rounded-lg border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#11141C]/60 px-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-foreground/50 shadow-xs"
+                  className="h-8 flex-1 rounded-lg border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#181B1F]/60 px-2.5 text-xs text-slate-900 dark:text-[#E6E8EB] placeholder:text-slate-400 focus:outline-none focus:border-foreground/50 shadow-xs"
                 />
                 <button
                   type="button"
@@ -267,7 +267,7 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
                 {includedEventIds.map((id) => (
                   <span
                     key={id}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-white dark:bg-white/[0.07] border border-slate-300/70 dark:border-white/10 text-slate-900 dark:text-white"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-white dark:bg-white/[0.07] border border-slate-300/70 dark:border-white/10 text-slate-900 dark:text-[#E6E8EB]"
                   >
                     <span>{id}</span>
                     <button
@@ -286,7 +286,7 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
             {/* Batch & Flush Cadence */}
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 dark:text-[#A6AFBF] mb-1">
+                <label className="block text-[11px] font-medium text-slate-600 dark:text-[#A1A8B1] mb-1">
                   Batch Size Limit (1-100)
                 </label>
                 <input
@@ -295,12 +295,12 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
                   max={100}
                   value={maxBatchSize}
                   onChange={(e) => setMaxBatchSize(Number(e.target.value))}
-                  className="h-9 w-full rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#11141C]/60 px-3 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-foreground/50 shadow-xs"
+                  className="h-9 w-full rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#181B1F]/60 px-3 text-xs font-mono text-slate-900 dark:text-[#E6E8EB] focus:outline-none focus:border-foreground/50 shadow-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 dark:text-[#A6AFBF] mb-1">
+                <label className="block text-[11px] font-medium text-slate-600 dark:text-[#A1A8B1] mb-1">
                   Flush Interval (Seconds)
                 </label>
                 <input
@@ -309,18 +309,18 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
                   max={60}
                   value={flushInterval}
                   onChange={(e) => setFlushInterval(Number(e.target.value))}
-                  className="h-9 w-full rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#11141C]/60 px-3 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-foreground/50 shadow-xs"
+                  className="h-9 w-full rounded-xl border border-slate-300/80 dark:border-white/[0.09] bg-white/50 dark:bg-[#181B1F]/60 px-3 text-xs font-mono text-slate-900 dark:text-[#E6E8EB] focus:outline-none focus:border-foreground/50 shadow-xs"
                 />
               </div>
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E4E2DC] dark:border-[#1E222B]">
+            <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E4E2DC] dark:border-[#1E2227]">
               <button
                 type="button"
                 disabled={isSubmitting}
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg text-xs font-mono font-medium border border-[#E4E2DC] dark:border-[#292E3A] text-[#181A20] dark:text-[#D4DAE8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="px-4 py-2 rounded-lg text-xs font-mono font-medium border border-[#E4E2DC] dark:border-[#2B3037] text-[#181A20] dark:text-[#E6E8EB] hover:bg-[#F2EFE9] dark:hover:bg-[#1E2227] inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Cancel
               </button>
@@ -328,7 +328,7 @@ export const EditLogSourceModal: React.FC<EditLogSourceModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F05A60] dark:hover:bg-[#d63b3b] text-white whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {isSubmitting ? (
                   <>

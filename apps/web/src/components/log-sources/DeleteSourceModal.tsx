@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Loader2, Trash2 } from 'lucide-react';
+import { AlertTriangle, Loader2, Trash2 } from '../icons';
 import { ILogSource, LogSourceDetails } from '../../types/logSource';
 import { deleteLogSource } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -61,13 +61,13 @@ export const DeleteSourceModal: React.FC<DeleteSourceModalProps> = ({
             </div>
 
             <div className="flex-1">
-              <h3 className="text-base font-bold text-[#181A20] dark:text-[#F4F5F8]">
+              <h3 className="text-base font-bold text-[#181A20] dark:text-[#E6E8EB]">
                 Remove Log Source
               </h3>
-              <p className="text-xs text-[#4A5160] dark:text-[#A6AFBF] mt-1.5 leading-relaxed">
-                Are you sure you want to remove <span className="font-semibold text-[#181A20] dark:text-white">{source.name}</span> (<span className="font-mono text-[11px]">{source.channel}</span>)?
+              <p className="text-xs text-[#4A5160] dark:text-[#A1A8B1] mt-1.5 leading-relaxed">
+                Are you sure you want to remove <span className="font-semibold text-[#181A20] dark:text-[#E6E8EB]">{source.name}</span> (<span className="font-mono text-[11px]">{source.channel}</span>)?
               </p>
-              <div className="mt-2 text-[11px] text-amber-700 dark:text-[#F5B83D] bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20">
+              <div className="mt-2 text-[11px] text-amber-700 dark:text-[#E8B45B] bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20">
                 Warning: SentinelX will stop ingesting events from this channel. Previously ingested historical events will remain in the database.
               </div>
             </div>
@@ -79,12 +79,12 @@ export const DeleteSourceModal: React.FC<DeleteSourceModalProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-5 mt-5 border-t border-[#E4E2DC] dark:border-[#1E222B]">
+          <div className="flex items-center justify-end gap-2.5 pt-5 mt-5 border-t border-[#E4E2DC] dark:border-[#1E2227]">
             <button
               type="button"
               disabled={isDeleting}
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-xs font-mono font-medium border border-[#E4E2DC] dark:border-[#292E3A] text-[#181A20] dark:text-[#D4DAE8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="px-4 py-2 rounded-lg text-xs font-mono font-medium border border-[#E4E2DC] dark:border-[#2B3037] text-[#181A20] dark:text-[#E6E8EB] hover:bg-[#F2EFE9] dark:hover:bg-[#1E2227] inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Cancel
             </button>
@@ -93,7 +93,7 @@ export const DeleteSourceModal: React.FC<DeleteSourceModalProps> = ({
               type="button"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F05A60] dark:hover:bg-[#d63b3b] text-white whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
             >
               {isDeleting ? (
                 <>

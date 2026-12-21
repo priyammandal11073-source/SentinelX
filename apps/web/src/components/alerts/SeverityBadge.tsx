@@ -17,7 +17,7 @@ export const SeverityBadge: React.FC<SeverityBadgeProps> = ({
 
   const styleMap: Record<AlertSeverity, { bg: string; dot: string }> = {
     CRITICAL: {
-      bg: 'bg-severity-critical/15 text-severity-critical border-[var(--line)]',
+      bg: 'bg-severity-critical/15 text-severity-critical border-severity-critical/35',
       dot: 'bg-severity-critical',
     },
     HIGH: {
@@ -43,8 +43,8 @@ export const SeverityBadge: React.FC<SeverityBadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-sm font-mono font-medium border select-none',
-        size === 'sm' ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-xs',
+        'inline-flex items-center gap-1.5 rounded-md font-mono font-medium border select-none',
+        size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs',
         current.bg,
         className
       )}

@@ -18,7 +18,7 @@ import {
   FileText,
   Activity,
   Cpu,
-} from 'lucide-react';
+} from '../icons';
 import { InvestigationWorkspaceModal } from '../forensics/InvestigationWorkspaceModal';
 import { IIncident, IncidentStatus } from '../../types/incident';
 import { IAlert, IAnalyst } from '../../types/alert';

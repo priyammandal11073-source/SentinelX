@@ -1,15 +1,21 @@
+import hmac
 import os
 from pathlib import Path
-from typing import List
+from typing import List, Literal, Optional
+from fastapi import HTTPException, status
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+DEFAULT_DEV_INTERNAL_SERVICE_KEY = "dev_internal_secret_key_change_in_production"
 
 
 class Settings(BaseSettings):
     HOST: str = "127.0.0.1"
     PORT: int = 8000
-    ENVIRONMENT: str = "development"
+    ENVIRONMENT: Literal["development", "production", "test"] = "development"
     LOG_LEVEL: str = "INFO"
-    INTERNAL_SERVICE_KEY: str = "dev_internal_secret_key_change_in_production"
+    INTERNAL_SERVICE_KEY: str = DEFAULT_DEV_INTERNAL_SERVICE_KEY
     ALLOWED_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
 
     # Database
@@ -27,9 +33,43 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
+    @model_validator(mode="after")
+    def validate_production_secrets(self) -> "Settings":
+        if self.ENVIRONMENT == "production":
+            key = (self.INTERNAL_SERVICE_KEY or "").strip()
+            if not key or key == DEFAULT_DEV_INTERNAL_SERVICE_KEY:
+                raise ValueError(
+                    "INTERNAL_SERVICE_KEY must be explicitly set to a non-default secret in production"
+                )
+        return self
+
     @property
     def cors_origins(self) -> List[str]:
         return [origin.strip() for origin in self.ALLOWED_ORIGINS.split(",") if origin.strip()]
 
 
 settings = Settings()
+
+
+def verify_internal_service_key(provided_key: Optional[str]) -> None:
+    """
+    Validates X-Internal-Service-Key using constant-time comparison.
+    Fails closed in every environment (including development) when missing,
+    empty, malformed, or mismatched. Never logs secret values.
+    """
+    expected_key = (settings.INTERNAL_SERVICE_KEY or "").strip()
+    if not expected_key:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Internal service authentication is not configured"
+        )
+
+    candidate = provided_key.strip() if isinstance(provided_key, str) else ""
+    if not candidate or not hmac.compare_digest(
+        candidate.encode("utf-8"),
+        expected_key.encode("utf-8")
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or missing X-Internal-Service-Key"
+        )

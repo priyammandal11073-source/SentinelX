@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'motion/react';
-import { ShieldAlert, Activity, Server, CheckCircle2 } from 'lucide-react';
+import { ShieldAlert, Activity, Server, CheckCircle2 } from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
 
 interface ThreatScenario {

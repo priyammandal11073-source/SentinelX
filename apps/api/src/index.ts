@@ -33,7 +33,12 @@ import { getActiveRulesInternalHandler } from './controllers/ruleController.js';
 import { requireInternalServiceKey } from './middleware/internalAuth.js';
 import { initSocketServer, getSocketServer } from './services/socketService.js';
 import { startStaleAgentSweeper, stopStaleAgentSweeper } from './services/agentService.js';
+import {
+  startAuditReconciliationWorker,
+  stopAuditReconciliationWorker,
+} from './services/uiAuditService.js';
 import { getPublicPlatformConfig } from './services/settingsRuntimeService.js';
+import { createCorsOriginCallback } from './utils/cors.js';
 
 const app = express();
 
@@ -46,15 +51,7 @@ app.use(securityHeaders);
 // Global middleware
 app.use(
   cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      const allowed = env.CORS_ORIGIN.split(',').map((o) => o.trim());
-      const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-      if (allowed.includes(origin) || (env.NODE_ENV === 'development' && isLocalhost)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS origin ${origin} not allowed`));
-    },
+    origin: createCorsOriginCallback(),
     credentials: true,
   })
 );
@@ -129,7 +126,7 @@ export async function startServer(): Promise<HttpServer> {
   const httpServer = createServer(app);
   initSocketServer(httpServer);
 
-  server = httpServer.listen(env.PORT, () => {
+  server = httpServer.listen(env.PORT, '0.0.0.0', () => {
     console.log(`[Server] SentinelX API server running on port ${env.PORT} in ${env.NODE_ENV} mode`);
     console.log(`[Server] Health endpoint: http://localhost:${env.PORT}/api/v1/health`);
     console.log(`[Server] Auth endpoint: http://localhost:${env.PORT}/api/v1/auth/login`);
@@ -138,6 +135,7 @@ export async function startServer(): Promise<HttpServer> {
     console.log(`[Server] Socket.IO server mounted on port ${env.PORT}`);
 
     startStaleAgentSweeper();
+    startAuditReconciliationWorker();
   });
 
   return server;
@@ -148,6 +146,7 @@ export async function gracefulShutdown(signal = 'SIGTERM'): Promise<void> {
   console.log(`\n[Server] Received ${signal}. Starting graceful shutdown...`);
 
   stopStaleAgentSweeper();
+  stopAuditReconciliationWorker();
 
   if (server) {
     const io = getSocketServer();

@@ -37,8 +37,8 @@ export const AppContent: React.FC = () => {
     return <LandingPage />;
   }
 
-  // 2. Login route: Public Analyst Authentication
-  if (path === '/login') {
+  // 2. Login & Sign Up routes: Public Analyst Authentication
+  if (path === '/login' || path === '/signup') {
     return <LoginPage />;
   }
 

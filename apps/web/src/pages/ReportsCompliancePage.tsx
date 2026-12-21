@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   Download,
   Plus,
-} from 'lucide-react';
+} from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';

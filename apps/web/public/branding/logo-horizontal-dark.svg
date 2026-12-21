@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 757 256" width="757" height="256" role="img" aria-labelledby="title">
+  <title id="title">SentinelX Horizontal Logo (Light Background)</title>
+  <g transform="translate(24, 32) scale(0.75)">
+  <g id="symbol">
+    <path fill="#0B0E14" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+    <path fill="#0B0E14" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+    <path fill="#B91C1C" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+  </g>
+  </g>
+  <g id="wordmark" transform="translate(244.0, 96.0) scale(1.0000)">
+    <path fill="#0B0E14" transform="translate(0.0, 0)" d="M 14 0 H 44 V 11 H 15 C 12 11 11 13 11 16 V 22 C 11 25 12 27 15 27 H 32 C 41 27 46 32 46 40 V 50 C 46 58 41 64 32 64 H 2 V 53 H 31 C 34 53 35 51 35 48 V 42 C 35 39 34 37 31 37 H 14 C 5 37 0 32 0 24 V 14 C 0 6 5 0 14 0 Z"/>
+    <path fill="#0B0E14" transform="translate(60.0, 0)" d="M 0 0 H 42 V 11 H 11 V 26 H 36 V 37 H 11 V 53 H 42 V 64 H 0 Z"/>
+    <path fill="#0B0E14" transform="translate(116.0, 0)" d="M 0 0 H 11 L 38 46.8 V 0 H 49 V 64 H 38 L 11 17.2 V 64 H 0 Z"/>
+    <path fill="#0B0E14" transform="translate(179.0, 0)" d="M 0 0 H 46 V 11 H 28.5 V 64 H 17.5 V 11 H 0 Z"/>
+    <path fill="#0B0E14" transform="translate(237.0, 0)" d="M 0 0 H 11 V 64 H 0 Z"/>
+    <path fill="#0B0E14" transform="translate(262.0, 0)" d="M 0 0 H 11 L 38 46.8 V 0 H 49 V 64 H 38 L 11 17.2 V 64 H 0 Z"/>
+    <path fill="#0B0E14" transform="translate(325.0, 0)" d="M 0 0 H 42 V 11 H 11 V 26 H 36 V 37 H 11 V 53 H 42 V 64 H 0 Z"/>
+    <path fill="#0B0E14" transform="translate(381.0, 0)" d="M 0 0 H 11 V 53 H 40 V 64 H 0 Z"/>
+    <path fill="#B91C1C" transform="translate(433.0, 0)" d="M 0 0 H 13 L 24 19.1 L 35 0 H 48 L 29.5 32 L 48 64 H 35 L 24 44.9 L 13 64 H 0 L 18.5 32 Z"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { X, User, Mail, Lock, Briefcase, Building } from 'lucide-react';
+import { X, User, Mail, Lock, Briefcase, Building } from '../icons';
 import { AdminUser, AdminRole, UserStatus } from '../../types/admin';
 import { AnimatedSelect, MotionModal } from '../common';
 

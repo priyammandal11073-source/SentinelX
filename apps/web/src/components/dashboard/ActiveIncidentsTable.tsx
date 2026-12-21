@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { ShieldAlert, ArrowRight } from 'lucide-react';
+import { ShieldAlert, ArrowRight } from '../icons';
 import { IIncident } from '../../types/incident';
 import { SPRINGS, useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
@@ -30,7 +30,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
   const getPriorityBadge = (priority: string) => {
     switch (priority) {
       case 'P1':
-        return 'bg-[#FF4545]/10 text-[#FF4545] border-[var(--line)] font-bold';
+        return 'bg-[#FF4545]/10 text-[#FF4545] border-[#FF4545]/35 font-bold';
       case 'P2':
         return 'bg-[#FF762E]/10 text-[#FF762E] border-[#FF762E]/30 font-bold';
       case 'P3':
@@ -48,7 +48,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
         return 'bg-amber-500/10 text-amber-500 border-amber-500/30';
       case 'OPEN':
       case 'NEW':
-        return 'bg-red-500/10 text-red-500 border-[var(--line)]';
+        return 'bg-red-500/10 text-red-500 border-red-500/35';
       case 'CONTAINED':
         return 'bg-sky-500/10 text-sky-500 border-sky-500/30';
       case 'RESOLVED':
@@ -163,7 +163,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
                   className="hover:bg-surface-elevated/60 dark:hover:bg-white/[0.02] transition-colors group"
                 >
                   {/* ID */}
-                  <td className="py-3 px-3 font-bold text-foreground group-hover:text-[#E52D20] dark:group-hover:text-[#F04444] transition-colors">
+                  <td className="py-3 px-3 font-bold text-foreground group-hover:text-[#E52D20] dark:group-hover:text-[#F05A60] transition-colors">
                     {inc.incident_id}
                   </td>
 
@@ -225,7 +225,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
                     <motion.button
                       whileTap={{ scale: 0.97 }}
                       onClick={() => onInvestigateIncident?.(inc)}
-                      className="px-2.5 py-1 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated hover:text-[#E52D20] dark:hover:text-[#F04444] text-[11px] font-medium text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                      className="px-2.5 py-1 rounded-md border border-border/80 dark:border-white/10 bg-surface/80 dark:bg-white/[0.04] hover:bg-surface-elevated hover:text-[#E52D20] dark:hover:text-[#F05A60] text-[11px] font-medium text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                     >
                       Investigate
                     </motion.button>

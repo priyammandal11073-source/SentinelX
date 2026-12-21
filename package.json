@@ -7,6 +7,8 @@
     "apps/*"
   ],
   "scripts": {
+    "dev": "npm run docker:db:up && concurrently -n api,web -c blue,green \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:tunnel": "node -e \"const {execFileSync}=require('child_process'); try{execFileSync('ngrok',['version'],{stdio:'ignore'})}catch{console.error('ngrok is not installed or not configured in PATH. Install ngrok and authenticate before running dev:tunnel.'); process.exit(1)}\" && ngrok http 5173 --log=stdout",
     "dev:web": "npm run dev --workspace=@sentinelx/web",
     "dev:api": "npm run dev --workspace=@sentinelx/api",
     "build:web": "npm run build --workspace=@sentinelx/web",
@@ -21,6 +23,7 @@
     "audit:repair:status": "python tools/audit_engine/cli.py --repair-status",
     "audit:repair:test": "python tools/audit_engine/test_repair_workflow.py",
     "db:seed": "npm run db:seed --workspace=@sentinelx/api",
+    "db:seed:demo": "npm run db:seed:demo --workspace=@sentinelx/api",
     "db:indexes": "npm run db:indexes --workspace=@sentinelx/api",
     "admin:update": "npm run admin:update --workspace=@sentinelx/api",
     "docker:db:up": "docker compose -f docker-compose.db.yml up -d",
@@ -30,5 +33,8 @@
     "docker:build": "docker compose build",
     "docker:logs": "docker compose logs -f",
     "docker:ps": "docker compose ps"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

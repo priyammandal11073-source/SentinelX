@@ -73,6 +73,11 @@ export interface IAlert extends Document {
   incident_id?: Types.ObjectId;
   triage_history: ITriageEntry[];
   suppression_fingerprint: string;
+  processing_state?: {
+    ti_enriched?: boolean;
+    audit_logged?: boolean;
+    broadcast_sent?: boolean;
+  };
   created_at: Date;
   updated_at: Date;
 }
@@ -217,6 +222,11 @@ const AlertSchema = new Schema<IAlert>(
       type: String,
       required: true,
       index: true,
+    },
+    processing_state: {
+      ti_enriched: { type: Boolean, default: false },
+      audit_logged: { type: Boolean, default: false },
+      broadcast_sent: { type: Boolean, default: false },
     },
   },
   {

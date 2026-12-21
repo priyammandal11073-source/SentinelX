@@ -137,3 +137,61 @@ async def test_detector_benign_events_generate_no_alerts():
     assert result["matched_rules_count"] == 0
     assert len(result["alerts"]) == 0
 
+
+@pytest.mark.asyncio
+async def test_detector_prefers_node_webhook_over_direct_db_insert(sample_powershell_suspicious_event):
+    called = {"notify": 0, "persist": 0}
+
+    class DummyDB:
+        pass
+
+    engine = DetectionEngine(
+        db=DummyDB(),
+        backend_api_url="http://127.0.0.1:3000",
+        internal_service_key="test_secret_key"
+    )
+
+    async def fake_notify(alert):
+        called["notify"] += 1
+        return True
+
+    async def fake_persist(alert):
+        called["persist"] += 1
+
+    engine._notify_backend = fake_notify
+    engine._persist_alert = fake_persist
+
+    result = await engine.process_batch([sample_powershell_suspicious_event])
+    assert result["matched_rules_count"] == 1
+    assert called["notify"] == 1
+    assert called["persist"] == 0
+
+
+@pytest.mark.asyncio
+async def test_detector_falls_back_to_db_when_webhook_fails(sample_powershell_suspicious_event):
+    called = {"notify": 0, "persist": 0}
+
+    class DummyDB:
+        pass
+
+    engine = DetectionEngine(
+        db=DummyDB(),
+        backend_api_url="http://127.0.0.1:3000",
+        internal_service_key="test_secret_key"
+    )
+
+    async def fake_notify(alert):
+        called["notify"] += 1
+        return False
+
+    async def fake_persist(alert):
+        called["persist"] += 1
+
+    engine._notify_backend = fake_notify
+    engine._persist_alert = fake_persist
+
+    result = await engine.process_batch([sample_powershell_suspicious_event])
+    assert result["matched_rules_count"] == 1
+    assert called["notify"] == 1
+    assert called["persist"] == 1
+

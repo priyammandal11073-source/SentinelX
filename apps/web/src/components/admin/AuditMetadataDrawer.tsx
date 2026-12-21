@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Shield, Clock, Terminal, User, Globe, FileCode } from 'lucide-react';
+import { X, Shield, Clock, Terminal, User, Globe, FileCode } from '../icons';
 import { AuditLogEntry } from '../../types/admin';
 import { MotionDrawer } from '../common';
 

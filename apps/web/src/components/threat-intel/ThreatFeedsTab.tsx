@@ -6,7 +6,7 @@ import {
   CheckCircle2,
   RefreshCw,
   FileCode,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { getThreatFeeds, importThreatFeed } from '../../services/api';
 import {

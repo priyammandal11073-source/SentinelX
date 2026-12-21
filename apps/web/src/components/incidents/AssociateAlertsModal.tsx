@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { X, Search, PlusCircle, AlertTriangle, Layers } from 'lucide-react';
+import { X, Search, PlusCircle, AlertTriangle, Layers } from '../icons';
 import { IAlert } from '../../types/alert';
 import { IIncident } from '../../types/incident';
 import { getAlerts, addAlertsToIncident } from '../../services/api';

@@ -13,7 +13,7 @@ import {
   Shield,
   Activity,
   Layers,
-} from 'lucide-react';
+} from '../icons';
 import { AdminSystemSetting, SettingCategory } from '../../types/admin';
 
 interface SystemSettingsRetentionTabProps {

@@ -12,12 +12,12 @@ import {
   Menu,
   HelpCircle,
   ShieldCheck,
-} from 'lucide-react';
+} from '../icons';
 import { NAV_ITEMS, NAV_SECTIONS } from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from '../../context/RouterContext';
 import { usePlatformSettings } from '../../context/PlatformSettingsContext';
-import { SPRINGS, useReducedMotionPreference } from '../../lib/motion';
+import { useReducedMotionPreference } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 import { ProfilePhotoModal } from '../common/ProfilePhotoModal';
 import { useLiquidGlassRef } from '../glass/LiquidGlassProvider';
@@ -94,7 +94,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   const userMenuRef = useRef<HTMLDivElement>(null);
   const chipButtonRef = useRef<HTMLButtonElement>(null);
   const headerRef = useLiquidGlassRef<HTMLElement>('chrome');
-  const dropdownGlassRef = useLiquidGlassRef<HTMLDivElement>('menu', isUserMenuOpen);
   const isReduced = useReducedMotionPreference();
 
   // Display user information
@@ -142,8 +141,8 @@ export const TopBar: React.FC<TopBarProps> = ({
       ref={headerRef}
       data-lg-adaptive="true"
       className={cn(
-        'lg lg-chrome relative z-20 flex h-16 min-h-[64px] items-center justify-between px-3 sm:px-5 select-none gap-2 sm:gap-4 md:gap-6 mx-2.5 mt-2 md:m-0 rounded-2xl glass-topbar transition-[border-color,background-color] duration-150',
-        isScrolled && 'border-[var(--line-strong)]'
+        'lg lg-chrome relative z-20 flex h-16 min-h-[64px] items-center justify-between px-3 sm:px-5 select-none gap-2 sm:gap-4 md:gap-6 mx-2.5 mt-2 md:m-0 rounded-2xl glass-topbar transition-[background-color,box-shadow] duration-150',
+        isScrolled && 'shadow-[var(--glass-shadow-prominent)]'
       )}
     >
       {/* 1. Breadcrumb (Left, 220px fixed on desktop; compact on mobile) */}
@@ -180,10 +179,10 @@ export const TopBar: React.FC<TopBarProps> = ({
           type="button"
           onClick={onOpenSearch}
           className={cn(
-            'group relative flex w-full h-10 items-center justify-between rounded-lg text-xs font-normal select-none cursor-pointer overflow-hidden whitespace-nowrap border border-[var(--line)] bg-[var(--field)]',
-            'hover:border-[var(--line-strong)] hover:bg-[var(--card-elevated)]',
+            'group relative flex w-full h-10 items-center justify-between rounded-lg text-xs font-normal select-none cursor-pointer overflow-hidden whitespace-nowrap bg-[var(--field)]',
+            'hover:bg-[var(--card-elevated)]',
             'text-[var(--sx-text-label)] hover:text-[var(--sx-text-strong)]',
-            'transition-[border-color,background-color,color] duration-150',
+            'transition-[background-color,color,box-shadow] duration-150',
             'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             'px-2.5 lg:pl-3.5 lg:pr-2 gap-3',
             'max-lg:w-10 max-lg:px-0 max-lg:justify-center'
@@ -259,7 +258,22 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
         )}
 
-        {/* d) Notifications Bell */}
+        {/* d) Dark / Light Mode Switcher */}
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          className="flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-lg select-none cursor-pointer border border-[var(--line)] bg-[var(--card-elevated)] hover:bg-[var(--card-subtle)] hover:border-[var(--line-strong)] text-[var(--sx-text)] hover:text-[var(--sx-text-strong)] transition-[background-color,border-color,color] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {theme === 'dark' ? (
+            <Sun className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+          ) : (
+            <Moon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+          )}
+        </button>
+
+        {/* e) Notifications Bell */}
         <button
           type="button"
           onClick={onToggleNotifications}
@@ -280,7 +294,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </button>
 
-        {/* d) Account Chip with Dropdown Menu (Restrained Neutral) */}
+        {/* f) Account Chip with Dropdown Menu (Restrained Neutral) */}
         <div ref={userMenuRef} className="relative inline-block text-left">
           <button
             ref={chipButtonRef}
@@ -336,16 +350,15 @@ export const TopBar: React.FC<TopBarProps> = ({
           <AnimatePresence>
             {isUserMenuOpen && (
               <motion.div
-                ref={dropdownGlassRef}
-                data-lg-adaptive="true"
                 initial={isReduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
                 animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
                 exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformOrigin: 'top right' }}
                 className={cn(
-                  'lg absolute right-0 top-[calc(100%+8px)] w-[312px] rounded-2xl z-50 overflow-hidden',
-                  'border border-[var(--line-strong)] bg-[var(--card)] shadow-[var(--glass-shadow-prominent)]'
+                  'absolute right-0 top-[calc(100%+8px)] w-[312px] rounded-2xl z-50 overflow-hidden',
+                  'bg-[var(--sx-menu-bg)] backdrop-blur-xl',
+                  'shadow-[var(--glass-shadow-prominent)]'
                 )}
                 role="menu"
                 aria-label="User Account Menu"
@@ -407,83 +420,9 @@ export const TopBar: React.FC<TopBarProps> = ({
 
                 <div className="h-px w-full bg-[var(--line)]" aria-hidden="true" />
 
-                {/* Actions (Appearance toggle + Command Palette) */}
+                {/* Actions (Command Palette & Account Controls) */}
                 <div className="p-2 space-y-1">
-                  <div className="flex h-10 items-center justify-between px-2 rounded-lg select-none">
-                    <div className="flex items-center gap-2.5">
-                      {theme === 'dark' ? (
-                        <Moon className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
-                      ) : (
-                        <Sun className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
-                      )}
-                      <span className="text-xs font-medium text-foreground font-sans">
-                        Appearance
-                      </span>
-                    </div>
-
-                    {/* Segmented Theme Toggle (Nested 10px outer / 2px pad / 8px inner) */}
-                    <div
-                      className="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)]"
-                      role="group"
-                      aria-label="Theme selection"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (theme !== 'dark') onToggleTheme();
-                        }}
-                        className={cn(
-                          'relative flex h-7 items-center gap-1.5 px-2.5 rounded-md text-xs font-medium cursor-pointer select-none transition-colors duration-150',
-                          theme === 'dark'
-                            ? 'text-primary-foreground'
-                            : 'text-muted-foreground hover:text-foreground'
-                        )}
-                        aria-pressed={theme === 'dark'}
-                      >
-                        {theme === 'dark' && (
-                          <motion.span
-                            layoutId={isReduced ? undefined : 'topbar-theme-pill'}
-                            transition={SPRINGS.tab}
-                            className="absolute inset-0 rounded-md bg-primary z-0"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="relative z-10 inline-flex items-center gap-1.5">
-                          <Moon className="h-3.5 w-3.5" strokeWidth={1.75} />
-                          <span>Dark</span>
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (theme !== 'light') onToggleTheme();
-                        }}
-                        className={cn(
-                          'relative flex h-7 items-center gap-1.5 px-2.5 rounded-md text-xs font-medium cursor-pointer select-none transition-colors duration-150',
-                          theme === 'light'
-                            ? 'text-primary-foreground'
-                            : 'text-muted-foreground hover:text-foreground'
-                        )}
-                        aria-pressed={theme === 'light'}
-                      >
-                        {theme === 'light' && (
-                          <motion.span
-                            layoutId={isReduced ? undefined : 'topbar-theme-pill'}
-                            transition={SPRINGS.tab}
-                            className="absolute inset-0 rounded-md bg-primary z-0"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="relative z-10 inline-flex items-center gap-1.5">
-                          <Sun className="h-3.5 w-3.5" strokeWidth={1.75} />
-                          <span>Light</span>
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Row 2: Command palette */}
+                  {/* Row 1: Command palette */}
                   <button
                     type="button"
                     onClick={() => {
@@ -562,6 +501,17 @@ export const TopBar: React.FC<TopBarProps> = ({
             )}
           </AnimatePresence>
         </div>
+
+        {/* g) Direct Logout Button */}
+        <button
+          type="button"
+          onClick={() => logout()}
+          className="flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-lg select-none cursor-pointer border border-transparent bg-[#790B13] hover:bg-[#A65D63] active:bg-[#790B13] text-[#FFF0DC] shadow-xs transition-[background-color,transform] duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A65D63] focus-visible:ring-offset-2"
+          title="Sign out session"
+          aria-label="Sign out session"
+        >
+          <LogOut className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+        </button>
       </div>
 
       {/* Profile Photo Upload / Customization Dialog */}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, AlertCircle, Loader2 } from 'lucide-react';
+import { X, AlertCircle, Loader2 } from '../icons';
 import { MotionModal } from '../common';
 
 interface UiAuditRejectModalProps {
@@ -66,7 +66,7 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
                 <AlertCircle className="w-5 h-5" />
               </div>
               <div>
-                <h3 id="reject-modal-title" className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                <h3 id="reject-modal-title" className="text-sm font-semibold text-neutral-900 dark:text-[#E6E8EB]">
                   Reject Repair Proposal
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 font-mono">
@@ -85,7 +85,7 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
           </div>
 
           {proposalTitle && (
-            <p className="text-xs text-neutral-700 dark:text-neutral-300 bg-neutral-50 dark:bg-neutral-900/60 p-3 rounded-xl border border-neutral-200 dark:border-neutral-800">
+            <p className="text-xs text-neutral-700 dark:text-[#A1A8B1] bg-neutral-50 dark:bg-[#1E2227]/60 p-3 rounded-xl border border-neutral-200 dark:border-[#2B3037]">
               {proposalTitle}
             </p>
           )}
@@ -94,7 +94,7 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
             <div>
               <label
                 htmlFor="reject-reason"
-                className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+                className="block text-xs font-medium text-neutral-700 dark:text-[#A1A8B1] mb-1"
               >
                 Rejection Rationale <span className="text-rose-500">*</span>
               </label>
@@ -106,7 +106,7 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
                 placeholder="Explain why this proposal is unsuitable (e.g., design team prefers dropdown, architectural refactoring in progress, false positive)..."
                 maxLength={500}
                 required
-                className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/80 p-3 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-foreground/30 transition-all font-mono"
+                className="w-full rounded-xl border border-neutral-300 dark:border-[#353B44] bg-neutral-50 dark:bg-[#1E2227]/80 p-3 text-xs text-neutral-900 dark:text-[#E6E8EB] focus:outline-none focus:ring-2 focus:ring-foreground/30 transition-all font-mono"
               />
               <div className="flex justify-between items-center text-[10px] text-neutral-400 mt-1">
                 <span>{reason.length}/500 characters</span>
@@ -119,7 +119,7 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-xl text-xs font-medium border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                className="px-4 py-2 rounded-xl text-xs font-medium border border-neutral-300 dark:border-[#353B44] text-neutral-700 dark:text-[#A1A8B1] hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 Cancel
               </button>

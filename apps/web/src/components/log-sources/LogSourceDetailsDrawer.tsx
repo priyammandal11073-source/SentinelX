@@ -17,7 +17,7 @@ import {
   Trash2,
   RefreshCw,
   Info,
-} from 'lucide-react';
+} from '../icons';
 import { LogSourceDetails } from '../../types/logSource';
 import { getLogSource, toggleLogSourceStatus } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -168,19 +168,19 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
       {sourceId && (
         <>
           {/* 1. Header */}
-          <div className="flex items-center justify-between border-b border-[#E4E2DC] dark:border-[#1E222B] px-6 py-4 shrink-0 bg-[#F7F5EE]/60 dark:bg-[#12151D]/60">
+          <div className="flex items-center justify-between border-b border-[#E4E2DC] dark:border-[#1E2227] px-6 py-4 shrink-0 bg-[#F7F5EE]/60 dark:bg-[#12151D]/60">
             <div className="flex items-center gap-3 min-w-0">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-[var(--line)] shadow-xs">
                 <Radio className="h-5 w-5" />
               </div>
               <div className="truncate">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base font-bold text-[#181A20] dark:text-[#F4F5F8] truncate">
+                  <h2 className="text-base font-bold text-[#181A20] dark:text-[#E6E8EB] truncate">
                     {details ? details.name : 'Loading Log Source...'}
                   </h2>
                   {details && <LogSourceStatusBadge status={details.status} />}
                 </div>
-                <div className="flex items-center gap-2 text-xs text-[#646C7B] dark:text-[#A6AFBF] mt-0.5">
+                <div className="flex items-center gap-2 text-xs text-[#646C7B] dark:text-[#A1A8B1] mt-0.5">
                   <span className="font-mono">{details?.source_id}</span>
                   <span>•</span>
                   <span>{details?.channel}</span>
@@ -192,7 +192,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#646C7B] hover:text-[#181A20] dark:text-[#A6AFBF] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] active:scale-95 transition-all cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#646C7B] hover:text-[#181A20] dark:text-[#A1A8B1] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] active:scale-95 transition-all cursor-pointer"
                 aria-label="Close details"
               >
                 <X className="h-4 w-4" />
@@ -201,7 +201,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
           </div>
 
           {/* 2. Navigation Tabs */}
-          <div className="flex border-b border-[#E4E2DC] dark:border-[#1E222B] px-6 shrink-0 bg-white dark:bg-[#0D1017]">
+          <div className="flex border-b border-[#E4E2DC] dark:border-[#1E2227] px-6 shrink-0 bg-white dark:bg-[#0D1017]">
             {[
               { id: 'overview', label: 'Overview & Health', icon: Activity },
               { id: 'config', label: 'Filter Rules', icon: Settings2 },
@@ -218,8 +218,8 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                   className={cn(
                     'group relative flex items-center gap-2 py-3 px-3 text-xs font-mono font-medium border-b-2 transition-colors cursor-pointer select-none',
                     isActive
-                      ? 'border-foreground text-[#E52D20] dark:text-[#F04444] font-semibold'
-                      : 'border-transparent text-[#646C7B] dark:text-[#8E97A8] hover:text-[#181A20] dark:hover:text-[#F4F5F8]'
+                      ? 'border-foreground text-[#E52D20] dark:text-[#F05A60] font-semibold'
+                      : 'border-transparent text-[#646C7B] dark:text-[#858E9A] hover:text-[#181A20] dark:hover:text-[#E6E8EB]'
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -229,8 +229,8 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                       className={cn(
                         'ml-1 px-1.5 py-0.2 rounded-md text-[10px] font-mono font-semibold',
                         isActive
-                          ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-white'
-                          : 'bg-[#E4E2DC]/60 dark:bg-white/[0.06] text-[#646C7B] dark:text-[#A6AFBF]'
+                          ? 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-[#E6E8EB]'
+                          : 'bg-[#E4E2DC]/60 dark:bg-white/[0.06] text-[#646C7B] dark:text-[#A1A8B1]'
                       )}
                     >
                       {tab.count}
@@ -279,38 +279,38 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
 
                     {/* Operational Telemetry Metrics */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      <div className="p-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40">
-                        <span className="text-[11px] font-medium text-[#646C7B] dark:text-[#8E97A8]">
+                      <div className="p-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#1E2227] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40">
+                        <span className="text-[11px] font-medium text-[#646C7B] dark:text-[#858E9A]">
                           24h Events
                         </span>
-                        <div className="text-lg font-bold text-[#181A20] dark:text-[#F4F5F8] mt-0.5">
+                        <div className="text-lg font-bold text-[#181A20] dark:text-[#E6E8EB] mt-0.5">
                           {details.telemetry.event_count_24h.toLocaleString()}
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40">
-                        <span className="text-[11px] font-medium text-[#646C7B] dark:text-[#8E97A8]">
+                      <div className="p-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#1E2227] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40">
+                        <span className="text-[11px] font-medium text-[#646C7B] dark:text-[#858E9A]">
                           Average EPS
                         </span>
-                        <div className="text-lg font-bold text-[#181A20] dark:text-[#F4F5F8] mt-0.5 font-mono">
+                        <div className="text-lg font-bold text-[#181A20] dark:text-[#E6E8EB] mt-0.5 font-mono">
                           {details.telemetry.avg_eps}
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40">
-                        <span className="text-[11px] font-medium text-[#646C7B] dark:text-[#8E97A8]">
+                      <div className="p-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#1E2227] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40">
+                        <span className="text-[11px] font-medium text-[#646C7B] dark:text-[#858E9A]">
                           Total Ingested
                         </span>
-                        <div className="text-lg font-bold text-[#181A20] dark:text-[#F4F5F8] mt-0.5">
+                        <div className="text-lg font-bold text-[#181A20] dark:text-[#E6E8EB] mt-0.5">
                           {details.telemetry.event_count_total.toLocaleString()}
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40">
-                        <span className="text-[11px] font-medium text-[#646C7B] dark:text-[#8E97A8]">
+                      <div className="p-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#1E2227] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40">
+                        <span className="text-[11px] font-medium text-[#646C7B] dark:text-[#858E9A]">
                           Last Event
                         </span>
-                        <div className="text-xs font-semibold text-[#181A20] dark:text-[#F4F5F8] mt-1.5 truncate">
+                        <div className="text-xs font-semibold text-[#181A20] dark:text-[#E6E8EB] mt-1.5 truncate">
                           {details.telemetry.last_event_at
                             ? new Date(details.telemetry.last_event_at).toLocaleTimeString()
                             : 'None recorded'}
@@ -319,9 +319,9 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                     </div>
 
                     {/* Linked Host & Endpoint Information */}
-                    <div className="p-4 rounded-xl border border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/30 dark:bg-[#12151D]/30 space-y-3">
+                    <div className="p-4 rounded-xl border border-[#E4E2DC] dark:border-[#1E2227] bg-[#F7F5EE]/30 dark:bg-[#12151D]/30 space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#646C7B] dark:text-[#A6AFBF]">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#646C7B] dark:text-[#A1A8B1]">
                           <Server className="h-3.5 w-3.5" />
                           <span>Connected Endpoint</span>
                         </div>
@@ -334,26 +334,26 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
 
                       <div className="grid grid-cols-2 gap-y-2 text-xs">
                         <div>
-                          <span className="text-[#646C7B] dark:text-[#8E97A8]">Hostname:</span>{' '}
-                          <span className="font-semibold text-[#181A20] dark:text-[#F4F5F8]">
+                          <span className="text-[#646C7B] dark:text-[#858E9A]">Hostname:</span>{' '}
+                          <span className="font-semibold text-[#181A20] dark:text-[#E6E8EB]">
                             {details.endpoint ? details.endpoint.hostname : details.hostname}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[#646C7B] dark:text-[#8E97A8]">Platform:</span>{' '}
-                          <span className="capitalize text-[#181A20] dark:text-[#F4F5F8]">
+                          <span className="text-[#646C7B] dark:text-[#858E9A]">Platform:</span>{' '}
+                          <span className="capitalize text-[#181A20] dark:text-[#E6E8EB]">
                             {details.os_type}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[#646C7B] dark:text-[#8E97A8]">Environment:</span>{' '}
-                          <span className="text-[#181A20] dark:text-[#F4F5F8]">
+                          <span className="text-[#646C7B] dark:text-[#858E9A]">Environment:</span>{' '}
+                          <span className="text-[#181A20] dark:text-[#E6E8EB]">
                             {details.endpoint?.environment || 'PRODUCTION'}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[#646C7B] dark:text-[#8E97A8]">Criticality:</span>{' '}
-                          <span className="text-[#181A20] dark:text-[#F4F5F8]">
+                          <span className="text-[#646C7B] dark:text-[#858E9A]">Criticality:</span>{' '}
+                          <span className="text-[#181A20] dark:text-[#E6E8EB]">
                             {details.endpoint?.criticality || 'MEDIUM'}
                           </span>
                         </div>
@@ -361,33 +361,33 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                     </div>
 
                     {/* Endpoint Agent Health */}
-                    <div className="p-4 rounded-xl border border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/30 dark:bg-[#12151D]/30 space-y-3">
+                    <div className="p-4 rounded-xl border border-[#E4E2DC] dark:border-[#1E2227] bg-[#F7F5EE]/30 dark:bg-[#12151D]/30 space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#646C7B] dark:text-[#A6AFBF]">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#646C7B] dark:text-[#A1A8B1]">
                           <Cpu className="h-3.5 w-3.5" />
                           <span>Telemetry Agent Status</span>
                         </div>
-                        <span className="text-xs font-mono font-medium text-[#646C7B] dark:text-[#A6AFBF]">
+                        <span className="text-xs font-mono font-medium text-[#646C7B] dark:text-[#A1A8B1]">
                           {details.agent?.agent_id || 'N/A'}
                         </span>
                       </div>
 
                       <div className="grid grid-cols-3 gap-2">
                         <div className="p-2.5 rounded-lg bg-[#E4E2DC]/50 dark:bg-white/[0.03] text-center">
-                          <span className="text-[10px] text-[#646C7B] dark:text-[#A6AFBF] block">Agent CPU</span>
-                          <span className="text-xs font-mono font-bold text-[#181A20] dark:text-[#F4F5F8]">
+                          <span className="text-[10px] text-[#646C7B] dark:text-[#A1A8B1] block">Agent CPU</span>
+                          <span className="text-xs font-mono font-bold text-[#181A20] dark:text-[#E6E8EB]">
                             {details.agent?.health?.cpu_usage_pct ?? 0}%
                           </span>
                         </div>
                         <div className="p-2.5 rounded-lg bg-[#E4E2DC]/50 dark:bg-white/[0.03] text-center">
-                          <span className="text-[10px] text-[#646C7B] dark:text-[#A6AFBF] block">RAM Usage</span>
-                          <span className="text-xs font-mono font-bold text-[#181A20] dark:text-[#F4F5F8]">
+                          <span className="text-[10px] text-[#646C7B] dark:text-[#A1A8B1] block">RAM Usage</span>
+                          <span className="text-xs font-mono font-bold text-[#181A20] dark:text-[#E6E8EB]">
                             {details.agent?.health?.ram_usage_mb ?? 0} MB
                           </span>
                         </div>
                         <div className="p-2.5 rounded-lg bg-[#E4E2DC]/50 dark:bg-white/[0.03] text-center">
-                          <span className="text-[10px] text-[#646C7B] dark:text-[#A6AFBF] block">Spool Queue</span>
-                          <span className="text-xs font-mono font-bold text-[#181A20] dark:text-[#F4F5F8]">
+                          <span className="text-[10px] text-[#646C7B] dark:text-[#A1A8B1] block">Spool Queue</span>
+                          <span className="text-xs font-mono font-bold text-[#181A20] dark:text-[#E6E8EB]">
                             {details.agent?.health?.spool_queue_depth ?? 0} queued
                           </span>
                         </div>
@@ -397,7 +397,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                     {/* Ingestion Activity History */}
                     {details.telemetry.hourly_volume.length > 0 && (
                       <div className="p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-white/[0.01] space-y-3">
-                        <div className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-[#646C7B]">
+                        <div className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-[#858E9A]">
                           24-Hour Event Timeline
                         </div>
                         <div className="flex items-end gap-1.5 h-16 pt-2">
@@ -426,32 +426,32 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                 {activeTab === 'config' && (
                   <div className="space-y-5">
                     <div className="p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-white/[0.01] space-y-3">
-                      <div className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-[#646C7B]">
+                      <div className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-[#858E9A]">
                         Feed Parameters
                       </div>
 
                       <div className="grid grid-cols-2 gap-y-3 text-xs">
                         <div>
-                          <span className="text-slate-500 dark:text-[#8E97A8] block text-[11px]">Provider:</span>
-                          <span className="font-mono font-medium text-slate-900 dark:text-white">
+                          <span className="text-slate-500 dark:text-[#858E9A] block text-[11px]">Provider:</span>
+                          <span className="font-mono font-medium text-slate-900 dark:text-[#E6E8EB]">
                             {details.provider}
                           </span>
                         </div>
                         <div>
-                          <span className="text-slate-500 dark:text-[#8E97A8] block text-[11px]">Channel:</span>
-                          <span className="font-mono font-medium text-slate-900 dark:text-white">
+                          <span className="text-slate-500 dark:text-[#858E9A] block text-[11px]">Channel:</span>
+                          <span className="font-mono font-medium text-slate-900 dark:text-[#E6E8EB]">
                             {details.channel}
                           </span>
                         </div>
                         <div>
-                          <span className="text-slate-500 dark:text-[#8E97A8] block text-[11px]">Batch Size Ceiling:</span>
-                          <span className="font-mono text-slate-900 dark:text-white">
+                          <span className="text-slate-500 dark:text-[#858E9A] block text-[11px]">Batch Size Ceiling:</span>
+                          <span className="font-mono text-slate-900 dark:text-[#E6E8EB]">
                             {details.filter_rules.max_batch_size} events
                           </span>
                         </div>
                         <div>
-                          <span className="text-slate-500 dark:text-[#8E97A8] block text-[11px]">Flush Cadence:</span>
-                          <span className="font-mono text-slate-900 dark:text-white">
+                          <span className="text-slate-500 dark:text-[#858E9A] block text-[11px]">Flush Cadence:</span>
+                          <span className="font-mono text-slate-900 dark:text-[#E6E8EB]">
                             {details.filter_rules.flush_interval_sec} seconds
                           </span>
                         </div>
@@ -460,7 +460,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
 
                     {/* Included Event IDs */}
                     <div className="p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-white/[0.01] space-y-3">
-                      <div className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-[#646C7B]">
+                      <div className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-[#858E9A]">
                         Ingested Event IDs ({details.filter_rules.included_event_ids?.length || 0})
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -468,7 +468,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                           details.filter_rules.included_event_ids.map((code) => (
                             <span
                               key={code}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium border border-[var(--line)] bg-primary/10 text-primary dark:text-white"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium border border-[var(--line)] bg-primary/10 text-primary dark:text-[#E6E8EB]"
                             >
                               <span>{code}</span>
                               {EVENT_ID_LABELS[code] && (
@@ -517,7 +517,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                 {activeTab === 'events' && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-700 dark:text-[#A6AFBF]">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-[#A1A8B1]">
                         Latest Ingested Telemetry
                       </span>
                       {onNavigateToEvents && (
@@ -544,7 +544,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                                 <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-200/70 dark:bg-white/[0.08] text-slate-700 dark:text-slate-300">
                                   ID {ev.event.code}
                                 </span>
-                                <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                                <span className="text-xs font-semibold text-slate-900 dark:text-[#E6E8EB]">
                                   {ev.event.action}
                                 </span>
                               </div>
@@ -552,7 +552,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                                 {new Date(ev['@timestamp']).toLocaleTimeString()}
                               </span>
                             </div>
-                            <p className="text-xs text-slate-600 dark:text-[#94A3B8] mt-1 line-clamp-2">
+                            <p className="text-xs text-slate-600 dark:text-[#A1A8B1] mt-1 line-clamp-2">
                               {ev.message}
                             </p>
                           </div>
@@ -569,7 +569,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                 {/* TAB 4: AUDIT HISTORY */}
                 {activeTab === 'audit' && (
                   <div className="space-y-3">
-                    <span className="text-xs font-semibold text-slate-700 dark:text-[#A6AFBF] block">
+                    <span className="text-xs font-semibold text-slate-700 dark:text-[#A1A8B1] block">
                       Configuration Lifecycle Log
                     </span>
 
@@ -581,14 +581,14 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                             className="p-3 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-white/[0.01] text-xs"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="font-mono font-bold text-slate-900 dark:text-white">
+                              <span className="font-mono font-bold text-slate-900 dark:text-[#E6E8EB]">
                                 {log.action}
                               </span>
                               <span className="text-[11px] text-slate-400">
                                 {new Date(log.timestamp).toLocaleString()}
                               </span>
                             </div>
-                            <div className="text-[11px] text-slate-500 dark:text-[#8E97A8] mt-1">
+                            <div className="text-[11px] text-slate-500 dark:text-[#858E9A] mt-1">
                               By <span className="font-medium text-slate-700 dark:text-slate-300">{log.actor.username}</span> ({log.actor.ip_address})
                             </div>
                           </div>
@@ -607,7 +607,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
 
           {/* 4. Footer Actions */}
           {details && (
-            <div className="border-t border-[#E4E2DC] dark:border-[#1E222B] px-6 py-3.5 bg-[#F7F5EE]/60 dark:bg-[#12151D]/60 flex items-center justify-between shrink-0 font-mono">
+            <div className="border-t border-[#E4E2DC] dark:border-[#1E2227] px-6 py-3.5 bg-[#F7F5EE]/60 dark:bg-[#12151D]/60 flex items-center justify-between shrink-0 font-mono">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -616,7 +616,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                   className={cn(
                     'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer disabled:opacity-50',
                     details.is_enabled
-                      ? 'border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#181A20] dark:text-[#D4DAE8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B]'
+                      ? 'border-[#E4E2DC] dark:border-[#2B3037] bg-white/60 dark:bg-[#121416]/50 text-[#181A20] dark:text-[#E6E8EB] hover:bg-[#F2EFE9] dark:hover:bg-[#1E2227]'
                       : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20'
                   )}
                 >
@@ -629,7 +629,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => onEdit(details)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E4E2DC] dark:border-[#292E3A] bg-white/60 dark:bg-[#08090D]/50 text-[#181A20] dark:text-[#D4DAE8] hover:bg-[#F2EFE9] dark:hover:bg-[#1E222B] whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E4E2DC] dark:border-[#2B3037] bg-white/60 dark:bg-[#121416]/50 text-[#181A20] dark:text-[#E6E8EB] hover:bg-[#F2EFE9] dark:hover:bg-[#1E2227] whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer"
                 >
                   <Edit className="h-3.5 w-3.5" />
                   <span>Edit Config</span>
@@ -638,7 +638,7 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => onDelete(details)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--line)] bg-rose-500/10 text-[#E52D20] dark:text-[#F04444] hover:bg-rose-500/20 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--line)] bg-rose-500/10 text-[#E52D20] dark:text-[#F05A60] hover:bg-rose-500/20 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Remove</span>

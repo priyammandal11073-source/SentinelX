@@ -7,7 +7,7 @@ import {
   Zap,
   Server,
   Clock,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { getAlerts, getEnrichmentHistory } from '../../services/api';

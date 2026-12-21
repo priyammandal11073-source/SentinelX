@@ -10,7 +10,7 @@ import {
   Check,
   X,
   AlertTriangle,
-} from 'lucide-react';
+} from '../icons';
 import { AdminRole, PermissionCatalogItem } from '../../types/admin';
 import { MotionModal } from '../common/MotionModal';
 

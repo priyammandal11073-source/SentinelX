@@ -8,7 +8,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   ListFilter,
-} from 'lucide-react';
+} from '../icons';
 import { AnimatedTabs } from '../common/AnimatedTabs';
 import { SocPageHeader } from '../common/SocPageHeader';
 import { cn } from '../../lib/utils';

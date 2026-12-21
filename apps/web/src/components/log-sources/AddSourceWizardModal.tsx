@@ -13,7 +13,7 @@ import {
   KeyRound,
   Laptop,
   CheckCircle2,
-} from 'lucide-react';
+} from '../icons';
 import { IEndpoint } from '../../types/endpoint';
 import { LogSourceDetails, CreateLogSourcePayload } from '../../types/logSource';
 import {
@@ -234,16 +234,16 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
       className="p-6 overflow-hidden font-mono"
     >
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-[#E4E2DC] dark:border-[#1E222B]">
+          <div className="flex items-center justify-between pb-4 border-b border-[#E4E2DC] dark:border-[#1E2227]">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-[var(--line)]">
                 <Plus className="h-4.5 w-4.5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#181A20] dark:text-[#F4F5F8]">
+                <h3 className="text-base font-bold text-[#181A20] dark:text-[#E6E8EB]">
                   Register Log Source
                 </h3>
-                <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF]">
+                <span className="text-xs text-[#646C7B] dark:text-[#A1A8B1]">
                   Configure telemetry feeds feeding the SentinelX detection pipeline
                 </span>
               </div>
@@ -252,7 +252,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="h-8 w-8 min-h-[32px] min-w-[32px] rounded-lg inline-flex items-center justify-center text-[#646C7B] hover:text-[#181A20] dark:text-[#A6AFBF] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="h-8 w-8 min-h-[32px] min-w-[32px] rounded-lg inline-flex items-center justify-center text-[#646C7B] hover:text-[#181A20] dark:text-[#A1A8B1] dark:hover:text-white hover:bg-[#E4E2DC]/60 dark:hover:bg-white/[0.06] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Close modal"
             >
               <X className="h-4 w-4 shrink-0" />
@@ -260,35 +260,35 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
           </div>
 
           {/* Stepper Wizard Indicator */}
-          <div className="flex items-center gap-2 py-3 border-b border-[#E4E2DC] dark:border-[#1E222B] text-xs">
+          <div className="flex items-center gap-2 py-3 border-b border-[#E4E2DC] dark:border-[#1E2227] text-xs">
             <span
               className={cn(
                 'px-2 py-0.5 rounded-md font-semibold',
                 step === 'integration'
-                  ? 'bg-[#E52D20] text-white dark:bg-[#F04444]'
-                  : 'bg-[#E4E2DC]/60 dark:bg-white/[0.06] text-[#646C7B] dark:text-[#A6AFBF]'
+                  ? 'bg-[#E52D20] text-white dark:bg-[#F05A60]'
+                  : 'bg-[#E4E2DC]/60 dark:bg-white/[0.06] text-[#646C7B] dark:text-[#A1A8B1]'
               )}
             >
               1. Platform
             </span>
-            <span className="text-[#646C7B] dark:text-[#A6AFBF]">→</span>
+            <span className="text-[#646C7B] dark:text-[#A1A8B1]">→</span>
             <span
               className={cn(
                 'px-2 py-0.5 rounded-md font-semibold',
                 step === 'mode' || step === 'config'
-                  ? 'bg-[#E52D20] text-white dark:bg-[#F04444]'
-                  : 'bg-[#E4E2DC]/60 dark:bg-white/[0.06] text-[#646C7B] dark:text-[#A6AFBF]'
+                  ? 'bg-[#E52D20] text-white dark:bg-[#F05A60]'
+                  : 'bg-[#E4E2DC]/60 dark:bg-white/[0.06] text-[#646C7B] dark:text-[#A1A8B1]'
               )}
             >
               2. Deployment
             </span>
-            <span className="text-[#646C7B] dark:text-[#A6AFBF]">→</span>
+            <span className="text-[#646C7B] dark:text-[#A1A8B1]">→</span>
             <span
               className={cn(
                 'px-2 py-0.5 rounded-md font-semibold',
                 step === 'success'
-                  ? 'bg-[#E52D20] text-white dark:bg-[#F04444]'
-                  : 'bg-[#E4E2DC]/60 dark:bg-white/[0.06] text-[#646C7B] dark:text-[#A6AFBF]'
+                  ? 'bg-[#E52D20] text-white dark:bg-[#F05A60]'
+                  : 'bg-[#E4E2DC]/60 dark:bg-white/[0.06] text-[#646C7B] dark:text-[#A1A8B1]'
               )}
             >
               3. Verification
@@ -315,7 +315,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
               >
             {step === 'integration' && (
               <div className="space-y-3">
-                <span className="text-xs font-semibold text-slate-700 dark:text-[#D4DAE8] block">
+                <span className="text-xs font-semibold text-slate-700 dark:text-[#E6E8EB] block">
                   Select Supported Source Architecture
                 </span>
 
@@ -326,8 +326,8 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                     className={cn(
                       'p-4 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between',
                       selectedOS === 'windows'
-                        ? 'border-[var(--glass-border-highlight)] bg-[#E52D20]/5 dark:bg-[#F04444]/10'
-                        : 'border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40 hover:border-[var(--glass-border-highlight)]'
+                        ? 'border-[var(--glass-border-highlight)] bg-[#E52D20]/5 dark:bg-[#F05A60]/10'
+                        : 'border-[#E4E2DC] dark:border-[#1E2227] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40 hover:border-[var(--glass-border-highlight)]'
                     )}
                   >
                     <div className="flex items-center justify-between">
@@ -339,10 +339,10 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                       </span>
                     </div>
                     <div className="mt-3">
-                      <h4 className="text-sm font-bold text-[#181A20] dark:text-[#F4F5F8]">
+                      <h4 className="text-sm font-bold text-[#181A20] dark:text-[#E6E8EB]">
                         Windows Endpoint Agent
                       </h4>
-                      <p className="text-[11px] text-[#646C7B] dark:text-[#A6AFBF] mt-1 leading-relaxed">
+                      <p className="text-[11px] text-[#646C7B] dark:text-[#A1A8B1] mt-1 leading-relaxed">
                         Native EvtQuery collection for Security, Sysmon, System, and PowerShell.
                       </p>
                     </div>
@@ -354,8 +354,8 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                     className={cn(
                       'p-4 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between',
                       selectedOS === 'linux'
-                        ? 'border-[var(--glass-border-highlight)] bg-[#E52D20]/5 dark:bg-[#F04444]/10'
-                        : 'border-[#E4E2DC] dark:border-[#1E222B] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40 hover:border-[var(--glass-border-highlight)]'
+                        ? 'border-[var(--glass-border-highlight)] bg-[#E52D20]/5 dark:bg-[#F05A60]/10'
+                        : 'border-[#E4E2DC] dark:border-[#1E2227] bg-[#F7F5EE]/40 dark:bg-[#12151D]/40 hover:border-[var(--glass-border-highlight)]'
                     )}
                   >
                     <div className="flex items-center justify-between">
@@ -367,10 +367,10 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                       </span>
                     </div>
                     <div className="mt-3">
-                      <h4 className="text-sm font-bold text-[#181A20] dark:text-[#F4F5F8]">
+                      <h4 className="text-sm font-bold text-[#181A20] dark:text-[#E6E8EB]">
                         Linux Auditd / Syslog
                       </h4>
-                      <p className="text-[11px] text-[#646C7B] dark:text-[#A6AFBF] mt-1 leading-relaxed">
+                      <p className="text-[11px] text-[#646C7B] dark:text-[#A1A8B1] mt-1 leading-relaxed">
                         Kernel audit log daemon stream (/var/log/audit) and system log collectors.
                       </p>
                     </div>
@@ -381,7 +381,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setStep('mode')}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold font-mono bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F04444] dark:hover:bg-[#d63b3b] text-white whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold font-mono bg-[#E52D20] hover:bg-[#c92115] dark:bg-[#F05A60] dark:hover:bg-[#d63b3b] text-white whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <span>Continue to Deployment</span>
                     <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -393,7 +393,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
             {/* STEP 2: DEPLOYMENT MODE */}
             {step === 'mode' && (
               <div className="space-y-4">
-                <span className="text-xs font-semibold text-slate-700 dark:text-[#D4DAE8] block">
+                <span className="text-xs font-semibold text-slate-700 dark:text-[#E6E8EB] block">
                   Choose Configuration Method
                 </span>
 
@@ -411,10 +411,10 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                       <KeyRound className="h-4 w-4" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                      <h4 className="text-xs font-bold text-slate-900 dark:text-[#E6E8EB]">
                         Enroll a New Host / Telemetry Agent
                       </h4>
-                      <p className="text-[11px] text-slate-500 dark:text-[#A6AFBF] mt-0.5">
+                      <p className="text-[11px] text-slate-500 dark:text-[#A1A8B1] mt-0.5">
                         Issue a cryptographically secure single-use enrollment token and run the SentinelX agent on the target machine.
                       </p>
                     </div>
@@ -433,10 +433,10 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                       <Layers className="h-4 w-4" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                      <h4 className="text-xs font-bold text-slate-900 dark:text-[#E6E8EB]">
                         Configure Additional Channel on Existing Host
                       </h4>
-                      <p className="text-[11px] text-slate-500 dark:text-[#A6AFBF] mt-0.5">
+                      <p className="text-[11px] text-slate-500 dark:text-[#A1A8B1] mt-0.5">
                         Add Sysmon, System, or Application feeds to an already enrolled SentinelX endpoint.
                       </p>
                     </div>
@@ -476,13 +476,13 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                 {deploymentMode === 'enroll' ? (
                   /* ENROLL NEW HOST VIEW */
                   <div className="space-y-3.5">
-                    <span className="text-xs font-semibold text-slate-700 dark:text-[#D4DAE8] block">
+                    <span className="text-xs font-semibold text-slate-700 dark:text-[#E6E8EB] block">
                       Enrollment Instructions ({selectedOS.toUpperCase()})
                     </span>
 
                     {/* Token Card */}
                     <div className="p-3.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-black/20 space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-[#A6AFBF]">
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-[#A1A8B1]">
                         <span>Single-Use Enrollment Token (Valid for 24h)</span>
                         {enrollmentToken && (
                           <button
@@ -495,7 +495,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                           </button>
                         )}
                       </div>
-                      <div className="font-mono text-xs font-bold text-slate-900 dark:text-white bg-white dark:bg-white/[0.06] p-2 rounded-lg border border-slate-200 dark:border-white/10 select-all">
+                      <div className="font-mono text-xs font-bold text-slate-900 dark:text-[#E6E8EB] bg-white dark:bg-white/[0.06] p-2 rounded-lg border border-slate-200 dark:border-white/10 select-all">
                         {isGeneratingToken ? (
                           <span className="flex items-center gap-2 text-slate-400 font-normal">
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -525,7 +525,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                       </pre>
                     </div>
 
-                    <div className="text-[11px] text-slate-500 dark:text-[#8E97A8] space-y-1 bg-primary/5 p-3 rounded-xl border border-[var(--line)]">
+                    <div className="text-[11px] text-slate-500 dark:text-[#858E9A] space-y-1 bg-primary/5 p-3 rounded-xl border border-[var(--line)]">
                       <span className="font-semibold text-slate-700 dark:text-slate-300 block">
                         What happens next:
                       </span>
@@ -568,7 +568,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                   <div className="space-y-3.5">
                     {/* Host Selection */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-[#D4DAE8] mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-[#E6E8EB] mb-1.5">
                         Target Enrolled Host
                       </label>
                       {isLoadingEndpoints ? (
@@ -595,7 +595,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
 
                     {/* Feed Preset Channel Selection */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-[#D4DAE8] mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-[#E6E8EB] mb-1.5">
                         Telemetry Channel
                       </label>
                       <div className="space-y-2">
@@ -616,14 +616,14 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                             )}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-slate-900 dark:text-white">
+                              <span className="text-xs font-bold text-slate-900 dark:text-[#E6E8EB]">
                                 {preset.name}
                               </span>
                               <span className="text-[10px] font-mono text-slate-400">
                                 {preset.channel}
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-500 dark:text-[#A6AFBF] mt-0.5">
+                            <p className="text-[11px] text-slate-500 dark:text-[#A1A8B1] mt-0.5">
                               {preset.description}
                             </p>
                           </div>
@@ -677,10 +677,10 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
                   <CheckCircle2 className="h-6 w-6" />
                 </motion.div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-[#E6E8EB]">
                     Log Source Ready for Ingestion
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-[#A6AFBF] mt-1 max-w-sm mx-auto">
+                  <p className="text-xs text-slate-500 dark:text-[#A1A8B1] mt-1 max-w-sm mx-auto">
                     The source telemetry configuration has been recorded. Events matching the filter rules will appear in real time.
                   </p>
                   {createdSource && (

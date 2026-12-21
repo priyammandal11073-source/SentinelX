@@ -13,7 +13,7 @@ import {
   ChevronRight,
   ArrowUpDown,
   RefreshCw,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { getUnifiedTimeline } from '../../services/api';
 import { IForensicTimelineEntry, ForensicEntryType } from '../../types/forensics';

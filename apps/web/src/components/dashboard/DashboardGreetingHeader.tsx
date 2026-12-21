@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Plus } from 'lucide-react';
+import { Clock, Plus } from '../icons';
 
 interface DashboardGreetingHeaderProps {
   onlineEndpoints: number;

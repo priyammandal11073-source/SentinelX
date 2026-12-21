@@ -222,5 +222,65 @@ describe('Authentication & RBAC Integration Tests', () => {
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe('AUTH_REQUIRED');
   });
+
+  it('should register a new analyst account via POST /api/v1/auth/register and issue session', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        name: 'Alex Rivera',
+        email: 'alex.rivera@sentinelx.local',
+        password: 'AnalystP@ssw0rd2026!',
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.access_token).toBeDefined();
+    expect(res.body.data.user.email).toBe('alex.rivera@sentinelx.local');
+    expect(res.body.data.user.role).toBe('SECURITY_ANALYST');
+    expect(res.body.data.user.profile.first_name).toBe('Alex');
+    expect(res.body.data.user.profile.last_name).toBe('Rivera');
+
+    const cookies = res.headers['set-cookie'];
+    expect(cookies).toBeDefined();
+    const refreshCookie = Array.isArray(cookies) ? cookies.find((c) => c.includes('refreshToken=')) : cookies;
+    expect(refreshCookie).toContain('refreshToken=');
+
+    // Verify duplicate email registration is rejected with 409 EMAIL_TAKEN
+    const dupRes = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        name: 'Alex Rivera',
+        email: 'alex.rivera@sentinelx.local',
+        password: 'AnalystP@ssw0rd2026!',
+      });
+
+    expect(dupRes.status).toBe(409);
+    expect(dupRes.body.error.code).toBe('EMAIL_TAKEN');
+
+    // Verify newly registered analyst can log in
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        username: 'alex.rivera@sentinelx.local',
+        password: 'AnalystP@ssw0rd2026!',
+      });
+
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.success).toBe(true);
+    expect(loginRes.body.data.user.email).toBe('alex.rivera@sentinelx.local');
+  });
+
+  it('should reject weak password on POST /api/v1/auth/register with 400', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        name: 'Weak Pass',
+        email: 'weak.pass@sentinelx.local',
+        password: 'weakpassword',
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('WEAK_PASSWORD');
+  });
 });
 

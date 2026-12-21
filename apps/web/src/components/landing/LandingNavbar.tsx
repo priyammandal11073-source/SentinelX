@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sun, Moon, ArrowRight, Menu, X, Terminal } from 'lucide-react';
+import { Sun, Moon, ArrowRight, Menu, X, Terminal } from '../icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from '../../context/RouterContext';
@@ -14,16 +14,16 @@ export const LandingNavbar: React.FC = () => {
   const { navigate } = useRouter();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeId, setActiveId] = useState('scene-world');
+  const [activeId, setActiveId] = useState('overview');
   const headerRef = useLiquidGlassRef<HTMLElement>('chrome');
 
   const navLinks = [
-    { label: 'World', href: '#world', id: 'scene-world' },
-    { label: 'Monitor', href: '#monitor', id: 'scene-monitor' },
-    { label: 'Detect', href: '#detect', id: 'scene-detect' },
-    { label: 'Investigate', href: '#investigate', id: 'scene-investigate' },
-    { label: 'Respond', href: '#respond', id: 'scene-respond' },
-    { label: 'Guardian', href: '#guardian', id: 'scene-guardian' },
+    { label: 'Overview', href: '#overview', id: 'overview' },
+    { label: 'Capabilities', href: '#capabilities', id: 'capabilities' },
+    { label: 'Detection', href: '#detection', id: 'detection' },
+    { label: 'Response', href: '#response', id: 'response' },
+    { label: 'Visibility', href: '#visibility', id: 'visibility' },
+    { label: 'Architecture', href: '#architecture', id: 'architecture' },
   ];
 
   useEffect(() => {
@@ -77,8 +77,8 @@ export const LandingNavbar: React.FC = () => {
         <div className="flex items-center justify-between">
           {/* Official Brand Logo & Wordmark */}
           <a
-            href="#world"
-            onClick={(e) => handleLinkClick(e, '#world', 'scene-world')}
+            href="#overview"
+            onClick={(e) => handleLinkClick(e, '#overview', 'overview')}
             className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
           >
             <div className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--card-subtle)]">
@@ -140,7 +140,7 @@ export const LandingNavbar: React.FC = () => {
               onClick={() => navigate('/dashboard')}
               className="inline-flex items-center justify-center gap-1.5 px-4 h-9 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 border border-transparent transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span>{isAuthenticated ? 'Enter Dashboard' : 'Dashboard'}</span>
+              <span>{isAuthenticated ? 'Enter Dashboard' : 'Access Dashboard'}</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
             </button>
           </div>

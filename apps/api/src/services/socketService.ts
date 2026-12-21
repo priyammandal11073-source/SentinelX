@@ -1,7 +1,7 @@
 import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import { verifyAccessToken } from '../utils/token.js';
-import { env } from '../config/env.js';
+import { createCorsOriginCallback } from '../utils/cors.js';
 
 let io: SocketIOServer | null = null;
 
@@ -22,15 +22,7 @@ export interface AuthenticatedSocket extends Socket {
 export function initSocketServer(httpServer: HttpServer): SocketIOServer {
   io = new SocketIOServer(httpServer, {
     cors: {
-      origin: (origin, callback) => {
-        if (!origin) return callback(null, true);
-        const allowed = env.CORS_ORIGIN.split(',').map((o) => o.trim());
-        const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-        if (allowed.includes(origin) || (env.NODE_ENV === 'development' && isLocalhost)) {
-          return callback(null, true);
-        }
-        return callback(new Error('Origin not allowed by CORS'));
-      },
+      origin: createCorsOriginCallback(() => 'Origin not allowed by CORS'),
       credentials: true,
       methods: ['GET', 'POST'],
     },

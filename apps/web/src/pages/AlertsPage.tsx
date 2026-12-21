@@ -11,7 +11,7 @@ import {
   ArrowUpDown,
   CheckCircle2,
   X,
-} from 'lucide-react';
+} from '../components/icons';
 import { IAlert, AlertSeverity, AlertStatus, IAnalyst, AlertFilterParams } from '../types/alert';
 import { getAlerts, getAnalysts, updateAlertStatus } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -420,7 +420,7 @@ export const AlertsPage: React.FC = () => {
           <div className="flex items-center gap-3 flex-wrap">
             {/* Status Dropdown */}
             <div className="flex items-center gap-1.5">
-              <label className="text-xs text-[#4A5160] dark:text-[#D4DAE8] font-mono font-medium">Status:</label>
+              <label className="text-xs text-[#4A5160] dark:text-[#E6E8EB] font-mono font-medium">Status:</label>
               <AnimatedSelect
                 value={selectedStatus}
                 onChange={(val) => {
@@ -443,7 +443,7 @@ export const AlertsPage: React.FC = () => {
 
             {/* Assigned Analyst Dropdown */}
             <div className="flex items-center gap-1.5">
-              <label className="text-xs text-[#4A5160] dark:text-[#D4DAE8] font-mono font-medium">Analyst:</label>
+              <label className="text-xs text-[#4A5160] dark:text-[#E6E8EB] font-mono font-medium">Analyst:</label>
               <AnimatedSelect
                 value={assignedTo}
                 onChange={(val) => {
@@ -461,7 +461,7 @@ export const AlertsPage: React.FC = () => {
 
             {/* MITRE Technique Filter */}
             <div className="flex items-center gap-1.5">
-              <label className="text-xs text-[#4A5160] dark:text-[#D4DAE8] font-mono font-medium">MITRE:</label>
+              <label className="text-xs text-[#4A5160] dark:text-[#E6E8EB] font-mono font-medium">MITRE:</label>
               <input
                 type="text"
                 placeholder="e.g. T1003.001"
@@ -470,7 +470,7 @@ export const AlertsPage: React.FC = () => {
                   setMitreFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-8 w-28 rounded-lg border border-[#E4E2DC] dark:border-[#292E3A] bg-white/80 dark:bg-black/40 px-2.5 text-xs text-[#181A20] dark:text-[#F4F5F8] placeholder:text-[#A6AFBF] font-mono focus:outline-none focus:border-foreground/50"
+                className="h-8 w-28 rounded-lg border border-[var(--line)] bg-[var(--field)] px-2.5 text-xs text-foreground placeholder:text-muted-foreground font-mono focus:outline-none focus:border-[var(--line-strong)]"
               />
             </div>
 
@@ -478,7 +478,7 @@ export const AlertsPage: React.FC = () => {
             {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 text-xs text-[#C92115] dark:text-[#F04444] hover:underline font-mono font-medium cursor-pointer whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                className="inline-flex items-center gap-1 text-xs text-[#C92115] dark:text-[#F05A60] hover:underline font-mono font-medium cursor-pointer whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
               >
                 <X className="h-3 w-3 shrink-0" />
                 <span>Reset</span>
@@ -498,7 +498,7 @@ export const AlertsPage: React.FC = () => {
         className="soc-card relative z-10 p-0 overflow-hidden shadow-xs"
       >
         {/* Table Toolbar / Meta */}
-        <div className="flex items-center justify-between border-b border-[#E4E2DC] dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.02] px-5 py-3 text-xs text-[#4A5160] dark:text-[#D4DAE8] font-mono">
+        <div className="flex items-center justify-between border-b border-[var(--line)] bg-[var(--card-subtle)]/60 px-5 py-3 text-xs text-muted-foreground font-mono">
           <div className="flex items-center gap-2">
             <span className="font-medium text-foreground">Total detections:</span>
             <span className="font-mono font-medium tabular-nums">

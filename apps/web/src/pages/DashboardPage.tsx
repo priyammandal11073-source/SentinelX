@@ -14,7 +14,7 @@ import {
   Activity,
   CheckCircle2,
   AlertTriangle,
-} from 'lucide-react';
+} from '../components/icons';
 import {
   DashboardMetrics,
   AlertTrendPoint,
@@ -484,7 +484,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             <button
               onClick={() => setIsTopologyExpanded(!isTopologyExpanded)}
               aria-expanded={isTopologyExpanded}
-              className="h-7 px-3 rounded-lg bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-mono font-medium text-foreground transition-colors duration-150 cursor-pointer inline-flex items-center justify-center leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="h-8 px-3.5 rounded-lg border border-[var(--line)] hover:border-[var(--line-strong)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-mono font-medium text-foreground transition-colors duration-150 cursor-pointer inline-flex items-center justify-center leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
             >
               {isTopologyExpanded ? 'Collapse Topology' : 'Expand Topology'}
             </button>

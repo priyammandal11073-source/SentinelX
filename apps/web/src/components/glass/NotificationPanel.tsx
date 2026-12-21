@@ -9,10 +9,9 @@ import {
   ExternalLink,
   CheckCheck,
   X,
-} from 'lucide-react';
+} from '../icons';
 import { dropdownVariants, useReducedMotionPreference, getAccessibleVariants } from '../../lib/motion';
 import { cn } from '../../lib/utils';
-import { useLiquidGlassRef } from './LiquidGlassProvider';
 
 export interface NotificationItem {
   id: string;
@@ -58,7 +57,6 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({
 }) => {
   const isReduced = useReducedMotionPreference();
   const accessibleDropdown = getAccessibleVariants(dropdownVariants, isReduced);
-  const panelRef = useLiquidGlassRef<HTMLDivElement>('menu', isOpen);
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   React.useEffect(() => {
@@ -90,12 +88,10 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div
-              ref={panelRef}
-              data-lg-adaptive="true"
               role="dialog"
               aria-modal="false"
               aria-label="Security notifications"
-              className="lg rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] shadow-[var(--glass-shadow-prominent)] overflow-hidden"
+              className="rounded-2xl border border-[#E4E2DC] dark:border-[#353B44] bg-white dark:bg-[#1E2227] shadow-[0_18px_46px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_52px_-8px_rgba(0,0,0,0.62)] overflow-hidden"
             >
               {/* Header */}
               <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">

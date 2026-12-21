@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Save, X } from 'lucide-react';
+import { ShieldCheck, Save, X } from '../icons';
 import { IComplianceControl, CoverageStatus } from '../../types/reporting';
 import { MotionModal } from '../common';
 

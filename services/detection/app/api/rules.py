@@ -17,21 +17,14 @@ from app.models.rule import (
     RuleType
 )
 from app.core.database import get_db
-from app.core.config import settings
+from app.core.config import verify_internal_service_key
 from app.core.logging import logger
 
 router = APIRouter(tags=["Rules"])
 
 
 def verify_internal_key(x_internal_service_key: Optional[str] = Header(None)) -> None:
-    if settings.INTERNAL_SERVICE_KEY:
-        if not x_internal_service_key or x_internal_service_key != settings.INTERNAL_SERVICE_KEY:
-            if settings.ENV == "development" and not x_internal_service_key:
-                return
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid or missing X-Internal-Service-Key"
-            )
+    verify_internal_service_key(x_internal_service_key)
 
 
 @router.get(

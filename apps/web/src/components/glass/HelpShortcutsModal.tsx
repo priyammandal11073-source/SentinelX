@@ -1,5 +1,5 @@
 import React from 'react';
-import { Keyboard, BookOpen, X } from 'lucide-react';
+import { Keyboard, BookOpen, X } from '../icons';
 import { MotionModal } from '../common/MotionModal';
 
 interface HelpShortcutsModalProps {

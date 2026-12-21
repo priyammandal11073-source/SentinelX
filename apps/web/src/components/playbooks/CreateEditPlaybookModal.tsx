@@ -10,7 +10,7 @@ import {
   ShieldAlert,
   AlertTriangle,
   Workflow,
-} from 'lucide-react';
+} from '../icons';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../toast/ToastContext';
 import { createPlaybook, updatePlaybook } from '../../services/api';

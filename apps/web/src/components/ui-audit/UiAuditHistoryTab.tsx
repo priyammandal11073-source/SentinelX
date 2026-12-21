@@ -4,7 +4,7 @@ import {
   Clock,
   Calendar,
   Lock,
-} from 'lucide-react';
+} from '../icons';
 import { AuditHistoryItem } from '../../types/audit';
 import { TableScrollContainer } from '../common/TableScrollContainer';
 import { cn } from '../../lib/utils';
@@ -19,7 +19,7 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. Safety & Architecture Callout */}
-      <div className="p-5 rounded-xl border border-blue-500/20 bg-blue-500/5 text-xs text-neutral-700 dark:text-neutral-300 space-y-2">
+      <div className="p-5 rounded-xl border border-blue-500/20 bg-blue-500/5 text-xs text-neutral-700 dark:text-[#A1A8B1] space-y-2">
         <div className="flex items-center gap-2 font-semibold text-blue-700 dark:text-blue-400 font-mono">
           <Lock className="w-4 h-4" />
           <span>Atomic Pre-Repair Snapshots &amp; Historical Audit Log</span>
@@ -35,15 +35,15 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
       </div>
 
       {/* 2. Historical Runs Table */}
-      <div className="rounded-xl border border-[#E4E2DC] dark:border-[#292E3A] bg-[var(--card)] shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-[#E4E2DC] dark:border-[#292E3A] flex items-center justify-between">
+      <div className="rounded-xl border border-[#E4E2DC] dark:border-[#2B3037] bg-[var(--card)] shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-[#E4E2DC] dark:border-[#2B3037] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <History className="w-4 h-4 text-neutral-500" />
-            <h3 className="text-sm font-bold text-[#181A20] dark:text-[#F4F5F8] font-mono">
+            <h3 className="text-sm font-bold text-[#181A20] dark:text-[#E6E8EB] font-mono">
               Audit Run Archives
             </h3>
           </div>
-          <span className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+          <span className="text-xs text-[#646C7B] dark:text-[#A1A8B1] font-mono">
             {historyItems.length} record(s) archived
           </span>
         </div>
@@ -51,7 +51,7 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
         {historyItems.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <Clock className="w-8 h-8 text-neutral-400 mx-auto" />
-            <p className="text-xs text-[#646C7B] dark:text-[#A6AFBF] font-mono">
+            <p className="text-xs text-[#646C7B] dark:text-[#A1A8B1] font-mono">
               No historical audit sessions recorded yet. Runs are archived on execution of{' '}
               <code className="font-mono bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">npm run audit:ui</code>.
             </p>
@@ -60,7 +60,7 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
           <TableScrollContainer ariaLabel="Audit Run Archives table">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E4E2DC] dark:border-[#292E3A] bg-[#FAF9F5] dark:bg-[#161B26] text-[11px] font-mono font-semibold text-[#4A5160] dark:text-[#D4DAE8] uppercase tracking-wider">
+                <tr className="border-b border-[#E4E2DC] dark:border-[#2B3037] bg-[#FAF9F5] dark:bg-[#1E2227] text-[11px] font-mono font-semibold text-[#4A5160] dark:text-[#E6E8EB] uppercase tracking-wider">
                   <th className="py-3 px-4">Session Timestamp</th>
                   <th className="py-3 px-4">Artifact / Filename</th>
                   <th className="py-3 px-4">Duration</th>
@@ -69,7 +69,7 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
                   <th className="py-3 px-4">Severity Breakdown</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4E2DC] dark:divide-[#292E3A] text-xs font-mono">
+              <tbody className="divide-y divide-[#E4E2DC] dark:divide-[#2B3037] text-xs font-mono">
                 {historyItems.map((item, idx) => {
                   const dateStr = item.timestamp
                     ? new Date(item.timestamp).toLocaleString(undefined, {
@@ -90,7 +90,7 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
                       className="hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30 transition-colors"
                     >
                       {/* Timestamp */}
-                      <td className="py-3 px-4 whitespace-nowrap font-medium text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+                      <td className="py-3 px-4 whitespace-nowrap font-medium text-neutral-900 dark:text-[#E6E8EB] flex items-center gap-2">
                         <Calendar className="w-3.5 h-3.5 text-neutral-400" />
                         <span>{dateStr}</span>
                       </td>
@@ -101,7 +101,7 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
                       </td>
 
                       {/* Duration */}
-                      <td className="py-3 px-4 font-mono text-neutral-700 dark:text-neutral-300">
+                      <td className="py-3 px-4 font-mono text-neutral-700 dark:text-[#A1A8B1]">
                         {durationSec}
                       </td>
 
@@ -120,7 +120,7 @@ export const UiAuditHistoryTab: React.FC<UiAuditHistoryTabProps> = ({
 
                       {/* Issues */}
                       <td className="py-3 px-4 font-mono">
-                        <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+                        <span className="font-semibold text-neutral-900 dark:text-[#E6E8EB]">
                           {item.deduplicated_issues || item.total_issues || 0}
                         </span>
                         <span className="text-neutral-400 text-[10px] ml-1">issues</span>

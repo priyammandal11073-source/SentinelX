@@ -30,12 +30,12 @@ export class ScrollProgressController {
   private unsubscribe: (() => void) | null = null;
 
   public static readonly CHECKPOINTS: SceneDefinition[] = [
-    { index: 0, id: 'scene-world', anchor: '#world', label: '01 Digital World', range: [0.00, 0.16] },
-    { index: 1, id: 'scene-monitor', anchor: '#monitor', label: '02 Continuous Monitoring', range: [0.16, 0.34] },
-    { index: 2, id: 'scene-detect', anchor: '#detect', label: '03 Threat Detection', range: [0.34, 0.52] },
-    { index: 3, id: 'scene-investigate', anchor: '#investigate', label: '04 Investigation', range: [0.52, 0.70] },
-    { index: 4, id: 'scene-respond', anchor: '#respond', label: '05 Incident Response', range: [0.70, 0.85] },
-    { index: 5, id: 'scene-guardian', anchor: '#guardian', label: '06 Guardian Fox', range: [0.85, 1.00] },
+    { index: 0, id: 'overview', anchor: '#overview', label: '01 Overview', range: [0.00, 0.14] },
+    { index: 1, id: 'capabilities', anchor: '#capabilities', label: '02 Capabilities', range: [0.14, 0.30] },
+    { index: 2, id: 'detection', anchor: '#detection', label: '03 Threat Detection', range: [0.30, 0.48] },
+    { index: 3, id: 'response', anchor: '#response', label: '04 Incident Response', range: [0.48, 0.65] },
+    { index: 4, id: 'visibility', anchor: '#visibility', label: '05 Network Visibility', range: [0.65, 0.82] },
+    { index: 5, id: 'architecture', anchor: '#architecture', label: '06 Architecture', range: [0.82, 1.00] },
   ];
 
   constructor(motionProgress?: MotionValue<number>) {

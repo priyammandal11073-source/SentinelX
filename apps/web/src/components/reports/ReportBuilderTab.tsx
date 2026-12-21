@@ -14,7 +14,7 @@ import {
   Check,
   Clock,
   Sparkles,
-} from 'lucide-react';
+} from '../icons';
 import {
   ReportType,
   TimeWindow,

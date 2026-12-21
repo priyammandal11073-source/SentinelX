@@ -4,8 +4,8 @@
   "description": "Enterprise Security Operations, Detection Engineering & Threat Defense Platform",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#08090D",
-  "theme_color": "#E11D48",
+  "background_color": "#171416",
+  "theme_color": "#790B13",
   "icons": [
     {
       "src": "/favicon-32x32.png",

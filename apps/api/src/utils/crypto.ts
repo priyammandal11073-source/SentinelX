@@ -74,3 +74,19 @@ export function decryptSettingValue(ciphertextWithMetadata: string): string {
     );
   }
 }
+
+/**
+ * Constant-time string comparison using crypto.timingSafeEqual.
+ * Rejects empty or non-string inputs safely without leaking length timing.
+ */
+export function timingSafeEqualStrings(a: string, b: string): boolean {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length === 0 || b.length === 0) {
+    return false;
+  }
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(bufA, bufB);
+}
