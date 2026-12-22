@@ -68,22 +68,27 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       maxWidthClassName="max-w-md"
-      backdropClassName="bg-black/65"
+      backdropClassName="bg-[#0B090A]/55 backdrop-blur-md"
     >
       <div
-        style={getAuthThemeStyle(theme)}
-        className="rounded-3xl border border-[var(--auth-card-border)] bg-[var(--auth-card-bg)] text-[var(--auth-text)] p-6 shadow-2xl backdrop-blur-xl relative"
+        style={{
+          ...getAuthThemeStyle(theme),
+          background: 'var(--auth-glass-card-bg)',
+          borderColor: 'var(--auth-glass-card-border)',
+          boxShadow: 'var(--auth-glass-card-shadow)',
+        }}
+        className="rounded-3xl border text-[var(--auth-text)] p-6 backdrop-blur-[36px] backdrop-saturate-[200%] relative"
       >
-        <div className="flex items-start justify-between gap-3 pb-4 border-b border-[var(--auth-card-border,rgba(226,232,240,0.92))]">
+        <div className="flex items-start justify-between gap-3 pb-4 border-b border-[var(--auth-card-border,rgba(255, 240, 220, 0.92))]">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+            <div className="h-9 w-9 rounded-xl bg-[#790B13]/15 border border-[#790B13]/30 flex items-center justify-center text-[#790B13] dark:text-[#FFF0DC] shrink-0">
               <KeyRound className="h-4 w-4" strokeWidth={1.85} />
             </div>
             <div>
               <h2 className="text-base font-bold tracking-tight">
                 Operator Key Recovery
               </h2>
-              <p className="text-xs font-mono text-[var(--auth-muted,#64748B)]">
+              <p className="text-xs font-mono text-[var(--auth-muted,#4A111A)]">
                 SOC Zero-Trust Credential Reset
               </p>
             </div>
@@ -92,7 +97,7 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close recovery modal"
-            className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--auth-muted,#64748B)] hover:text-[var(--auth-text,#0F172A)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--auth-muted,#4A111A)] hover:text-[var(--auth-text,#171416)] hover:bg-[#0B090A]/5 dark:hover:bg-[#FFF0DC]/10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#790B13]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -100,17 +105,17 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
 
         {submitted ? (
           <div className="py-5 space-y-4">
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 flex items-start gap-3">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <div className="rounded-2xl border border-[#4A111A]/30 bg-[#4A111A]/10 p-4 flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-[#4A111A] dark:text-[#FFF0DC] shrink-0 mt-0.5" />
               <div className="space-y-1 text-xs leading-relaxed">
-                <p className="font-semibold text-emerald-700 dark:text-emerald-300">
+                <p className="font-semibold text-[#4A111A] dark:text-[#FFF0DC]">
                   Recovery Request Logged Locally
                 </p>
-                <p className="text-[var(--auth-muted,#64748B)]">
+                <p className="text-[var(--auth-muted,#4A111A)]">
                   For Sovereign local deployments, passphrases are rotated by your SOC Administrator via{' '}
-                  <span className="font-mono text-[var(--auth-text,#0F172A)]">System Administration → Users</span>{' '}
+                  <span className="font-mono text-[var(--auth-text,#171416)]">System Administration → Users</span>{' '}
                   for operator{' '}
-                  <span className="font-mono font-semibold text-[var(--auth-text,#0F172A)]">
+                  <span className="font-mono font-semibold text-[var(--auth-text,#171416)]">
                     {identifier.trim()}
                   </span>.
                 </p>
@@ -120,7 +125,7 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-10 px-6 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-semibold uppercase tracking-wider cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                className="h-10 px-6 rounded-full bg-[#790B13] hover:bg-[#790B13] text-[#FFF0DC] text-xs font-mono font-semibold uppercase tracking-wider cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#790B13]"
               >
                 Return to Sign In
               </button>
@@ -128,7 +133,7 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="pt-4 space-y-4">
-            <p className="text-xs text-[var(--auth-muted,#94A3B8)] leading-relaxed">
+            <p className="text-xs text-[var(--auth-muted,#4A111A)] leading-relaxed">
               Enter your Operator Email or SentinelX ID to display local key rotation steps or generate an administrator escalation notice.
             </p>
 
@@ -146,17 +151,17 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="analyst@sentinelx.local"
-                className="h-11 w-full rounded-full px-4 text-sm caret-[var(--auth-accent)] bg-[var(--auth-input-bg,rgba(10,12,18,0.75))] border border-[var(--auth-card-border,rgba(255,255,255,0.1))] text-[var(--auth-text,#F8FAFC)] placeholder:text-[var(--auth-muted,#94A3B8)] focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/30"
+                className="h-11 w-full rounded-full px-4 text-sm caret-[var(--auth-accent)] bg-[var(--auth-input-bg,rgba(11, 9, 10, 0.75))] border border-[var(--auth-card-border,rgba(255, 240, 220, 0.1))] text-[var(--auth-text,#FFF0DC)] placeholder:text-[var(--auth-muted,#4A111A)] focus:outline-none focus:border-[#790B13] focus:ring-2 focus:ring-[#790B13]/30"
               />
             </div>
 
             <div className="rounded-xl border border-[var(--auth-card-border)] bg-[var(--auth-input-bg)] px-3 py-2 flex items-center gap-2 text-[11px] font-mono text-[var(--auth-muted)]">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#4A111A] dark:text-[#FFF0DC] shrink-0" />
               <span>Hardware FIDO2 resets require physical enclave verification.</span>
             </div>
 
             {submitError && (
-              <p role="alert" className="text-xs font-medium text-rose-500">
+              <p role="alert" className="text-xs font-medium text-[#790B13]">
                 {submitError}
               </p>
             )}
@@ -166,14 +171,14 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="h-10 px-4 rounded-full border border-[var(--auth-card-border,rgba(255,255,255,0.12))] text-xs font-medium text-[var(--auth-muted,#94A3B8)] hover:text-[var(--auth-text,#F8FAFC)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
+                className="h-10 px-4 rounded-full border border-[var(--auth-card-border,rgba(255, 240, 220, 0.12))] text-xs font-medium text-[var(--auth-muted,#4A111A)] hover:text-[var(--auth-text,#FFF0DC)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#790B13] disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-10 px-6 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-semibold uppercase tracking-wider cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-60"
+                className="h-10 px-6 rounded-full bg-[#790B13] hover:bg-[#790B13] text-[#FFF0DC] text-xs font-mono font-semibold uppercase tracking-wider cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#790B13] disabled:opacity-60"
               >
                 {isSubmitting ? 'Submitting…' : 'Continue'}
               </button>

@@ -28,14 +28,14 @@ export const DashboardGreetingHeader: React.FC<DashboardGreetingHeaderProps> = (
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
           Incident Command &amp; Telemetry Stream
         </h1>
-        <p className="text-xs font-mono text-slate-500 dark:text-zinc-400 flex flex-wrap items-center gap-1.5">
+        <p className="text-xs font-mono text-[#4A111A]/80 dark:text-[#FFF0DC]/70 flex flex-wrap items-center gap-1.5">
           <span>{dateString}</span>
-          <span className="text-slate-300 dark:text-zinc-600">&bull;</span>
-          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+          <span className="text-[#4A111A]/60 dark:text-[#FFF0DC]/50">&bull;</span>
+          <span className="text-[#4A111A] dark:text-[#FFF0DC] font-medium">
             {onlineEndpoints} monitored endpoints online
           </span>
-          <span className="text-slate-300 dark:text-zinc-600">&bull;</span>
-          <span className="text-amber-600 dark:text-amber-400 font-medium">
+          <span className="text-[#4A111A]/60 dark:text-[#FFF0DC]/50">&bull;</span>
+          <span className="text-[#4A111A] dark:text-[#FFF0DC] font-medium">
             {activeAlerts} unacknowledged priority alerts
           </span>
         </p>

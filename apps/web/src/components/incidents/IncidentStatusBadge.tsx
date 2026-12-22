@@ -22,8 +22,8 @@ export const IncidentStatusBadge: React.FC<IncidentStatusBadgeProps> = ({
       label: 'New',
     },
     OPEN: {
-      style: 'bg-sky-500/15 text-sky-500 dark:text-sky-400 border-sky-500/30',
-      dot: 'bg-sky-500 dark:bg-sky-400',
+      style: 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30',
+      dot: 'bg-[#4A111A] dark:bg-[#4A111A]',
       label: 'Open',
     },
     INVESTIGATING: {
@@ -32,8 +32,8 @@ export const IncidentStatusBadge: React.FC<IncidentStatusBadgeProps> = ({
       label: 'Investigating',
     },
     CONTAINED: {
-      style: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30',
-      dot: 'bg-purple-500 dark:bg-purple-400',
+      style: 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30',
+      dot: 'bg-[#4A111A] dark:bg-[#4A111A]',
       label: 'Contained',
     },
     RESOLVED: {

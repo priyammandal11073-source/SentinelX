@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, ArrowRight, Lock, FileCheck2, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Lock, FileCheck2, AlertTriangle } from '../icons';
 
 interface ResponseStage {
   key: 'OPEN' | 'ACKNOWLEDGED' | 'INVESTIGATING' | 'CONTAINED';
@@ -124,7 +124,7 @@ export const IncidentResponseSection: React.FC = () => {
                   isActive
                     ? 'border-[var(--red)]/60 bg-[var(--card-elevated)] shadow-[var(--glass-shadow-subtle)]'
                     : isPast
-                    ? 'border-emerald-500/35 bg-[var(--card)]/90'
+                    ? 'border-[#4A111A]/35 bg-[var(--card)]/90'
                     : 'border-[var(--line)] bg-[var(--card)]/75 hover:border-[var(--line-strong)]'
                 }`}
               >
@@ -134,7 +134,7 @@ export const IncidentResponseSection: React.FC = () => {
                       isActive
                         ? 'text-[var(--red)] font-semibold'
                         : isPast
-                        ? 'text-emerald-500 font-semibold'
+                        ? 'text-[#4A111A] font-semibold'
                         : 'text-muted-foreground'
                     }
                   >
@@ -145,7 +145,7 @@ export const IncidentResponseSection: React.FC = () => {
                       isActive
                         ? 'bg-[var(--red)]'
                         : isPast
-                        ? 'bg-emerald-500'
+                        ? 'bg-[#4A111A]'
                         : 'bg-[var(--line-strong)]'
                     }`}
                   />
@@ -196,7 +196,7 @@ export const IncidentResponseSection: React.FC = () => {
             <div className="rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] p-4 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 {isIsolated ? (
-                  <Lock className="h-4 w-4 text-emerald-500 shrink-0" />
+                  <Lock className="h-4 w-4 text-[#4A111A] shrink-0" />
                 ) : (
                   <AlertTriangle className="h-4 w-4 text-[var(--red)] shrink-0" />
                 )}
@@ -210,7 +210,7 @@ export const IncidentResponseSection: React.FC = () => {
               <span
                 className={`px-2.5 py-1 rounded text-[10px] font-mono font-semibold border ${
                   isIsolated
-                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-500'
+                    ? 'border-[#4A111A]/40 bg-[#4A111A]/15 text-[#4A111A]'
                     : 'border-[var(--red)]/40 bg-[var(--red)]/15 text-[var(--red)]'
                 }`}
               >

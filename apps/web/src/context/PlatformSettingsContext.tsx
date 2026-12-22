@@ -72,6 +72,15 @@ export const PlatformSettingsProvider: React.FC<{ children: React.ReactNode }> =
   }, []);
 
   const refreshPlatformConfig = useCallback(async () => {
+    // Skip unauthenticated config probe on public landing route to prevent 404 console/network noise
+    if (
+      typeof window !== 'undefined' &&
+      window.location.pathname === '/' &&
+      !document.cookie.includes('sx_has_session=1')
+    ) {
+      setIsLoaded(true);
+      return;
+    }
     try {
       const res = await fetch('/api/v1/auth/config', {
         method: 'GET',

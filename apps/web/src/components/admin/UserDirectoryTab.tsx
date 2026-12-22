@@ -56,28 +56,28 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
     switch (status) {
       case 'ACTIVE':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-[rgba(74,17,26,0.08)] text-[#4A111A] dark:bg-[#FFF0DC]/[0.10] dark:text-[#FFF0DC]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#790B13] dark:bg-[#FFF0DC]" />
             ACTIVE
           </span>
         );
       case 'LOCKED':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-rose-500/10 text-rose-500 border border-[var(--line)]">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-[rgba(121,11,19,0.12)] text-[#790B13] dark:bg-[rgba(121,11,19,0.38)] dark:text-[#FFF0DC]">
             <Lock className="h-3 w-3" />
             LOCKED
           </span>
         );
       case 'SUSPENDED':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-[rgba(74,17,26,0.10)] text-[#4A111A] dark:bg-[rgba(74,17,26,0.38)] dark:text-[#FFF0DC]">
             <AlertCircle className="h-3 w-3" />
             SUSPENDED
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-blue-500/10 text-blue-500 border border-blue-500/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-[rgba(74,17,26,0.08)] text-[#4A111A] dark:bg-[#FFF0DC]/[0.08] dark:text-[#FFF0DC]/85">
             <Clock className="h-3 w-3" />
             {status}
           </span>
@@ -181,7 +181,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                     >
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary font-bold text-[11px] flex items-center justify-center border border-[var(--line)] shrink-0">
+                          <div className="h-8 w-8 rounded-lg bg-[#790B13] text-[#FFF0DC] shadow-[inset_0_1px_0_rgba(255,240,220,0.28)] dark:bg-[rgba(121,11,19,0.34)] dark:text-[#FFF0DC] dark:shadow-[inset_0_0_0_1px_rgba(121,11,19,0.52)] font-bold text-[11px] flex items-center justify-center shrink-0">
                             {initials || 'U'}
                           </div>
                           <div>
@@ -201,9 +201,9 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
 
                       <td className="py-3 px-4">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border ${isAdmin
-                              ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20'
-                              : 'bg-muted text-muted-foreground border-border'
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${isAdmin
+                              ? 'bg-[rgba(121,11,19,0.12)] text-[#790B13] dark:bg-[rgba(121,11,19,0.36)] dark:text-[#FFF0DC]'
+                              : 'bg-[rgba(74,17,26,0.06)] text-[#4A111A]/85 dark:bg-[#FFF0DC]/[0.07] dark:text-[#FFF0DC]/80'
                             }`}
                         >
                           <Shield className="h-3 w-3" />
@@ -224,11 +224,11 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
 
                       <td className="py-3 px-4 text-muted-foreground text-[11px]">
                         {u.security?.failed_login_attempts ? (
-                          <span className="text-amber-500 font-semibold">
+                          <span className="text-[#790B13] dark:text-[#FFF0DC] font-semibold">
                             {u.security.failed_login_attempts} failed
                           </span>
                         ) : (
-                          <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                          <span className="text-[#4A111A] dark:text-[#FFF0DC] flex items-center gap-1">
                             <CheckCircle2 className="h-3 w-3" /> Healthy
                           </span>
                         )}
@@ -236,6 +236,18 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
 
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1">
+                          {u.status === 'PENDING_SETUP' && (
+                            <motion.button
+                              whileTap={{ scale: 0.955 }}
+                              onClick={() => onToggleUserStatus(u)}
+                              title="Approve & Activate Operator"
+                              className="h-7 px-2.5 mr-1 rounded-md bg-[#790B13] hover:bg-[#4A111A] text-[#FFF0DC] dark:bg-[#FFF0DC] dark:hover:bg-[#FFF0DC]/90 dark:text-[#0B090A] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <CheckCircle2 className="h-3 w-3 shrink-0" />
+                              Approve
+                            </motion.button>
+                          )}
+
                           <motion.button
                             whileTap={{ scale: 0.955 }}
                             onClick={() => onOpenEdit(u)}
@@ -249,7 +261,7 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
                             whileTap={{ scale: 0.955 }}
                             onClick={() => onOpenResetPassword(u)}
                             title="Reset Password"
-                            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-amber-500 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-[#790B13] dark:hover:text-[#FFF0DC] transition-colors cursor-pointer"
                           >
                             <KeyRound className="h-3.5 w-3.5" />
                           </motion.button>

@@ -111,15 +111,15 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
   const getSeverityBadge = (sev: string) => {
     switch (sev) {
       case 'CRITICAL':
-        return 'bg-red-500/15 text-red-500 dark:text-red-400 border-[var(--line)]';
+        return 'bg-[#790B13]/15 dark:bg-[#790B13]/45 text-[#790B13] dark:text-[#FFF0DC] border-[var(--line)]';
       case 'HIGH':
-        return 'bg-orange-500/15 text-orange-500 dark:text-orange-400 border-orange-500/30';
+        return 'bg-[#4A111A]/15 dark:bg-[#4A111A]/55 text-[#4A111A] dark:text-[#FFF0DC]/90 border-transparent';
       case 'MEDIUM':
-        return 'bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-yellow-500/30';
+        return 'bg-[#4A111A]/15 dark:bg-[#4A111A]/55 text-[#4A111A] dark:text-[#FFF0DC]/90 border-transparent';
       case 'LOW':
-        return 'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-500/30';
+        return 'bg-[#2B090E]/10 dark:bg-[#2B090E]/80 text-[#4A111A] dark:text-[#FFF0DC]/85 border-transparent';
       default:
-        return 'bg-slate-500/15 text-slate-500 dark:text-slate-400 border-slate-500/30';
+        return 'bg-[#4A111A]/15 text-[#4A111A]/80 dark:text-[#FFF0DC]/70 border-[#4A111A]/30';
     }
   };
 
@@ -181,8 +181,8 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
             title="Total Catalog Rules"
             value={totalRules}
             icon={Cpu}
-            iconColor="#06B6D4"
-            sparklineColor="#06B6D4"
+            iconColor="#2B090E"
+            sparklineColor="#2B090E"
             sparklineData={[
               Math.max(0, totalRules - 6),
               Math.max(0, totalRules - 4),
@@ -198,8 +198,8 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
             title="Active / Enabled"
             value={activeCount}
             icon={ShieldCheck}
-            iconColor="#10B981"
-            sparklineColor="#10B981"
+            iconColor="#171416"
+            sparklineColor="#171416"
             sparklineData={[
               Math.max(0, activeCount - 4),
               Math.max(0, activeCount - 3),
@@ -215,8 +215,8 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
             title="Critical & High Rules"
             value={criticalHighCount}
             icon={Flame}
-            iconColor="#EF4444"
-            sparklineColor="#EF4444"
+            iconColor="#790B13"
+            sparklineColor="#790B13"
             sparklineData={[
               Math.max(0, criticalHighCount - 3),
               Math.max(0, criticalHighCount - 2),
@@ -231,8 +231,8 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
             title="Total Detections Triggered"
             value={totalTriggers}
             icon={Activity}
-            iconColor="#8B5CF6"
-            sparklineColor="#8B5CF6"
+            iconColor="#2B090E"
+            sparklineColor="#2B090E"
             sparklineData={[
               Math.max(0, totalTriggers - 10),
               Math.max(0, totalTriggers - 7),
@@ -360,9 +360,9 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                           type="button"
                           onClick={(e) => handleToggleStatus(rule, e)}
                           className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border transition-colors duration-150 cursor-pointer inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${rule.status === 'ENABLED'
-                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
+                              ? 'bg-[#171416]/10 dark:bg-[#FFF0DC]/12 text-[#171416] dark:text-[#FFF0DC] border-transparent hover:bg-[#171416] dark:bg-[#FFF0DC]/25'
                               : rule.status === 'TESTING'
-                                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25'
+                                ? 'bg-[#4A111A]/15 dark:bg-[#4A111A]/55 text-[#4A111A] dark:text-[#FFF0DC]/90 border-transparent hover:bg-[#4A111A]/25'
                                 : 'bg-[var(--card-subtle)] text-muted-foreground border-[var(--line)] hover:bg-[var(--card)]'
                             }`}
                         >
@@ -405,7 +405,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                               setRuleToTest(rule);
                               setIsTestModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition-colors cursor-pointer inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                            className="p-1.5 rounded-lg bg-[#171416]/10 dark:bg-[#FFF0DC]/12 hover:bg-[#171416]/10 dark:bg-[#FFF0DC]/12 text-[#171416] dark:text-[#FFF0DC] transition-colors cursor-pointer inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/25"
                             title="Dry-Run Test"
                             aria-label="Dry-Run Test"
                           >
@@ -416,7 +416,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                               setRuleToEdit(rule);
                               setIsEditorOpen(true);
                             }}
-                            className="p-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 transition-colors cursor-pointer inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                            className="p-1.5 rounded-lg bg-[#2B090E]/10 dark:bg-[#2B090E]/80 hover:bg-[#2B090E]/10 dark:bg-[#2B090E]/80 text-[#4A111A] dark:text-[#FFF0DC]/85 transition-colors cursor-pointer inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/25"
                             title="Edit Rule"
                             aria-label="Edit Rule"
                           >

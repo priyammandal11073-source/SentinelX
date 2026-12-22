@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">SentinelX Alerts (light)</title>
+  <g id="glyph" transform="translate(128 128) scale(1.52) translate(-128 -128)">
+    <polygon points="128,58 128,168 56,174 114,72" fill="#790B13" />
+    <polygon points="128,58 142,72 200,174 128,168" fill="#2B090E" />
+    <polygon points="56,174 128,168 200,174 188,188 68,188" fill="#2B090E" />
+    <polygon points="118,94 138,94 134,136 122,136" fill="#FFF0DC" />
+    <polygon points="128,144 138,154 128,164 118,154" fill="#FFF0DC" />
+  </g>
+</svg>

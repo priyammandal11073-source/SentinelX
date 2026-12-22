@@ -76,7 +76,7 @@ export const HeroSection: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('#capabilities')}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-lg text-xs font-semibold bg-[var(--red)] hover:bg-[var(--red2)] text-white border border-transparent shadow-[0_8px_24px_-6px_rgba(220,38,38,0.45)] transition-[transform,background-color] duration-150 active:scale-[0.98] w-full sm:w-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-lg text-xs font-semibold bg-[var(--red)] hover:bg-[var(--red2)] text-[#FFF0DC] border border-transparent shadow-[0_8px_24px_-6px_rgba(121,11,19,0.45)] transition-[transform,background-color] duration-150 active:scale-[0.98] w-full sm:w-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span>Explore SentinelX</span>
             <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.75} />
@@ -113,7 +113,7 @@ export const HeroSection: React.FC = () => {
             <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Detection Engine</div>
             <div className="mt-1 text-sm sm:text-base font-semibold text-foreground flex items-center gap-2">
               <span>&lt; 5ms rule eval</span>
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#4A111A]" />
             </div>
           </div>
 

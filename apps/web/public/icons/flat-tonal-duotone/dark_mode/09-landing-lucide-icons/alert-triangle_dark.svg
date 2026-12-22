@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Alert Triangle (dark)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" fill="none" stroke="#FFF0DC" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M12 9v4" fill="none" stroke="#FFF0DC" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M12 17h.01" fill="none" stroke="rgba(255, 240, 220, 0.78)" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

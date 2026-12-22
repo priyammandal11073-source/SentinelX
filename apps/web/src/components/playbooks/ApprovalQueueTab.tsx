@@ -139,7 +139,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
       {/* Top Banner / Filter Bar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20">
+          <div className="p-2.5 rounded-lg bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
@@ -174,12 +174,12 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
 
       {/* Error Banner */}
       {loadError && (
-        <div className="p-3 rounded-xl border border-[var(--line)] bg-red-500/10 text-xs font-mono text-[var(--red)] flex items-center justify-between gap-3">
+        <div className="p-3 rounded-xl border border-[var(--line)] bg-[#790B13]/10 text-xs font-mono text-[var(--red)] flex items-center justify-between gap-3">
           <span>{loadError}</span>
           <button
             type="button"
             onClick={fetchPending}
-            className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 font-semibold cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-[#790B13]/20 hover:bg-[#790B13]/30 font-semibold cursor-pointer"
           >
             Retry
           </button>
@@ -189,7 +189,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
       {/* Queue Items */}
       {filtered.length === 0 ? (
         <div className="p-12 text-center rounded-xl border border-border bg-card shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 mx-auto flex items-center justify-center mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20 mx-auto flex items-center justify-center mb-3">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <h4 className="text-sm font-bold text-foreground mb-1">Queue is Clear</h4>
@@ -210,11 +210,11 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                 key={item.execution_id}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 rounded-xl border border-amber-500/30 bg-card hover:border-amber-500/50 shadow-sm transition-all space-y-3"
+                className="p-4 rounded-xl border border-[#4A111A]/30 bg-card hover:border-[#4A111A]/50 shadow-sm transition-all space-y-3"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
                   <div className="flex items-center gap-2.5">
-                    <span className="font-mono text-xs font-bold text-amber-500 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                    <span className="font-mono text-xs font-bold text-[#4A111A] dark:text-[#FFF0DC] bg-[#4A111A]/10 px-2 py-0.5 rounded border border-[#4A111A]/20">
                       {item.execution_id}
                     </span>
                     <h4 className="text-sm font-bold text-foreground">{playbookName}</h4>
@@ -224,7 +224,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                   </div>
 
                   {expiresAt && (
-                    <div className="flex items-center gap-1.5 text-xs text-amber-500 dark:text-amber-400 font-mono font-medium">
+                    <div className="flex items-center gap-1.5 text-xs text-[#4A111A] dark:text-[#FFF0DC] font-mono font-medium">
                       <Clock className="w-3.5 h-3.5" />
                       <span>Expires: {expiresAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
@@ -237,9 +237,9 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                   <div className="space-y-0.5">
                     <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1">
                       {item.target?.type === 'ENDPOINT' ? (
-                        <Server className="w-3 h-3 text-cyan-500" />
+                        <Server className="w-3 h-3 text-[#4A111A]" />
                       ) : (
-                        <FileText className="w-3 h-3 text-amber-500" />
+                        <FileText className="w-3 h-3 text-[#4A111A]" />
                       )}
                       Target Entity
                     </span>
@@ -252,7 +252,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                   {/* Requester */}
                   <div className="space-y-0.5">
                     <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1">
-                      <User className="w-3 h-3 text-indigo-500" />
+                      <User className="w-3 h-3 text-[#4A111A]" />
                       Requested By
                     </span>
                     <p className="text-foreground font-medium">{item.requested_by?.username}</p>
@@ -268,7 +268,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                       Execution Scope
                     </span>
                     <p className="text-foreground">{actionsCount} allowlisted response actions</p>
-                    <p className="text-amber-500 dark:text-amber-400 text-[11px] font-semibold">
+                    <p className="text-[#4A111A] dark:text-[#FFF0DC] text-[11px] font-semibold">
                       Contains sensitive containment action
                     </p>
                   </div>
@@ -303,7 +303,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                       whileTap={{ scale: 0.975 }}
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       onClick={() => openDecisionModal('REJECT', item)}
-                      className="group relative overflow-hidden h-8 px-3.5 text-xs font-semibold text-red-500 hover:text-red-600 bg-red-500/10 hover:bg-red-500/20 border border-[var(--line)] rounded-lg transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                      className="group relative overflow-hidden h-8 px-3.5 text-xs font-semibold text-[#790B13] hover:text-[#790B13] bg-[#790B13]/10 hover:bg-[#790B13]/20 border border-[var(--line)] rounded-lg transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                     >
                       <X className="w-3.5 h-3.5 shrink-0 relative z-10" />
                       <span className="relative z-10">Reject</span>
@@ -312,7 +312,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                       whileTap={{ scale: 0.975 }}
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       onClick={() => openDecisionModal('APPROVE', item)}
-                      className="group relative overflow-hidden h-8 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-all shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+                      className="group relative overflow-hidden h-8 px-4 text-xs font-bold text-[#FFF0DC] bg-[#4A111A] hover:bg-[#4A111A] rounded-lg transition-all shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/50"
                     >
                       <Check className="w-3.5 h-3.5 shrink-0 relative z-10" />
                       <span className="relative z-10">Approve & Run</span>
@@ -343,10 +343,10 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2">
                   {decisionModal.type === 'APPROVE' && (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                    <CheckCircle2 className="w-5 h-5 text-[#4A111A]" />
                   )}
                   {decisionModal.type === 'REJECT' && (
-                    <XCircle className="w-5 h-5 text-red-500" />
+                    <XCircle className="w-5 h-5 text-[#790B13]" />
                   )}
                   {decisionModal.type === 'CANCEL' && (
                     <AlertTriangle className="w-5 h-5 text-muted-foreground" />
@@ -370,7 +370,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
               </div>
 
               {decisionError && (
-                <div className="p-2.5 bg-red-500/10 border border-[var(--line)] rounded-lg text-xs text-red-400">
+                <div className="p-2.5 bg-[#790B13]/10 border border-[var(--line)] rounded-lg text-xs text-[#790B13]">
                   {decisionError}
                 </div>
               )}
@@ -407,12 +407,12 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmittingDecision}
-                    className={`h-8 px-4 text-xs font-bold rounded-lg text-white shadow-sm transition-all cursor-pointer ${
+                    className={`h-8 px-4 text-xs font-bold rounded-lg text-[#FFF0DC] shadow-sm transition-all cursor-pointer ${
                       decisionModal.type === 'APPROVE'
-                        ? 'bg-emerald-600 hover:bg-emerald-500'
+                        ? 'bg-[#4A111A] hover:bg-[#4A111A]'
                         : decisionModal.type === 'REJECT'
-                        ? 'bg-red-600 hover:bg-red-500'
-                        : 'bg-slate-700 hover:bg-slate-600'
+                        ? 'bg-[#790B13] hover:bg-[#790B13]'
+                        : 'bg-[#171416] hover:bg-[#4A111A]/35'
                     } ${isSubmittingDecision ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     {isSubmittingDecision ? 'Submitting...' : `Confirm ${decisionModal.type}`}

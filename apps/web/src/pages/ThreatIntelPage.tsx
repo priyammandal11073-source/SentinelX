@@ -215,7 +215,7 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
         />
 
         {loadError && (
-          <div className="p-3.5 rounded-2xl border border-[var(--line)] bg-red-500/10 text-xs font-mono text-[var(--red)] flex items-center justify-between gap-3">
+          <div className="p-3.5 rounded-2xl border border-[var(--line)] bg-[#790B13]/15 dark:bg-[#790B13]/45 text-xs font-mono text-[var(--red)] flex items-center justify-between gap-3">
             <span>{loadError}</span>
             <button
               type="button"
@@ -223,7 +223,7 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
                 fetchOverview();
                 fetchIndicators();
               }}
-              className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 font-semibold cursor-pointer shrink-0"
+              className="px-2.5 py-1 rounded-lg bg-[#790B13]/15 dark:bg-[#790B13]/45 hover:bg-[#790B13]/30 font-semibold cursor-pointer shrink-0"
             >
               Retry
             </button>

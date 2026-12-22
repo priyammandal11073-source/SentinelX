@@ -329,7 +329,7 @@ export const FoxHead3D: React.FC<FoxHead3DProps> = ({
         <img
           src="/assets/fox_guardian_3d.png"
           alt="SentinelX Cyber Fox Guardian"
-          className="max-h-[88%] max-w-[88%] object-contain select-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.22)]"
+          className="max-h-[88%] max-w-[88%] object-contain select-none drop-shadow-[0_12px_24px_rgba(11,9,10,0.22)]"
           draggable={false}
         />
       </motion.div>

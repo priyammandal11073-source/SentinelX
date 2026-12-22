@@ -87,7 +87,7 @@ export const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
             className={cn(
               'h-9 px-4 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer',
               variant === 'danger'
-                ? 'bg-[var(--red)] text-white hover:opacity-90'
+                ? 'bg-[var(--red)] text-[#FFF0DC] hover:opacity-90'
                 : 'bg-primary text-primary-foreground hover:bg-primary/90'
             )}
           >

@@ -97,7 +97,7 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const registerLens = useCallback(
     (el: HTMLElement, variant: LiquidGlassVariant) => {
-      if (!isChromium || !defsRef.current) {
+      if (!isChromium || !defsRef.current || el.closest('.sentinelx-3d-shell')) {
         return () => { };
       }
       if (handlesRef.current.has(el)) {
@@ -137,8 +137,11 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
     let rafId = 0;
     let tiltRaf = 0;
 
+    const isInSocShell = () => Boolean(document.querySelector('.sentinelx-3d-shell'));
+
     const updateTones = () => {
       rafId = 0;
+      if (isInSocShell()) return;
       const defaultTone = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
       document.querySelectorAll<HTMLElement>('[data-lg-adaptive="true"]').forEach((el) => {
         const rect = el.getBoundingClientRect();
@@ -158,13 +161,14 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
 
     const queue = () => {
-      if (!rafId) {
+      if (!rafId && !isInSocShell()) {
         rafId = window.requestAnimationFrame(updateTones);
       }
     };
 
     const onPointerMove = (e: PointerEvent) => {
       if (prefersReducedMotionMedia() || tiltRaf) return;
+      if (isInSocShell()) return;
       const clientX = e.clientX;
       tiltRaf = window.requestAnimationFrame(() => {
         tiltRaf = 0;
@@ -173,7 +177,7 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
       });
     };
 
-    // Pooled dynamic optical SVG lens for hovered/pressed cards, tiles & pills anywhere in the app
+    // Pooled dynamic optical SVG lens for hovered/pressed cards, tiles & pills (non-SOC routes only)
     const SURFACE_SELECTOR =
       '[data-lg-surface="true"], .glass-card, .soc-card, .sx-card, .glass-interactive, .glass-pill, .sx-pill-btn';
     let dynamicEl: HTMLElement | null = null;
@@ -189,6 +193,10 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     const onSurfaceEngage = (e: PointerEvent) => {
       if (!isChromium || !defsRef.current) return;
+      if (e.target instanceof Element && e.target.closest('.sentinelx-3d-shell')) {
+        if (dynamicEl) releaseDynamic();
+        return;
+      }
       const target = e.target instanceof Element ? e.target.closest<HTMLElement>(SURFACE_SELECTOR) : null;
       if (!target || target.classList.contains('lg') || target.closest('.lg')) {
         if (!target) releaseDynamic();
@@ -214,9 +222,7 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
       releaseDynamic();
     };
 
-    const mainScroller = document.querySelector('main.sentinelx-3d-main');
     window.addEventListener('scroll', queue, { passive: true });
-    mainScroller?.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('pointerover', onSurfaceEngage, { passive: true });
@@ -229,7 +235,6 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (tiltRaf) window.cancelAnimationFrame(tiltRaf);
       releaseDynamic();
       window.removeEventListener('scroll', queue);
-      mainScroller?.removeEventListener('scroll', queue);
       window.removeEventListener('resize', queue);
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerover', onSurfaceEngage);

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">SentinelX Incidents (light)</title>
+  <g id="glyph" transform="translate(128 128) scale(1.52) translate(-128 -128)">
+    <path d="M 128 58 L 70 84 V 132 C 70 162 94 186 128 198 V 58 Z" fill="#790B13" />
+    <path d="M 128 58 L 186 84 V 132 C 186 162 162 186 128 198 V 58 Z" fill="#2B090E" />
+    <polygon points="128,58 186,84 176,98 128,76 80,98 70,84" fill="#4A111A" />
+    <polygon points="128,96 156,124 128,152 100,124" fill="#FFF0DC" />
+    <polygon points="121,160 135,160 132,176 124,176" fill="#FFF0DC" />
+  </g>
+</svg>

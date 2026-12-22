@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Pause, ShieldAlert, Terminal, Activity } from 'lucide-react';
+import { Play, Pause, ShieldAlert, Terminal, Activity } from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
 
 type Severity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'INFO';
@@ -115,8 +115,8 @@ const STREAM_POOL: Omit<TelemetryEvent, 'id' | 'timestamp'>[] = [
 
 const SEVERITY_BADGE: Record<Severity, string> = {
   CRITICAL: 'border-[var(--red)]/40 bg-[var(--red)]/15 text-[var(--red)]',
-  HIGH: 'border-amber-500/40 bg-amber-500/15 text-amber-500',
-  MEDIUM: 'border-sky-500/35 bg-sky-500/10 text-sky-400',
+  HIGH: 'border-[#4A111A]/40 bg-[#4A111A]/15 text-[#4A111A]',
+  MEDIUM: 'border-[#4A111A]/35 bg-[#4A111A]/10 text-[#4A111A]',
   INFO: 'border-[var(--line)] bg-[var(--card-elevated)] text-muted-foreground',
 };
 
@@ -214,7 +214,7 @@ export const MonitoringDetectionSection: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5 text-emerald-500" />
+                  <Play className="h-3.5 w-3.5 text-[#4A111A]" />
                   <span>Stream</span>
                 </>
               )}
@@ -233,7 +233,7 @@ export const MonitoringDetectionSection: React.FC = () => {
             <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
               <span
                 className={`h-2 w-2 rounded-full ${
-                  isStreaming ? 'bg-emerald-500' : 'bg-amber-500'
+                  isStreaming ? 'bg-[#4A111A]' : 'bg-[#4A111A]'
                 }`}
               />
               <span>{isStreaming ? 'INGESTING' : 'PAUSED'}</span>
@@ -324,7 +324,7 @@ export const MonitoringDetectionSection: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-[10px] text-muted-foreground">EVALUATION LATENCY</div>
-                    <div className="text-emerald-500 font-semibold mt-0.5">3.2 ms · Local</div>
+                    <div className="text-[#4A111A] font-semibold mt-0.5">3.2 ms · Local</div>
                   </div>
                 </div>
               </div>

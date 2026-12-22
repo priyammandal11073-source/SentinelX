@@ -127,7 +127,7 @@ export const MotionModal: React.FC<MotionModalProps> = ({
             if (closeOnBackdropClick) onClose();
           }}
           className={cn(
-            'fixed inset-0 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-[2px]',
+            'fixed inset-0 flex items-center justify-center p-4 bg-[#0B090A]/50 dark:bg-[#0B090A]/70 backdrop-blur-[2px]',
             zIndexClassName,
             backdropClassName
           )}

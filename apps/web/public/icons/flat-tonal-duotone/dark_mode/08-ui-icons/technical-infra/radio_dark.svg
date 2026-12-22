@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Radio (dark)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <path d="M12 10L14 12L12 14L10 12L12 10Z" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M7.5 7.5C5.5 9.5 5.5 14.5 7.5 16.5" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M16.5 7.5C18.5 9.5 18.5 14.5 16.5 16.5" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M4.5 4.5C1.5 8 1.5 16 4.5 19.5" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M19.5 4.5C22.5 8 22.5 16 19.5 19.5" fill="none" stroke="rgba(255, 240, 220, 0.78)" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+  </g>
+</svg>

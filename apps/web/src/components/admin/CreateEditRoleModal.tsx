@@ -228,7 +228,7 @@ export const CreateEditRoleModal: React.FC<CreateEditRoleModalProps> = ({
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-foreground">Functional Permission Matrix</label>
               {role?.is_system_role && (
-                <span className="text-[11px] font-semibold text-amber-500">
+                <span className="text-[11px] font-semibold text-[#4A111A]">
                   Built-in role permissions are locked
                 </span>
               )}

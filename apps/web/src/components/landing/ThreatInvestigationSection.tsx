@@ -128,12 +128,12 @@ export const ThreatInvestigationSection: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-3 py-3">
-                <Activity className="h-[18px] w-[18px] text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.75} />
+                <Activity className="h-[18px] w-[18px] text-[#4A111A] dark:text-[#FFF0DC] shrink-0" strokeWidth={1.75} />
                 <div className="flex-1">
                   <div className="text-[11px] text-foreground font-semibold">Detection Response</div>
                   <div className="text-[10px] text-muted-foreground">Deterministic sub-2.4ms local execution</div>
                 </div>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px]">Verified</span>
+                <span className="text-[#4A111A] dark:text-[#FFF0DC] font-semibold text-[11px]">Verified</span>
               </div>
 
               <div className="flex items-center gap-3 pt-3">
@@ -162,7 +162,7 @@ export const ThreatInvestigationSection: React.FC = () => {
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-[18px] w-[18px] text-[var(--red)]" strokeWidth={1.75} />
                 <span className="text-foreground font-semibold">Active Intrusion Telemetry</span>
-                <span className="px-2 py-0.5 rounded-lg bg-red-500/10 border border-red-500/20 text-[var(--red)] text-[10px] font-semibold">
+                <span className="px-2 py-0.5 rounded-lg bg-[#790B13]/10 border border-[#790B13]/20 text-[var(--red)] text-[10px] font-semibold">
                   {activeScenario.severity}
                 </span>
               </div>
@@ -230,7 +230,7 @@ export const ThreatInvestigationSection: React.FC = () => {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Evaluation Latency</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 font-bold tabular-nums text-sm">
+                      <span className="text-[#4A111A] dark:text-[#FFF0DC] font-bold tabular-nums text-sm">
                         {activeScenario.evalTime}
                       </span>
                     </div>
@@ -244,7 +244,7 @@ export const ThreatInvestigationSection: React.FC = () => {
                       <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
                         Containment Action
                       </div>
-                      <div className="text-emerald-600 dark:text-emerald-400 font-semibold text-xs mt-1 flex items-center gap-1.5">
+                      <div className="text-[#4A111A] dark:text-[#FFF0DC] font-semibold text-xs mt-1 flex items-center gap-1.5">
                         <Activity className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                         <span>{activeScenario.action}</span>
                       </div>

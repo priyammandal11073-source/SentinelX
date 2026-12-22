@@ -72,30 +72,32 @@ export const HelpShortcutsModal: React.FC<HelpShortcutsModalProps> = ({ isOpen, 
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <section className="space-y-2.5">
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-[0.1em] text-muted-foreground flex items-center gap-1.5">
+            <h3 className="text-[11px] font-mono font-semibold uppercase tracking-[0.1em] text-[#4A111A]/70 dark:text-[#FFF0DC]/55 flex items-center gap-1.5">
               <Keyboard className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span>Keyboard Shortcuts</span>
             </h3>
-            <div className="divide-y divide-[var(--line)] rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] px-3">
+            <div className="divide-y divide-[#4A111A]/8 dark:divide-[#FFF0DC]/[0.06] rounded-xl border border-[#4A111A]/12 dark:border-[#FFF0DC]/10 bg-[#4A111A]/[0.03] dark:bg-[#0B090A]/70 px-3">
               {SHORTCUTS.map((s) => (
                 <div key={s.keys} className="py-2 flex items-center justify-between gap-3 text-xs">
-                  <span className="text-muted-foreground leading-snug">{s.label}</span>
-                  <kbd className="shrink-0 font-mono text-[11px]">{s.keys}</kbd>
+                  <span className="text-[#4A111A]/80 dark:text-[#FFF0DC]/70 leading-snug">{s.label}</span>
+                  <kbd className="shrink-0 inline-flex items-center h-5 px-1.5 rounded-[5px] border border-[#4A111A]/18 dark:border-[#FFF0DC]/14 bg-[#FFF0DC] dark:bg-[#171416] font-mono text-[10.5px] font-semibold text-foreground shadow-[0_1px_0_rgba(74,17,26,0.12)] dark:shadow-[0_1px_0_rgba(11,9,10,0.65)]">
+                    {s.keys}
+                  </kbd>
                 </div>
               ))}
             </div>
           </section>
 
           <section className="space-y-2.5">
-            <h3 className="text-xs font-mono font-semibold uppercase tracking-[0.1em] text-muted-foreground flex items-center gap-1.5">
+            <h3 className="text-[11px] font-mono font-semibold uppercase tracking-[0.1em] text-[#4A111A]/70 dark:text-[#FFF0DC]/55 flex items-center gap-1.5">
               <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span>SOC Terminology</span>
             </h3>
-            <dl className="space-y-2.5 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] p-3">
+            <dl className="space-y-2.5 rounded-xl border border-[#4A111A]/12 dark:border-[#FFF0DC]/10 bg-[#4A111A]/[0.03] dark:bg-[#0B090A]/70 p-3">
               {GLOSSARY.map((item) => (
                 <div key={item.term} className="space-y-0.5">
                   <dt className="text-xs font-semibold text-foreground">{item.term}</dt>
-                  <dd className="text-[11px] text-muted-foreground leading-relaxed">{item.definition}</dd>
+                  <dd className="text-[11px] text-[#4A111A]/75 dark:text-[#FFF0DC]/60 leading-relaxed">{item.definition}</dd>
                 </div>
               ))}
             </dl>

@@ -66,7 +66,7 @@ interface SidebarItem {
   label: string;
   route: string;
   group: 'Monitor' | 'Investigate' | 'Operate';
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
 }
 
 const SIDEBAR_ITEMS: SidebarItem[] = [
@@ -224,10 +224,10 @@ const MODULE_SUMMARIES: Record<
 };
 
 function severityBadgeClass(sev: Exclude<AlertSeverity, 'ALL'>) {
-  if (sev === 'CRITICAL') return 'bg-[#790B13]/70 text-[#FFF0DC] border-[#D49499]/40';
-  if (sev === 'HIGH') return 'bg-[#39090E]/80 text-[#F5C6AA] border-[#F5C6AA]/25';
-  if (sev === 'MEDIUM') return 'bg-[#2B241A]/80 text-[#E8D2A6] border-[#E8D2A6]/25';
-  return 'bg-[#1E2224]/80 text-[#E8DCCB] border-[#FFF0DC]/16';
+  if (sev === 'CRITICAL') return 'bg-[#790B13]/70 text-[#FFF0DC] border-[#4A111A]/40';
+  if (sev === 'HIGH') return 'bg-[#2B090E]/80 text-[#FFF0DC] border-[#FFF0DC]/25';
+  if (sev === 'MEDIUM') return 'bg-[#171416]/80 text-[#FFF0DC] border-[#FFF0DC]/25';
+  return 'bg-[#171416]/80 text-[#FFF0DC] border-[#FFF0DC]/16';
 }
 
 function buildSvgPath(values: number[], width: number, height: number, max: number) {
@@ -324,10 +324,10 @@ export const InteractiveSocConsole: React.FC<InteractiveSocConsoleProps> = ({
       {/* Window Chrome Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3 bg-[var(--sx-landing-charcoal)]/90">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--sx-landing-burgundy)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#FFF0DC]/24" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#FFF0DC]/16" />
+          <div className="flex items-center gap-2" aria-hidden="true">
+            <span className="h-3 w-3 rounded-full bg-[#FF5F57] ring-1 ring-inset ring-black/15" />
+            <span className="h-3 w-3 rounded-full bg-[#FEBC2E] ring-1 ring-inset ring-black/15" />
+            <span className="h-3 w-3 rounded-full bg-[#28C840] ring-1 ring-inset ring-black/15" />
           </div>
           <span className="ml-2 inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--sx-landing-taupe)] truncate">
             <Lock className="h-3 w-3 shrink-0 text-[var(--sx-landing-rose-ink)]" />
@@ -439,7 +439,7 @@ export const InteractiveSocConsole: React.FC<InteractiveSocConsoleProps> = ({
 
           <div className="mt-3 pt-3 px-2 flex items-center justify-between text-[11px] font-mono text-[var(--sx-landing-taupe)]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#4A111A]" />
               SOC engine
             </span>
             <span className="tabular-nums">{curveData.eps} EPS</span>
@@ -484,7 +484,7 @@ export const InteractiveSocConsole: React.FC<InteractiveSocConsoleProps> = ({
 
           {/* Mobile Horizontal Module Strip (full Command Centre only) */}
           {!embedded && (
-          <div className="flex lg:hidden gap-1.5 overflow-x-auto px-4 py-2 border-b border-[#FFF0DC]/8 bg-[#141112]">
+          <div className="flex lg:hidden gap-1.5 overflow-x-auto px-4 py-2 border-b border-[#FFF0DC]/8 bg-[#171416]">
             {SIDEBAR_ITEMS.map((item) => {
               const active = item.id === activeModule;
               return (
@@ -612,7 +612,7 @@ export const InteractiveSocConsole: React.FC<InteractiveSocConsoleProps> = ({
                           <path
                             d={buildSvgPath(curveData.total, 360, 114, 70)}
                             fill="none"
-                            stroke="#D49499"
+                            stroke="#4A111A"
                             strokeWidth="2"
                           />
                           <path
@@ -722,7 +722,7 @@ export const InteractiveSocConsole: React.FC<InteractiveSocConsoleProps> = ({
                                 onClick={() => setSelectedAlert(alert)}
                                 className={`w-full text-left rounded-lg px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
                                   selectedAlert?.id === alert.id
-                                    ? 'bg-[#39090E]/68'
+                                    ? 'bg-[#2B090E]/68'
                                     : 'hover:bg-[#FFF0DC]/[0.045]'
                                 }`}
                               >
@@ -842,7 +842,7 @@ export const InteractiveSocConsole: React.FC<InteractiveSocConsoleProps> = ({
                               onClick={() => setSelectedEndpoint(ep)}
                               className={`cursor-pointer transition-colors ${
                                 selectedEndpoint?.id === ep.id
-                                  ? 'bg-[#39090E]/50'
+                                  ? 'bg-[#2B090E]/50'
                                   : 'hover:bg-[#FFF0DC]/[0.03]'
                               }`}
                             >
@@ -852,9 +852,9 @@ export const InteractiveSocConsole: React.FC<InteractiveSocConsoleProps> = ({
                               <td className="px-4 py-3">
                                 <span className={`inline-flex items-center gap-1.5 text-[11px] font-mono ${
                                   ep.status === 'Online'
-                                    ? isDark ? 'text-emerald-300' : 'text-emerald-700'
+                                    ? isDark ? 'text-[#FFF0DC]' : 'text-[#4A111A]'
                                     : ep.status === 'Degraded'
-                                    ? isDark ? 'text-amber-300' : 'text-amber-700'
+                                    ? isDark ? 'text-[#FFF0DC]' : 'text-[#4A111A]'
                                     : 'text-[var(--sx-landing-rose-ink)]'
                                 }`}>
                                   <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -869,7 +869,7 @@ export const InteractiveSocConsole: React.FC<InteractiveSocConsoleProps> = ({
                     </div>
 
                     {selectedEndpoint && (
-                      <div className="rounded-xl border-0 bg-[#1D1517]/92 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                      <div className="rounded-xl border-0 bg-[#171416]/92 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                         <div className="text-xs">
                           <span className="font-mono text-[var(--sx-landing-ivory)] font-medium">{selectedEndpoint.hostname}</span>
                           <span className="mx-2 text-[var(--sx-landing-taupe)]">•</span>
@@ -929,7 +929,7 @@ export const InteractiveSocConsole: React.FC<InteractiveSocConsoleProps> = ({
                                   {row.meta}
                                 </div>
                               </div>
-                              <span className="rounded-md border border-[#FFF0DC]/12 bg-[#39090E]/45 px-2 py-0.5 text-[11px] font-mono text-[var(--sx-landing-ivory-soft)]">
+                              <span className="rounded-md border border-[#FFF0DC]/12 bg-[#2B090E]/45 px-2 py-0.5 text-[11px] font-mono text-[var(--sx-landing-ivory-soft)]">
                                 {row.status}
                               </span>
                             </div>

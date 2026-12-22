@@ -334,7 +334,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/45 dark:bg-black/65 select-none"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[76px] px-4 bg-[#0B090A]/55 dark:bg-[#0B090A]/75 select-none"
       onClick={onClose}
     >
       <div
@@ -346,12 +346,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Command palette"
-          data-lg-adaptive="true"
-          className="lg w-full overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] shadow-[var(--glass-shadow-prominent)]"
+          className="w-full overflow-hidden rounded-2xl border border-[#4A111A]/18 dark:border-[#FFF0DC]/14 bg-[#FFF0DC] dark:bg-[#171416] shadow-[0_24px_60px_-12px_rgba(11,9,10,0.32)] dark:shadow-[0_28px_68px_-12px_rgba(11,9,10,0.78)]"
         >
           {/* Search Input Bar */}
-          <div className="relative flex items-center border-b border-[var(--line)] px-4 py-3">
-            <Search className="h-4 w-4 text-muted-foreground mr-3 shrink-0" strokeWidth={1.75} />
+          <div className="relative flex items-center border-b border-[#4A111A]/10 dark:border-[#FFF0DC]/[0.08] px-4 py-3">
+            <Search className="h-4 w-4 text-[#4A111A]/65 dark:text-[#FFF0DC]/50 mr-3 shrink-0" strokeWidth={1.75} />
             <input
               ref={inputRef}
               type="text"
@@ -362,25 +361,27 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               }}
               placeholder="Search commands, alerts, hosts, or pages..."
               aria-label="Search commands, alerts, hosts, or pages"
-              className="w-full bg-transparent text-sm text-foreground font-normal placeholder:text-muted-foreground focus:outline-none"
+              className="w-full bg-transparent text-[13.5px] text-foreground font-normal placeholder:text-[#4A111A]/50 dark:placeholder:text-[#FFF0DC]/40 focus:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="p-1 text-muted-foreground hover:text-foreground rounded-md cursor-pointer"
+                className="p-1 text-[#4A111A]/65 dark:text-[#FFF0DC]/55 hover:text-foreground rounded-[6px] cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             )}
-            <kbd className="hidden sm:inline-flex ml-2">ESC</kbd>
+            <kbd className="hidden sm:inline-flex items-center h-5 px-1.5 ml-2 rounded-[5px] border border-[#4A111A]/18 dark:border-[#FFF0DC]/14 bg-[#FFF0DC]/70 dark:bg-[#171416] text-[10px] font-mono font-semibold text-[#4A111A]/80 dark:text-[#FFF0DC]/75 shadow-[0_1px_0_rgba(74,17,26,0.12)] dark:shadow-[0_1px_0_rgba(11,9,10,0.65)]">
+              ESC
+            </kbd>
           </div>
 
           {/* Results List */}
           <div className="max-h-80 overflow-y-auto p-2 space-y-0.5" role="listbox" aria-label="Command results">
             {filtered.length === 0 ? (
-              <div className="py-8 text-center text-xs text-muted-foreground font-normal">
+              <div className="py-8 text-center text-xs text-[#4A111A]/65 dark:text-[#FFF0DC]/50 font-normal">
                 No matching commands or pages found.
               </div>
             ) : (
@@ -397,17 +398,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     onClick={item.onSelect}
                     onMouseEnter={() => setSelectedIndex(idx)}
                     className={cn(
-                      'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs cursor-pointer select-none transition-colors duration-150 text-left',
+                      'w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-[12.5px] cursor-pointer select-none transition-colors duration-100 text-left',
                       isSelected
-                        ? 'bg-[var(--card-subtle)] text-foreground font-medium'
-                        : 'text-muted-foreground hover:bg-[var(--card-elevated)] hover:text-foreground'
+                        ? 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#FFF0DC] dark:text-[#0B090A] font-medium'
+                        : 'text-[#4A111A]/85 dark:text-[#FFF0DC]/75 hover:bg-[#4A111A]/[0.05] dark:hover:bg-[#FFF0DC]/[0.05]'
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
                         className={cn(
                           'h-4 w-4 shrink-0',
-                          isSelected ? 'text-foreground' : 'text-muted-foreground'
+                          isSelected
+                            ? 'text-[#FFF0DC] dark:text-[#0B090A]'
+                            : 'text-[#4A111A]/60 dark:text-[#FFF0DC]/50'
                         )}
                         strokeWidth={1.75}
                       />
@@ -415,14 +418,32 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[11px] text-muted-foreground">
+                      <span
+                        className={cn(
+                          'text-[11px]',
+                          isSelected
+                            ? 'text-[#FFF0DC]/75 dark:text-[#0B090A]/65'
+                            : 'text-[#4A111A]/55 dark:text-[#FFF0DC]/45'
+                        )}
+                      >
                         {item.category}
                       </span>
-                      {item.shortcut && <kbd>{item.shortcut}</kbd>}
+                      {item.shortcut && (
+                        <kbd
+                          className={cn(
+                            'inline-flex items-center h-5 px-1.5 rounded-[5px] border font-mono text-[10px] font-semibold',
+                            isSelected
+                              ? 'border-[#FFF0DC]/25 bg-[#FFF0DC]/15 text-[#FFF0DC] dark:border-[#0B090A]/20 dark:bg-[#0B090A]/10 dark:text-[#0B090A]'
+                              : 'border-[#4A111A]/15 dark:border-[#FFF0DC]/12 bg-[#FFF0DC]/60 dark:bg-[#0B090A] text-[#4A111A]/75 dark:text-[#FFF0DC]/70'
+                          )}
+                        >
+                          {item.shortcut}
+                        </kbd>
+                      )}
                       <ArrowRight
                         className={cn(
-                          'h-4 w-4 transition-opacity',
-                          isSelected ? 'opacity-100 text-foreground' : 'opacity-0'
+                          'h-3.5 w-3.5 transition-opacity',
+                          isSelected ? 'opacity-100 text-[#FFF0DC] dark:text-[#0B090A]' : 'opacity-0'
                         )}
                         strokeWidth={1.75}
                       />
@@ -434,16 +455,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           </div>
 
           {/* Footer Hint Bar */}
-          <div className="flex items-center justify-between border-t border-[var(--line)] bg-[var(--card-elevated)] px-4 py-2 text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between border-t border-[#4A111A]/10 dark:border-[#FFF0DC]/[0.08] bg-[#FFF0DC]/45 dark:bg-[#0B090A]/80 px-4 py-2 text-[11px] text-[#4A111A]/65 dark:text-[#FFF0DC]/50">
             <div className="flex items-center gap-3">
-              <span>
-                <kbd>↑</kbd> <kbd>↓</kbd> navigate
+              <span className="inline-flex items-center gap-1">
+                <kbd className="inline-flex items-center justify-center h-4 min-w-[16px] px-1 rounded-[4px] border border-[#4A111A]/18 dark:border-[#FFF0DC]/14 bg-[#FFF0DC] dark:bg-[#171416] font-mono text-[10px]">↑</kbd>
+                <kbd className="inline-flex items-center justify-center h-4 min-w-[16px] px-1 rounded-[4px] border border-[#4A111A]/18 dark:border-[#FFF0DC]/14 bg-[#FFF0DC] dark:bg-[#171416] font-mono text-[10px]">↓</kbd>
+                <span className="ml-0.5">navigate</span>
               </span>
-              <span>
-                <kbd>↵</kbd> select
+              <span className="inline-flex items-center gap-1">
+                <kbd className="inline-flex items-center justify-center h-4 min-w-[16px] px-1 rounded-[4px] border border-[#4A111A]/18 dark:border-[#FFF0DC]/14 bg-[#FFF0DC] dark:bg-[#171416] font-mono text-[10px]">↵</kbd>
+                <span className="ml-0.5">select</span>
               </span>
             </div>
-            <span>Quick Launch</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em]">SentinelX Quick Launch</span>
           </div>
         </div>
       </div>

@@ -99,24 +99,24 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
   const getSeverityColor = (sev: string) => {
     switch (sev) {
       case 'CRITICAL':
-        return 'bg-red-500/15 text-red-500 dark:text-red-400 border-[var(--line)]';
+        return 'bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border-[var(--line)]';
       case 'HIGH':
-        return 'bg-orange-500/15 text-orange-500 dark:text-orange-400 border-orange-500/30';
+        return 'bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border-[#790B13]/30';
       case 'MEDIUM':
-        return 'bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-yellow-500/30';
+        return 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30';
       case 'LOW':
-        return 'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-500/30';
+        return 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30';
       default:
-        return 'bg-slate-500/15 text-slate-500 dark:text-slate-400 border-slate-500/30';
+        return 'bg-[#4A111A]/15 text-[#4A111A]/80 dark:text-[#FFF0DC]/70 border-[#4A111A]/30';
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'ENABLED':
-        return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
+        return 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30';
       case 'TESTING':
-        return 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30';
+        return 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30';
       default:
         return 'bg-muted text-muted-foreground border-border';
     }
@@ -166,7 +166,7 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
           <div className="flex items-center space-x-2">
             <button
               onClick={() => onOpenTestModal(rule)}
-              className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-semibold whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#4A111A]/10 hover:bg-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 text-xs font-semibold whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/25"
             >
               <Play className="w-3.5 h-3.5 shrink-0" />
               <span>Dry-Run Test</span>
@@ -182,7 +182,7 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
           <button
             onClick={handleDeleteRule}
             disabled={isDeleting}
-            className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-[var(--line)] text-xs font-semibold whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#790B13]/10 hover:bg-[#790B13]/20 text-[#790B13] border border-[var(--line)] text-xs font-semibold whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
           >
             <Trash2 className="w-3.5 h-3.5 shrink-0" />
             <span>Delete</span>
@@ -314,18 +314,18 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
                   <Code2 className="w-4 h-4 text-primary" />
                   <span>Query Conditions (CES Schema)</span>
                 </h3>
-                <div className="p-4 rounded-xl bg-muted/40 border border-border font-mono text-xs text-emerald-600 dark:text-emerald-400 overflow-x-auto max-h-72">
+                <div className="p-4 rounded-xl bg-muted/40 border border-border font-mono text-xs text-[#4A111A] dark:text-[#FFF0DC] overflow-x-auto max-h-72">
                   <pre>{JSON.stringify(rule.detection_logic?.query_conditions || {}, null, 2)}</pre>
                 </div>
               </div>
 
               {rule.detection_logic?.exceptions && rule.detection_logic.exceptions.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-semibold text-amber-500 uppercase tracking-wider mb-2 flex items-center space-x-1.5">
-                    <AlertTriangle className="w-4 h-4 text-amber-500" />
+                  <h3 className="text-xs font-semibold text-[#4A111A] uppercase tracking-wider mb-2 flex items-center space-x-1.5">
+                    <AlertTriangle className="w-4 h-4 text-[#4A111A]" />
                     <span>Rule Exceptions / Exclusions ({rule.detection_logic.exceptions.length})</span>
                   </h3>
-                  <div className="p-4 rounded-xl bg-muted/40 border border-amber-500/30 font-mono text-xs text-amber-500 overflow-x-auto max-h-48">
+                  <div className="p-4 rounded-xl bg-muted/40 border border-[#4A111A]/30 font-mono text-xs text-[#4A111A] overflow-x-auto max-h-48">
                     <pre>{JSON.stringify(rule.detection_logic.exceptions, null, 2)}</pre>
                   </div>
                 </div>

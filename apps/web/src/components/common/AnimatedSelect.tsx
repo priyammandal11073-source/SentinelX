@@ -263,8 +263,8 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                 }}
                 className={cn(
                   'max-w-[320px] max-h-64 overflow-y-auto z-[99999] p-1 rounded-xl',
-                  'border border-[#E4E2DC] dark:border-[#353B44] bg-white dark:bg-[#1E2227]',
-                  'shadow-[0_18px_46px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_52px_-8px_rgba(0,0,0,0.62)]',
+                  'border border-[#790B13]/25 dark:border-[#FFF0DC]/18 bg-[#FFF0DC] dark:bg-[#171416]',
+                  'shadow-[0_18px_46px_-8px_rgba(43,9,14,0.18)] dark:shadow-[0_20px_52px_-8px_rgba(11,9,10,0.68)]',
                   'text-xs select-none',
                   menuClassName
                 )}
@@ -288,10 +288,10 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                       className={cn(
                         'relative w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-normal text-left transition-colors duration-150 cursor-pointer',
                         isSelected
-                          ? 'bg-[#F4F5F8] dark:bg-[#252A30] text-foreground font-medium'
+                          ? 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#FFF0DC] dark:text-[#0B090A] font-medium'
                           : isHighlighted
-                            ? 'bg-[#F4F5F8] dark:bg-[#292F36] text-foreground'
-                            : 'text-muted-foreground hover:bg-[#F4F5F8] dark:hover:bg-[#292F36] hover:text-foreground'
+                            ? 'bg-[#790B13]/14 text-[#0B090A] dark:bg-[#FFF0DC]/14 dark:text-[#FFF0DC]'
+                            : 'text-muted-foreground hover:bg-[#790B13]/12 hover:text-[#0B090A] dark:hover:bg-[#FFF0DC]/12 dark:hover:text-[#FFF0DC]'
                       )}
                     >
                       <div className="flex items-center gap-2 min-w-0 truncate">
@@ -299,7 +299,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                           <Icon
                             className={cn(
                               'h-4 w-4 shrink-0',
-                              isSelected ? 'text-foreground' : 'text-muted-foreground'
+                              isSelected ? 'text-current' : 'text-muted-foreground'
                             )}
                           />
                         )}
@@ -309,7 +309,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                       <div className="flex items-center gap-1.5 shrink-0">
                         {option.badge}
                         {isSelected && (
-                          <Check className="h-4 w-4 text-foreground shrink-0" strokeWidth={1.75} />
+                          <Check className="h-4 w-4 text-current shrink-0" strokeWidth={1.75} />
                         )}
                       </div>
                     </button>

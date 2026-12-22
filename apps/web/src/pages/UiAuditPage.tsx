@@ -269,14 +269,14 @@ export const UiAuditPage: React.FC<UiAuditPageProps> = ({ onNavigate: _onNavigat
 
       {/* Global Error Banner */}
       {error && (
-        <div className="p-4 rounded-xl border border-[var(--line)] bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-center justify-between">
+        <div className="p-4 rounded-xl border border-[var(--line)] bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC] text-xs flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <AlertOctagon className="w-5 h-5 shrink-0" />
             <span>{error}</span>
           </div>
           <button
             onClick={() => fetchData(true)}
-            className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+            className="px-3 py-1 rounded-lg bg-[#790B13] hover:bg-[#790B13] text-[#FFF0DC] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Retry</span>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Sparkles (light)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <path d="M12 3L13.8 8.2L19 10L13.8 11.8L12 17L10.2 11.8L5 10L10.2 8.2L12 3Z" fill="none" stroke="#0B090A" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M18 16L19 18L21 19L19 20L18 22L17 20L15 19L17 18L18 16Z" fill="none" stroke="#790B13" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+  </g>
+</svg>

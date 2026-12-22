@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">SentinelX Log Sources (dark)</title>
+  <g id="glyph" transform="translate(128 128) scale(1.52) translate(-128 -128)">
+    <polygon points="60,76 74,62 146,62 146,98 60,98" fill="rgba(255, 240, 220, 0.88)" />
+    <polygon points="146,62 182,62 196,76 196,98 146,98" fill="rgba(255, 240, 220, 0.66)" />
+    <rect x="156" y="74" width="22" height="12" fill="#171416" />
+    <polygon points="60,110 112,110 112,146 60,146" fill="rgba(255, 240, 220, 0.66)" />
+    <polygon points="112,110 196,110 196,146 112,146" fill="rgba(255, 240, 220, 0.88)" />
+    <rect x="156" y="122" width="22" height="12" fill="#171416" />
+    <polygon points="60,158 146,158 146,194 74,194 60,180" fill="rgba(255, 240, 220, 0.88)" />
+    <polygon points="146,158 196,158 196,180 182,194 146,194" fill="rgba(255, 240, 220, 0.66)" />
+    <polygon points="167,164 179,176 167,188 155,176" fill="#171416" />
+  </g>
+</svg>

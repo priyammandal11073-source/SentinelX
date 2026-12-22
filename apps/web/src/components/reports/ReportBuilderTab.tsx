@@ -124,19 +124,19 @@ export const ReportBuilderTab: React.FC<ReportBuilderTabProps> = ({
               <div>
                 <div className="flex items-start justify-between mb-3">
                   <div
-                    className={`p-2.5 rounded-lg border transition-colors ${
+                    className={`p-2.5 rounded-lg transition-colors ${
                       isSelected
-                        ? 'bg-primary/15 text-primary border-[var(--line)]'
-                        : 'bg-muted text-muted-foreground border-border'
+                        ? 'bg-[#790B13] text-[#FFF0DC] shadow-[inset_0_1px_0_rgba(255,240,220,0.30)] dark:bg-[rgba(121,11,19,0.42)] dark:text-[#FFF0DC] dark:shadow-[inset_0_1px_0_rgba(255,240,220,0.12)]'
+                        : 'bg-[rgba(74,17,26,0.08)] text-[#790B13] shadow-[inset_0_1px_0_rgba(255,240,220,0.85)] dark:bg-[rgba(121,11,19,0.22)] dark:text-[#FFF0DC]/90 dark:shadow-none'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
                   </div>
                   <span
-                    className={`text-[10px] uppercase font-mono px-2 py-0.5 rounded-md border ${
+                    className={`text-[10px] uppercase font-mono px-2 py-0.5 rounded-md ${
                       isSelected
-                        ? 'bg-primary/15 text-primary border-[var(--line)] font-bold'
-                        : 'bg-muted text-muted-foreground border-border'
+                        ? 'bg-[rgba(121,11,19,0.12)] text-[#790B13] dark:bg-[rgba(121,11,19,0.36)] dark:text-[#FFF0DC] font-bold'
+                        : 'bg-[rgba(74,17,26,0.06)] text-[#4A111A]/80 dark:bg-[#FFF0DC]/[0.07] dark:text-[#FFF0DC]/75'
                     }`}
                   >
                     {item.tag}

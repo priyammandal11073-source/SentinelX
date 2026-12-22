@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef, useImperativeHandle } from 'react';
 import { cn } from '../../lib/utils';
+import { useMagnetic } from '../../lib/gsap';
 
 export type MotionButtonVariant =
   | 'primary'
@@ -16,6 +17,8 @@ export interface MotionButtonProps extends React.ButtonHTMLAttributes<HTMLButton
   variant?: MotionButtonVariant;
   size?: MotionButtonSize;
   sweep?: boolean;
+  /** Enable subtle GSAP magnetic pull on desktop pointer devices */
+  magnetic?: boolean;
   icon?: React.ReactNode;
   iconPosition?: 'left' | 'right';
   loading?: boolean;
@@ -51,6 +54,7 @@ export const MotionButton = React.forwardRef<HTMLButtonElement, MotionButtonProp
       variant = 'secondary',
       size = 'md',
       sweep: _sweep = false,
+      magnetic = false,
       icon,
       iconPosition = 'left',
       loading = false,
@@ -63,14 +67,23 @@ export const MotionButton = React.forwardRef<HTMLButtonElement, MotionButtonProp
     },
     ref
   ) => {
+    const internalRef = useRef<HTMLButtonElement | null>(null);
+    useImperativeHandle(ref, () => internalRef.current as HTMLButtonElement);
+
+    const isDisabled = Boolean(disabled || loading);
+    useMagnetic(internalRef, { disabled: !magnetic || isDisabled });
+
+    const isPrimary = variant === 'primary' || variant === 'dark';
+
     return (
       <button
-        ref={ref}
+        ref={internalRef}
         type={type}
-        disabled={disabled || loading}
+        disabled={isDisabled}
         onClick={onClick}
         className={cn(
-          'relative inline-flex items-center justify-center select-none overflow-hidden cursor-pointer whitespace-nowrap',
+          'sx-btn group relative inline-flex items-center justify-center select-none overflow-hidden cursor-pointer whitespace-nowrap',
+          isPrimary && 'sx-btn-primary',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
           'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',
           VARIANT_STYLES[variant],

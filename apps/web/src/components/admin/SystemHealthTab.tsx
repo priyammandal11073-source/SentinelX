@@ -75,8 +75,8 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
                 <p className="text-xs text-muted-foreground">Node.js Express Application Core</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-bold bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20">
+              <span className="h-2 w-2 rounded-full bg-[#4A111A]" />
               {health.api.status}
             </span>
           </div>
@@ -117,7 +117,7 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
             </div>
             <div className="w-full h-2 rounded-md bg-muted overflow-hidden">
               <div
-                className={`h-full rounded-md transition-all duration-500 ${heapPercent > 80 ? 'bg-rose-500' : heapPercent > 60 ? 'bg-amber-500' : 'bg-primary'
+                className={`h-full rounded-md transition-all duration-500 ${heapPercent > 80 ? 'bg-[#790B13]' : heapPercent > 60 ? 'bg-[#4A111A]' : 'bg-primary'
                   }`}
                 style={{ width: `${heapPercent}%` }}
               />
@@ -133,7 +133,7 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
         <div className="p-5 rounded-xl border border-border bg-card shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-lg bg-blue-500/10 text-blue-500">
+              <div className="p-2 rounded-lg bg-[#4A111A]/10 text-[#4A111A]">
                 <Cpu className="h-5 w-5" />
               </div>
               <div>
@@ -144,8 +144,8 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
 
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-bold border ${isDetectionOnline
-                  ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                  : 'bg-rose-500/10 text-rose-500 border-[var(--line)]'
+                  ? 'bg-[#4A111A]/10 text-[#4A111A] border-[#4A111A]/20'
+                  : 'bg-[#790B13]/10 text-[#790B13] border-[var(--line)]'
                 }`}
             >
               {isDetectionOnline ? (
@@ -202,7 +202,7 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
       <div className="p-5 rounded-xl border border-border bg-card shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-500">
+            <div className="p-2 rounded-lg bg-[#4A111A]/10 text-[#4A111A]">
               <Database className="h-5 w-5" />
             </div>
             <div>
@@ -215,13 +215,13 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
 
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-bold border ${isDbConnected
-                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                : 'bg-rose-500/10 text-rose-500 border-[var(--line)]'
+                ? 'bg-[#4A111A]/10 text-[#4A111A] border-[#4A111A]/20'
+                : 'bg-[#790B13]/10 text-[#790B13] border-[var(--line)]'
               }`}
           >
             {isDbConnected ? (
               <>
-                <span className="h-2 w-2 rounded-full bg-emerald-500" /> CONNECTED
+                <span className="h-2 w-2 rounded-full bg-[#4A111A]" /> CONNECTED
               </>
             ) : (
               <>

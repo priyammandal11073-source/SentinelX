@@ -109,15 +109,15 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
   const getSeverityBadgeClass = (sev: string) => {
     switch (sev) {
       case 'CRITICAL':
-        return 'bg-red-500/15 text-red-500 dark:text-red-400 border-[var(--line)]';
+        return 'bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border-[var(--line)]';
       case 'HIGH':
-        return 'bg-orange-500/15 text-orange-500 dark:text-orange-400 border-orange-500/30';
+        return 'bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border-[#790B13]/30';
       case 'MEDIUM':
-        return 'bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border-yellow-500/30';
+        return 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30';
       case 'LOW':
-        return 'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-500/30';
+        return 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30';
       default:
-        return 'bg-slate-500/15 text-slate-500 dark:text-slate-400 border-slate-500/30';
+        return 'bg-[#4A111A]/15 text-[#4A111A]/80 dark:text-[#FFF0DC]/70 border-[#4A111A]/30';
     }
   };
 
@@ -262,7 +262,7 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                         onChange={() => handleToggleEnabled(pb, isEnabled)}
                         className="sr-only peer"
                       />
-                      <div className="sx-toggle-track w-8 h-4 bg-muted peer-focus:outline-none rounded-md peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-sm after:h-3 after:w-3 after:transition-transform after:duration-150 after:ease-[cubic-bezier(0.23,1,0.32,1)] peer-checked:bg-emerald-600"></div>
+                      <div className="sx-toggle-track w-8 h-4 bg-muted peer-focus:outline-none rounded-md peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FFF0DC] after:rounded-sm after:h-3 after:w-3 after:transition-transform after:duration-150 after:ease-[cubic-bezier(0.23,1,0.32,1)] peer-checked:bg-[#4A111A]"></div>
                     </label>
                   </div>
 
@@ -283,12 +283,12 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                       {pb.severity}
                     </span>
                     {hasSensitiveAction ? (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20 flex items-center gap-1">
                         <ShieldAlert className="w-3 h-3" />
                         Requires Approval
                       </span>
                     ) : (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" />
                         Autonomous Safe
                       </span>
@@ -297,8 +297,9 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
 
                   {/* Actions Timeline Preview */}
                   <div className="pt-2 border-t border-border space-y-1.5">
-                    <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
-                      <Layers className="w-3 h-3" /> Sequence ({pb.actions?.length || 0} Steps)
+                    <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#790B13] ring-2 ring-[#FFF0DC] dark:ring-[rgba(121,11,19,0.40)]" aria-hidden="true" />
+                      <Layers className="w-3 h-3 text-[#790B13] dark:text-[#FFF0DC]/80" /> Sequence ({pb.actions?.length || 0} Steps)
                     </span>
                     <div className="space-y-1">
                       {pb.actions?.slice(0, 3).map((act, idx) => (
@@ -311,7 +312,7 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                             <span className="truncate max-w-[160px]">{act.action_type}</span>
                           </div>
                           {act.requires_approval && (
-                            <span className="text-[9px] text-amber-500 dark:text-amber-400 font-semibold">
+                            <span className="text-[9px] text-[#4A111A] dark:text-[#FFF0DC] font-semibold">
                               Approval
                             </span>
                           )}
@@ -338,7 +339,7 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                     </button>
                     <button
                       onClick={() => handleDelete(pb)}
-                      className="p-1.5 text-muted-foreground hover:text-red-500 rounded hover:bg-red-500/10 transition-colors"
+                      className="p-1.5 text-muted-foreground hover:text-[#790B13] rounded hover:bg-[#790B13]/10 transition-colors"
                       title="Delete playbook"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -351,7 +352,7 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                     transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                     disabled={!isEnabled}
                     onClick={() => onTriggerPlaybook(pb)}
-                    className="group relative overflow-hidden h-8 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-30 disabled:pointer-events-none inline-flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                    className="group relative overflow-hidden h-8 px-3 text-xs font-semibold rounded-lg bg-[#4A111A] hover:bg-[#4A111A] text-[#FFF0DC] disabled:opacity-30 disabled:pointer-events-none inline-flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/25"
                   >
                     <Play className="w-3 h-3 shrink-0 fill-current relative z-10 transition-transform duration-200 group-hover:scale-110" />
                     <span className="relative z-10">Run Playbook</span>

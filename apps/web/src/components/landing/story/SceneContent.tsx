@@ -89,7 +89,7 @@ export const SceneContent: React.FC<SceneContentProps> = ({
             isHero ? 'lg:hidden' : ''
           }`}
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#FFF0DC]/12 bg-[var(--sx-landing-burgundy-dark)]/80 backdrop-blur-md">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--sx-landing-border)] bg-[var(--sx-landing-burgundy-dark)]/80 backdrop-blur-md">
             <BrandLogo variant="icon" theme={isDark ? 'dark' : 'light'} size={22} priority={isHero} />
           </span>
           <div className="flex flex-col text-left">
@@ -154,7 +154,7 @@ export const SceneContent: React.FC<SceneContentProps> = ({
           {scene.highlights.map((item, idx) => (
             <div
               key={item.label}
-              className="flex items-start gap-4 rounded-xl px-4 py-3 transition-colors duration-200 hover:bg-[#FFF0DC]/[0.045]"
+              className="flex items-start gap-4 rounded-xl px-4 py-3 transition-colors duration-200 hover:bg-[var(--sx-landing-surface-hover)]"
             >
               <span className="mt-0.5 text-[11px] font-mono tabular-nums text-[var(--sx-landing-rose-ink)] shrink-0">
                 0{idx + 1}
@@ -182,7 +182,7 @@ export const SceneContent: React.FC<SceneContentProps> = ({
             <button
               type="button"
               onClick={() => resolveRoute(scene.primaryCta!.to)}
-              className="inline-flex items-center justify-center gap-2 px-6 h-11 rounded-xl bg-[var(--sx-landing-burgundy)] hover:bg-[var(--sx-landing-burgundy-hover)] hover:-translate-y-[1px] text-[#FFF0DC] text-sm font-medium border-0 shadow-[0_14px_32px_-14px_rgba(0,0,0,0.45)] transition-[background-color,transform] duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sx-landing-ring)] active:translate-y-0 active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2 px-6 h-11 rounded-xl bg-[var(--sx-landing-burgundy)] hover:bg-[var(--sx-landing-burgundy-hover)] hover:-translate-y-[1px] text-[#FFF0DC] text-sm font-medium border-0 shadow-[0_14px_32px_-14px_rgba(11,9,10,0.45)] transition-[background-color,transform] duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sx-landing-ring)] active:translate-y-0 active:scale-[0.98]"
             >
               <span>{scene.primaryCta.label}</span>
               <ArrowRight className="h-4 w-4" strokeWidth={1.75} />

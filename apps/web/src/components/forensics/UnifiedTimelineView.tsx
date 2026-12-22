@@ -71,37 +71,37 @@ export const UnifiedTimelineView: React.FC<UnifiedTimelineViewProps> = ({ incide
         return {
           icon: ShieldAlert,
           label: 'Alert',
-          className: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-[var(--line)]',
+          className: 'bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border-[var(--line)]',
         };
       case 'security_event':
         return {
           icon: Server,
           label: 'Security Event',
-          className: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+          className: 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30',
         };
       case 'analyst_action':
         return {
           icon: User,
           label: 'Analyst Action',
-          className: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30',
+          className: 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30',
         };
       case 'evidence_action':
         return {
           icon: FileCheck2,
           label: 'Evidence',
-          className: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+          className: 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30',
         };
       case 'finding':
         return {
           icon: FileText,
           label: 'Finding',
-          className: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30',
+          className: 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30',
         };
       default:
         return {
           icon: Clock,
           label: 'Event',
-          className: 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-400 border-zinc-500/30',
+          className: 'bg-[#4A111A]/15 text-[#4A111A]/80 dark:text-[#FFF0DC]/70 border-[#4A111A]/30',
         };
     }
   };
@@ -109,15 +109,15 @@ export const UnifiedTimelineView: React.FC<UnifiedTimelineViewProps> = ({ incide
   const getSeverityBadgeClass = (severity?: string) => {
     switch (severity?.toUpperCase()) {
       case 'CRITICAL':
-        return 'bg-red-500/20 text-red-600 dark:text-red-400 border-[var(--line)]';
+        return 'bg-[#790B13]/20 text-[#790B13] dark:text-[#FFF0DC] border-[var(--line)]';
       case 'HIGH':
-        return 'bg-orange-500/20 text-orange-600 dark:text-orange-400 border-orange-500/30';
+        return 'bg-[#790B13]/20 text-[#790B13] dark:text-[#FFF0DC] border-[#790B13]/30';
       case 'MEDIUM':
-        return 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30';
+        return 'bg-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30';
       case 'LOW':
-        return 'bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30';
+        return 'bg-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30';
       default:
-        return 'bg-zinc-500/20 text-zinc-600 dark:text-zinc-400 border-zinc-500/30';
+        return 'bg-[#4A111A]/20 text-[#4A111A]/80 dark:text-[#FFF0DC]/70 border-[#4A111A]/30';
     }
   };
 
@@ -213,7 +213,7 @@ export const UnifiedTimelineView: React.FC<UnifiedTimelineViewProps> = ({ incide
 
       {/* Error state */}
       {error && (
-        <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
+        <div className="p-3 text-xs bg-[#790B13]/10 border border-[var(--line)] rounded-xl text-[#790B13] dark:text-[#FFF0DC] flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>

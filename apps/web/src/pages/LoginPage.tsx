@@ -19,17 +19,15 @@ import {
 } from '../components/icons';
 import { cn } from '../lib/utils';
 import { BrandLogo } from '../components/common/BrandLogo';
-import { TopProgressBar, SentinelLoadingEmblem } from '../components/common/SocLoadingMotion';
+import { TopProgressBar } from '../components/common/SocLoadingMotion';
 import { useAuth, type Permission, type User as AuthUser } from '../context/AuthContext';
 import { usePlatformSettings } from '../context/PlatformSettingsContext';
 import { useRouter } from '../context/RouterContext';
 import { useTheme } from '../context/ThemeContext';
 import { DURATION, EASING, useReducedMotionPreference } from '../lib/motion';
-import { CyberFoxGuardian } from '../components/auth/CyberFoxGuardian';
 import { EnterpriseSsoRow, type SsoProviderId } from '../components/auth/EnterpriseSsoRow';
 import { PasswordRecoveryModal } from '../components/auth/PasswordRecoveryModal';
 import { getAuthThemeStyle, type HandshakeStage } from '../components/auth/authTheme';
-import { useLiquidGlassRef } from '../components/glass/LiquidGlassProvider';
 
 interface LoginPageProps {
   returnTo?: string;
@@ -90,9 +88,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
   const { theme, toggleTheme } = useTheme();
   const isReduced = useReducedMotionPreference();
 
-  const backBtnRef = useLiquidGlassRef<HTMLButtonElement>('ios');
-  const themeBtnRef = useLiquidGlassRef<HTMLButtonElement>('ios');
-  const cardRef = useLiquidGlassRef<HTMLDivElement>('card');
+  const evaluatePassphraseStrength = (pw: string) => {
+    if (!pw) return { score: 0, label: 'Minimum 10 characters', color: 'var(--auth-card-border)' };
+    let score = 0;
+    if (pw.length >= 10) score += 1;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score += 1;
+    if (/\d/.test(pw)) score += 1;
+    if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 16) score += 1;
+    const tiers = [
+      { label: 'Too short', color: '#790B13' },
+      { label: 'Weak', color: '#790B13' },
+      { label: 'Fair', color: '#790B13' },
+      { label: 'Strong', color: '#4A111A' },
+      { label: 'Enclave-grade', color: '#4A111A' },
+    ];
+    return { score, ...tiers[score] };
+  };
 
   // Slider mode: false = Sign In (Guardian on right), true = Sign Up (Guardian slides left)
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>(() => {
@@ -632,6 +643,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
             name: sanitizeIdentifier(regName),
             email: cleanRegEmail,
             password: regPassphrase,
+            remember_me: keepSignedIn,
           }),
         });
       } catch {
@@ -649,7 +661,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
         }
         setHandshakeStage('granted');
         setSignUpNotice(
-          `Analyst enrollment submitted for ${cleanRegEmail}. Sign in once activated.`
+          body?.data?.message ||
+            'Enrollment request received. If eligible, your SOC Administrator will review and activate this account.'
         );
         setUsername(cleanRegEmail);
         setRegPassphrase('');
@@ -778,22 +791,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
   };
 
   const pillInputClass = cn(
-    'h-11 w-full rounded-xl pl-10 pr-11 text-[13.5px] font-sans caret-[var(--auth-accent)]',
-    'bg-[var(--auth-input-bg)] text-[var(--auth-text)] placeholder:text-[var(--auth-muted)]/75',
+    'h-9 w-full rounded-[10px] pl-9 pr-9 text-[13.5px] font-sans caret-[var(--auth-accent)]',
+    'bg-[var(--auth-input-bg)] backdrop-blur-[10px] text-[var(--auth-text)] placeholder:text-[var(--auth-placeholder)]',
     'border border-[var(--auth-card-border)]',
-    'focus:outline-none focus:border-[var(--auth-accent)] focus:ring-2 focus:ring-[var(--auth-glow)]',
-    'transition-[border-color,box-shadow,background-color] duration-150 disabled:opacity-50'
+    'focus:outline-none focus:bg-[var(--auth-input-focus)] focus:ring-2 focus:ring-[var(--auth-accent)]/45',
+    'transition-[background-color,color,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] disabled:opacity-50'
   );
 
   const primaryCtaClass = cn(
-    'h-11 w-full rounded-lg font-mono font-semibold text-xs uppercase tracking-[0.12em] text-white',
-    'inline-flex items-center justify-center gap-2 select-none cursor-pointer',
-    'transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985]',
+    'h-10 w-full rounded-[8px] font-sans font-medium text-[14px]',
+    'border border-transparent inline-flex items-center justify-center gap-2 select-none cursor-pointer',
+    'transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98]',
     'disabled:opacity-70 disabled:cursor-not-allowed',
-    'focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2',
+    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-accent)] focus-visible:ring-offset-2',
     handshakeStage === 'granted'
-      ? 'bg-emerald-600 hover:bg-emerald-500 shadow-[0_8px_24px_-6px_rgba(16,185,129,0.45)]'
-      : 'bg-[var(--auth-accent)] hover:bg-[var(--auth-accent-hover)] shadow-[0_8px_24px_-6px_var(--auth-glow)]'
+      ? 'bg-[#4A111A] text-[#FFF0DC] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#4A111A]'
+      : 'bg-[var(--auth-cta-bg)] text-[var(--auth-cta-text)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--auth-cta-hover)]'
   );
 
   const activeSignInError = signInValidation || error;
@@ -810,29 +823,39 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
     }
   };
 
+
+
+  const strengthMeta = evaluatePassphraseStrength(regPassphrase);
+
   const renderMfaVerificationContent = (prefixId: string) => (
-    <div className="w-full max-w-[380px] mx-auto flex flex-col justify-center">
-      {/* Header: Fox Shield Mark + MFA Countdown Badge */}
-      <div className="flex items-center justify-between gap-2 mb-3 select-none">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="h-8 w-8 rounded-xl bg-rose-500/12 border border-rose-500/25 flex items-center justify-center shrink-0">
-            <BrandLogo variant="icon" size={18} priority />
-          </div>
-          <span className="font-sans font-bold text-base tracking-[-0.015em] text-[var(--auth-text)]">
-            Sentinel<span style={{ color: 'var(--auth-accent)' }}>X</span>
-          </span>
-        </div>
-        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--auth-card-border)] bg-[var(--auth-input-bg)] px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-[0.08em] text-[var(--auth-muted)]">
-          <Clock className="h-3 w-3 text-[var(--auth-accent)]" />
+    <div className="w-full max-w-[390px] mx-auto flex flex-col justify-center">
+      <div className="flex items-center justify-between gap-2 mb-4 select-none">
+        <button
+          type="button"
+          disabled={isSubmitting}
+          onClick={() => {
+            clearError();
+            setSignInValidation(null);
+            setMfaChallenge(null);
+            setMfaNotice(null);
+            setHandshakeStage('idle');
+          }}
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--auth-muted)] hover:text-[var(--auth-text)] cursor-pointer focus:outline-none focus-visible:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back to sign in</span>
+        </button>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--auth-card-border)] bg-[var(--auth-input-bg)] px-2.5 py-0.5 text-[11px] font-mono tabular-nums text-[var(--auth-muted)]">
+          <Clock className="h-3 w-3 text-[var(--auth-rose)]" />
           {mfaRemainingSec > 0 ? formatCountdown(mfaRemainingSec) : 'Expired'}
         </span>
       </div>
 
-      <div className="mb-3.5">
-        <h1 className="font-sans font-bold text-[24px] leading-tight tracking-[-0.02em] text-[var(--auth-text)]">
-          {mfaMode === 'totp' ? 'Two-Factor Check' : 'Recovery Code'}
+      <div className="mb-5">
+        <h1 className="font-sans font-semibold text-[24px] leading-tight tracking-[-0.025em] text-[var(--auth-text)]">
+          {mfaMode === 'totp' ? 'Two-factor check' : 'Recovery code'}
         </h1>
-        <p className="mt-0.5 text-[12.5px] text-[var(--auth-muted)]">
+        <p className="mt-1 text-[13.5px] text-[var(--auth-muted)]">
           {mfaMode === 'totp' ? (
             <>
               Enter the 6-digit code from your authenticator app
@@ -847,9 +870,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
       {mfaNotice && !activeSignInError && (
         <div
           role="status"
-          className="mb-3 rounded-2xl border border-[var(--auth-card-border)] bg-[var(--auth-input-bg)] px-3 py-1.5 text-[11px] text-[var(--auth-muted)] flex items-center gap-2"
+          className="mb-4 rounded-[10px] border border-[var(--auth-card-border)] bg-[var(--auth-input-bg)] px-3 py-2 text-[12px] text-[var(--auth-muted)] flex items-center gap-2"
         >
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+          <ShieldCheck className="h-3.5 w-3.5 text-[#4A111A] shrink-0" />
           <span>{mfaNotice}</span>
         </div>
       )}
@@ -860,15 +883,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
           submitMfaVerification();
         }}
         noValidate
-        className="space-y-3"
+        className="space-y-4"
       >
         {mfaMode === 'totp' ? (
           <div>
             <label
               htmlFor={`${prefixId}-otp-0`}
-              className="block text-xs font-semibold text-[var(--auth-text)] mb-2 select-none"
+              className="block text-[13px] font-medium text-[var(--auth-text-secondary)] mb-2 select-none"
             >
-              6-Digit Authenticator Code
+              6-digit authenticator code
             </label>
             <div className="grid grid-cols-6 gap-2" role="group" aria-label="6-digit verification code">
               {otpDigits.map((digit, idx) => (
@@ -889,16 +912,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
                   disabled={isSubmitting || mfaRemainingSec === 0}
                   aria-label={`Verification digit ${idx + 1}`}
                   aria-invalid={Boolean(activeSignInError)}
+                  aria-describedby={activeSignInError ? `${prefixId}-mfa-error` : undefined}
                   value={digit}
                   onChange={(e) => handleOtpDigitChange(prefixId, idx, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(prefixId, idx, e)}
                   onPaste={(e) => handleOtpPaste(prefixId, e)}
                   onFocus={(e) => e.target.select()}
                   className={cn(
-                    'h-11 w-full rounded-xl text-center font-mono text-base font-bold caret-[var(--auth-accent)]',
+                    'h-12 w-full rounded-[10px] text-center font-mono text-[18px] font-semibold tabular-nums caret-[var(--auth-accent)]',
                     'bg-[var(--auth-input-bg)] text-[var(--auth-text)]',
                     'border border-[var(--auth-card-border)]',
-                    'focus:outline-none focus:border-[var(--auth-accent)] focus:ring-2 focus:ring-[var(--auth-glow)]',
+                    'focus:outline-none focus:bg-[var(--auth-input-focus)] focus:border-[var(--auth-accent)] focus:ring-[3px] focus:ring-[var(--auth-glow)]',
                     'transition-[border-color,box-shadow,background-color] duration-150 disabled:opacity-50'
                   )}
                 />
@@ -909,13 +933,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
           <div>
             <label
               htmlFor={`${prefixId}-recovery-code`}
-              className="block text-xs font-semibold text-[var(--auth-text)] mb-1.5 select-none"
+              className="block text-[13px] font-medium text-[var(--auth-text-secondary)] mb-1.5 select-none"
             >
-              Single-Use Recovery Code
+              Single-use recovery code
             </label>
             <div className="relative flex items-center">
               <KeyRound
-                className="h-4 w-4 absolute left-4 pointer-events-none text-[var(--auth-muted)]"
+                className="h-4 w-4 absolute left-3.5 pointer-events-none text-[var(--auth-muted)]"
                 strokeWidth={1.75}
               />
               <input
@@ -924,6 +948,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
                 autoComplete="off"
                 disabled={isSubmitting || mfaRemainingSec === 0}
                 aria-invalid={Boolean(activeSignInError)}
+                aria-describedby={activeSignInError ? `${prefixId}-mfa-error` : undefined}
                 value={recoveryCode}
                 onChange={(e) => {
                   setRecoveryCode(e.target.value.toUpperCase());
@@ -937,51 +962,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
           </div>
         )}
 
-        {/* Mode switch & Back to Sign In */}
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => {
-              clearError();
-              setSignInValidation(null);
-              setMfaChallenge(null);
-              setMfaNotice(null);
-              setHandshakeStage('idle');
-            }}
-            className="min-h-[36px] py-1 px-1 rounded-md text-xs font-medium text-[var(--auth-muted)] hover:text-[var(--auth-text)] cursor-pointer inline-flex items-center gap-1 focus:outline-none focus-visible:underline"
-          >
-            <ArrowLeft className="h-3 w-3" />
-            <span>Back to Sign In</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => {
-              clearError();
-              setSignInValidation(null);
-              setHandshakeStage('mfa-required');
-              setMfaMode((prev) => (prev === 'totp' ? 'recovery_code' : 'totp'));
-            }}
-            className="min-h-[36px] py-1 px-1.5 rounded-md text-xs font-semibold text-[var(--auth-muted)] hover:text-[var(--auth-accent)] cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:underline"
-          >
-            {mfaMode === 'totp' ? 'Use a recovery code' : 'Use authenticator code'}
-          </button>
-        </div>
-
-        {/* Status / Validation Error */}
         {activeSignInError && (
-          <div className="pt-0.5">
-            <span
-              id={`${prefixId}-mfa-error`}
-              role="alert"
-              aria-live="polite"
-              className="block text-xs font-medium text-rose-600 dark:text-rose-400"
-            >
-              {activeSignInError}
-            </span>
-          </div>
+          <span
+            id={`${prefixId}-mfa-error`}
+            role="alert"
+            aria-live="polite"
+            className="block text-[12.5px] font-medium text-[#790B13] dark:text-[#FFF0DC]"
+          >
+            {activeSignInError}
+          </span>
         )}
 
         <button
@@ -992,20 +981,40 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
           {handshakeStage === 'granted' ? (
             <>
               <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={2} />
-              <span>SOC Access Granted ✓</span>
+              <span>SOC access granted</span>
             </>
           ) : isSubmitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin shrink-0" strokeWidth={2} />
-              <span>Verifying MFA Token…</span>
+              <span>Verifying token…</span>
             </>
           ) : (
-            <span>VERIFY &amp; SIGN IN</span>
+            <span>Verify and sign in</span>
           )}
         </button>
+
+        <div className="text-center pt-1">
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => {
+              clearError();
+              setSignInValidation(null);
+              setHandshakeStage('mfa-required');
+              setMfaMode((prev) => (prev === 'totp' ? 'recovery_code' : 'totp'));
+            }}
+            className="text-[13px] font-medium text-[var(--auth-muted)] hover:text-[var(--auth-text)] cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:underline"
+          >
+            {mfaMode === 'totp' ? 'Use a recovery code instead' : 'Use authenticator code instead'}
+          </button>
+        </div>
       </form>
     </div>
   );
+
+  const editorialHeadingStyle: React.CSSProperties = {
+    fontFamily: "'Cormorant Garamond', 'Instrument Serif', 'Playfair Display', Georgia, 'Times New Roman', serif",
+  };
 
   const renderSignInContent = (prefixId: string) => {
     if (mfaChallenge) {
@@ -1013,331 +1022,280 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
     }
 
     return (
-    <div className="w-full max-w-[380px] mx-auto flex flex-col justify-center">
-      {/* Header: Fox Shield Mark + MFA Indicator */}
-      <div className="flex items-center justify-between gap-2 mb-3 select-none">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="h-8 w-8 rounded-xl bg-[var(--auth-accent)]/10 border border-[var(--auth-accent)]/30 flex items-center justify-center shrink-0">
-            <BrandLogo variant="icon" size={18} priority />
-          </div>
-          <span className="font-sans font-semibold text-base tracking-[-0.02em] text-[var(--auth-text)]">
-            Sentinel<span style={{ color: 'var(--auth-accent)' }}>X</span>
-          </span>
-        </div>
-        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--auth-card-border)] bg-[var(--auth-input-bg)] px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-[0.08em] text-[var(--auth-muted)]">
-          {config.mfa_enforced ? (
-            <>
-              <ShieldCheck className="h-3 w-3 text-emerald-500" />
-              MFA Enforced
-            </>
-          ) : (
-            'SOC IAM'
-          )}
-        </span>
-      </div>
-
-      {/* Heading & SSO Triggers */}
-      <motion.div
-        initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
-        animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-        transition={{
-          duration: isReduced ? DURATION.fast : 0.42,
-          delay: isReduced ? 0 : 0.12,
-          ease: EASING.enter,
-        }}
-      >
-        <div className="mb-3.5">
-          {!isSignUp ? (
-            <h1 className="font-sans font-semibold text-[24px] leading-tight tracking-[-0.025em] text-[var(--auth-text)]">
-              Sign In
-            </h1>
-          ) : (
-            <h2 className="font-sans font-semibold text-[24px] leading-tight tracking-[-0.025em] text-[var(--auth-text)]">
-              Sign In
-            </h2>
-          )}
-          <p className="mt-0.5 text-[12.5px] text-[var(--auth-muted)]">
-            Authenticate operator access to{' '}
-            <span className="font-medium text-[var(--auth-text)]">
-              {config.system_organization_name || 'SentinelX SOC'}
-            </span>
-            .
-          </p>
+      <div className="w-full max-w-[400px] mx-auto flex flex-col justify-center">
+        <div className="mb-4 text-center">
+          <h1
+            style={editorialHeadingStyle}
+            className="font-semibold text-[30px] sm:text-[32px] leading-[1.08] tracking-[-0.02em] text-[var(--auth-text)] transition-colors duration-300"
+          >
+            Operator sign in
+          </h1>
         </div>
 
         {isTimeoutRedirect && (
           <div
             role="status"
-            className="mb-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-700 dark:text-amber-300 flex items-center gap-2"
+            className="mb-3 rounded-[8px] border border-[#4A111A]/30 bg-[#4A111A]/10 px-3 py-1.5 text-[12px] text-[#4A111A] dark:text-[#FFF0DC] flex items-center gap-2"
           >
-            <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-            <span>Session expired due to inactivity. Re-authenticate to resume.</span>
+            <ShieldAlert className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+            <span>Session expired due to inactivity. Sign in again to resume</span>
           </div>
         )}
 
-        {/* 4 Enterprise SSO Triggers */}
+        {/* Passkey / FIDO2 + Labeled SSO Row */}
         <EnterpriseSsoRow
           disabled={isSubmitting || Boolean(oauthLoadingProvider)}
           loadingProvider={oauthLoadingProvider}
           onSelectProvider={handleOAuthClick}
         />
 
-        {/* Divider */}
-        <div className="relative flex items-center justify-center my-3">
-          <div className="grow h-px bg-[var(--auth-card-border)]" />
-          <span className="px-3 text-[10px] font-mono uppercase tracking-[0.08em] text-[var(--auth-muted)] select-none">
-            or use operator credentials
+        {/* Quiet Sentence-Case Divider */}
+        <div className="relative flex items-center justify-center my-3.5">
+          <div className="grow h-px bg-[var(--auth-divider)] transition-colors duration-300" />
+          <span className="px-3 text-[12px] text-[var(--auth-muted)] select-none transition-colors duration-300">
+            or sign in with
           </span>
-          <div className="grow h-px bg-[var(--auth-card-border)]" />
-        </div>
-      </motion.div>
-
-      {/* Sign In Form */}
-      <motion.form
-        onSubmit={handleSignInSubmit}
-        noValidate
-        className="space-y-2.5"
-        initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
-        animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-        transition={{
-          duration: isReduced ? DURATION.fast : 0.44,
-          delay: isReduced ? 0 : 0.18,
-          ease: EASING.enter,
-        }}
-      >
-        <div>
-          <label
-            htmlFor={`${prefixId}-email`}
-            className="block text-xs font-semibold text-[var(--auth-text)] mb-1.5 select-none"
-          >
-            Email or Operator ID
-          </label>
-          <div className="relative flex items-center">
-            <User
-              className="h-4 w-4 absolute left-4 pointer-events-none text-[var(--auth-muted)]"
-              strokeWidth={1.75}
-            />
-            <input
-              id={`${prefixId}-email`}
-              type="text"
-              required
-              autoComplete="username"
-              disabled={isSubmitting}
-              aria-invalid={Boolean(activeSignInError)}
-              aria-describedby={activeSignInError ? `${prefixId}-error` : undefined}
-              value={username}
-              onChange={(e) => {
-                setUsername(e.target.value);
-                if (signInValidation) setSignInValidation(null);
-                if (error) clearError();
-                if (handshakeStage === 'error') setHandshakeStage('idle');
-              }}
-              placeholder="analyst@sentinelx.local"
-              className={pillInputClass}
-            />
-          </div>
+          <div className="grow h-px bg-[var(--auth-divider)] transition-colors duration-300" />
         </div>
 
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
+        {/* Sign In Form */}
+        <form onSubmit={handleSignInSubmit} noValidate className="space-y-2.5">
+          <div>
             <label
-              htmlFor={`${prefixId}-password`}
-              className="block text-xs font-semibold text-[var(--auth-text)] select-none"
+              htmlFor={`${prefixId}-email`}
+              className="block text-[12.5px] font-medium text-[var(--auth-text-secondary)] mb-1 select-none transition-colors duration-300"
             >
-              Password
+              Email or operator ID
             </label>
-            {capsLockOn && (
-              <span
-                role="status"
-                aria-live="polite"
-                className="text-[10px] font-mono font-semibold uppercase tracking-wider text-amber-500 dark:text-amber-400 select-none"
-              >
-                Caps Lock On
-              </span>
-            )}
+            <div className="relative flex items-center">
+              <User
+                className="h-4 w-4 absolute left-2.5 pointer-events-none text-[var(--auth-muted)]"
+                strokeWidth={1.5}
+              />
+              <input
+                id={`${prefixId}-email`}
+                type="text"
+                required
+                autoComplete="username"
+                disabled={isSubmitting}
+                aria-invalid={Boolean(activeSignInError)}
+                aria-describedby={activeSignInError ? `${prefixId}-error` : undefined}
+                value={username}
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  if (signInValidation) setSignInValidation(null);
+                  if (error) clearError();
+                  if (handshakeStage === 'error') setHandshakeStage('idle');
+                }}
+                placeholder="analyst@sentinelx.local"
+                className={pillInputClass}
+              />
+            </div>
           </div>
-          <div className="relative flex items-center">
-            <Lock
-              className="h-4 w-4 absolute left-4 pointer-events-none text-[var(--auth-muted)]"
-              strokeWidth={1.75}
-            />
-            <input
-              id={`${prefixId}-password`}
-              type={showPassword ? 'text' : 'password'}
-              required
-              autoComplete="current-password"
-              disabled={isSubmitting}
-              aria-invalid={Boolean(activeSignInError)}
-              aria-describedby={activeSignInError ? `${prefixId}-error` : undefined}
-              value={password}
-              onKeyDown={handlePasswordKeyEvent}
-              onKeyUp={handlePasswordKeyEvent}
-              onBlur={() => setCapsLockOn(false)}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (signInValidation) setSignInValidation(null);
-                if (error) clearError();
-                if (handshakeStage === 'error') setHandshakeStage('idle');
-              }}
-              placeholder="••••••••••••"
-              className={pillInputClass}
-            />
+
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label
+                htmlFor={`${prefixId}-password`}
+                className="block text-[12.5px] font-medium text-[var(--auth-text-secondary)] select-none transition-colors duration-300"
+              >
+                Password
+              </label>
+              {capsLockOn && (
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className="text-[12px] font-medium text-[#4A111A] dark:text-[#FFF0DC] select-none"
+                >
+                  Caps Lock on
+                </span>
+              )}
+            </div>
+            <div className="relative flex items-center">
+              <Lock
+                className="h-4 w-4 absolute left-2.5 pointer-events-none text-[var(--auth-muted)]"
+                strokeWidth={1.5}
+              />
+              <input
+                id={`${prefixId}-password`}
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                disabled={isSubmitting}
+                aria-invalid={Boolean(activeSignInError)}
+                aria-describedby={activeSignInError ? `${prefixId}-error` : undefined}
+                value={password}
+                onKeyDown={handlePasswordKeyEvent}
+                onKeyUp={handlePasswordKeyEvent}
+                onBlur={() => setCapsLockOn(false)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (signInValidation) setSignInValidation(null);
+                  if (error) clearError();
+                  if (handshakeStage === 'error') setHandshakeStage('idle');
+                }}
+                placeholder="••••••••••••"
+                className={pillInputClass}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-1.5 h-8 w-8 rounded-[6px] flex items-center justify-center text-[var(--auth-muted)] hover:text-[var(--auth-text)] cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-accent)]"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" strokeWidth={1.5} />
+                ) : (
+                  <Eye className="h-4 w-4" strokeWidth={1.5} />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Keep session active + Forgot password? */}
+          <div className="flex items-center justify-between gap-2">
+            <label className="inline-flex items-center gap-2 py-1 cursor-pointer select-none text-[13px] text-[var(--auth-text-secondary)]">
+              <span className="relative inline-flex items-center justify-center">
+                <input
+                  type="checkbox"
+                  checked={keepSignedIn}
+                  onChange={(e) => setKeepSignedIn(e.target.checked)}
+                  aria-label="Keep session active"
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'h-4 w-4 rounded-[4px] border-0 flex items-center justify-center transition-[background-color] duration-150',
+                    'peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--auth-accent)] peer-focus-visible:ring-offset-2',
+                    keepSignedIn
+                      ? 'bg-[var(--auth-checkbox-bg)] text-[var(--auth-checkbox-text)]'
+                      : 'bg-[var(--auth-track-bg)]'
+                  )}
+                >
+                  {keepSignedIn && <Check className="h-3 w-3" strokeWidth={2} />}
+                </span>
+              </span>
+              <span>Keep session active</span>
+            </label>
+
             <button
               type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-1.5 h-9 w-9 rounded-lg flex items-center justify-center text-[var(--auth-muted)] hover:text-[var(--auth-text)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => {
+                clearError();
+                setSignInValidation(null);
+                setIsRecoveryOpen(true);
+              }}
+              className="py-1 text-[13px] font-normal text-[var(--auth-muted)] hover:text-[var(--auth-text)] cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:underline"
             >
-              {showPassword ? (
-                <EyeOff className="h-4 w-4" strokeWidth={1.75} />
-              ) : (
-                <Eye className="h-4 w-4" strokeWidth={1.75} />
-              )}
+              Forgot password?
             </button>
           </div>
-        </div>
 
-        {/* Keep Signed In + Forgot Your Password? */}
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <label className="inline-flex items-center gap-2 min-h-[36px] py-1 cursor-pointer select-none text-xs font-medium text-[var(--auth-muted)] hover:text-[var(--auth-text)]">
-            <span className="relative inline-flex items-center justify-center">
-              <input
-                type="checkbox"
-                checked={keepSignedIn}
-                onChange={(e) => setKeepSignedIn(e.target.checked)}
-                aria-label="Keep me signed in"
-                className="peer sr-only"
-              />
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'h-4 w-4 rounded border flex items-center justify-center transition-colors duration-150',
-                  'peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--auth-accent)] peer-focus-visible:ring-offset-2',
-                  keepSignedIn
-                    ? 'bg-[var(--auth-accent)] border-[var(--auth-accent)] text-white'
-                    : 'bg-[var(--auth-input-bg)] border-[var(--auth-card-border)]'
-                )}
-              >
-                {keepSignedIn && <Check className="h-3 w-3" strokeWidth={2.5} />}
-              </span>
-            </span>
-            <span>Keep me signed in</span>
-          </label>
-
-          <button
-            type="button"
-            onClick={() => {
-              clearError();
-              setSignInValidation(null);
-              setIsRecoveryOpen(true);
-            }}
-            className="min-h-[36px] py-1 px-1.5 rounded-md text-xs font-semibold text-[var(--auth-muted)] hover:text-[var(--auth-accent)] cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:underline"
-          >
-            Forgot Your Password?
-          </button>
-        </div>
-
-        {/* Status / Validation Error */}
-        {activeSignInError && (
-          <div className="pt-0.5">
+          {activeSignInError && (
             <span
               id={`${prefixId}-error`}
               role="alert"
               aria-live="polite"
-              className="block text-xs font-medium text-rose-600 dark:text-rose-400"
+              className="block text-[13px] font-medium text-[#790B13] dark:text-[#FFF0DC]"
             >
               {activeSignInError}
             </span>
-          </div>
-        )}
-
-        {/* Full-Pill Crimson CTA with Multi-Stage Handshake Labels */}
-        <button
-          type="submit"
-          disabled={isSubmitting || Boolean(oauthLoadingProvider)}
-          className={primaryCtaClass}
-        >
-          {handshakeStage === 'granted' ? (
-            <>
-              <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={2} />
-              <span>SOC Access Granted ✓</span>
-            </>
-          ) : isSubmitting && !oauthLoadingProvider ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin shrink-0" strokeWidth={2} />
-              <span>
-                {handshakeStage === 'establishing-session'
-                  ? 'Establishing SOC Session…'
-                  : 'Verifying Operator Keys…'}
-              </span>
-            </>
-          ) : (
-            <span>SIGN IN</span>
           )}
-        </button>
-      </motion.form>
-    </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting || Boolean(oauthLoadingProvider)}
+            className={primaryCtaClass}
+          >
+            {handshakeStage === 'granted' ? (
+              <>
+                <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                <span>Access granted</span>
+              </>
+            ) : isSubmitting && !oauthLoadingProvider ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin shrink-0" strokeWidth={1.5} />
+                <span>
+                  {handshakeStage === 'establishing-session'
+                    ? 'Establishing session…'
+                    : 'Verifying operator keys…'}
+                </span>
+              </>
+            ) : (
+              <span>Sign in to SentinelX</span>
+            )}
+          </button>
+        </form>
+
+        <div className="mt-3.5 pt-2.5 space-y-1.5 transition-colors duration-300">
+          <p className="text-[13px] text-[var(--auth-muted)]">
+            New to SentinelX?{' '}
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => {
+                if (!isSignUp) handleToggleMode();
+              }}
+              className="font-medium text-[var(--auth-rose)] underline underline-offset-4 decoration-[var(--auth-accent)] hover:decoration-current cursor-pointer focus:outline-none focus-visible:underline"
+            >
+              Create an operator account
+            </button>
+          </p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-mono tabular-nums text-[var(--auth-muted)]">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--auth-muted)]" strokeWidth={1.5} />
+              <span>{config.mfa_enforced ? 'MFA enforced' : 'Local-first IAM'}</span>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>AES-GCM-256</span>
+            <span aria-hidden="true">·</span>
+            <span>Zero egress</span>
+          </div>
+        </div>
+      </div>
     );
   };
 
   const renderSignUpContent = (prefixId: string) => (
-    <div className="w-full max-w-[380px] mx-auto flex flex-col justify-center">
-      <div className="flex items-center justify-between gap-2 mb-2.5 select-none">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="h-8 w-8 rounded-xl bg-rose-500/12 border border-rose-500/25 flex items-center justify-center shrink-0">
-            <BrandLogo variant="icon" size={18} priority />
-          </div>
-          <span className="font-sans font-bold text-base tracking-[-0.015em] text-[var(--auth-text)]">
-            Sentinel<span style={{ color: 'var(--auth-accent)' }}>X</span>
-          </span>
-        </div>
-        <span className="inline-flex items-center rounded-full border border-[var(--auth-card-border)] bg-[var(--auth-input-bg)] px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-[0.08em] text-[var(--auth-muted)]">
-          Operator Enrollment
-        </span>
+    <div className="w-full max-w-[400px] mx-auto flex flex-col justify-center">
+      <div className="mb-3.5 text-center">
+        <h1
+          style={editorialHeadingStyle}
+          className="font-semibold text-[28px] sm:text-[30px] leading-[1.08] tracking-[-0.02em] text-[var(--auth-text)] transition-colors duration-300"
+        >
+          Create operator account
+        </h1>
       </div>
 
-      <div className="mb-3">
-        {isSignUp ? (
-          <h1 className="font-sans font-bold text-[22px] leading-tight tracking-[-0.02em] text-[var(--auth-text)]">
-            Create Analyst Account
-          </h1>
-        ) : (
-          <h2 className="font-sans font-bold text-[22px] leading-tight tracking-[-0.02em] text-[var(--auth-text)]">
-            Create Analyst Account
-          </h2>
-        )}
-        <p className="mt-0.5 text-[12.5px] text-[var(--auth-muted)]">
-          Request zero-trust SOC clearance for your workstation.
-        </p>
-      </div>
-
-      {/* 4 Enterprise SSO Triggers */}
+      {/* Passkey / FIDO2 + Labeled SSO Row */}
       <EnterpriseSsoRow
         disabled={isSubmitting || Boolean(oauthLoadingProvider)}
         loadingProvider={oauthLoadingProvider}
         onSelectProvider={handleOAuthClick}
       />
 
-      <div className="relative flex items-center justify-center my-2.5">
-        <div className="grow h-px bg-[var(--auth-card-border)]" />
-        <span className="px-3 text-[10px] font-mono uppercase tracking-[0.08em] text-[var(--auth-muted)] select-none">
-          or enroll local operator key
+      {/* Quiet Sentence-Case Divider */}
+      <div className="relative flex items-center justify-center my-3">
+        <div className="grow h-px bg-[var(--auth-divider)] transition-colors duration-300" />
+        <span className="px-3 text-[12px] text-[var(--auth-muted)] select-none transition-colors duration-300">
+          or create with
         </span>
-        <div className="grow h-px bg-[var(--auth-card-border)]" />
+        <div className="grow h-px bg-[var(--auth-divider)] transition-colors duration-300" />
       </div>
 
-      <form onSubmit={handleSignUpSubmit} noValidate className="space-y-2.5">
+      <form onSubmit={handleSignUpSubmit} noValidate className="space-y-2">
         <div>
           <label
             htmlFor={`${prefixId}-name`}
-            className="block text-xs font-semibold text-[var(--auth-text)] mb-1.5 select-none"
+            className="block text-[12.5px] font-medium text-[var(--auth-text-secondary)] mb-1 select-none transition-colors duration-300"
           >
-            Operator Name
+            Full name
           </label>
           <div className="relative flex items-center">
             <User
-              className="h-4 w-4 absolute left-4 pointer-events-none text-[var(--auth-muted)]"
-              strokeWidth={1.75}
+              className="h-4 w-4 absolute left-2.5 pointer-events-none text-[var(--auth-muted)]"
+              strokeWidth={1.5}
             />
             <input
               id={`${prefixId}-name`}
@@ -1361,14 +1319,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
         <div>
           <label
             htmlFor={`${prefixId}-email`}
-            className="block text-xs font-semibold text-[var(--auth-text)] mb-1.5 select-none"
+            className="block text-[12.5px] font-medium text-[var(--auth-text-secondary)] mb-1 select-none transition-colors duration-300"
           >
-            Work Email
+            Operator email
           </label>
           <div className="relative flex items-center">
             <Mail
-              className="h-4 w-4 absolute left-4 pointer-events-none text-[var(--auth-muted)]"
-              strokeWidth={1.75}
+              className="h-4 w-4 absolute left-2.5 pointer-events-none text-[var(--auth-muted)]"
+              strokeWidth={1.5}
             />
             <input
               id={`${prefixId}-email`}
@@ -1390,27 +1348,28 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1.5">
+          <div className="flex items-center justify-between mb-1">
             <label
               htmlFor={`${prefixId}-passphrase`}
-              className="block text-xs font-semibold text-[var(--auth-text)] select-none"
+              className="block text-[12.5px] font-medium text-[var(--auth-text-secondary)] select-none transition-colors duration-300"
             >
               Passphrase
             </label>
-            {capsLockOn && (
-              <span
-                role="status"
-                aria-live="polite"
-                className="text-[10px] font-mono font-semibold uppercase tracking-wider text-amber-500 dark:text-amber-400 select-none"
-              >
-                Caps Lock On
-              </span>
-            )}
+            <span
+              className="text-[12px] font-normal select-none"
+              style={{ color: strengthMeta.score === 0 ? 'var(--auth-muted)' : strengthMeta.color }}
+            >
+              {capsLockOn
+                ? 'Caps Lock on'
+                : strengthMeta.score >= 3
+                  ? `${strengthMeta.label} · Local Argon2id`
+                  : strengthMeta.label}
+            </span>
           </div>
           <div className="relative flex items-center">
             <Lock
-              className="h-4 w-4 absolute left-4 pointer-events-none text-[var(--auth-muted)]"
-              strokeWidth={1.75}
+              className="h-4 w-4 absolute left-2.5 pointer-events-none text-[var(--auth-muted)]"
+              strokeWidth={1.5}
             />
             <input
               id={`${prefixId}-passphrase`}
@@ -1428,71 +1387,103 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
                 setRegPassphrase(e.target.value);
                 if (signUpValidation) setSignUpValidation(null);
               }}
-              placeholder="Minimum 10 characters"
+              placeholder="Create a strong passphrase"
               className={pillInputClass}
             />
             <button
               type="button"
               onClick={() => setShowRegPassphrase((prev) => !prev)}
-              className="absolute right-1.5 h-9 w-9 rounded-lg flex items-center justify-center text-[var(--auth-muted)] hover:text-[var(--auth-text)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+              className="absolute right-1.5 h-8 w-8 rounded-[6px] flex items-center justify-center text-[var(--auth-muted)] hover:text-[var(--auth-text)] cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-accent)]"
               aria-label={showRegPassphrase ? 'Hide passphrase' : 'Show passphrase'}
             >
               {showRegPassphrase ? (
-                <EyeOff className="h-4 w-4" strokeWidth={1.75} />
+                <EyeOff className="h-4 w-4" strokeWidth={1.5} />
               ) : (
-                <Eye className="h-4 w-4" strokeWidth={1.75} />
+                <Eye className="h-4 w-4" strokeWidth={1.5} />
               )}
             </button>
           </div>
+          {/* Live 4-segment passphrase strength meter */}
+          <div className="mt-1.5 grid grid-cols-4 gap-1.5" aria-hidden="true">
+            {[0, 1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                className="h-1 rounded-full transition-colors duration-200"
+                style={{
+                  backgroundColor:
+                    idx < strengthMeta.score ? strengthMeta.color : 'var(--auth-card-border)',
+                }}
+              />
+            ))}
+          </div>
         </div>
 
-        <div className="min-h-[24px] flex items-center">
-          {signUpValidation ? (
-            <span
-              id={`${prefixId}-error`}
-              role="alert"
-              aria-live="polite"
-              className="text-xs font-medium text-rose-600 dark:text-rose-400"
-            >
-              {signUpValidation}
-            </span>
-          ) : signUpNotice ? (
-            <span
-              role="status"
-              aria-live="polite"
-              className="text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400 leading-snug"
-            >
-              {signUpNotice}
-            </span>
-          ) : null}
-        </div>
+        {(signUpValidation || signUpNotice) && (
+          <div className="pt-0.5">
+            {signUpValidation ? (
+              <span
+                id={`${prefixId}-error`}
+                role="alert"
+                aria-live="polite"
+                className="block text-[12.5px] font-medium text-[#790B13] dark:text-[#FFF0DC]"
+              >
+                {signUpValidation}
+              </span>
+            ) : (
+              <span
+                role="status"
+                aria-live="polite"
+                className="block text-[12.5px] font-medium text-[#4A111A] dark:text-[#FFF0DC] leading-snug"
+              >
+                {signUpNotice}
+              </span>
+            )}
+          </div>
+        )}
 
         <button
           type="submit"
           disabled={isSubmitting || Boolean(oauthLoadingProvider)}
-          className={primaryCtaClass}
+          className={cn(primaryCtaClass, 'mt-1')}
         >
           {isSubmitting && isSignUp ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin shrink-0" strokeWidth={2} />
-              <span>Verifying Operator Keys…</span>
+              <Loader2 className="h-4 w-4 animate-spin shrink-0" strokeWidth={1.5} />
+              <span>Verifying operator keys…</span>
             </>
           ) : (
-            <span>SIGN UP</span>
+            <span>Create account</span>
           )}
         </button>
       </form>
+
+      <div className="mt-3 pt-2 space-y-1.5 transition-colors duration-300">
+        <p className="text-[13px] text-[var(--auth-muted)]">
+          Already have an account?{' '}
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => {
+              if (isSignUp) handleToggleMode();
+            }}
+            className="font-medium text-[var(--auth-rose)] underline underline-offset-4 decoration-[var(--auth-accent)] hover:decoration-current cursor-pointer focus:outline-none focus-visible:underline"
+          >
+            Sign in
+          </button>
+        </p>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-mono tabular-nums text-[var(--auth-muted)]">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="h-3.5 w-3.5 text-[var(--auth-muted)]" strokeWidth={1.5} />
+            <span>Local enclave provisioning</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>AES-GCM-256</span>
+          <span aria-hidden="true">·</span>
+          <span>TLS 1.3</span>
+        </div>
+      </div>
     </div>
   );
-
-  if (isInitializing) {
-    return (
-      <SentinelLoadingEmblem
-        label="Resolving security enclave…"
-        style={{ ...getAuthThemeStyle(theme), backgroundColor: 'transparent' }}
-      />
-    );
-  }
 
   return (
     <motion.div
@@ -1500,11 +1491,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{
-        duration: isReduced ? DURATION.fast : 0.28,
+        duration: isReduced ? DURATION.fast : 0.16,
         ease: EASING.enter,
       }}
-      style={{ ...getAuthThemeStyle(theme), backgroundColor: 'transparent' }}
-      className="relative min-h-screen w-full flex flex-col justify-between text-[var(--auth-text)] selection:bg-[var(--auth-accent)] selection:text-white transition-colors duration-200 overflow-x-hidden px-4 py-4 sm:px-6 lg:px-8 sm:py-5"
+      style={{ ...getAuthThemeStyle(theme), backgroundColor: 'var(--auth-canvas)' }}
+      className="relative min-h-[100svh] lg:h-[100dvh] lg:max-h-[100dvh] lg:overflow-hidden w-full grid grid-cols-1 lg:grid-cols-12 text-[var(--auth-text)] selection:bg-[var(--auth-accent)] selection:text-[#FFF0DC] transition-[background-color,color] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] overflow-x-hidden"
     >
       <TopProgressBar
         active={
@@ -1514,178 +1505,343 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
         }
       />
 
-      {/* 1. Top Navigation Bar (consistent with LandingNavbar) */}
-      <motion.header
-        initial={isReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-        animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-        transition={{
-          duration: isReduced ? DURATION.fast : 0.32,
-          delay: isReduced ? 0 : 0.04,
-          ease: EASING.enter,
-        }}
-        className="relative z-10 w-full max-w-7xl mx-auto flex items-center justify-between gap-3 shrink-0 select-none"
-      >
-        <button
-          ref={backBtnRef}
-          data-lg-adaptive="true"
-          type="button"
-          onClick={() => navigate('/')}
-          className={cn(
-            'lg lg-pressable h-11 min-h-[44px] px-4 rounded-xl border border-[var(--auth-card-border)] bg-[var(--auth-card-bg)] backdrop-blur-md',
-            'text-xs sm:text-[13px] font-medium text-[var(--auth-text)] hover:border-[var(--auth-accent)]/50',
-            'inline-flex items-center gap-2 cursor-pointer transition-colors duration-150',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500'
-          )}
-        >
-          <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
-          <span>Back to SentinelX</span>
-        </button>
+      {/* Unified Full-Screen Atmospheric Glow (Spans Seamlessly Behind Both Columns) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{ background: 'var(--auth-ambient-glow)' }}
+      />
 
-        <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--auth-card-border)] bg-[var(--auth-card-bg)] backdrop-blur-md text-[11px] font-mono text-[var(--auth-muted)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--auth-accent)]" />
-          <span>SOVEREIGN IAM GATEWAY</span>
-        </div>
-
-        <button
-          ref={themeBtnRef}
-          data-lg-adaptive="true"
-          type="button"
-          onClick={toggleTheme}
-          className={cn(
-            'lg lg-pressable h-11 w-11 min-h-[44px] min-w-[44px] rounded-xl border border-[var(--auth-card-border)] bg-[var(--auth-card-bg)] backdrop-blur-md',
-            'text-[var(--auth-text)] hover:border-[var(--auth-accent)]/50 flex items-center justify-center cursor-pointer transition-colors duration-150',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500'
-          )}
-          title={
-            theme === 'dark'
-              ? 'Switch to Light theme'
-              : 'Switch to Dark theme'
-          }
-          aria-label={
-            theme === 'dark'
-              ? 'Switch to Light theme'
-              : 'Switch to Dark theme'
-          }
-        >
-          {theme === 'dark' ? (
-            <Sun className="h-[18px] w-[18px]" strokeWidth={1.8} />
-          ) : (
-            <Moon className="h-[18px] w-[18px]" strokeWidth={1.8} />
-          )}
-        </button>
-      </motion.header>
-
-      {/* 2. Main Split-Stage Architectural Card */}
+      {/* Left Editorial Auth Workspace (50/50 Split, Zero-Scroll Desktop) */}
       <main
-        className="relative z-10 flex-1 flex items-center justify-center w-full my-4 sm:my-6"
         role="region"
         aria-label="SentinelX SOC authentication portal"
+        className="relative z-10 lg:col-span-6 lg:h-full lg:min-h-0 lg:overflow-y-auto w-full flex flex-col justify-between bg-transparent px-5 py-4 sm:px-8 lg:px-10 lg:py-4 xl:px-12 transition-colors duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
-        <motion.div
-          ref={cardRef}
-          data-lg-adaptive="true"
-          initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.99 }}
-          animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-          transition={{
-            duration: isReduced ? DURATION.fast : 0.38,
-            delay: isReduced ? 0 : 0.05,
-            ease: EASING.enter,
-          }}
-          style={{ '--lg-tintc': 'transparent' } as React.CSSProperties}
-          className={cn(
-            'lg relative w-full max-w-5xl rounded-2xl overflow-hidden',
-            'border border-[var(--auth-card-border)] bg-[var(--auth-card-bg)] backdrop-blur-md',
-            'shadow-[0_24px_64px_-16px_rgba(0,0,0,0.45)]'
-          )}
+        {/* Subtle Architectural Radar, Grid & Network Node Vector Graphics (Zero Load Cost) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden select-none"
         >
-          {/* Top Crimson Hairline Accent */}
-          <div
-            aria-hidden="true"
-            className="h-[2px] w-full bg-gradient-to-r from-transparent via-[var(--auth-accent)] to-transparent opacity-85"
-          />
+          <svg
+            className="h-full w-full transition-opacity duration-[420ms]"
+            viewBox="0 0 640 900"
+            fill="none"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <defs>
+              <pattern
+                id="sx-auth-grid"
+                width="64"
+                height="64"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M 64 0 L 0 0 0 64"
+                  stroke="#790B13"
+                  strokeWidth="0.7"
+                  strokeOpacity={theme === 'dark' ? '0.16' : '0.07'}
+                />
+              </pattern>
+              <radialGradient id="sx-auth-fade" cx="50%" cy="50%" r="48%">
+                <stop offset="0%" stopColor="white" stopOpacity="1" />
+                <stop offset="65%" stopColor="white" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="white" stopOpacity="0" />
+              </radialGradient>
+              <mask id="sx-auth-mask">
+                <rect width="640" height="900" fill="url(#sx-auth-fade)" />
+              </mask>
+            </defs>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
-            {/* Left Stage: Guardian Fox Theater & Mode Switcher */}
-            <aside
-              aria-label="Cyber Fox Guardian panel"
-              className="md:col-span-5 relative overflow-hidden border-b md:border-b-0 md:border-r border-[#443438]/60"
+            <g mask="url(#sx-auth-mask)">
+              {/* Architectural Hairline Blueprint Grid */}
+              <rect width="640" height="900" fill="url(#sx-auth-grid)" />
+
+              {/* Concentric Radar Rings Centered Behind Auth Card */}
+              <circle cx="320" cy="460" r="195" stroke="#790B13" strokeWidth="1" strokeOpacity={theme === 'dark' ? '0.28' : '0.14'} />
+              <circle cx="320" cy="460" r="265" stroke="#790B13" strokeWidth="0.9" strokeDasharray="5 7" strokeOpacity={theme === 'dark' ? '0.24' : '0.12'} />
+              <circle cx="320" cy="460" r="345" stroke="#790B13" strokeWidth="0.8" strokeOpacity={theme === 'dark' ? '0.18' : '0.09'} />
+
+              {/* Crosshair & Diagonal Radial Guides */}
+              <line x1="320" y1="60" x2="320" y2="860" stroke="#790B13" strokeWidth="0.7" strokeOpacity={theme === 'dark' ? '0.18' : '0.09'} />
+              <line x1="20" y1="460" x2="620" y2="460" stroke="#790B13" strokeWidth="0.7" strokeOpacity={theme === 'dark' ? '0.18' : '0.09'} />
+              <line x1="70" y1="210" x2="570" y2="710" stroke="#4A111A" strokeWidth="0.65" strokeOpacity={theme === 'dark' ? '0.2' : '0.08'} />
+              <line x1="570" y1="210" x2="70" y2="710" stroke="#4A111A" strokeWidth="0.65" strokeOpacity={theme === 'dark' ? '0.2' : '0.08'} />
+
+              {/* Delicate Outer Telemetry Network Mesh */}
+              <g stroke="#790B13" strokeWidth="0.75" strokeOpacity={theme === 'dark' ? '0.26' : '0.11'}>
+                <path d="M56 300 L118 256 L176 312 L104 378 Z" />
+                <path d="M118 256 L82 184 L164 196 L176 312" />
+                <path d="M492 224 L564 188 L596 276 L516 322 Z" />
+                <path d="M516 322 L584 398 L544 468" />
+                <path d="M72 620 L132 584 L178 654 L106 712 Z" />
+                <path d="M482 612 L560 572 L592 662 L512 706 Z" />
+              </g>
+              <g fill="#790B13" fillOpacity={theme === 'dark' ? '0.45' : '0.2'}>
+                <circle cx="56" cy="300" r="2.5" />
+                <circle cx="118" cy="256" r="3" />
+                <circle cx="176" cy="312" r="2.2" />
+                <circle cx="104" cy="378" r="2.4" />
+                <circle cx="82" cy="184" r="2" />
+                <circle cx="164" cy="196" r="2.2" />
+                <circle cx="492" cy="224" r="2.4" />
+                <circle cx="564" cy="188" r="3" />
+                <circle cx="596" cy="276" r="2.2" />
+                <circle cx="516" cy="322" r="2.6" />
+                <circle cx="584" cy="398" r="2.2" />
+                <circle cx="544" cy="468" r="2" />
+                <circle cx="72" cy="620" r="2.5" />
+                <circle cx="132" cy="584" r="2.2" />
+                <circle cx="178" cy="654" r="2.8" />
+                <circle cx="106" cy="712" r="2.2" />
+                <circle cx="482" cy="612" r="2.6" />
+                <circle cx="560" cy="572" r="3" />
+                <circle cx="592" cy="662" r="2.2" />
+                <circle cx="512" cy="706" r="2.4" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        {/* Top Header: Brand Lockup + Sliding Dark/Light Theme Switch */}
+        <div className="relative z-10 w-full max-w-[448px] mx-auto flex items-center justify-between gap-4 shrink-0 select-none">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="inline-flex flex-col items-start text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-accent)] rounded-[8px] py-0.5 pr-2"
+            title="Back to SentinelX"
+          >
+            <BrandLogo variant="horizontal" size="md" priority className="h-9" />
+          </button>
+
+          {/* Sliding Dual-Icon Frosted Theme Switch (Symmetric Grid + GPU-composited thumb) */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className={cn(
+              'relative box-border h-8 w-[64px] shrink-0 rounded-full border border-[var(--auth-glass-card-border)] bg-[var(--auth-track-bg)] backdrop-blur-[10px] p-1',
+              'grid grid-cols-2 items-center cursor-pointer active:scale-[0.97]',
+              'transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
+              'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-accent)]'
+            )}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'absolute left-1 top-1 bottom-1 w-[calc(50%-4px)] rounded-full border-0 bg-[var(--auth-surface)]',
+                'transition-[transform,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
+              )}
               style={{
-                background:
-                  theme === 'dark'
-                    ? 'linear-gradient(155deg, rgba(121, 11, 19, 0.92) 0%, rgba(41, 33, 36, 0.96) 52%, rgba(23, 20, 22, 0.98) 100%)'
-                    : 'linear-gradient(155deg, rgba(149, 27, 38, 0.94) 0%, rgba(121, 11, 19, 0.96) 54%, rgba(32, 27, 29, 0.97) 100%)',
+                transform: theme === 'light' ? 'translateX(100%)' : 'translateX(0%)',
+                boxShadow: 'var(--auth-pill-shadow)',
               }}
+            />
+            <span
+              className={cn(
+                'relative z-10 flex h-full w-full items-center justify-center transition-colors duration-200',
+                theme === 'dark' ? 'text-[var(--auth-text)]' : 'text-[var(--auth-muted)]'
+              )}
             >
-              {/* Subtle Technical Grid Overlay inside Guardian Chamber */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-[0.06]"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(rgba(255,240,220,0.32) 1px, transparent 1px), linear-gradient(90deg, rgba(255,240,220,0.32) 1px, transparent 1px)',
-                  backgroundSize: '36px 36px',
-                }}
-              />
-              <CyberFoxGuardian
-                mode={authMode}
-                handshakeStage={handshakeStage}
-                onToggleMode={handleToggleMode}
-                disabled={isSubmitting}
-              />
-            </aside>
+              <Moon className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </span>
+            <span
+              className={cn(
+                'relative z-10 flex h-full w-full items-center justify-center transition-colors duration-200',
+                theme === 'light' ? 'text-[var(--auth-text)]' : 'text-[var(--auth-muted)]'
+              )}
+            >
+              <Sun className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </span>
+          </button>
+        </div>
 
-            {/* Right Stage: Authentication Form Panel */}
-            <section className="md:col-span-7 px-5 py-7 sm:px-10 sm:py-9 flex items-center justify-center">
-              <AnimatePresence mode="wait" initial={false}>
-                {isSignUp ? (
-                  <motion.div
-                    key="auth-signup"
-                    initial={isReduced ? { opacity: 0 } : { opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={isReduced ? { opacity: 0 } : { opacity: 0, x: -10 }}
-                    transition={{ duration: DURATION.fast, ease: EASING.enter }}
-                    className="w-full"
-                  >
-                    {renderSignUpContent('signup')}
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="auth-signin"
-                    initial={isReduced ? { opacity: 0 } : { opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={isReduced ? { opacity: 0 } : { opacity: 0, x: 10 }}
-                    transition={{ duration: DURATION.fast, ease: EASING.enter }}
-                    className="w-full"
-                  >
-                    {renderSignInContent('signin')}
-                  </motion.div>
+        {/* Centered Frosted Glass Auth Card */}
+        <motion.div
+          layout={!isReduced}
+          transition={{
+            layout: { duration: isReduced ? 0 : 0.28, ease: [0.23, 1, 0.32, 1] },
+          }}
+          className="relative z-10 my-auto w-full max-w-[448px] mx-auto overflow-hidden rounded-[24px] px-6 py-6 sm:px-7 sm:py-7 backdrop-blur-[16px] backdrop-saturate-[145%] transition-[background,border-color,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{
+            background: 'var(--auth-glass-card-bg)',
+            border: '1px solid var(--auth-glass-card-border)',
+            boxShadow: 'var(--auth-glass-card-shadow)',
+          }}
+        >
+          {!mfaChallenge && (
+            <div
+              role="tablist"
+              aria-label="Authentication mode"
+              className="relative w-full max-w-[400px] mx-auto mb-4 grid grid-cols-2 rounded-full border border-[var(--auth-glass-card-border)] bg-[var(--auth-track-bg)] backdrop-blur-[10px] p-1 transition-[background-color] duration-300"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isSignUp}
+                disabled={isSubmitting}
+                onClick={() => {
+                  if (isSignUp) handleToggleMode();
+                }}
+                className={cn(
+                  'relative z-10 h-8 rounded-full text-[13px] font-medium cursor-pointer select-none border-0 bg-transparent',
+                  'transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+                  !isSignUp
+                    ? 'text-[var(--auth-tab-active-text)]'
+                    : 'text-[var(--auth-muted)] hover:text-[var(--auth-text)]'
                 )}
-              </AnimatePresence>
-            </section>
-          </div>
+              >
+                {!isSignUp && (
+                  <motion.span
+                    layoutId="auth-mode-active-pill"
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-[var(--auth-tab-active-bg)]"
+                    style={{ boxShadow: 'var(--auth-pill-shadow)' }}
+                    transition={
+                      isReduced
+                        ? { duration: 0.12 }
+                        : { type: 'spring', stiffness: 420, damping: 36, mass: 0.9 }
+                    }
+                  />
+                )}
+                <span className="relative z-10">Sign in</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isSignUp}
+                disabled={isSubmitting}
+                onClick={() => {
+                  if (!isSignUp) handleToggleMode();
+                }}
+                className={cn(
+                  'relative z-10 h-8 rounded-full text-[13px] font-medium cursor-pointer select-none border-0 bg-transparent',
+                  'transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+                  isSignUp
+                    ? 'text-[var(--auth-tab-active-text)]'
+                    : 'text-[var(--auth-muted)] hover:text-[var(--auth-text)]'
+                )}
+              >
+                {isSignUp && (
+                  <motion.span
+                    layoutId="auth-mode-active-pill"
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-[var(--auth-tab-active-bg)]"
+                    style={{ boxShadow: 'var(--auth-pill-shadow)' }}
+                    transition={
+                      isReduced
+                        ? { duration: 0.12 }
+                        : { type: 'spring', stiffness: 420, damping: 36, mass: 0.9 }
+                    }
+                  />
+                )}
+                <span className="relative z-10">Create account</span>
+              </button>
+            </div>
+          )}
+
+          <AnimatePresence mode="wait" initial={false} custom={isSignUp ? 1 : -1}>
+            {isSignUp ? (
+              <motion.div
+                key="auth-signup"
+                custom={1}
+                initial={isReduced ? { opacity: 0 } : { opacity: 0, x: 20, scale: 0.985 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={isReduced ? { opacity: 0 } : { opacity: 0, x: -14, scale: 0.988 }}
+                transition={{
+                  duration: isReduced ? 0.14 : 0.24,
+                  ease: [0.23, 1, 0.32, 1],
+                }}
+                className="w-full will-change-transform"
+              >
+                {renderSignUpContent('signup')}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="auth-signin"
+                custom={-1}
+                initial={isReduced ? { opacity: 0 } : { opacity: 0, x: -20, scale: 0.985 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={isReduced ? { opacity: 0 } : { opacity: 0, x: 14, scale: 0.988 }}
+                transition={{
+                  duration: isReduced ? 0.14 : 0.24,
+                  ease: [0.23, 1, 0.32, 1],
+                }}
+                className="w-full will-change-transform"
+              >
+                {renderSignInContent('signin')}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
+
+        <div className="h-1 shrink-0" aria-hidden="true" />
       </main>
 
-      {/* 3. Bottom Telemetry Footer */}
-      <motion.footer
-        initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
-        animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-        transition={{
-          duration: isReduced ? DURATION.fast : 0.32,
-          delay: isReduced ? 0 : 0.12,
-          ease: EASING.enter,
-        }}
-        className="relative z-10 w-full max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-[var(--auth-muted)] select-none pt-1 shrink-0"
+      {/* Right Framed Architectural Server Vault — Viewport-Locked Single Screen */}
+      <aside
+        aria-label="SentinelX architectural server vault"
+        className="relative z-10 lg:col-span-6 min-h-[320px] lg:h-full lg:min-h-0 w-full p-3 lg:p-4 flex"
       >
-        <div className="flex items-center gap-2 rounded-lg border border-[var(--auth-card-border)] bg-[var(--auth-card-bg)] backdrop-blur-md px-3.5 py-1">
-          <BrandLogo variant="icon" size="xs" priority={false} className="shrink-0" />
-          <span className="font-semibold text-[var(--auth-text)]">SentinelX</span>
-          <span>&middot; v2.4 SOC</span>
+        <div
+          style={{ backgroundColor: 'var(--auth-panel-bg)', boxShadow: 'var(--auth-panel-shadow)' }}
+          className="relative w-full h-full flex-1 rounded-[20px] overflow-hidden border-0 flex flex-col justify-between transition-[background-color,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+        >
+          {/* Stacked Pixel-Aligned Dark & Light Mode Artwork Layers (GPU Opacity Crossfade) */}
+          <img
+            src="/auth/server-vault-dark.webp"
+            alt="SentinelX architectural server vault in dark mode with warm ivory sunlight shafts and crimson telemetry strips"
+            aria-hidden={theme === 'light'}
+            decoding="async"
+            loading={theme === 'dark' ? 'eager' : 'lazy'}
+            {...({ fetchpriority: theme === 'dark' ? 'high' : 'low' } as React.ImgHTMLAttributes<HTMLImageElement>)}
+            className={cn(
+              'absolute inset-0 h-full w-full object-cover object-center transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)]',
+              isReduced ? 'duration-150' : 'duration-[450ms]',
+              theme === 'dark' ? 'opacity-100' : 'opacity-0'
+            )}
+          />
+          <img
+            src="/auth/server-vault-light.webp"
+            alt="SentinelX architectural server vault in light mode with warm ivory stone walls and crimson telemetry strips"
+            aria-hidden={theme === 'dark'}
+            decoding="async"
+            loading={theme === 'light' ? 'eager' : 'lazy'}
+            {...({ fetchpriority: theme === 'light' ? 'high' : 'low' } as React.ImgHTMLAttributes<HTMLImageElement>)}
+            className={cn(
+              'absolute inset-0 h-full w-full object-cover object-center transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)]',
+              isReduced ? 'duration-150' : 'duration-[450ms]',
+              theme === 'light' ? 'opacity-100' : 'opacity-0'
+            )}
+          />
+
+          {/* Top-Right Frosted Glass Back Navigation Control */}
+          <div className="relative z-10 flex items-center justify-end p-4 select-none">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              style={{
+                backgroundColor: 'var(--auth-panel-chip-bg)',
+                borderColor: 'var(--auth-panel-chip-border)',
+                boxShadow: 'var(--auth-pill-shadow)',
+                color: 'var(--auth-panel-text)',
+              }}
+              className={cn(
+                'h-8 px-3.5 rounded-[10px] border backdrop-blur-[24px] backdrop-saturate-[190%] text-[12.5px] font-medium',
+                'inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.98]',
+                'transition-[background-color,color,transform,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]',
+                'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-accent)]'
+              )}
+            >
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0 opacity-80" strokeWidth={1.5} />
+              <span>Back to SentinelX</span>
+            </button>
+          </div>
+
+
         </div>
-        <span className="rounded-lg border border-[var(--auth-card-border)] bg-[var(--auth-card-bg)] backdrop-blur-md px-3.5 py-1">
-          Zero Telemetry Egress &middot; Local-First IAM
-        </span>
-      </motion.footer>
+      </aside>
 
       {/* Password Recovery Modal */}
       <PasswordRecoveryModal

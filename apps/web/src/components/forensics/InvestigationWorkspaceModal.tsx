@@ -98,7 +98,7 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 overflow-hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#0B090A]/75 overflow-hidden"
       onClick={onClose}
     >
       <motion.div
@@ -106,11 +106,11 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
         initial="initial"
         animate="animate"
         exit="exit"
-        className="relative w-full max-w-7xl h-[94vh] rounded-2xl border border-glass-border-highlight bg-surface/95 dark:bg-[#121416]/95 shadow-2xl overflow-hidden flex flex-col"
+        className="relative w-full max-w-7xl h-[94vh] rounded-2xl border border-glass-border-highlight bg-surface/95 dark:bg-[#171416]/95 shadow-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border bg-surface-elevated/40 dark:bg-[#181B1F]/80 px-6 py-3.5 shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border bg-surface-elevated/40 dark:bg-[#171416]/80 px-6 py-3.5 shrink-0">
           <div className="flex items-center gap-3">
             <div className="rounded-xl p-2.5 bg-primary/10 text-primary border border-[var(--line)] shrink-0">
               <ShieldAlert className="h-5 w-5" />
@@ -147,7 +147,7 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
         </div>
 
         {/* Tab Navigation Ribbon */}
-        <div className="flex items-center gap-1 border-b border-border bg-surface/60 dark:bg-[#121416] px-6 overflow-x-auto shrink-0 scrollbar-none">
+        <div className="flex items-center gap-1 border-b border-border bg-surface/60 dark:bg-[#171416] px-6 overflow-x-auto shrink-0 scrollbar-none">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -184,7 +184,7 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
               <p>Initializing Forensic Investigation Workspace...</p>
             </div>
           ) : error ? (
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-red-500/10 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+            <div className="p-4 rounded-xl border border-[var(--line)] bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC] text-xs flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -296,7 +296,7 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
                         className="bg-surface-elevated/40 hover:bg-surface-elevated/70 p-4 rounded-xl border border-glass-border text-left space-y-1 transition-all group active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <div className="flex items-center justify-between">
-                          <FileCheck2 className="h-5 w-5 text-emerald-500 shrink-0" />
+                          <FileCheck2 className="h-5 w-5 text-[#4A111A] shrink-0" />
                           <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform shrink-0" />
                         </div>
                         <h4 className="text-xs font-semibold text-foreground pt-1">
@@ -312,7 +312,7 @@ export const InvestigationWorkspaceModal: React.FC<InvestigationWorkspaceModalPr
                         className="bg-surface-elevated/40 hover:bg-surface-elevated/70 p-4 rounded-xl border border-glass-border text-left space-y-1 transition-all group active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <div className="flex items-center justify-between">
-                          <Cpu className="h-5 w-5 text-amber-500 shrink-0" />
+                          <Cpu className="h-5 w-5 text-[#4A111A] shrink-0" />
                           <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform shrink-0" />
                         </div>
                         <h4 className="text-xs font-semibold text-foreground pt-1">

@@ -111,7 +111,7 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="p-2 rounded-lg bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
                 <Play className="w-5 h-5 fill-current" />
               </div>
               <div>
@@ -134,7 +134,7 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
 
           <form onSubmit={handleSubmit} className="p-6 space-y-5">
             {errorMsg && (
-              <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-lg text-red-500 dark:text-red-400 flex items-center gap-2">
+              <div className="p-3 text-xs bg-[#790B13]/10 border border-[var(--line)] rounded-lg text-[#790B13] dark:text-[#FFF0DC] flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -142,11 +142,11 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
 
             {/* Sensitivity Warning */}
             {playbook.is_sensitive ? (
-              <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-lg text-amber-700 dark:text-amber-300 text-xs flex items-start gap-3">
-                <ShieldAlert className="w-4 h-4 shrink-0 text-amber-500 mt-0.5" />
+              <div className="p-3.5 bg-[#4A111A]/10 border border-[#4A111A]/20 rounded-lg text-[#4A111A] dark:text-[#FFF0DC] text-xs flex items-start gap-3">
+                <ShieldAlert className="w-4 h-4 shrink-0 text-[#4A111A] mt-0.5" />
                 <div>
-                  <p className="font-bold text-amber-600 dark:text-amber-300">Requires SOC Manager Approval</p>
-                  <p className="text-amber-700 dark:text-amber-200/90 mt-0.5 leading-relaxed">
+                  <p className="font-bold text-[#4A111A] dark:text-[#FFF0DC]">Requires SOC Manager Approval</p>
+                  <p className="text-[#4A111A] dark:text-[#FFF0DC]/90 mt-0.5 leading-relaxed">
                     This playbook contains sensitive containment or credential actions. Triggering it will queue execution in the SOC Approval Queue with a 24-hour expiration window.
                   </p>
                 </div>
@@ -272,7 +272,7 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
                       <span className="font-mono text-foreground font-medium text-[11px]">{act.action_type}</span>
                     </div>
                     {act.requires_approval ? (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20 font-semibold">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20 font-semibold">
                         Approval Required
                       </span>
                     ) : (
@@ -297,8 +297,8 @@ export const TriggerPlaybookModal: React.FC<TriggerPlaybookModalProps> = ({
                 disabled={isSubmitting}
                 className={`h-9 px-5 text-xs font-bold rounded-lg inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   playbook.is_sensitive
-                    ? 'bg-amber-600 hover:bg-amber-500 text-white'
-                    : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                    ? 'bg-[#4A111A] hover:bg-[#4A111A] text-[#FFF0DC]'
+                    : 'bg-[#4A111A] hover:bg-[#4A111A] text-[#FFF0DC]'
                 } ${isSubmitting ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
               >
                 {isSubmitting ? (

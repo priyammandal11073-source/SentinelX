@@ -32,9 +32,23 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom'],
+          'vendor-motion': ['motion', 'gsap', '@gsap/react'],
+          'vendor-three': ['three'],
+          'vendor-icons': ['lucide-react'],
+          'vendor-net': ['socket.io-client', '@simplewebauthn/browser', 'qrcode'],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     host: true,
+    allowedHosts: true,
     proxy: {
       '/api': {
         target: API_TARGET,

@@ -60,10 +60,10 @@ export const ComplianceMatrixTab: React.FC<ComplianceMatrixTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Disclaimer Banner */}
-      <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-start gap-3 text-xs text-amber-800 dark:text-amber-300 leading-relaxed shadow-sm">
-        <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+      <div className="p-4 bg-[#4A111A]/10 border border-[#4A111A]/30 rounded-xl flex items-start gap-3 text-xs text-[#4A111A] dark:text-[#FFF0DC] leading-relaxed shadow-sm">
+        <AlertTriangle className="w-5 h-5 text-[#4A111A] dark:text-[#FFF0DC] shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <div className="font-bold text-amber-900 dark:text-amber-300 text-sm">
+          <div className="font-bold text-[#4A111A] dark:text-[#FFF0DC] text-sm">
             Informational Technical Reference Aid Disclaimer
           </div>
           <p className="text-muted-foreground">
@@ -97,20 +97,20 @@ export const ComplianceMatrixTab: React.FC<ComplianceMatrixTabProps> = ({
           </div>
 
           <div className="p-4 rounded-xl bg-card border border-border shadow-sm space-y-1">
-            <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block font-semibold">
+            <span className="text-[10px] font-mono text-[#4A111A] dark:text-[#FFF0DC] uppercase tracking-wider block font-semibold">
               Implemented
             </span>
-            <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
+            <div className="text-2xl font-bold font-mono text-[#4A111A] dark:text-[#FFF0DC]">
               {stats.implemented_count}
             </div>
             <span className="text-[10px] text-muted-foreground">Operational safeguards</span>
           </div>
 
           <div className="p-4 rounded-xl bg-card border border-border shadow-sm space-y-1">
-            <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400 uppercase tracking-wider block font-semibold">
+            <span className="text-[10px] font-mono text-[#4A111A] dark:text-[#FFF0DC] uppercase tracking-wider block font-semibold">
               Partial Coverage
             </span>
-            <div className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400">
+            <div className="text-2xl font-bold font-mono text-[#4A111A] dark:text-[#FFF0DC]">
               {stats.partial_count}
             </div>
             <span className="text-[10px] text-muted-foreground">Expanding telemetry</span>
@@ -200,12 +200,12 @@ export const ComplianceMatrixTab: React.FC<ComplianceMatrixTabProps> = ({
             const statusConfig = {
               IMPLEMENTED: {
                 label: 'IMPLEMENTED',
-                badge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+                badge: 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30',
                 icon: CheckCircle2,
               },
               PARTIAL: {
                 label: 'PARTIAL',
-                badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+                badge: 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30',
                 icon: AlertCircle,
               },
               UNSUPPORTED: {

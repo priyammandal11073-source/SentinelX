@@ -193,7 +193,7 @@ function traceRoundedRect(
 }
 
 /**
- * After Effects slab displacement map with #00151C interior + soft inward rim glow.
+ * After Effects slab displacement map with #0B090A interior + soft inward rim glow.
  */
 function buildSlabCanvas(w: number, h: number, r: number, glow: number): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
@@ -202,12 +202,12 @@ function buildSlabCanvas(w: number, h: number, r: number, glow: number): HTMLCan
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  ctx.fillStyle = 'rgb(128,128,128)';
+  ctx.fillStyle = 'rgb(74, 17, 26)';
   ctx.fillRect(0, 0, w, h);
 
   ctx.beginPath();
   traceRoundedRect(ctx, 0, 0, w, h, r);
-  ctx.fillStyle = 'rgb(0,21,28)';
+  ctx.fillStyle = 'rgb(11, 9, 10)';
   ctx.fill();
 
   ctx.save();
@@ -216,14 +216,14 @@ function buildSlabCanvas(w: number, h: number, r: number, glow: number): HTMLCan
   ctx.clip();
 
   const off = 20000;
-  ctx.shadowColor = 'rgba(255,255,255,.75)';
+  ctx.shadowColor = 'rgba(255, 240, 220, .75)';
   ctx.shadowBlur = glow * 1.6;
   ctx.shadowOffsetX = off;
 
   ctx.beginPath();
   ctx.rect(-off - 2000, -2000, w + 4000, h + 4000);
   traceRoundedRect(ctx, -off, 0, w, h, r);
-  ctx.fillStyle = '#000';
+  ctx.fillStyle = '#0B090A';
   ctx.fill('evenodd');
   ctx.restore();
 

@@ -62,7 +62,7 @@ export const MotionDrawer: React.FC<MotionDrawerProps> = ({
             if (closeOnBackdropClick) onClose();
           }}
           className={cn(
-            'fixed inset-0 flex justify-end bg-black/50 dark:bg-black/70 backdrop-blur-[2px]',
+            'fixed inset-0 flex justify-end bg-[#0B090A]/50 dark:bg-[#0B090A]/70 backdrop-blur-[2px]',
             zIndexClassName
           )}
         >
@@ -76,7 +76,7 @@ export const MotionDrawer: React.FC<MotionDrawerProps> = ({
             exit="exit"
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              'h-full w-full glass-prominent bg-[var(--card)] text-foreground shadow-[-12px_0_36px_rgba(0,0,0,0.35)] flex flex-col overflow-hidden',
+              'h-full w-full glass-prominent bg-[var(--card)] text-foreground shadow-[-12px_0_36px_rgba(11,9,10,0.35)] flex flex-col overflow-hidden',
               maxWidthClassName,
               className
             )}

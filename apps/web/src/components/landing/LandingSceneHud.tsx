@@ -45,7 +45,7 @@ const INVESTIGATION_NODES = [
 ];
 
 const GLASS_PILL_CLS =
-  'border border-slate-900/10 dark:border-white/15 bg-white/85 dark:bg-slate-900/65 backdrop-blur-md shadow-[0_6px_20px_-6px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)]';
+  'border border-[#4A111A]/10 dark:border-[#FFF0DC]/15 bg-[#FFF0DC]/85 dark:bg-[#0B090A]/65 backdrop-blur-md shadow-[0_6px_20px_-6px_rgba(23,20,22,0.12)] dark:shadow-[0_8px_24px_-8px_rgba(11,9,10,0.45)]';
 
 function sceneInteractionCls(opacity: number, activeThreshold = 0.2): string {
   if (opacity < 0.05) return 'pointer-events-none invisible';
@@ -107,11 +107,11 @@ export const LandingSceneHud: React.FC = () => {
       {/* Gentle edge contrast scrims (kept light in dark mode so luminous 3D atmosphere shines through) */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#ebeef5]/85 via-[#ebeef5]/35 to-transparent dark:from-[#121416]/35 dark:via-transparent dark:to-transparent"
+        className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#FFF0DC]/85 via-[#FFF0DC]/35 to-transparent dark:from-[#171416]/35 dark:via-transparent dark:to-transparent"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#e5e9f2]/85 via-[#e5e9f2]/35 to-transparent dark:from-[#121416]/40 dark:via-transparent dark:to-transparent"
+        className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#FFF0DC]/85 via-[#FFF0DC]/35 to-transparent dark:from-[#171416]/40 dark:via-transparent dark:to-transparent"
       />
 
       {/* Interactive 3D Node Hover Tooltip */}
@@ -194,7 +194,7 @@ export const LandingSceneHud: React.FC = () => {
         <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
           {(
             [
-              { key: 'devices', label: 'Devices', dot: 'bg-slate-600 dark:bg-sky-300' },
+              { key: 'devices', label: 'Devices', dot: 'bg-[#4A111A]/35 dark:bg-[#4A111A]' },
               { key: 'activity', label: 'System Activity', dot: 'bg-foreground' },
               { key: 'events', label: 'Security Events', dot: 'bg-[var(--red)]' },
             ] as { key: MonitorFilter; label: string; dot: string }[]
@@ -207,8 +207,8 @@ export const LandingSceneHud: React.FC = () => {
                 onClick={() => worldInteraction.setMonitorFilter(item.key)}
                 className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer ${
                   active
-                    ? 'border border-[var(--red)]/60 bg-white dark:bg-slate-800/90 text-foreground scale-[1.03]'
-                    : `${GLASS_PILL_CLS} text-foreground hover:border-slate-900/25 dark:hover:border-white/30`
+                    ? 'border border-[var(--red)]/60 bg-[#FFF0DC] dark:bg-[#171416]/90 text-foreground scale-[1.03]'
+                    : `${GLASS_PILL_CLS} text-foreground hover:border-[#4A111A]/25 dark:hover:border-[#FFF0DC]/30`
                 }`}
               >
                 <span className={`h-2 w-2 rounded-full ${item.dot}`} />
@@ -254,8 +254,8 @@ export const LandingSceneHud: React.FC = () => {
                 onClick={() => worldInteraction.setDetectionSignal(idx)}
                 className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border backdrop-blur-md text-xs font-mono text-foreground transition-all cursor-pointer ${
                   active
-                    ? 'border-[var(--red)] bg-white dark:bg-red-950/70 scale-[1.03]'
-                    : 'border-[var(--red)]/35 bg-white/88 dark:bg-slate-900/70 hover:border-[var(--red)]/70'
+                    ? 'border-[var(--red)] bg-[#FFF0DC] dark:bg-[#2B090E]/70 scale-[1.03]'
+                    : 'border-[var(--red)]/35 bg-[#FFF0DC]/88 dark:bg-[#0B090A]/70 hover:border-[var(--red)]/70'
                 }`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--red)]" />
@@ -303,7 +303,7 @@ export const LandingSceneHud: React.FC = () => {
                 onClick={() => worldInteraction.setInvestigationNode(i)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono transition-all cursor-pointer ${
                   active
-                    ? 'border border-[var(--red)]/65 bg-white dark:bg-slate-800/90 text-foreground scale-[1.03]'
+                    ? 'border border-[var(--red)]/65 bg-[#FFF0DC] dark:bg-[#171416]/90 text-foreground scale-[1.03]'
                     : `${GLASS_PILL_CLS} text-muted-foreground hover:text-foreground`
                 }`}
               >
@@ -349,17 +349,17 @@ export const LandingSceneHud: React.FC = () => {
                 onClick={() => worldInteraction.setResponseStage(idx)}
                 className={`px-3.5 py-2.5 rounded-xl border backdrop-blur-md text-left transition-all cursor-pointer ${
                   selected
-                    ? 'border-emerald-400/70 bg-white dark:bg-slate-800/95 text-foreground scale-[1.02]'
+                    ? 'border-[#4A111A]/70 bg-[#FFF0DC] dark:bg-[#171416]/95 text-foreground scale-[1.02]'
                     : done
-                      ? 'border-slate-900/15 dark:border-white/20 bg-white/92 dark:bg-slate-900/75 text-foreground shadow-[0_8px_24px_-6px_rgba(15,23,42,0.14)] dark:shadow-none'
-                      : 'border-slate-900/8 dark:border-white/10 bg-white/65 dark:bg-slate-900/45 text-muted-foreground opacity-75 hover:opacity-100'
+                      ? 'border-[#4A111A]/15 dark:border-[#FFF0DC]/20 bg-[#FFF0DC]/92 dark:bg-[#0B090A]/75 text-foreground shadow-[0_8px_24px_-6px_rgba(23,20,22,0.14)] dark:shadow-none'
+                      : 'border-[#4A111A]/8 dark:border-[#FFF0DC]/10 bg-[#FFF0DC]/65 dark:bg-[#0B090A]/45 text-muted-foreground opacity-75 hover:opacity-100'
                 }`}
               >
                 <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
                       idx === 3 && done
-                        ? 'bg-emerald-600 dark:bg-emerald-400'
+                        ? 'bg-[#4A111A] dark:bg-[#4A111A]'
                         : done
                           ? 'bg-[var(--red)]'
                           : 'bg-muted-foreground/40'
@@ -388,7 +388,7 @@ export const LandingSceneHud: React.FC = () => {
         <div
           className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-mono tracking-[0.18em] text-muted-foreground uppercase ${GLASS_PILL_CLS}`}
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#4A111A] dark:bg-[#4A111A]" />
           <span>Guardian Identity</span>
         </div>
 
@@ -404,7 +404,7 @@ export const LandingSceneHud: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/dashboard')}
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_8px_22px_-6px_rgba(15,23,42,0.28)] dark:shadow-[0_8px_24px_-6px_rgba(255,255,255,0.16)] transition-colors w-full sm:w-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_8px_22px_-6px_rgba(23,20,22,0.28)] dark:shadow-[0_8px_24px_-6px_rgba(255,240,220,0.16)] transition-colors w-full sm:w-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>{isAuthenticated ? 'Enter Dashboard' : 'Enter Dashboard'}</span>
               <ArrowRight className="h-4 w-4 shrink-0" />
@@ -413,7 +413,7 @@ export const LandingSceneHud: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-xl text-xs font-semibold text-foreground hover:bg-white dark:hover:bg-slate-800/85 transition-colors w-full sm:w-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${GLASS_PILL_CLS}`}
+              className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-xl text-xs font-semibold text-foreground hover:bg-[#FFF0DC] dark:hover:bg-[#171416]/85 transition-colors w-full sm:w-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${GLASS_PILL_CLS}`}
             >
               <Terminal className="h-4 w-4 shrink-0 text-[var(--red)]" />
               <span>Sign In</span>

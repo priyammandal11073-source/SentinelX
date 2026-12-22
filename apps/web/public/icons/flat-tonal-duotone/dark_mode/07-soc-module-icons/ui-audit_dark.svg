@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">SentinelX UI Audit (dark)</title>
+  <g id="glyph" transform="translate(128 128) scale(1.52) translate(-128 -128)">
+    <path d="M 128 58 L 70 84 V 132 C 70 162 94 186 128 198 V 58 Z" fill="rgba(255, 240, 220, 0.88)" />
+    <path d="M 128 58 L 186 84 V 132 C 186 162 162 186 128 198 V 58 Z" fill="rgba(255, 240, 220, 0.66)" />
+    <polygon points="128,58 186,84 176,98 128,76 80,98 70,84" fill="#790B13" />
+    <polygon points="90,130 102,118 118,134 154,98 166,110 118,158" fill="#171416" />
+  </g>
+</svg>

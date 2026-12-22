@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">SentinelX Dashboard (dark)</title>
+  <g id="glyph" transform="translate(128 128) scale(1.52) translate(-128 -128)">
+    <polygon points="62,76 76,62 120,62 62,120" fill="#FFF0DC" />
+    <polygon points="120,62 120,120 62,120" fill="rgba(255, 240, 220, 0.88)" />
+    <polygon points="136,62 180,62 194,76 194,94 136,94" fill="#790B13" />
+    <polygon points="136,94 194,94 194,120 136,120" fill="rgba(255, 240, 220, 0.66)" />
+    <polygon points="62,136 92,136 92,194 76,194 62,180" fill="rgba(255, 240, 220, 0.66)" />
+    <polygon points="92,136 120,136 120,194 92,194" fill="rgba(255, 240, 220, 0.68)" />
+    <polygon points="165,135 165,195 135,165" fill="#790B13" />
+    <polygon points="165,135 195,165 165,195" fill="#FFF0DC" />
+  </g>
+</svg>

@@ -230,7 +230,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
           {jsonError && (
-            <div className="p-4 rounded-xl bg-red-500/10 border border-[var(--line)] text-red-500 text-xs flex items-center space-x-2">
+            <div className="p-4 rounded-xl bg-[#790B13]/10 border border-[var(--line)] text-[#790B13] text-xs flex items-center space-x-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{jsonError}</span>
             </div>
@@ -423,7 +423,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveMitre(idx)}
-                      className="p-1 rounded text-muted-foreground hover:text-red-500 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                      className="p-1 rounded text-muted-foreground hover:text-[#790B13] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                       aria-label="Remove technique"
                     >
                       <Trash2 className="w-3.5 h-3.5 shrink-0" />
@@ -438,7 +438,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center space-x-1.5">
-                <Code2 className="w-4 h-4 text-emerald-500" />
+                <Code2 className="w-4 h-4 text-[#4A111A]" />
                 <span>Detection Conditions (CES JSON)</span>
               </label>
               <span className="text-[11px] text-muted-foreground">
@@ -449,15 +449,15 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
               value={conditionsJson}
               onChange={(e) => setConditionsJson(e.target.value)}
               rows={6}
-              className="w-full px-3 py-2 rounded-xl bg-muted/40 border border-border text-emerald-600 dark:text-emerald-400 font-mono text-xs focus:border-foreground/50 focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-muted/40 border border-border text-[#4A111A] dark:text-[#FFF0DC] font-mono text-xs focus:border-foreground/50 focus:outline-none"
             />
           </div>
 
           {/* Section 6: Exceptions / Exclusions JSON */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-amber-500 uppercase tracking-wider flex items-center space-x-1.5">
-                <AlertCircle className="w-4 h-4 text-amber-500" />
+              <label className="text-xs font-semibold text-[#4A111A] uppercase tracking-wider flex items-center space-x-1.5">
+                <AlertCircle className="w-4 h-4 text-[#4A111A]" />
                 <span>Rule Exceptions / Exclusions (JSON Array)</span>
               </label>
               <span className="text-[11px] text-muted-foreground">
@@ -469,7 +469,7 @@ export const RuleEditorModal: React.FC<RuleEditorModalProps> = ({
               onChange={(e) => setExceptionsJson(e.target.value)}
               rows={3}
               placeholder="[]"
-              className="w-full px-3 py-2 rounded-xl bg-muted/40 border border-border text-amber-500 font-mono text-xs focus:border-foreground/50 focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-muted/40 border border-border text-[#4A111A] font-mono text-xs focus:border-foreground/50 focus:outline-none"
             />
           </div>
 

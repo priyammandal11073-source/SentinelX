@@ -188,7 +188,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
             )}
             <button
               onClick={handleDelete}
-              className="p-1.5 rounded-lg border border-border bg-background hover:bg-red-500/15 text-muted-foreground hover:text-red-400 inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+              className="p-1.5 rounded-lg border border-border bg-background hover:bg-[#790B13]/15 text-muted-foreground hover:text-[#790B13] inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
               title="Delete Indicator"
             >
               <Trash2 className="h-4 w-4" />
@@ -209,7 +209,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
             <span className="text-xs font-mono">Loading indicator intelligence...</span>
           </div>
         ) : error || !indicator ? (
-          <div className="p-6 text-center text-red-400 text-xs">
+          <div className="p-6 text-center text-[#790B13] text-xs">
             {error || 'Indicator not found'}
           </div>
         ) : (
@@ -369,7 +369,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
             <div className="space-y-3 pt-3 border-t border-border">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-sans font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  <Activity className="h-3.5 w-3.5 text-red-500" />
+                  <Activity className="h-3.5 w-3.5 text-[#790B13]" />
                   Correlated Alerts ({correlatedAlerts.length})
                 </h3>
               </div>
@@ -406,7 +406,7 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
               {correlatedIncidents.length > 0 && (
                 <div className="space-y-2 pt-2">
                   <h4 className="text-xs font-sans font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-                    <Shield className="h-3.5 w-3.5 text-purple-500" />
+                    <Shield className="h-3.5 w-3.5 text-[#4A111A]" />
                     Correlated Incidents ({correlatedIncidents.length})
                   </h4>
                   {correlatedIncidents.map((inc) => (

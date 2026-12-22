@@ -149,7 +149,7 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
   return (
     <div className="space-y-6">
       {/* Offline-First Feed Importer */}
-      <div className="soc-card rounded-xl border border-[#E4E2DC] dark:border-white/10 p-5 sm:p-6 shadow-xs space-y-4 select-none">
+      <div className="soc-card rounded-xl border border-[#4A111A]/20 dark:border-[#FFF0DC]/10 p-5 sm:p-6 shadow-xs space-y-4 select-none">
         <div>
           <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
             <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-primary/10 text-primary border border-[var(--line)]">
@@ -168,15 +168,15 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
               initial={isReduced ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.99 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={isReduced ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.99 }}
-              className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-950/20 text-xs space-y-2"
+              className="p-4 rounded-xl border border-[#4A111A]/30 bg-[#4A111A]/10 dark:bg-[#2B090E]/20 text-xs space-y-2"
             >
-              <div className="flex items-center gap-2 text-emerald-400 font-bold">
+              <div className="flex items-center gap-2 text-[#4A111A] font-bold">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>Import Run Completed Successfully</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px] pt-1">
                 <div className="p-2 rounded-lg bg-surface-elevated/70 border border-border">
-                  Added: <strong className="text-emerald-400"><AnimatedCounter value={importResult.added} /></strong>
+                  Added: <strong className="text-[#4A111A]"><AnimatedCounter value={importResult.added} /></strong>
                 </div>
                 <div className="p-2 rounded-lg bg-surface-elevated/70 border border-border">
                   Updated: <strong className="text-primary"><AnimatedCounter value={importResult.updated} /></strong>
@@ -185,11 +185,11 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
                   Skipped: <strong className="text-muted-foreground"><AnimatedCounter value={importResult.skipped} /></strong>
                 </div>
                 <div className="p-2 rounded-lg bg-surface-elevated/70 border border-border">
-                  Errors: <strong className="text-red-400"><AnimatedCounter value={importResult.errors} /></strong>
+                  Errors: <strong className="text-[#790B13]"><AnimatedCounter value={importResult.errors} /></strong>
                 </div>
               </div>
               {importResult.errorSamples && importResult.errorSamples.length > 0 && (
-                <div className="text-[11px] text-red-400 font-mono">
+                <div className="text-[11px] text-[#790B13] font-mono">
                   Samples: {importResult.errorSamples.slice(0, 3).join('; ')}
                 </div>
               )}
@@ -332,10 +332,10 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
       </div>
 
       {/* Configured Feeds Inventory & History */}
-      <div className="soc-card rounded-xl border border-[#E4E2DC] dark:border-white/10 overflow-hidden shadow-xs">
-        <div className="p-4 border-b border-[#E4E2DC] dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.02] flex items-center justify-between">
+      <div className="soc-card rounded-xl border border-[#4A111A]/20 dark:border-[#FFF0DC]/10 overflow-hidden shadow-xs">
+        <div className="p-4 border-b border-[#4A111A]/20 dark:border-[#FFF0DC]/[0.06] bg-[#0B090A]/[0.02] dark:bg-[#FFF0DC]/[0.02] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg flex items-center justify-center bg-blue-500/10 text-blue-500 border border-blue-500/20">
+            <span className="w-6 h-6 rounded-lg flex items-center justify-center bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20">
               <Rss className="h-3 w-3" />
             </span>
             <h4 className="text-xs font-bold font-sans uppercase tracking-wider text-foreground">
@@ -357,14 +357,14 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
             No local threat feeds imported yet. Ingest your first feed above.
           </div>
         ) : (
-          <div className="divide-y divide-[#E4E2DC]/60 dark:divide-white/[0.04] font-mono text-xs">
+          <div className="divide-y divide-[#4A111A]/15/60 dark:divide-[#FFF0DC]/[0.04] font-mono text-xs">
             {feeds.map((feed, idx) => (
               <motion.div
                 key={feed._id}
                 initial={isReduced ? { opacity: 1 } : { opacity: 0, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, delay: idx * 0.03, ease: [0.16, 1, 0.3, 1] }}
-                className="p-4 space-y-3 hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] transition-colors"
+                className="p-4 space-y-3 hover:bg-[#790B13]/[0.02] dark:hover:bg-[#FFF0DC]/[0.03] transition-colors"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="space-y-0.5">
@@ -394,7 +394,7 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
                 </div>
 
                 {/* Import stats */}
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground pt-1 border-t border-[#E4E2DC]/40 dark:border-white/[0.04]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground pt-1 border-t border-[#4A111A]/20/40 dark:border-[#FFF0DC]/[0.04]">
                   <span>
                     Last Ingested:{' '}
                     <strong className="text-foreground">
