@@ -154,7 +154,7 @@ export const AddIocModal: React.FC<AddIocModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
           {error && (
-            <div className="p-3 rounded-lg border border-[var(--line)] bg-red-500/10 text-red-400 flex items-center gap-2">
+            <div className="p-3 rounded-lg border border-[var(--line)] bg-[#790B13]/10 text-[#790B13] flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>

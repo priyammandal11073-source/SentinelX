@@ -84,37 +84,37 @@ export const ExecutionHistoryTab: React.FC<ExecutionHistoryTabProps> = ({
     switch (status) {
       case 'COMPLETED':
         return (
-          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1 w-fit">
+          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1 w-fit">
             <CheckCircle2 className="w-3 h-3" /> COMPLETED
           </span>
         );
       case 'FAILED':
         return (
-          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)] flex items-center gap-1 w-fit">
+          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)] flex items-center gap-1 w-fit">
             <XCircle className="w-3 h-3" /> FAILED
           </span>
         );
       case 'PENDING_APPROVAL':
         return (
-          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1 w-fit">
+          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1 w-fit">
             <Clock className="w-3 h-3" strokeWidth={1.75} /> PENDING
           </span>
         );
       case 'APPROVED':
         return (
-          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-blue-500/15 text-blue-500 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1 w-fit">
+          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1 w-fit">
             <CheckCircle2 className="w-3 h-3" /> APPROVED
           </span>
         );
       case 'RUNNING':
         return (
-          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-purple-500/15 text-purple-500 dark:text-purple-400 border border-purple-500/30 flex items-center gap-1 w-fit">
+          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1 w-fit">
             <RefreshCw className="w-3 h-3 animate-spin" /> RUNNING
           </span>
         );
       case 'REJECTED':
         return (
-          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)] flex items-center gap-1 w-fit">
+          <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)] flex items-center gap-1 w-fit">
             <XCircle className="w-3 h-3" /> REJECTED
           </span>
         );
@@ -261,9 +261,9 @@ export const ExecutionHistoryTab: React.FC<ExecutionHistoryTabProps> = ({
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-1.5">
                         {exec.target?.type === 'ENDPOINT' ? (
-                          <Server className="w-3 h-3 text-cyan-500" />
+                          <Server className="w-3 h-3 text-[#4A111A]" />
                         ) : (
-                          <FileText className="w-3 h-3 text-amber-500" />
+                          <FileText className="w-3 h-3 text-[#4A111A]" />
                         )}
                         <span className="font-mono text-foreground font-medium">{exec.target?.id}</span>
                       </div>
@@ -290,12 +290,12 @@ export const ExecutionHistoryTab: React.FC<ExecutionHistoryTabProps> = ({
                             {completedActions}/{totalActions} completed
                           </span>
                           {unsupportedActions > 0 && (
-                            <span className="block text-[10px] text-amber-500 dark:text-amber-400 font-semibold">
+                            <span className="block text-[10px] text-[#4A111A] dark:text-[#FFF0DC] font-semibold">
                               {unsupportedActions} unsupported
                             </span>
                           )}
                           {failedActions > 0 && (
-                            <span className="block text-[10px] text-red-500 font-semibold">
+                            <span className="block text-[10px] text-[#790B13] font-semibold">
                               {failedActions} failed
                             </span>
                           )}

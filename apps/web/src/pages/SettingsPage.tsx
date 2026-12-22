@@ -272,7 +272,7 @@ export const SettingsPage: React.FC = () => {
           actions={
             <>
               {hasUnsavedChanges && (
-                <span className="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <span className="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-xs font-semibold bg-[#4A111A]/15 dark:bg-[#4A111A]/55 text-[#4A111A] dark:text-[#FFF0DC]/90">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                   <span>Unsaved Changes</span>
                 </span>
@@ -310,7 +310,7 @@ export const SettingsPage: React.FC = () => {
 
         {/* Non-Admin Notice Banner */}
         {!isAdmin && (
-          <div className="p-3.5 rounded-2xl border border-blue-500/20 bg-blue-500/5 text-blue-600 dark:text-blue-400 flex items-start gap-3 text-xs">
+          <div className="p-3.5 rounded-2xl border border-transparent bg-[#4A111A]/5 text-[#4A111A] dark:text-[#FFF0DC]/85 flex items-start gap-3 text-xs">
             <Info className="h-4 w-4 mt-0.5 shrink-0" strokeWidth={1.75} />
             <div>
               <span className="font-semibold">Analyst Mode: </span>
@@ -354,7 +354,7 @@ export const SettingsPage: React.FC = () => {
                         {(cat.id === 'appearance' || cat.id === 'account-security') && (
                           <span className={cn(
                             "text-[10px] px-1.5 py-0.5 rounded font-normal",
-                            isActive ? "bg-white/15 text-primary-foreground" : "bg-[var(--card-subtle)] text-muted-foreground"
+                            isActive ? "bg-[#FFF0DC]/15 dark:bg-[#0B090A]/15 text-primary-foreground" : "bg-[var(--card-subtle)] text-muted-foreground"
                           )}>
                             {cat.id === 'appearance' ? 'Local' : 'Personal'}
                           </span>
@@ -384,8 +384,10 @@ export const SettingsPage: React.FC = () => {
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                      <Sliders className="h-4 w-4 text-primary" />
+                    <h2 className="text-base font-bold text-foreground flex items-center gap-2.5">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[rgba(121,11,19,0.10)] text-[#790B13] shadow-[inset_0_1px_0_rgba(255,240,220,0.85)] dark:bg-[rgba(121,11,19,0.28)] dark:text-[#FFF0DC] dark:shadow-[inset_0_0_0_1px_rgba(121,11,19,0.48)] shrink-0">
+                        <Sliders className="h-4 w-4" />
+                      </span>
                       General Platform Identity
                     </h2>
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -522,9 +524,11 @@ export const SettingsPage: React.FC = () => {
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                      <Palette className="h-[18px] w-[18px] text-foreground" strokeWidth={1.75} />
-                      Analyst Interface & Appearance
+                    <h2 className="text-base font-bold text-foreground flex items-center gap-2.5">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[rgba(121,11,19,0.10)] text-[#790B13] shadow-[inset_0_1px_0_rgba(255,240,220,0.85)] dark:bg-[rgba(121,11,19,0.28)] dark:text-[#FFF0DC] dark:shadow-[inset_0_0_0_1px_rgba(121,11,19,0.48)] shrink-0">
+                        <Palette className="h-4 w-4" strokeWidth={1.75} />
+                      </span>
+                      Analyst Interface &amp; Appearance
                     </h2>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       Personal display preferences stored on your workstation. Does not alter other analysts' environments.
@@ -545,8 +549,8 @@ export const SettingsPage: React.FC = () => {
                             : 'border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-foreground'
                             }`}
                         >
-                          <div className="h-6 w-6 rounded-md bg-[#121416] border border-[#353B44] flex items-center justify-center shrink-0">
-                            <Moon className="h-3.5 w-3.5 text-zinc-200" strokeWidth={1.75} />
+                          <div className="h-6 w-6 rounded-md bg-[#171416] border border-[#2B090E] flex items-center justify-center shrink-0">
+                            <Moon className="h-3.5 w-3.5 text-[#FFF0DC]" strokeWidth={1.75} />
                           </div>
                           <div>
                             <div className="text-xs font-semibold">Dark Operations</div>
@@ -561,8 +565,8 @@ export const SettingsPage: React.FC = () => {
                             : 'border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-foreground'
                             }`}
                         >
-                          <div className="h-6 w-6 rounded-md bg-[#F4F5F8] border border-black/15 flex items-center justify-center shrink-0">
-                            <Sun className="h-3.5 w-3.5 text-zinc-800" strokeWidth={1.75} />
+                          <div className="h-6 w-6 rounded-md bg-[#FFF0DC] border border-[#0B090A]/15 flex items-center justify-center shrink-0">
+                            <Sun className="h-3.5 w-3.5 text-[#171416]" strokeWidth={1.75} />
                           </div>
                           <div>
                             <div className="text-xs font-semibold">Light Neutral</div>
@@ -753,7 +757,7 @@ export const SettingsPage: React.FC = () => {
                         className="relative overflow-hidden rounded-xl border border-[var(--line)] p-4 flex items-center justify-center"
                         style={{
                           backgroundImage:
-                            'repeating-linear-gradient(125deg, rgba(16, 185, 129, 0.22) 0px, rgba(16, 185, 129, 0.22) 10px, transparent 10px, transparent 22px), linear-gradient(90deg, rgba(59, 130, 246, 0.16), rgba(168, 85, 247, 0.16))',
+                            'repeating-linear-gradient(125deg, rgba(74, 17, 26, 0.22) 0px, rgba(74, 17, 26, 0.22) 10px, transparent 10px, transparent 22px), linear-gradient(90deg, rgba(74, 17, 26, 0.16), rgba(74, 17, 26, 0.16))',
                         }}
                       >
                         <div
@@ -793,8 +797,10 @@ export const SettingsPage: React.FC = () => {
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-primary" />
+                    <h2 className="text-base font-bold text-foreground flex items-center gap-2.5">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[rgba(121,11,19,0.10)] text-[#790B13] shadow-[inset_0_1px_0_rgba(255,240,220,0.85)] dark:bg-[rgba(121,11,19,0.28)] dark:text-[#FFF0DC] dark:shadow-[inset_0_0_0_1px_rgba(121,11,19,0.48)] shrink-0">
+                        <ShieldCheck className="h-4 w-4" />
+                      </span>
                       Security & Authentication Governance
                     </h2>
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -912,8 +918,10 @@ export const SettingsPage: React.FC = () => {
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                      <Server className="h-4 w-4 text-primary" />
+                    <h2 className="text-base font-bold text-foreground flex items-center gap-2.5">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[rgba(121,11,19,0.10)] text-[#790B13] shadow-[inset_0_1px_0_rgba(255,240,220,0.85)] dark:bg-[rgba(121,11,19,0.28)] dark:text-[#FFF0DC] dark:shadow-[inset_0_0_0_1px_rgba(121,11,19,0.48)] shrink-0">
+                        <Server className="h-4 w-4" />
+                      </span>
                       Endpoint Agent & Telemetry Ingestion
                     </h2>
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -1030,8 +1038,10 @@ export const SettingsPage: React.FC = () => {
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                      <Cpu className="h-4 w-4 text-primary" />
+                    <h2 className="text-base font-bold text-foreground flex items-center gap-2.5">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[rgba(121,11,19,0.10)] text-[#790B13] shadow-[inset_0_1px_0_rgba(255,240,220,0.85)] dark:bg-[rgba(121,11,19,0.28)] dark:text-[#FFF0DC] dark:shadow-[inset_0_0_0_1px_rgba(121,11,19,0.48)] shrink-0">
+                        <Cpu className="h-4 w-4" />
+                      </span>
                       Threat Detection Engine Parameters
                     </h2>
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -1112,7 +1122,7 @@ export const SettingsPage: React.FC = () => {
                             value={formValues.detection_api_key ?? '••••••••••••'}
                             className="w-full h-9 px-3 rounded-lg border border-border bg-muted/60 text-xs font-mono text-muted-foreground tracking-widest"
                           />
-                          <span className="absolute right-2.5 top-2 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                          <span className="absolute right-2.5 top-2 text-[10px] text-[#171416] dark:text-[#FFF0DC] font-semibold flex items-center gap-1">
                             <Lock className="h-3 w-3" />
                             AES-256 Encrypted
                           </span>
@@ -1153,8 +1163,10 @@ export const SettingsPage: React.FC = () => {
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                        <Database className="h-4 w-4 text-primary" />
+                      <h2 className="text-base font-bold text-foreground flex items-center gap-2.5">
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[rgba(121,11,19,0.10)] text-[#790B13] shadow-[inset_0_1px_0_rgba(255,240,220,0.85)] dark:bg-[rgba(121,11,19,0.28)] dark:text-[#FFF0DC] dark:shadow-[inset_0_0_0_1px_rgba(121,11,19,0.48)] shrink-0">
+                          <Database className="h-4 w-4" />
+                        </span>
                         Data Retention & Storage Lifecycle
                       </h2>
                       <p className="text-xs text-muted-foreground mt-0.5">
@@ -1170,7 +1182,7 @@ export const SettingsPage: React.FC = () => {
                         disabled={isRetentionLoading}
                         className="group relative overflow-hidden h-9 px-3.5 rounded-lg border border-[var(--line)] bg-primary/10 hover:bg-primary/20 text-primary text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors shadow-sm disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                       >
-                        <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                        <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-[#FFF0DC]/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
                         <Database className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-12 shrink-0" />
                         <span>{isRetentionLoading ? 'Analyzing...' : 'Retention Analysis (Dry Run)'}</span>
                       </motion.button>
@@ -1251,7 +1263,7 @@ export const SettingsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/5 text-xs text-amber-700 dark:text-amber-300 space-y-1">
+                  <div className="p-4 rounded-xl border border-transparent bg-[#4A111A]/5 text-xs text-[#4A111A] dark:text-[#FFF0DC]/90 space-y-1">
                     <div className="font-semibold flex items-center gap-1.5">
                       <ShieldCheck className="h-4 w-4" />
                       Evidentiary Safeguards Active
@@ -1274,8 +1286,10 @@ export const SettingsPage: React.FC = () => {
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                      <Bell className="h-4 w-4 text-primary" />
+                    <h2 className="text-base font-bold text-foreground flex items-center gap-2.5">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[rgba(121,11,19,0.10)] text-[#790B13] shadow-[inset_0_1px_0_rgba(255,240,220,0.85)] dark:bg-[rgba(121,11,19,0.28)] dark:text-[#FFF0DC] dark:shadow-[inset_0_0_0_1px_rgba(121,11,19,0.48)] shrink-0">
+                        <Bell className="h-4 w-4" />
+                      </span>
                       Alert & Notification Preferences
                     </h2>
                     <p className="text-xs text-muted-foreground mt-0.5">

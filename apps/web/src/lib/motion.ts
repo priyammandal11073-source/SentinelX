@@ -218,7 +218,7 @@ export const drawerPanelVariants: Variants = {
   },
   animate: {
     x: 0,
-    boxShadow: '-12px 0 36px rgba(0, 0, 0, 0.35)',
+    boxShadow: '-12px 0 36px rgba(11, 9, 10, 0.35)',
     transition: {
       duration: DURATION.standard,
       ease: EASING.enter,
@@ -378,7 +378,7 @@ export const tableRowVariants: Variants = {
 export const alertHighlightVariants: Variants = {
   initial: {
     borderColor: 'var(--glass-border-highlight)',
-    boxShadow: '0 0 20px 2px rgba(239, 68, 68, 0.35)',
+    boxShadow: '0 0 20px 2px rgba(121, 11, 19, 0.35)',
   },
   animate: {
     borderColor: 'var(--glass-border)',

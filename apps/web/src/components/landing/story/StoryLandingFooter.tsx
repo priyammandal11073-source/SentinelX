@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUp, Lock, Terminal } from '../../icons';
 import { useTheme } from '../../../context/ThemeContext';
+import { useReducedMotionPreference } from '../../../lib/motion';
 import { useAuth } from '../../../context/AuthContext';
 import { useRouter } from '../../../context/RouterContext';
 import { BrandLogo } from '../../common/BrandLogo';
@@ -18,12 +19,13 @@ export const StoryLandingFooter: React.FC<StoryLandingFooterProps> = ({
   onJumpToScene,
 }) => {
   const { theme } = useTheme();
+  const isReduced = useReducedMotionPreference();
   const { isAuthenticated } = useAuth();
   const { navigate } = useRouter();
   const isDark = theme === 'dark';
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: isReduced ? 'auto' : 'smooth' });
   };
 
   const openModule = (route: string) => {
@@ -31,7 +33,7 @@ export const StoryLandingFooter: React.FC<StoryLandingFooterProps> = ({
   };
 
   return (
-    <footer className="relative z-20 border-0 bg-[var(--sx-landing-charcoal-deep)]/96 backdrop-blur-2xl shadow-[0_-24px_64px_-20px_rgba(0,0,0,0.28)] pt-16 pb-12 text-left">
+    <footer className="relative z-20 border-0 bg-[var(--sx-landing-charcoal-deep)]/96 backdrop-blur-2xl shadow-[0_-24px_64px_-20px_rgba(11,9,10,0.28)] pt-16 pb-12 text-left">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand Column */}

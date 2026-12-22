@@ -18,51 +18,51 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   const styleMap: Record<string, { label: string; style: string; dot: string }> = {
     NEW: {
       label: 'New',
-      style: 'bg-primary/15 text-primary border-[var(--line)]',
-      dot: 'bg-primary',
+      style: 'bg-[#171416] text-[#FFF0DC] dark:bg-[#FFF0DC] dark:text-[#0B090A]',
+      dot: 'bg-[#FFF0DC] dark:bg-[#790B13]',
     },
     ACKNOWLEDGED: {
       label: 'Acknowledged',
-      style: 'bg-severity-medium/15 text-severity-medium border-severity-medium/30',
-      dot: 'bg-severity-medium',
+      style: 'bg-[rgba(74,17,26,0.08)] text-[#4A111A] dark:bg-[#FFF0DC]/[0.10] dark:text-[#FFF0DC]',
+      dot: 'bg-[#4A111A] dark:bg-[#FFF0DC]/[0.75]',
     },
     UNDER_INVESTIGATION: {
       label: 'Investigating',
-      style: 'bg-primary/15 text-primary border-[var(--line)]',
-      dot: 'bg-primary',
+      style: 'bg-[rgba(74,17,26,0.08)] text-[#4A111A] dark:bg-[#FFF0DC]/[0.11] dark:text-[#FFF0DC]',
+      dot: 'bg-[#790B13] dark:bg-[#FFF0DC]',
     },
     CONFIRMED_TRUE_POSITIVE: {
       label: 'True Positive',
-      style: 'bg-severity-critical/15 text-severity-critical border-[var(--line)]',
-      dot: 'bg-severity-critical',
+      style: 'bg-[rgba(121,11,19,0.12)] text-[#790B13] dark:bg-[rgba(121,11,19,0.38)] dark:text-[#FFF0DC]',
+      dot: 'bg-[#790B13] dark:bg-[#FFF0DC]',
     },
     RESOLVED: {
       label: 'Resolved',
-      style: 'bg-status-online/15 text-status-online border-status-online/30',
-      dot: 'bg-status-online',
+      style: 'bg-[#171416]/[0.05] text-[rgba(74,17,26,0.85)] dark:bg-[#FFF0DC]/[0.06] dark:text-[#FFF0DC]/[0.75]',
+      dot: 'bg-[rgba(74,17,26,0.55)] dark:bg-[#FFF0DC]/[0.50]',
     },
     CLOSED_FALSE_POSITIVE: {
       label: 'False Positive',
-      style: 'bg-surface-elevated text-muted-foreground border-border',
-      dot: 'bg-muted-foreground',
+      style: 'bg-[#171416]/[0.04] text-[rgba(74,17,26,0.75)] dark:bg-[#FFF0DC]/[0.05] dark:text-[#FFF0DC]/[0.68]',
+      dot: 'bg-[rgba(74,17,26,0.40)] dark:bg-[#FFF0DC]/[0.40]',
     },
     ESCALATED: {
       label: 'Escalated',
-      style: 'bg-severity-critical/15 text-severity-critical border-[var(--line)]',
-      dot: 'bg-severity-critical',
+      style: 'bg-[#790B13] text-[#FFF0DC] dark:bg-[rgba(121,11,19,0.48)] dark:text-[#FFF0DC]',
+      dot: 'bg-[#FFF0DC]',
     },
   };
 
   const current = styleMap[norm] || {
     label: norm,
-    style: 'bg-surface-elevated text-muted-foreground border-border',
-    dot: 'bg-muted-foreground',
+    style: 'bg-[#171416]/[0.05] text-[rgba(74,17,26,0.80)] dark:bg-[#FFF0DC]/[0.06] dark:text-[#FFF0DC]/[0.75]',
+    dot: 'bg-[rgba(74,17,26,0.50)] dark:bg-[#FFF0DC]/[0.50]',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-md font-mono font-medium border select-none',
+        'inline-flex items-center gap-1.5 rounded-md font-mono font-medium border-0 select-none',
         size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs',
         current.style,
         className

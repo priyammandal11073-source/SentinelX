@@ -65,7 +65,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/40">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-500">
+            <div className="p-2 rounded-lg bg-[#4A111A]/10 text-[#4A111A]">
               <KeyRound className="h-5 w-5" />
             </div>
             <div>
@@ -91,7 +91,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
           )}
 
           {user.status === 'LOCKED' && (
-            <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs flex items-center gap-2">
+            <div className="p-3 rounded-lg bg-[#4A111A]/10 border border-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] text-xs flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>Resetting password will automatically unlock this account and clear failed attempts.</span>
             </div>
@@ -124,23 +124,23 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
           {/* Password Policy Checklist */}
           <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-1.5 text-[11px]">
             <p className="font-semibold text-muted-foreground mb-1">Password Complexity Rules:</p>
-            <div className={`flex items-center gap-1.5 ${hasLength ? 'text-emerald-500 font-semibold' : 'text-muted-foreground'}`}>
+            <div className={`flex items-center gap-1.5 ${hasLength ? 'text-[#4A111A] font-semibold' : 'text-muted-foreground'}`}>
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>At least 8 characters long</span>
             </div>
-            <div className={`flex items-center gap-1.5 ${hasUpper && hasLower ? 'text-emerald-500 font-semibold' : 'text-muted-foreground'}`}>
+            <div className={`flex items-center gap-1.5 ${hasUpper && hasLower ? 'text-[#4A111A] font-semibold' : 'text-muted-foreground'}`}>
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>Contains uppercase & lowercase letters</span>
             </div>
-            <div className={`flex items-center gap-1.5 ${hasNumber ? 'text-emerald-500 font-semibold' : 'text-muted-foreground'}`}>
+            <div className={`flex items-center gap-1.5 ${hasNumber ? 'text-[#4A111A] font-semibold' : 'text-muted-foreground'}`}>
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>Contains at least one number</span>
             </div>
-            <div className={`flex items-center gap-1.5 ${hasSpecial ? 'text-emerald-500 font-semibold' : 'text-muted-foreground'}`}>
+            <div className={`flex items-center gap-1.5 ${hasSpecial ? 'text-[#4A111A] font-semibold' : 'text-muted-foreground'}`}>
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>Contains at least one special character</span>
             </div>
-            <div className={`flex items-center gap-1.5 ${isMatch ? 'text-emerald-500 font-semibold' : 'text-muted-foreground'}`}>
+            <div className={`flex items-center gap-1.5 ${isMatch ? 'text-[#4A111A] font-semibold' : 'text-muted-foreground'}`}>
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>Passwords match</span>
             </div>

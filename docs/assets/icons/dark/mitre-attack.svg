@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64" role="img" aria-label="mitre-attack">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#171416" stroke="#3A2C2E" stroke-width="6"/>
+  <g transform="translate(128 128) scale(1.08) translate(-128 -128)">
+    <polygon points="64,76 76,64 102,64 102,102 64,102" fill="#EFE1CF" />
+    <rect x="109" y="64" width="38" height="38" fill="#C9B9A6" />
+    <polygon points="154,64 180,64 192,76 192,102 154,102" fill="#B16B67" />
+    <rect x="64" y="109" width="38" height="38" fill="#C9B9A6" />
+    <polygon points="128,106 150,128 128,150 106,128" fill="#FFF0DC" />
+    <rect x="154" y="109" width="38" height="38" fill="#EFE1CF" />
+    <polygon points="64,154 102,154 102,192 76,192 64,180" fill="#B16B67" />
+    <rect x="109" y="154" width="38" height="38" fill="#C9B9A6" />
+    <polygon points="154,154 192,154 192,180 180,192 154,192" fill="#C9B9A6" />
+  </g>
+</svg>

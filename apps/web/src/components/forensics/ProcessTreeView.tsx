@@ -45,9 +45,9 @@ const ProcessNodeItem: React.FC<ProcessNodeItemProps> = ({ node, level, searchFi
         className={cn(
           'group relative flex items-start gap-2.5 p-2.5 rounded-xl border transition-all text-xs',
           node.is_malicious
-            ? 'bg-rose-500/10 border-[var(--line)] dark:bg-rose-950/20'
+            ? 'bg-[#790B13]/10 border-[var(--line)] dark:bg-[#2B090E]/20'
             : node.incomplete_parent
-            ? 'bg-amber-500/10 border-amber-500/30 dark:bg-amber-950/20'
+            ? 'bg-[#4A111A]/10 border-[#4A111A]/30 dark:bg-[#2B090E]/20'
             : 'bg-surface-elevated/60 border-glass-border hover:border-glass-border-highlight'
         )}
         style={{ marginLeft: `${level * 22}px` }}
@@ -71,7 +71,7 @@ const ProcessNodeItem: React.FC<ProcessNodeItemProps> = ({ node, level, searchFi
           className={cn(
             'p-1.5 rounded-lg border shrink-0 mt-0.5',
             node.is_malicious
-              ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border-[var(--line)]'
+              ? 'bg-[#790B13]/20 text-[#790B13] dark:text-[#FFF0DC] border-[var(--line)]'
               : 'bg-surface text-primary border-border'
           )}
         >
@@ -96,14 +96,14 @@ const ProcessNodeItem: React.FC<ProcessNodeItemProps> = ({ node, level, searchFi
             )}
 
             {node.is_malicious && (
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-[var(--line)]">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#790B13]/20 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)]">
                 <ShieldAlert className="h-3 w-3" />
                 SUSPICIOUS
               </span>
             )}
 
             {node.incomplete_parent && (
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30">
                 <AlertTriangle className="h-3 w-3" />
                 Orphaned Parent
               </span>
@@ -269,7 +269,7 @@ export const ProcessTreeView: React.FC<ProcessTreeViewProps> = ({ incidentId }) 
       </div>
 
       {error && (
-        <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
+        <div className="p-3 text-xs bg-[#790B13]/10 border border-[var(--line)] rounded-xl text-[#790B13] dark:text-[#FFF0DC] flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>

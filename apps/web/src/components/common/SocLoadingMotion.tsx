@@ -16,7 +16,7 @@ interface TopProgressBarProps {
  */
 export const TopProgressBar: React.FC<TopProgressBarProps> = ({
   active,
-  colorClassName = 'bg-[#E52D20] dark:bg-[#F05A60]',
+  colorClassName = 'bg-[#790B13]',
 }) => {
   const isReduced = useReducedMotionPreference();
 
@@ -67,22 +67,14 @@ export const PageTransition: React.FC<PageTransitionProps> = ({
 }) => {
   const isReduced = useReducedMotionPreference();
 
+  // Instant mount with off-main-thread CSS entrance (never blocks Suspense or traps opacity: 0)
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={routeKey}
-        initial={isReduced ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.99 }}
-        animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-        exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.995 }}
-        transition={{
-          duration: isReduced ? DURATION.fast : 0.42,
-          ease: EASING.enter,
-        }}
-        className={className}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <div
+      key={routeKey}
+      className={`${className} ${isReduced ? '' : 'sx-page-enter'}`}
+    >
+      {children}
+    </div>
   );
 };
 
@@ -92,7 +84,7 @@ interface SocPageTransitionProps {
 }
 
 /**
- * SocPageTransition — Unified entrance, exit, and top-bar loading sweep
+ * SocPageTransition — Fast, non-blocking route transition & top-bar loading sweep
  * for every authenticated SOC module rendered inside AppShell.
  */
 export const SocPageTransition: React.FC<SocPageTransitionProps> = ({
@@ -106,7 +98,7 @@ export const SocPageTransition: React.FC<SocPageTransitionProps> = ({
     setIsSweeping(true);
     const timer = window.setTimeout(() => {
       setIsSweeping(false);
-    }, isReduced ? 120 : 260);
+    }, isReduced ? 80 : 180);
     return () => window.clearTimeout(timer);
   }, [moduleKey, isReduced]);
 
@@ -157,7 +149,7 @@ export const SentinelLoadingEmblem: React.FC<SentinelLoadingEmblemProps> = ({
               initial={{ opacity: 0.45, scale: 0.95 }}
               animate={{ opacity: [0.45, 0.12, 0.45], scale: [0.95, 1.18, 0.95] }}
               transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute inset-0 rounded-xl border border-[#E52D20]/40 dark:border-[#F05A60]/40"
+              className="absolute inset-0 rounded-xl border border-[#790B13]/45 dark:border-[#FFF0DC]/25"
             />
           )}
           <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--card)] border border-[var(--line)] shadow-xs">
@@ -165,7 +157,7 @@ export const SentinelLoadingEmblem: React.FC<SentinelLoadingEmblemProps> = ({
           </div>
         </div>
         <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F05A60]" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#790B13] dark:bg-[#790B13]" aria-hidden="true" />
           <span>{label}</span>
         </div>
       </motion.div>
@@ -210,8 +202,8 @@ export const SocTableSkeleton: React.FC<SocTableSkeletonProps> = ({
         <span
           className={
             isReduced
-              ? 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F05A60]'
-              : 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F05A60] animate-pulse'
+              ? 'h-1.5 w-1.5 rounded-full bg-[#790B13] dark:bg-[#790B13]'
+              : 'h-1.5 w-1.5 rounded-full bg-[#790B13] dark:bg-[#790B13] animate-pulse'
           }
           aria-hidden="true"
         />
@@ -273,8 +265,8 @@ export const SocCardGridSkeleton: React.FC<SocCardGridSkeletonProps> = ({
         <span
           className={
             isReduced
-              ? 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F05A60]'
-              : 'h-1.5 w-1.5 rounded-full bg-[#E52D20] dark:bg-[#F05A60] animate-pulse'
+              ? 'h-1.5 w-1.5 rounded-full bg-[#790B13] dark:bg-[#790B13]'
+              : 'h-1.5 w-1.5 rounded-full bg-[#790B13] dark:bg-[#790B13] animate-pulse'
           }
           aria-hidden="true"
         />

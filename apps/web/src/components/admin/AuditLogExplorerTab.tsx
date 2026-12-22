@@ -168,8 +168,8 @@ export const AuditLogExplorerTab: React.FC<AuditLogExplorerTabProps> = ({
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${
                             isSuccess
-                              ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                              : 'bg-rose-500/10 text-rose-500 border-[var(--line)]'
+                              ? 'bg-[#4A111A]/10 text-[#4A111A] border-[#4A111A]/20'
+                              : 'bg-[#790B13]/10 text-[#790B13] border-[var(--line)]'
                           }`}
                         >
                           {isSuccess ? (

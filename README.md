@@ -1,671 +1,656 @@
-﻿<div align="center">
+<div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-light.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-dark.svg" />
-  <img alt="SentinelX Logo" src="docs/assets/logo-light.svg" width="120" height="120" />
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/branding/logo-icon-light.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="apps/web/public/branding/logo-icon.svg" />
+  <img alt="SentinelX" src="apps/web/public/branding/logo-icon-light.svg" width="84" height="84" />
 </picture>
 
-# SentinelX
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/hero-title.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/hero-title.svg" /><img src="docs/assets/headers/dark/hero-title.svg" alt="SentinelX — Smart home-security system for computers" width="100%" /></picture>
 
-**See Threats. Understand Risks. Take Control.**
-
-*An offline-first Security Operations & Threat Intelligence Platform (SOC/SIEM) that watches Windows computers for suspicious activity, spots signs of cyberattacks, and gives your team one clear screen to investigate and respond.*
+*It watches Windows laptops and desktops in the background, spots suspicious behavior early, and gives your team one clear control room to check what happened and fix it — all privately on your own hardware.*
 
 <p>
-  <img src="https://img.shields.io/badge/version-1.0.0-09090b?style=flat-square&labelColor=18181b&color=2563eb" alt="Version 1.0.0" />
-  <img src="https://img.shields.io/badge/React-18.3-18181b?style=flat-square&logo=react&logoColor=61dafb" alt="React 18" />
-  <img src="https://img.shields.io/badge/TypeScript-5.7-18181b?style=flat-square&logo=typescript&logoColor=3178c6" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Node.js-Express_4-18181b?style=flat-square&logo=nodedotjs&logoColor=339933" alt="Node.js Express" />
-  <img src="https://img.shields.io/badge/Python-FastAPI-18181b?style=flat-square&logo=fastapi&logoColor=009688" alt="Python FastAPI" />
-  <img src="https://img.shields.io/badge/MongoDB-7.0-18181b?style=flat-square&logo=mongodb&logoColor=47a248" alt="MongoDB 7.0" />
-  <img src="https://img.shields.io/badge/Socket.IO-Real--Time-18181b?style=flat-square&logo=socketdotio&logoColor=ffffff" alt="Socket.IO" />
-  <img src="https://img.shields.io/badge/Docker-Compose-18181b?style=flat-square&logo=docker&logoColor=2496ed" alt="Docker Compose" />
-  <img src="https://img.shields.io/badge/License-All_Rights_Reserved-18181b?style=flat-square" alt="License: All Rights Reserved" />
-</p>
-
-<p>
-  <a href="#what-is-sentinelx">What is SentinelX?</a> •
-  <a href="#how-sentinelx-works">How It Works</a> •
-  <a href="#features">Features</a> •
-  <a href="#application-screenshots">Screenshots</a> •
-  <a href="#getting-started">Getting Started</a> •
-  <a href="#architecture">Architecture</a>
+  <img src="https://img.shields.io/badge/v1.0.0-790B13?style=flat-square&labelColor=2B090E" alt="Version 1.0.0" />
+  <img src="https://img.shields.io/github/last-commit/priyammandal11073-source/SentinelX/main?style=flat-square&color=4A111A&labelColor=171416" alt="Last Commit" />
+  <img src="https://img.shields.io/github/repo-size/priyammandal11073-source/SentinelX?style=flat-square&color=2B090E&labelColor=171416" alt="Repo Size" />
+  <img src="https://img.shields.io/github/stars/priyammandal11073-source/SentinelX?style=flat-square&color=790B13&labelColor=171416" alt="Stars" />
+  <img src="https://img.shields.io/badge/LOCAL--FIRST-0%25_CLOUD-15803D?style=flat-square&labelColor=171416" alt="Local First" />
 </p>
 
 <br />
 
-<a href="docs/screenshots/soc-dashboard.png">
-  <img src="docs/screenshots/soc-dashboard.png" alt="SentinelX Security Operations Console" width="900" />
+<!-- ANIMATED DARK <-> LIGHT THEME PREVIEW GIF -->
+<a href="#visual-icon-index">
+  <img src="docs/assets/sentinelx-theme-preview.gif" alt="SentinelX Live Dark & Light Theme Preview" width="920" />
 </a>
+<br />
+<sub><strong>Live Theme Morph:</strong> Obsidian Dark &amp; Warm Ivory Light — 16 real pages captured December 23, 2026.</sub>
+
+<br /><br />
+
+<!-- KEY FACTS STAT STRIP -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/stats-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/stats-light.svg" /><img src="docs/assets/stats-dark.svg" alt="SentinelX Key Facts: 16 Live Pages, 2 Themes, 146 Vector Icons, 0% Cloud Egress" width="100%" /></picture>
+
+<br />
+
+<p align="center">
+  <a href="#what-does-sentinelx-do"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/nav/dark/overview.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/nav/light/overview.svg" /><img src="docs/assets/nav/dark/overview.svg" alt="Overview" width="118" height="74" /></picture></a>&nbsp;
+  <a href="#visual-icon-index"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/nav/dark/pages.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/nav/light/pages.svg" /><img src="docs/assets/nav/dark/pages.svg" alt="16 Pages" width="118" height="74" /></picture></a>&nbsp;
+  <a href="#how-it-all-fits-together"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/nav/dark/how.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/nav/light/how.svg" /><img src="docs/assets/nav/dark/how.svg" alt="How It Works" width="118" height="74" /></picture></a>&nbsp;
+  <a href="#quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/nav/dark/quickstart.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/nav/light/quickstart.svg" /><img src="docs/assets/nav/dark/quickstart.svg" alt="Quick Start" width="118" height="74" /></picture></a>&nbsp;
+  <a href="#plain-english-glossary"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/nav/dark/glossary.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/nav/light/glossary.svg" /><img src="docs/assets/nav/dark/glossary.svg" alt="Glossary" width="118" height="74" /></picture></a>&nbsp;
+  <a href="https://priyammandal11073-source.github.io/SentinelX/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/nav/dark/brochure.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/nav/light/brochure.svg" /><img src="docs/assets/nav/dark/brochure.svg" alt="Live Brochure" width="118" height="74" /></picture></a>
+</p>
 
 </div>
 
----
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
-## Table of Contents
 
-- [What is SentinelX?](#what-is-sentinelx)
-- [The Problem It Solves](#the-problem-it-solves)
-- [How SentinelX Works](#how-sentinelx-works)
-- [Features](#features)
-- [Application Screenshots](#application-screenshots)
-- [Understanding the Dashboard](#understanding-the-dashboard)
-- [Architecture](#architecture)
-- [Technology Stack](#technology-stack)
-- [Getting Started](#getting-started)
-- [Configuration](#configuration)
-- [Project Structure](#project-structure)
-- [Security](#security)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
-- [Acknowledgements and Contact](#acknowledgements-and-contact)
+<a id="what-does-sentinelx-do"></a>
 
----
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-overview.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-overview.svg" /><img src="docs/assets/headers/dark/sec-overview.svg" alt="What Does SentinelX Do?" width="100%" /></picture>
 
-## What is SentinelX?
+Every computer quietly keeps a diary of what happens on it — *who logged in, who typed the wrong password, what apps opened, and what background services started.* Normally, those diaries stay hidden inside each individual computer. If someone breaks into a laptop, nobody notices until it's too late.
 
-**SentinelX** is a self-hosted cybersecurity monitoring and incident response platform. In simple terms, it **watches computers for suspicious activity, spots signs of cyberattacks, and gives your team one clear screen to investigate and respond**.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/compare-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/compare-light.svg" /><img src="docs/assets/compare-dark.svg" alt="Without SentinelX vs With SentinelX" width="100%" /></picture></p>
 
-Think of SentinelX like a **smart security system for a building—except for your computers**:
+> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/security.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/security.svg" /><img src="docs/assets/icons/dark/security.svg" alt="Local-First" width="18" height="18" align="absmiddle" /></picture> **Why "local-first"?** Unlike cloud security tools that upload your private data to another company's servers, SentinelX runs entirely on your own computer or private network. Nothing leaves your machine.
 
-- **Door & Window Sensors → Endpoint Agents:** A small background program on each Windows computer quietly records important events (such as logins, failed password attempts, new programs starting, or new background services being installed).
-- **Security Alarm Brain → Detection Engine:** SentinelX automatically checks those records against known attack patterns and dangerous internet addresses.
-- **Guard's Control Room → SOC Console:** When something looks wrong, SentinelX raises a live **alert** on the web dashboard so a person can see *which* computer was affected, *what* happened, and *how* to handle it.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
-> **Why "offline-first"?** Many security tools send your private computer logs to outside cloud servers. SentinelX runs entirely on your own computer or private network—no outside internet connection or cloud account required.
 
-<details>
-<summary>New to cybersecurity? Plain-English glossary of terms used in this project</summary>
+<a id="visual-icon-index"></a>
 
-| Term | Plain-English Meaning |
-|---|---|
-| **SIEM** *(Security Information and Event Management)* | A central system that collects activity logs from computers and networks, organizes them, and looks for signs of trouble. |
-| **SOC** *(Security Operations Center)* | The team (and workspace) responsible for watching security alerts, investigating suspicious activity, and stopping attacks. |
-| **Endpoint Agent** | A small background program installed on a laptop, desktop, or server that quietly records security activity and sends it to SentinelX. |
-| **Security Event** | A single recorded action on a computer—for example, *"User admin signed in"* or *"PowerShell launched at 02:14 AM."* |
-| **Alert** | A warning created automatically when one or more security events match a suspicious pattern (for example, five failed logins in one minute). |
-| **Incident** | A formal investigation case opened when an alert (or group of alerts) looks like a real security problem that needs tracking and cleanup. |
-| **IOC** *(Indicator of Compromise)* | A known bad artifact—such as a malicious IP address, website domain, URL, or file hash—used to spot threats immediately. |
-| **MITRE ATT&CK** | A widely used public catalog that names and organizes the tactics and techniques attackers use (e.g., *Credential Access*, *Execution*, *Persistence*). |
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-index.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-index.svg" /><img src="docs/assets/headers/dark/sec-index.svg" alt="Visual Icon Index — All 16 Pages" width="100%" /></picture>
 
-</details>
-
----
-
-## The Problem It Solves
-
-Organizations and security learners face three common problems when monitoring computers for cyber threats:
-
-1. **Scattered, unreadable logs:** Windows computers generate thousands of raw technical log entries every hour. Without a central tool, spotting a real attack buried inside normal activity is like finding a needle in a haystack.
-2. **Heavy enterprise complexity:** Traditional SIEM platforms often require complex multi-node clusters (like Kafka or Elasticsearch), high memory usage, and weeks of setup before you can see your first alert.
-3. **Black-box alerts:** Many tools trigger vague warnings without explaining *why* an alert fired or *which* steps an analyst should take next.
-
-**How SentinelX addresses this:**
-
-- **Lightweight & Local-First:** Runs cleanly on a single workstation or local network using Docker Compose or native Node.js, Python, and MongoDB—no cloud dependency required.
-- **Transparent Detection:** Every alert links directly to the exact rule, matching events, and MITRE ATT&CK technique that triggered it.
-- **One Unified Workspace:** Brings together live monitoring, alert triage, incident case management, threat intelligence, and compliance reporting in a single web interface.
-
----
-
-## How SentinelX Works
-
-From the moment an action happens on a Windows computer to the moment an analyst investigates it on screen, data flows through seven clear steps:
-
-```mermaid
-flowchart LR
-    A["1. Windows Endpoint<br/>(Login, Process, Service)"] --> B["2. Python Agent<br/>(Reads Event Log + SQLite Spool)"]
-    B -->|"HTTPS Batch + API Key"| C["3. Ingestion Gateway<br/>(Node.js / Express + Zod)"]
-    C --> D["4. Event Normalizer<br/>(Common Event Schema)"]
-    D --> E[("5. MongoDB<br/>security_events")]
-    D -->|"Internal Batch"| F["6. Detection Engine<br/>(Python FastAPI + Rules + IOCs)"]
-    F -->|"Alert Webhook"| G["7. Live SOC Console<br/>(Socket.IO + React Dashboard)"]
-```
-
-### Step-by-Step Walkthrough
-
-1. **Activity occurs on a computer:** Someone logs in, fails a password, runs a program, or installs a Windows service.
-2. **The Endpoint Agent captures it safely:** The Python agent reads the Windows Event Log (`4624`, `4625`, `4688`, `7045`) and saves events into a local SQLite buffer so nothing is lost if the network drops.
-3. **The Ingestion Gateway validates it:** The Node.js backend checks the agent's API key and validates every incoming batch against strict Zod schemas.
-4. **The Normalizer standardizes it:** Vendor-specific Windows XML/EventData fields are converted into SentinelX's **Common Event Schema (CES v1.0.0)**.
-5. **MongoDB stores it:** Events are persisted in indexed collections with automatic Time-To-Live (TTL) retention.
-6. **The Detection Engine analyzes it:** The Python FastAPI service evaluates single-event rules, sliding time-window correlations (e.g., repeated failed logins), and in-memory Threat Intelligence (IOC) matches.
-7. **Analysts see it live:** New alerts are pushed immediately via **Socket.IO** to the React web portal, updating KPIs, alert queues, and active incident counters without page refreshes.
-
-> **Everyday Example — Catching a Password-Guessing Attack:**
-> Suppose someone tries the wrong password on a company laptop 5 times in under a minute. The Windows agent records those failed logins (`Event ID 4625`) and sends them to SentinelX. The Detection Engine notices the burst of failures, creates a **High** severity alert, and pops it onto the **Alerts Management** screen in real time—so a responder can lock the account or open an **Incident** case before an attacker breaks in.
-
-<details>
-<summary>How does threat detection work under the hood?</summary>
-
-SentinelX's Python Detection Service (`services/detection`) evaluates incoming normalized events in three ways:
-
-1. **Single-Event Rules:** Checks individual events against declarative YAML/JSON rules (inspired by Sigma)—for example, flagging suspicious process launches or new service installations.
-2. **Sliding-Window Correlation:** Tracks patterns over time—for example, counting multiple failed logons (`4625`) on the same host or user within a configured time window.
-3. **IOC Matching:** Compares IP addresses, domains, URLs, and file hashes in events against an in-memory cache of active Threat Intelligence indicators.
-
-To prevent alert fatigue, a **suppression window** (`DEFAULT_SUPPRESSION_WINDOW_SEC`, default `300s`) prevents identical alerts from flooding the queue.
-
-</details>
-
-<details>
-<summary>What happens if the network connection to the server drops?</summary>
-
-The Windows Endpoint Agent (`agents/windows`) uses a local transactional **SQLite WAL-mode spool** (`agent_buffer.db`). If the SentinelX API is unreachable:
-
-- Events continue to be recorded locally on disk with backpressure control.
-- The agent retries delivery using **exponential backoff with jitter**.
-- Once connectivity returns, queued batches are flushed in order and deduplicated on the server using a MongoDB compound unique index.
-
-</details>
-
----
-
-## Features
-
-SentinelX organizes its web console into four operational groups (**Monitor**, **Investigate**, **Operate**, **System**), backed by a dedicated Windows endpoint agent.
-
-### Platform Capabilities Overview
-
-| Module / Capability | Group | What It Does | Why It Matters | Status |
-|---|---|---|---|---|
-| **SOC Dashboard** | Monitor | Live KPIs, ingestion velocity, threat activity curve, top affected endpoints, and MITRE summary | Gives teams an instant pulse on organizational security health | **Implemented** |
-| **Alert Management & Triage** | Monitor | Filterable alert queue with severity levels, status workflows, assignment, and detail modals | Helps analysts separate real threats from false alarms quickly | **Implemented** |
-| **Incident Case Management** | Monitor | Links correlated alerts into tracked cases with evidence, notes, and containment checklists | Keeps multi-step investigations organized and accountable | **Implemented** |
-| **Events & Threat Hunting** | Investigate | Structured query builder and searchable view of normalized Common Event Schema logs | Lets analysts inspect raw computer activity behind any alert | **Implemented** |
-| **Endpoint Management** | Investigate | Live inventory of enrolled computers, OS info, online/offline/degraded status, and heartbeats | Shows which machines are protected and reporting properly | **Implemented** |
-| **Log Sources Workspace** | Investigate | Tracks telemetry channels, subscriptions, and 1-click agent enrollment tokens | Simplifies onboarding new computers and verifying data feeds | **Implemented** |
-| **Threat Intelligence (IOCs)** | Investigate | Repository of malicious IPs, domains, URLs, and hashes with real-time and historical matching | Catches known bad actors the moment they appear | **Implemented** |
-| **MITRE ATT&CK Matrix** | Investigate | Interactive heatmap of detection rule coverage and alert hits across attack tactics | Reveals blind spots in your monitoring coverage | **Implemented** |
-| **Detection Rules** | Investigate | View, manage, and tune declarative detection rules and severity/MITRE mappings | Keeps detection logic transparent and adaptable | **Implemented** |
-| **Response Playbooks** | Operate | Structured response workflows and containment procedures for common alert types | Standardizes how responders react under pressure | **Implemented** |
-| **Reports & Compliance** | Operate | Operational metrics (MTTD, MTTR), compliance mappings (NIST CSF, CIS, ISO 27001), and exports | Demonstrates security posture and audit readiness | **Implemented** |
-| **System Administration** | System | User management, RBAC role assignment, audit logs, and platform settings (`ADMIN`) | Controls who can access sensitive security data and actions | **Implemented** |
-| **UI Audit & Repair** | System | Built-in UI quality and layout audit console (`ADMIN` / `SOC_MANAGER`) | Supports ongoing interface verification | **Implemented** |
-| **User & Security Settings** | System | Password rotation, TOTP MFA, WebAuthn Passkeys, active sessions, and theme preferences | Protects analyst accounts with modern authentication | **Implemented** |
-| **Windows 11 Endpoint Agent** | Agent | Native Python collector (`pywin32`), SQLite spool, 30s heartbeats, DPAPI credential storage | Captures authentic Windows Security & System logs reliably | **Implemented** |
-| **Linux Endpoint Agent** | Agent | Planned Python daemon using `auditd` for Linux hosts | Expands monitoring beyond Windows infrastructure | **Planned** |
-
----
-
-## Application Screenshots
-
-All screenshots below were captured directly from the **SentinelX** web application using demo data.
-
-### 1. Public Landing & Analyst Sign-In
-
-<table>
-  <tr>
-    <td width="50%">
-      <a href="docs/screenshots/landing-page.png">
-        <img src="docs/screenshots/landing-page.png" alt="SentinelX Landing Page" />
-      </a>
-      <br />
-      <sub><strong>Landing Page (<code>/</code>):</strong> Introduces SentinelX's offline-first architecture, 3D threat topology preview, and direct navigation to the SOC console.</sub>
-    </td>
-    <td width="50%">
-      <a href="docs/screenshots/login-page.png">
-        <img src="docs/screenshots/login-page.png" alt="SentinelX Analyst Sign In Page" />
-      </a>
-      <br />
-      <sub><strong>Analyst Sign-In (<code>/login</code>):</strong> Role-protected authentication supporting operator credentials (Argon2id), WebAuthn Passkeys, and optional OAuth SSO.</sub>
-    </td>
-  </tr>
-</table>
-
-### 2. Core SOC Operations Console
+<p align="center"><sub>Click any <strong>SentinelX segmented vector icon</strong> below to jump straight to that page's plain-English guide and full-page <strong>Dark &amp; Light Mode</strong> screenshots.</sub></p>
 
 <div align="center">
-  <a href="docs/screenshots/soc-dashboard.png">
-    <img src="docs/screenshots/soc-dashboard.png" alt="SentinelX Security Operations Console" width="900" />
-  </a>
-  <br />
-  <sub><strong>Security Operations Console (<code>/dashboard</code>):</strong> The main control room—shows live alerts, active incidents, monitored computers, system health, and activity trends over time.</sub>
+<a href="#1-landing-page"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/01-landing.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/01-landing.svg" /><img src="docs/assets/index/dark/01-landing.svg" alt="01. Landing Page" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#2-sign-in-registration"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/02-login.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/02-login.svg" /><img src="docs/assets/index/dark/02-login.svg" alt="02. Sign-In" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#3-security-operations-console-dashboard"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/03-dashboard.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/03-dashboard.svg" /><img src="docs/assets/index/dark/03-dashboard.svg" alt="03. Dashboard" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#4-alerts-management"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/04-alerts.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/04-alerts.svg" /><img src="docs/assets/index/dark/04-alerts.svg" alt="04. Alerts" width="184" height="109" /></picture></a><br />
+<a href="#5-incident-management"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/05-incidents.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/05-incidents.svg" /><img src="docs/assets/index/dark/05-incidents.svg" alt="05. Incidents" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#6-events-threat-hunting"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/06-events.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/06-events.svg" /><img src="docs/assets/index/dark/06-events.svg" alt="06. Events" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#7-endpoint-inventory"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/07-endpoints.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/07-endpoints.svg" /><img src="docs/assets/index/dark/07-endpoints.svg" alt="07. Endpoints" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#8-log-sources-agent-setup"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/08-log-sources.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/08-log-sources.svg" /><img src="docs/assets/index/dark/08-log-sources.svg" alt="08. Log Sources" width="184" height="109" /></picture></a><br />
+<a href="#9-threat-intelligence"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/09-threat-intel.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/09-threat-intel.svg" /><img src="docs/assets/index/dark/09-threat-intel.svg" alt="09. Threat Intel" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#10-mitre-attck-matrix"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/10-mitre-attack.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/10-mitre-attack.svg" /><img src="docs/assets/index/dark/10-mitre-attack.svg" alt="10. MITRE ATT&amp;CK" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#11-detection-rules"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/11-detection-rules.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/11-detection-rules.svg" /><img src="docs/assets/index/dark/11-detection-rules.svg" alt="11. Rules" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#12-response-playbooks"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/12-playbooks.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/12-playbooks.svg" /><img src="docs/assets/index/dark/12-playbooks.svg" alt="12. Playbooks" width="184" height="109" /></picture></a><br />
+<a href="#13-reports-compliance"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/13-reports.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/13-reports.svg" /><img src="docs/assets/index/dark/13-reports.svg" alt="13. Reports" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#14-system-administration"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/14-admin.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/14-admin.svg" /><img src="docs/assets/index/dark/14-admin.svg" alt="14. Admin" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#15-ui-audit-repair"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/15-ui-audit.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/15-ui-audit.svg" /><img src="docs/assets/index/dark/15-ui-audit.svg" alt="15. UI Audit" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#16-settings-account-security"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/16-settings.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/16-settings.svg" /><img src="docs/assets/index/dark/16-settings.svg" alt="16. Settings" width="184" height="109" /></picture></a>
 </div>
 
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-pages.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-pages.svg" /><img src="docs/assets/headers/dark/sec-pages.svg" alt="Explore Every Page (Dark & Light)" width="100%" /></picture>
+
+Every screenshot below is a **fresh full-page long capture** taken **December 23, 2026** directly from the live latest application (`apps/web`). Click any image to inspect it full-size!
+
+<a id="1-landing-page"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p01-landing.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p01-landing.svg" /><img src="docs/assets/headers/dark/p01-landing.svg" alt="1. Landing Page" width="100%" /></picture>
+
+**In plain English:** This is the front door of SentinelX — the welcome page anyone sees before logging in. It explains what SentinelX does in friendly language, lets visitors preview the security console, switch between Dark and Light themes, and jump straight to Sign-In.
+
+**What you can do here:**
+- Browse an overview of the platform, its 14 security modules, and how it keeps data private.
+- Toggle between **Dark Mode** and **Light Mode** right from the top navigation bar.
+- Click **Sign in** to enter the working control room.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/landing.png"><img src="docs/screenshots/dark/landing-preview.png" alt="Landing Page — Dark Mode Preview" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/landing.png"><img src="docs/screenshots/light/landing-preview.png" alt="Landing Page — Light Mode Preview" width="49%" /></a>
+</p>
+<p align="center"><sub>
+  <strong>Full continuous 14,340px captures (with all background scenes intact):</strong>
+  <a href="docs/screenshots/dark/landing.png">View Full Dark Mode →</a> &nbsp;·&nbsp;
+  <a href="docs/screenshots/light/landing.png">View Full Light Mode →</a>
+</sub></p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="2-sign-in-registration"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p02-login.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p02-login.svg" /><img src="docs/assets/headers/dark/p02-login.svg" alt="2. Sign-In & Registration" width="100%" /></picture>
+
+**In plain English:** This is the locked reception desk that makes sure only authorized people can view your security data. Just like a bank app, it lets you log in with a password, a fingerprint/face passkey, or a connected Google/GitHub account.
+
+**What you can do here:**
+- Switch between **Sign in** and **Create account**.
+- Log in with email/username & password, a **Passkey** (like Windows Hello or a security key), **Google**, or **GitHub** (when enabled).
+- Recover a forgotten password, toggle **Keep session active**, or switch Dark/Light mode at the top.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/login.png"><img src="docs/screenshots/dark/login.png" alt="Sign-In & Registration — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/login.png"><img src="docs/screenshots/light/login.png" alt="Sign-In & Registration — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="3-security-operations-console-dashboard"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p03-dashboard.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p03-dashboard.svg" /><img src="docs/assets/headers/dark/p03-dashboard.svg" alt="3. Security Operations Console (Dashboard)" width="100%" /></picture>
+
+**In plain English:** This is the main **security guard's TV wall**. Instead of clicking through ten different menus, one glance tells you: *Are my computers healthy? How many warnings popped up today? Which laptop needs attention first?*
+
+**What you can do here:**
+- Change the time window (`1h`, `6h`, `24h`, `7d`, `30d`) to zoom into recent or monthly activity.
+- Read the 4 big summary cards: **Total Alerts**, **Active Incidents**, **Monitored Endpoints**, and **System Health**.
+- Check **Top Affected Endpoints** to immediately spot the computer with the most trouble.
+- Review **MITRE ATT&CK Coverage**, **Alert Severity Breakdown**, **Recent Activity Stream**, and **Active Incidents & Triage Queue**.
+- Press `Ctrl + K` anytime to jump quickly to any page, or click **`+ New Incident`** to open a new case.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/dashboard.png"><img src="docs/screenshots/dark/dashboard.png" alt="Security Operations Console (Dashboard) — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/dashboard.png"><img src="docs/screenshots/light/dashboard.png" alt="Security Operations Console (Dashboard) — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="4-alerts-management"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p04-alerts.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p04-alerts.svg" /><img src="docs/assets/headers/dark/p04-alerts.svg" alt="4. Alerts Management" width="100%" /></picture>
+
+**In plain English:** Think of this page as your **security warning inbox**. Whenever SentinelX notices something fishy (like repeated wrong passwords or a strange program running), it drops a warning here sorted by how urgent it is — just like urgent emails at the top of your inbox.
+
+**What you can do here:**
+- Search warnings by keyword, computer name, user account, or IP address.
+- Filter by urgency (**Critical**, **High**, **Medium**, **Low**, **Informational**), status, assignee, or attack technique.
+- Click any warning to see *why* it fired, mark it as **Investigating**, **Resolved**, or **False Positive**, or escalate it into a formal **Incident**.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/alerts.png"><img src="docs/screenshots/dark/alerts.png" alt="Alerts Management — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/alerts.png"><img src="docs/screenshots/light/alerts.png" alt="Alerts Management — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="5-incident-management"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p05-incidents.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p05-incidents.svg" /><img src="docs/assets/headers/dark/p05-incidents.svg" alt="5. Incident Management" width="100%" /></picture>
+
+**In plain English:** If **Alerts** are single smoke alarms going off, **Incidents** are the full **detective case folders**. When several warnings belong to the same real problem, you group them into one case so the whole team can track what happened, who's fixing it, and whether the threat is contained.
+
+**What you can do here:**
+- See summary counts for **Total Incidents**, **Critical & P1 Incidents**, **Under Investigation**, and **Threats Contained**.
+- Click **Declare incident** to open a new case folder and attach related alerts to it.
+- Inside a case folder, explore the **Unified Timeline**, **Process Tree**, **Relationship Graph**, **Evidence Locker**, and **Findings Report**.
+- Close a case cleanly with a clear outcome (*True Positive*, *Benign Suspicious*, or *False Positive*).
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/incidents.png"><img src="docs/screenshots/dark/incidents.png" alt="Incident Management — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/incidents.png"><img src="docs/screenshots/light/incidents.png" alt="Incident Management — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="6-events-threat-hunting"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p06-events.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p06-events.svg" /><img src="docs/assets/headers/dark/p06-events.svg" alt="6. Events & Threat Hunting" width="100%" /></picture>
+
+**In plain English:** This is a **super-fast search engine for everything your computers have been doing**. Instead of waiting for an alarm to go off, an investigator can ask questions like: *"Show me every computer that ran PowerShell in the last 24 hours."*
+
+**What you can do here:**
+- Build plain-English search filters with **AND (Match All)** or **OR (Match Any)** rules — no coding required.
+- Pick a time window and click **Run Hunt Query** to get matching records in milliseconds.
+- Save favorite searches under **Saved Hunts** so you can re-run them anytime.
+- Click any result to inspect the full details of that single computer action.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/events.png"><img src="docs/screenshots/dark/events.png" alt="Events & Threat Hunting — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/events.png"><img src="docs/screenshots/light/events.png" alt="Events & Threat Hunting — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="7-endpoint-inventory"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p07-endpoints.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p07-endpoints.svg" /><img src="docs/assets/headers/dark/p07-endpoints.svg" alt="7. Endpoint Inventory" width="100%" /></picture>
+
+**In plain English:** This is the **attendance sheet for all your computers**. At a glance, you can see every laptop, desktop, and server connected to SentinelX — whether it's online or offline, how hard its CPU/memory is working, and how many warnings it has triggered.
+
+**What you can do here:**
+- Check how many computers are **Online**, **Degraded**, **Offline**, or **Disabled**.
+- Filter by computer name, operating system (Windows / Linux), or online status.
+- Click any computer to view its full health details and recent activity, or pause/manage it when needed.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/endpoints.png"><img src="docs/screenshots/dark/endpoints.png" alt="Endpoint Inventory — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/endpoints.png"><img src="docs/screenshots/light/endpoints.png" alt="Endpoint Inventory — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="8-log-sources-agent-setup"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p08-log-sources.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p08-log-sources.svg" /><img src="docs/assets/headers/dark/p08-log-sources.svg" alt="8. Log Sources & Agent Setup" width="100%" /></picture>
+
+**In plain English:** This is the **doorbell & camera pairing screen**. Whenever you want SentinelX to start watching a brand-new computer, you come here to create a safe one-time setup code and check that data feeds are flowing smoothly.
+
+**What you can do here:**
+- Click **Add Source** to open a guided wizard generating a single-use enrollment token for a new Windows computer.
+- Check how many messages per second (EPS) are arriving and how many events were collected in the last 24 hours.
+- Pause, edit, inspect, or remove any data feed that's no longer needed.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/log-sources.png"><img src="docs/screenshots/dark/log-sources.png" alt="Log Sources & Agent Setup — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/log-sources.png"><img src="docs/screenshots/light/log-sources.png" alt="Log Sources & Agent Setup — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="9-threat-intelligence"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p09-threat-intel.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p09-threat-intel.svg" /><img src="docs/assets/headers/dark/p09-threat-intel.svg" alt="9. Threat Intelligence" width="100%" /></picture>
+
+**In plain English:** Think of this as SentinelX's **wanted poster board**. It keeps a list of known-bad internet addresses, suspicious websites, and dangerous file fingerprints so SentinelX can immediately spot if any of your computers touches something dangerous.
+
+**What you can do here:**
+- Type or paste any IP address, website name, filename, or file hash into **Instant Lookup** to check if it's already known bad.
+- Add your own indicators or import offline threat lists (**CSV**, **JSON**, or **STIX 2.1**).
+- Export your list or view **Recent Enrichments** to see where known threats matched your computer activity.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/threat-intel.png"><img src="docs/screenshots/dark/threat-intel.png" alt="Threat Intelligence — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/threat-intel.png"><img src="docs/screenshots/light/threat-intel.png" alt="Threat Intelligence — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="10-mitre-attck-matrix"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p10-mitre.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p10-mitre.svg" /><img src="docs/assets/headers/dark/p10-mitre.svg" alt="10. MITRE ATT&CK Matrix" width="100%" /></picture>
+
+**In plain English:** Imagine a **checklist of every trick burglars like to use** (picking locks, sneaking through a window, cutting the alarm). Security experts worldwide use a shared list called **MITRE ATT&CK**. This page colors in which attacker tricks SentinelX is already watching for, which ones triggered warnings, and where your blind spots are.
+
+**What you can do here:**
+- Check your overall **Matrix Coverage Rate** percentage at a glance.
+- Filter by **All**, **Active Alerts**, **Covered**, or **Uncovered** to see what's protected and what needs more rules.
+- Click any technique card (like *PowerShell* or *Valid Accounts*) to read what it means and see which rules guard against it.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/mitre-attack.png"><img src="docs/screenshots/dark/mitre-attack.png" alt="MITRE ATT&CK Matrix — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/mitre-attack.png"><img src="docs/screenshots/light/mitre-attack.png" alt="MITRE ATT&CK Matrix — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="11-detection-rules"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p11-rules.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p11-rules.svg" /><img src="docs/assets/headers/dark/p11-rules.svg" alt="11. Detection Rules" width="100%" /></picture>
+
+**In plain English:** These are the **actual recipes SentinelX uses to spot trouble** (for example: *"If someone fails a password 5 times in 1 minute, raise a High alert"*). Nothing is a secret black box — you can read, turn on/off, test, or write your own rules right here.
+
+**What you can do here:**
+- Filter rules by severity, on/off status, or type (single event vs pattern over time).
+- Toggle any rule **Enabled** or **Disabled** with one click.
+- Edit a rule or run a safe **Test** against sample data before letting it alert your team.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/detection-rules.png"><img src="docs/screenshots/dark/detection-rules.png" alt="Detection Rules — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/detection-rules.png"><img src="docs/screenshots/light/detection-rules.png" alt="Detection Rules — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="12-response-playbooks"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p12-playbooks.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p12-playbooks.svg" /><img src="docs/assets/headers/dark/p12-playbooks.svg" alt="12. Response Playbooks" width="100%" /></picture>
+
+**In plain English:** A playbook is an **emergency checklist** — just like a fire-drill binder on the wall. Instead of panicking when an attack happens, responders follow clear, repeatable steps, with an optional approval step before taking big actions.
+
+**What you can do here:**
+- Browse, create, edit, and trigger playbooks from the **Playbook Inventory** tab.
+- Review sensitive actions waiting for human sign-off in the **Approval Queue**.
+- Check **Execution History** to see every step that ran, when it ran, and whether it succeeded.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/playbooks.png"><img src="docs/screenshots/dark/playbooks.png" alt="Response Playbooks — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/playbooks.png"><img src="docs/screenshots/light/playbooks.png" alt="Response Playbooks — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="13-reports-compliance"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p13-reports.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p13-reports.svg" /><img src="docs/assets/headers/dark/p13-reports.svg" alt="13. Reports & Compliance" width="100%" /></picture>
+
+**In plain English:** This is the **report card & safety-inspection binder** you hand to a manager, client, or auditor. It summarizes how well your security setup is doing and tracks whether you meet well-known safety checklists (like NIST, CIS, and ISO 27001).
+
+**What you can do here:**
+- Build custom security summary reports for the last 7 days, 30 days, or any date range.
+- Preview reports before saving, then download past reports from **Report History**.
+- Track and update security control statuses inside the **Compliance Matrix** (managers & admins can edit statuses).
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/reports.png"><img src="docs/screenshots/dark/reports.png" alt="Reports & Compliance — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/reports.png"><img src="docs/screenshots/light/reports.png" alt="Reports & Compliance — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="14-system-administration"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p14-admin.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p14-admin.svg" /><img src="docs/assets/headers/dark/p14-admin.svg" alt="14. System Administration" width="100%" /></picture>
+
+**In plain English:** This is the **building manager's office** (only visible to Admins). Here you decide *who* gets a key to SentinelX, *which rooms* they are allowed to enter, check if the server engines are healthy, and inspect the permanent activity logbook of every action taken.
+
+**What you can do here:**
+- Add, edit, or reset passwords for team members inside **User Directory**.
+- Control permissions with roles (`ADMIN`, `SOC_MANAGER`, `INCIDENT_RESPONDER`, `SECURITY_ANALYST`) in **Roles & Permissions**.
+- Check server, database, and detection-engine status in **System Health**.
+- Search every login, role change, and admin action in the **Audit Log Explorer**.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/admin.png"><img src="docs/screenshots/dark/admin.png" alt="System Administration — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/admin.png"><img src="docs/screenshots/light/admin.png" alt="System Administration — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="15-ui-audit-repair"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p15-ui-audit.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p15-ui-audit.svg" /><img src="docs/assets/headers/dark/p15-ui-audit.svg" alt="15. UI Audit & Repair" width="100%" /></picture>
+
+**In plain English:** Think of this as SentinelX's **built-in quality inspector**. It checks the web app itself for visual bugs, cramped mobile screens, or accessibility problems, proposes safe fixes, and lets an Admin approve or undo them anytime.
+
+**What you can do here:**
+- View overall interface health inside **Overview**.
+- Inspect detected layout or accessibility findings with screenshot evidence under **Issues**.
+- **Approve**, **Reject**, **Apply**, or **Rollback** suggested fixes in **Repair Proposals**, and check past changes in **History**.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/ui-audit.png"><img src="docs/screenshots/dark/ui-audit.png" alt="UI Audit & Repair — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/ui-audit.png"><img src="docs/screenshots/light/ui-audit.png" alt="UI Audit & Repair — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+<a id="16-settings-account-security"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p16-settings.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p16-settings.svg" /><img src="docs/assets/headers/dark/p16-settings.svg" alt="16. Settings & Account Security" width="100%" /></picture>
+
+**In plain English:** This is your **personal control panel** — where you make SentinelX feel comfortable for your eyes and keep your own login extra safe. Admins also see system-wide switches here for data retention and alert behavior.
+
+**What you can do here:**
+- Switch **Dark / Light Mode**, adjust glass transparency, reduce screen animations, and toggle alert sounds.
+- Change your password, turn on **2-step verification (TOTP MFA)**, register **Passkeys**, and check active sessions.
+- *(Admins only)* Tune detection thresholds, agent settings, notifications, and clean up old stored logs safely.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/settings.png"><img src="docs/screenshots/dark/settings.png" alt="Settings & Account Security — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/settings.png"><img src="docs/screenshots/light/settings.png" alt="Settings & Account Security — Light Mode" width="49%" /></a>
+</p>
+
+<p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
+
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<a id="how-it-all-fits-together"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-arch.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-arch.svg" /><img src="docs/assets/headers/dark/sec-arch.svg" alt="How It All Fits Together" width="100%" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/arch-light.svg" /><img src="docs/assets/arch-dark.svg" alt="Animated SentinelX 6-Node Architecture Flow" width="100%" /></picture></p>
+
+1. **Windows records an action** (like a sign-in, failed password, or new app starting).
+2. **The helper agent picks it up** and keeps a backup copy on disk if the network drops.
+3. **The front gate checks the computer's ID badge** and makes sure the message is formatted properly.
+4. **The local vault saves the record privately** on your own machine.
+5. **The smart checker compares it against rules and bad-address lists** and pushes an instant warning to the web console if something looks wrong.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-attack.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-attack.svg" /><img src="docs/assets/headers/dark/sec-attack.svg" alt="Attack Walkthrough — Failed Login Trace" width="100%" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/attack-flow-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/attack-flow-light.svg" /><img src="docs/assets/attack-flow-dark.svg" alt="Animated Event ID 4625 Attack Walkthrough" width="100%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-agent.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-agent.svg" /><img src="docs/assets/headers/dark/sec-agent.svg" alt="Inside the Endpoint Agent" width="100%" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/agent-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/agent-light.svg" /><img src="docs/assets/agent-dark.svg" alt="Windows 11 Python Endpoint Agent Showcase" width="100%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-rbac.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-rbac.svg" /><img src="docs/assets/headers/dark/sec-rbac.svg" alt="Roles & Permission Matrix" width="100%" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/rbac-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/rbac-light.svg" /><img src="docs/assets/rbac-dark.svg" alt="SentinelX Role and Permission Matrix" width="100%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-security.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-security.svg" /><img src="docs/assets/headers/dark/sec-security.svg" alt="Security & Hardening" width="100%" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/security-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/security-light.svg" /><img src="docs/assets/security-dark.svg" alt="SentinelX Built-In Security Defenses" width="100%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-roadmap.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-roadmap.svg" /><img src="docs/assets/headers/dark/sec-roadmap.svg" alt="Project Roadmap" width="100%" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/roadmap-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/roadmap-light.svg" /><img src="docs/assets/roadmap-dark.svg" alt="SentinelX 3-Phase Roadmap" width="100%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-faq.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-faq.svg" /><img src="docs/assets/headers/dark/sec-faq.svg" alt="Frequently Asked Questions" width="100%" /></picture>
+
+<details open>
+<summary><strong>Does SentinelX need an internet connection to work?</strong></summary>
 <br />
-
-<table>
-  <tr>
-    <td width="50%">
-      <a href="docs/screenshots/alerts-management.png">
-        <img src="docs/screenshots/alerts-management.png" alt="SentinelX Alerts Management" />
-      </a>
-      <br />
-      <sub><strong>Alerts Management (<code>/alerts</code>):</strong> The warning inbox—lists suspicious activity ranked by urgency (Critical to Low) so analysts can acknowledge and investigate threats.</sub>
-    </td>
-    <td width="50%">
-      <a href="docs/screenshots/incidents-management.png">
-        <img src="docs/screenshots/incidents-management.png" alt="SentinelX Incident Management" />
-      </a>
-      <br />
-      <sub><strong>Incident Management (<code>/incidents</code>):</strong> The case tracker—groups related alerts into formal investigations with priority levels (P1/P2), owners, and containment tracking.</sub>
-    </td>
-  </tr>
-</table>
-
-### 3. Investigation, Fleet & Threat Intelligence
-
-<table>
-  <tr>
-    <td width="50%">
-      <a href="docs/screenshots/events-hunting.png">
-        <img src="docs/screenshots/events-hunting.png" alt="SentinelX Threat Hunting Workspace" />
-      </a>
-      <br />
-      <sub><strong>Events &amp; Threat Hunting (<code>/events</code>):</strong> Searchable activity log—lets analysts ask specific questions (e.g., <em>"which computers ran PowerShell today?"</em>) across all collected records.</sub>
-    </td>
-    <td width="50%">
-      <a href="docs/screenshots/endpoints-inventory.png">
-        <img src="docs/screenshots/endpoints-inventory.png" alt="SentinelX Endpoint Inventory" />
-      </a>
-      <br />
-      <sub><strong>Endpoint Inventory (<code>/endpoints</code>):</strong> Computer health list—shows every monitored Windows machine, whether it is online or offline, and how many alerts it has.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <a href="docs/screenshots/threat-intelligence.png">
-        <img src="docs/screenshots/threat-intelligence.png" alt="SentinelX Threat Intelligence" />
-      </a>
-      <br />
-      <sub><strong>Threat Intelligence (<code>/threat-intel</code>):</strong> Known-bad watchlist—stores dangerous IP addresses, domains, and file hashes and checks incoming activity against them automatically.</sub>
-    </td>
-    <td width="50%">
-      <a href="docs/screenshots/mitre-attack.png">
-        <img src="docs/screenshots/mitre-attack.png" alt="SentinelX MITRE ATT&CK Matrix" />
-      </a>
-      <br />
-      <sub><strong>MITRE ATT&amp;CK Matrix (<code>/mitre-attack</code>):</strong> Coverage map—shows which common attacker techniques SentinelX is currently watching for and where alerts have fired.</sub>
-    </td>
-  </tr>
-</table>
-
-> [!NOTE]
-> Additional implemented modules—**Log Sources**, **Detection Rules**, **Playbooks**, **Reports & Compliance**, **Administration**, **UI Audit**, and **Settings**—are also available in the web application under `apps/web/src/pages/`.
-
----
-
-## Understanding the Dashboard
-
-If you are opening the **Security Operations Console** (`/dashboard`) for the first time, here is what each part of the screen tells you:
-
-| Screen Area | What You See | What It Means in Plain English |
-|---|---|---|
-| **Top Status Bar** | `Search or jump to... (Ctrl+K)`, `14.5 EPS`, Notifications, User role badge, `Logout` | Shows how many events per second (EPS) SentinelX is currently processing, lets you jump to any module with `Ctrl+K`, and displays your signed-in role. |
-| **Left Navigation Rail** | Grouped into **MONITOR**, **INVESTIGATE**, **OPERATE**, plus **Administration / Settings** and live **SOC Engine** status | Live badges next to **Alerts** and **Incidents** show how many items currently need attention. |
-| **Time Range & Quick Action** | `1h` / `6h` / `24h` / `7d` / `30d` + `+ New Incident` | Changes the time window for all dashboard charts and lets analysts open an incident case immediately. |
-| **KPI Summary Cards** | 4 cards: *Total Alerts*, *Active Incidents*, *Monitored Endpoints*, *System Health* | A quick health check: open alerts, active investigations, reachable endpoints, and live ingestion throughput. |
-| **Threat Activity & Ingestion Curve** | Dual time-series chart (*Total* vs *Crit/High*) | Compares overall computer activity against critical and high-severity threat escalations over time. |
-| **Top Affected Endpoints** | Ranked list of computers by alert volume and severity | Highlights which machines (e.g., `WIN-SRV-DC01`) have the most severe detections so you can prioritize them first. |
-| **Bottom Summary Row** | *MITRE ATT&CK Coverage*, *Alert Severity Breakdown*, *Recent Activity Stream* | Quick-jump cards for rule coverage, risk-tier distribution, and the live audit/triage event stream. |
-
----
-
-## Architecture
-
-SentinelX uses a **four-tier, service-oriented architecture** designed to separate web presentation, business logic, computationally heavy detection, and persistent storage:
-
-```mermaid
-graph TD
-    subgraph Endpoint["Monitored Windows Endpoint"]
-        WIN["Windows Event Log API<br/>(Security 4624/4625/4688, System 7045)"]
-        AGENT["Python Endpoint Agent<br/>(SQLite WAL Spool + DPAPI Credentials)"]
-        WIN --> AGENT
-    end
-
-    subgraph Presentation["Presentation Tier (Port 80 / 5173)"]
-        WEB["React 18 + Vite SPA<br/>(Tailwind CSS, Motion, Three.js, Nginx)"]
-    end
-
-    subgraph Application["Application & Ingestion Tier (Port 3000)"]
-        API["Node.js + Express REST API<br/>(JWT Auth, RBAC, Zod Validation, Audit)"]
-        SIO["Socket.IO Server<br/>(Real-Time Alerts & Metrics)"]
-    end
-
-    subgraph Detection["Detection & Analytics Tier (Port 8000)"]
-        DET["Python FastAPI Detection Engine<br/>(Rules, Sliding-Window Correlation, IOC Cache)"]
-    end
-
-    subgraph Persistence["Persistence Tier (Port 27017)"]
-        MONGO[("MongoDB 7.0 Community<br/>events, alerts, incidents, rules, iocs, users, agents")]
-    end
-
-    AGENT -->|"HTTPS POST /api/v1/events/ingest"| API
-    AGENT -->|"30s Heartbeat"| API
-    WEB <-->|"REST API + WebSocket"| API
-    API <-->|"Socket.IO Stream"| SIO
-    SIO <-->|"Live Events"| WEB
-    API <-->|"Mongoose ODM"| MONGO
-    API -->|"POST /internal/detect/batch"| DET
-    DET -->|"Read Rules & IOCs"| MONGO
-    DET -->|"POST /api/v1/alerts/internal"| API
-```
+No. Everything runs locally on your own computer or private network using Docker or native Node.js, Python, and MongoDB. Zero telemetry is sent to external cloud servers.
+</details>
 
 <details>
-<summary>How services authenticate with each other & what MongoDB stores</summary>
+<summary><strong>Can I run it on a regular laptop?</strong></summary>
+<br />
+Yes. It is designed to be lightweight and run cleanly on a single workstation — no multi-node enterprise clusters required.
+</details>
 
-- **Agent-to-API:** Uses dedicated headers (`X-SentinelX-Agent-ID` and `X-SentinelX-Agent-Key`) issued via a single-use enrollment token (`POST /api/v1/agents/register`).
-- **API-to-Detection:** Internal endpoints (`/internal/detect/batch`, `/internal/rules/active`, `/internal/config`, `/api/v1/alerts/internal`) are protected by a shared `INTERNAL_SERVICE_KEY` header.
-- **MongoDB Collections:** Stores `security_events` (with compound and TTL indexes for retention), `alerts`, `incidents`, `detection_rules`, `iocs`, `users`, `agents`, `audit_logs`, `playbooks`, and platform settings.
+<details>
+<summary><strong>What happens if a monitored PC goes offline?</strong></summary>
+<br />
+The Windows 11 Python agent saves events safely into a local SQLite WAL buffer (<code>agent_buffer.db</code>) and replays them automatically once the connection returns, with deduplication on the server.
+</details>
+
+<details>
+<summary><strong>Is it free to test and inspect?</strong></summary>
+<br />
+Yes — you can clone the repository and run the entire stack locally for learning, evaluation, or portfolio review. Formal open-source license selection is planned next.
+</details>
+
+<details>
+<summary><strong>Deep Technical Details (for engineers &amp; recruiters)</strong></summary>
+<br />
+
+- **Core API Route Groups (`apps/api`):** `/api/v1/auth`, `/api/v1/events/ingest`, `/api/v1/alerts`, `/api/v1/incidents`, `/api/v1/agents`, `/api/v1/log-sources`, `/api/v1/threat-intel`, `/api/v1/detection-rules`, `/api/v1/mitre-attack`, `/api/v1/playbooks`, `/api/v1/reports`, `/api/v1/admin`, `/api/v1/ui-audit`, `/api/v1/settings`.
+- **Internal Detection Endpoints (`services/detection`):** `/internal/detect/batch`, `/internal/rules/active`, `/health` *(authenticated via `INTERNAL_SERVICE_KEY`)*.
+- **Key `.env` Groups:** `MONGO_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECRET`, `SETTINGS_ENCRYPTION_KEY`, `INTERNAL_SERVICE_KEY`, `DEFAULT_SUPPRESSION_WINDOW_SEC`, optional `GOOGLE_CLIENT_ID` / `GITHUB_CLIENT_ID`.
+- **Verification Commands:**
+  ```bash
+  npm run typecheck         # TypeScript checks for web & api
+  npm run test:api          # Backend API test suite
+  cd agents/windows && pytest   # Windows agent unit tests
+  ```
 
 </details>
 
----
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
-## Technology Stack
 
-| Layer | Technologies | Role in SentinelX |
-|---|---|---|
-| **Frontend UI** | React 18, TypeScript, Vite, Tailwind CSS, Lucide Icons | Fast Single Page Application (SPA) with dark/light themes, dense data tables, and keyboard-friendly triage |
-| **Motion & 3D** | Motion (`motion/react`), Three.js | Purposeful micro-interactions, reduced-motion accessibility support, and interactive 3D visuals |
-| **Authentication** | JWT, Argon2id, `otpauth` (TOTP), `@simplewebauthn` (Passkeys), OAuth 2.0 | Multi-layered operator sign-in, MFA, passkey support, and encrypted session cookies |
-| **Backend API** | Node.js (v20+), Express 4, TypeScript, Zod | REST API gateway, ingestion validation, RBAC enforcement, case management, and audit logging |
-| **Real-Time** | Socket.IO (Client & Server) | Live push notifications for new alerts, endpoint status changes, and pipeline EPS metrics |
-| **Detection Engine** | Python 3.11+, FastAPI, Uvicorn, Pydantic, PyYAML, Motor/PyMongo | Evaluates declarative rules, sliding-window correlations, and in-memory IOC matching |
-| **Endpoint Agent** | Python 3.10+, `pywin32`, `psutil`, `requests`, SQLite (WAL) | Collects Windows Event Logs, buffers offline telemetry, and encrypts keys via Windows DPAPI |
-| **Database** | MongoDB 7.0 Community, Mongoose 8 | Stores semi-structured security events, alerts, incidents, rules, IOCs, and audit logs |
-| **Deployment** | Docker, Docker Compose, Nginx | Multi-container orchestration with health checks and reverse-proxy routing |
+<a id="quick-start"></a>
 
----
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-quickstart.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-quickstart.svg" /><img src="docs/assets/headers/dark/sec-quickstart.svg" alt="Quick Start" width="100%" /></picture>
 
-## Getting Started
-
-You can run SentinelX in two ways: **Docker Compose** (easiest, runs everything in containers) or **Native Local Development** (best for modifying code).
-
-### Prerequisites
-
-- **Git**
-- **For Docker Compose:** Docker Desktop 24+ (with Docker Compose v2)
-- **For Native Development:**
-  - **Node.js** v20.x or v22.x LTS and **npm** v10+
-  - **Python** 3.11+
-  - **Docker** (for running MongoDB via `docker-compose.db.yml`) or a local MongoDB 7.0+ instance
-
-### 1. Clone and Configure
+### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/terminal.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/terminal.svg" /><img src="docs/assets/icons/dark/terminal.svg" alt="Docker" width="22" height="22" align="absmiddle" /></picture> Easiest Way: Docker Compose
 
 ```bash
 git clone https://github.com/priyammandal11073-source/SentinelX.git
 cd SentinelX
+cp .env.example .env                    # Windows PowerShell: Copy-Item .env.example .env
+
+docker compose up -d --build
+docker compose exec sentinelx-api npm run db:seed
+docker compose exec sentinelx-api npm run db:indexes
 ```
 
-Copy the example environment file:
+<details>
+<summary><strong>Alternative: Run directly on your computer (without full Docker)</strong></summary>
 
 ```bash
-# Linux / macOS / Git Bash
-cp .env.example .env
+# 1. Start MongoDB and install packages
+npm run docker:db:up && npm install
+npm run db:seed && npm run db:indexes
+
+# 2. Start API (port 3000) and Web App (port 5173)
+npm run dev
 ```
 
 ```powershell
-# Windows PowerShell
-Copy-Item .env.example .env
+# 3. In a second terminal, start the Detection Engine (port 8000)
+cd services/detection
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+.\.venv\Scripts\uvicorn app.main:app --reload --port 8000
 ```
 
-> [!IMPORTANT]
-> The `.env.example` file contains default development values. Before exposing SentinelX on any shared network, replace `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECRET`, `SETTINGS_ENCRYPTION_KEY`, `INTERNAL_SERVICE_KEY`, and `MONGO_INITDB_ROOT_PASSWORD` with strong random values (for example, `openssl rand -hex 32`).
-
----
-
-### Option A: Fast-Track with Docker Compose (Recommended)
-
-1. **Build and start all containers** (`mongo`, `api`, `detection`, `web`):
-
-   ```bash
-   docker compose up -d --build
-   ```
-
-2. **Initialize database roles, settings, and indexes** (first run only):
-
-   ```bash
-   docker compose exec sentinelx-api npm run db:seed
-   docker compose exec sentinelx-api npm run db:indexes
-   ```
-
-3. **Verify all services are healthy:**
-
-   ```powershell
-   # Windows PowerShell
-   .\scripts\healthcheck.ps1
-   ```
-
-   ```bash
-   # Linux / macOS
-   ./scripts/healthcheck.sh
-   ```
-
----
-
-### Option B: Native Local Development
-
-1. **Start the MongoDB container:**
-
-   ```bash
-   npm run docker:db:up
-   ```
-
-2. **Install Node.js workspace dependencies:**
-
-   ```bash
-   npm install
-   ```
-
-3. **Set up the Python Detection Service virtual environment:**
-
-   ```powershell
-   # Windows PowerShell
-   cd services/detection
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   cd ../..
-   ```
-
-4. **Seed the database and create indexes:**
-
-   ```bash
-   npm run db:seed
-   npm run db:indexes
-   ```
-
-5. **Launch the three services in separate terminals:**
-
-   - **Terminal 1 — Core API (`http://localhost:3000`):**
-     ```bash
-     npm run dev:api
-     ```
-   - **Terminal 2 — Detection Engine (`http://localhost:8000`):**
-     ```powershell
-     cd services/detection
-     .\.venv\Scripts\uvicorn app.main:app --reload --port 8000
-     ```
-   - **Terminal 3 — Web Portal (`http://localhost:5173`):**
-     ```bash
-     npm run dev:web
-     ```
-
-<details>
-<summary>Optional: Enroll and run the Windows 11 Endpoint Agent</summary>
-
-1. Open an **Administrator PowerShell** (required to read the Windows `Security` event log) and set up the agent environment:
-   ```powershell
-   cd agents/windows
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
-2. Generate a single-use enrollment token in the SentinelX Web UI (**Log Sources** / **Endpoints**) or via `POST /api/v1/agents/tokens`.
-3. Enroll the agent (stores credentials encrypted with Windows DPAPI):
-   ```powershell
-   python -m sentinelx_agent enroll --token <YOUR_ENROLLMENT_TOKEN> --gateway http://127.0.0.1:3000
-   ```
-4. Start collecting live Windows events:
-   ```powershell
-   python -m sentinelx_agent run
-   ```
-5. Check agent health and buffer depth anytime:
-   ```powershell
-   python -m sentinelx_agent status
-   ```
-
-See [`agents/windows/README.md`](agents/windows/README.md) for full agent options and Windows service installation.
+```powershell
+# 4. (Optional) Start collecting real Windows logs (Administrator PowerShell)
+cd agents/windows
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m sentinelx_agent enroll --token <YOUR_TOKEN> --gateway http://127.0.0.1:3000
+python -m sentinelx_agent run
+```
 
 </details>
 
----
+> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/alerts.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/alerts.svg" /><img src="docs/assets/icons/dark/alerts.svg" alt="Security Note" width="18" height="18" align="absmiddle" /></picture> **Service URLs:** Web App `http://localhost` *(Dev: `:5173`)* &nbsp;·&nbsp; API `http://localhost:3000/api/v1` &nbsp;·&nbsp; Detection Docs `http://localhost:8000/docs`
+>
+> **Default demo login:** `admin` / `admin@sentinelx.local` · `AdminP@ssw0rd2026!` *(Please change all passwords and secret keys in `.env` before sharing on any network.)*
 
-### Accessing the Application
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
-| Service | Docker URL | Native Dev URL |
-|---|---|---|
-| **Web SOC Portal** | `http://localhost` | `http://localhost:5173` |
-| **Core REST API** | `http://localhost:3000/api/v1` | `http://localhost:3000/api/v1` |
-| **API Health Probe** | `http://localhost:3000/api/v1/health` | `http://localhost:3000/api/v1/health` |
-| **Detection Engine (Swagger Docs)** | `http://localhost:8000/docs` | `http://localhost:8000/docs` |
 
-**Default Demo Login (seeded from `.env.example`):**
-- **Username / Email:** `admin` or `admin@sentinelx.local`
-- **Password:** `AdminP@ssw0rd2026!` *(rotate immediately after first login)*
+<a id="plain-english-glossary"></a>
 
----
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-glossary.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-glossary.svg" /><img src="docs/assets/headers/dark/sec-glossary.svg" alt="Plain-English Glossary" width="100%" /></picture>
 
-## Configuration
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glossary-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/glossary-light.svg" /><img src="docs/assets/glossary-dark.svg" alt="Plain-English Security Glossary" width="100%" /></picture></p>
 
-All environment variables are documented in [`.env.example`](.env.example). Key groups include:
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
-| Group | Variables | Purpose |
-|---|---|---|
-| **Runtime & Ports** | `NODE_ENV`, `PORT`, `API_PORT`, `WEB_PORT`, `DETECTION_PORT`, `MONGO_PORT` | Controls service modes and host port bindings |
-| **Database** | `MONGO_INITDB_ROOT_USERNAME`, `MONGO_INITDB_ROOT_PASSWORD`, `MONGO_INITDB_DATABASE`, `MONGO_URI` | MongoDB credentials and connection string |
-| **Inter-Service** | `CORS_ORIGIN`, `INTERNAL_SERVICE_KEY`, `DETECTION_SERVICE_URL` | Secures communication between `sentinelx-api`, `sentinelx-detection`, and `sentinelx-web` |
-| **Auth & Encryption** | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECRET`, `SETTINGS_ENCRYPTION_KEY`, `ALLOW_INSECURE_DEV_SECRETS` | Token signing, cookie integrity, and AES-256-GCM settings encryption at rest |
-| **Password Hashing** | `ARGON2_MEMORY_COST`, `ARGON2_TIME_COST`, `ARGON2_PARALLELISM` | Argon2id tuning parameters |
-| **Initial Admin** | `ADMIN_INITIAL_EMAIL`, `ADMIN_INITIAL_USERNAME`, `ADMIN_INITIAL_PASSWORD` | Used by `npm run db:seed` to create the first administrator account |
-| **OAuth SSO (Optional)** | `GOOGLE_CLIENT_ID`, `GITHUB_CLIENT_ID`, `APPLE_CLIENT_ID`, `OAUTH_FRONTEND_REDIRECT_URL` | Enables optional third-party sign-in when configured |
-| **Detection Tuning** | `DETECTION_HOST`, `DETECTION_LOG_LEVEL`, `DEFAULT_SUPPRESSION_WINDOW_SEC`, `WATERMARK_POLL_INTERVAL_SEC` | Controls rule engine logging and alert deduplication |
-| **Web Build** | `VITE_API_URL`, `VITE_DETECTION_SERVICE_URL`, `VITE_APP_NAME` | Frontend API endpoints and display title |
 
-For detailed configuration instructions, see [`docs/deployment/CONFIGURATION.md`](docs/deployment/CONFIGURATION.md).
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-stack.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-stack.svg" /><img src="docs/assets/headers/dark/sec-stack.svg" alt="Tech Stack & Project Structure" width="100%" /></picture>
 
----
-
-## Project Structure
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/stack-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/stack-light.svg" /><img src="docs/assets/stack-dark.svg" alt="SentinelX Tech Stack" width="100%" /></picture></p>
 
 ```text
 SentinelX/
-├── apps/
-│   ├── web/                    # React 18 + Vite + TypeScript SOC web portal
-│   │   ├── public/branding/    # SentinelX logos, icons, and OpenGraph assets
-│   │   └── src/
-│   │       ├── components/     # UI components (dashboard, alerts, topology, layout, glass)
-│   │       ├── context/        # Auth, Socket.IO, Theme, Preferences, Router providers
-│   │       ├── pages/          # Landing, Login, Dashboard, Alerts, Incidents, Events, etc.
-│   │       └── services/       # Typed REST API client functions
-│   │
-│   └── api/                    # Node.js + Express + TypeScript backend & ingestion gateway
-│       └── src/
-│           ├── config/         # Zod-validated environment & MongoDB connection
-│           ├── controllers/    # Route handlers for all SOC modules
-│           ├── middleware/     # JWT auth, RBAC, rate limiting, mongoSanitize, headers
-│           ├── models/         # Mongoose schemas (events, alerts, incidents, rules, etc.)
-│           ├── routes/         # Express REST endpoints (/api/v1/*)
-│           ├── scripts/        # Database seed & index initialization scripts
-│           └── services/       # Business logic, normalization, Socket.IO, audit logging
-│
-├── services/
-│   └── detection/              # Python + FastAPI detection & correlation engine
-│       └── app/
-│           ├── api/            # Internal detection, rules, alerts & health routers
-│           ├── core/           # Settings, logging, MongoDB Motor client
-│           ├── engine/         # Rule catalog, evaluator, correlation & suppression
-│           └── models/         # Pydantic event & alert schemas
-│
-├── agents/
-│   └── windows/                # Python Windows 10/11 endpoint telemetry agent
-│       ├── sentinelx_agent/    # Collector (pywin32), SQLite WAL spool, DPAPI credentials, CLI
-│       └── tests/              # Pytest suite for agent modules
-│
-├── docker/                     # MongoDB init scripts & container assets
-├── docs/                       # Architecture, database, security, UI/UX & deployment docs
-│   ├── assets/                 # README branding logos (light/dark SVG)
-│   └── screenshots/            # Application screenshots used in documentation
-├── scripts/                    # Cross-platform deploy & healthcheck scripts (.ps1 / .sh)
-├── tools/                      # UI audit & capture utilities
-├── docker-compose.yml          # Full-stack multi-container orchestration
-├── docker-compose.db.yml       # Standalone MongoDB container for native development
-├── .env.example                # Environment variable template
-└── package.json                # npm workspaces & root helper scripts
+├── apps/web/              # React 18 web app (all 16 pages, Dark & Light modes)
+├── apps/api/              # Node.js / Express backend API & security gateway
+├── services/detection/    # Python FastAPI smart checker (rules & threat matching)
+├── agents/windows/        # Windows helper program that collects computer logs
+├── docker/                # Container setup files
+├── docs/
+│   ├── assets/            # Adaptive SVG icons, headers, animated arch & theme GIF
+│   └── screenshots/       # Fresh full-page Dark & Light captures (Dec 23, 2026)
+└── docker-compose.yml     # One-command full-stack launcher
 ```
 
----
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
-## Security
 
-SentinelX is built to defend itself as well as the endpoints it monitors:
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-author.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-author.svg" /><img src="docs/assets/headers/dark/sec-author.svg" alt="License & Author" width="100%" /></picture>
 
-- **Password & Session Hardening:** Passwords are hashed with **Argon2id**. Web sessions use short-lived JWT access tokens (`15m` default) paired with `httpOnly`, signed refresh cookies.
-- **Multi-Factor & Passwordless Auth:** Supports **TOTP MFA** with recovery codes, **WebAuthn Passkeys**, and optional **OAuth 2.0** providers, protected by per-route brute-force rate limiters.
-- **Role-Based Access Control (RBAC):** Enforces least-privilege access across four roles: `ADMIN`, `SOC_MANAGER`, `INCIDENT_RESPONDER`, and `SECURITY_ANALYST`.
-- **Encryption at Rest:** Sensitive platform settings are encrypted symmetrically using **AES-256-GCM** (`SETTINGS_ENCRYPTION_KEY`), and Windows agent API keys are encrypted using **Windows DPAPI** (`.credentials.enc`).
-- **Input & Transport Defense:** Validates all ingestion payloads with **Zod**, strips NoSQL operators via `mongoSanitize`, applies security response headers, and disables `X-Powered-By`.
-- **Immutable Audit Trail:** Records authentication events, role changes, alert triage updates, and administrative actions with actor, IP, and timestamp.
+<p align="center">
+  <a href="https://github.com/priyammandal11073-source/SentinelX">
+    <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/colophon-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/colophon-light.svg" /><img src="docs/assets/colophon-dark.svg" alt="SentinelX — Built by Priyam Mandal · All Rights Reserved" width="100%" /></picture>
+  </a>
+</p>
 
-For full threat modeling and security verification details, see [`docs/security/THREAT_MODEL.md`](docs/security/THREAT_MODEL.md) and [`docs/SECURITY_REQUIREMENTS.md`](docs/SECURITY_REQUIREMENTS.md).
-
----
-
-## Roadmap
-
-### Implemented (`v1.0.0`)
-
-- [x] **Core Backend & Ingestion:** Express REST API, Zod payload validation, Common Event Schema normalization, MongoDB TTL indexing, and Socket.IO streaming.
-- [x] **Windows Endpoint Agent:** Native `pywin32` Event Log collector (`4624`, `4625`, `4688`, `7045`), SQLite WAL spooling, 30s heartbeats, and DPAPI credential protection.
-- [x] **Python Detection Engine:** FastAPI microservice with YAML/JSON rule evaluation, sliding-window correlation, alert suppression, and in-memory IOC matching.
-- [x] **Full SOC Web Portal:** Landing, Login (Credentials + MFA + Passkeys + OAuth), Dashboard, Alerts, Incidents, Events, Endpoints, Log Sources, Threat Intelligence, MITRE ATT&CK, Detection Rules, Playbooks, Reports & Compliance, Administration, UI Audit, and Settings.
-- [x] **Deployment Packaging:** Multi-container Docker Compose stack, Nginx reverse proxy, and PowerShell/Bash healthcheck and deployment scripts.
-
-### Planned / Future
-
-- [ ] **Linux Endpoint Agent:** Python daemon integrating with Linux `auditd` for cross-platform host telemetry.
-- [ ] **Open-Source License Selection:** Evaluate and apply a formal license prior to public distribution.
-
----
-
-## Contributing
-
-Contributions, bug reports, and documentation improvements are welcome.
-
-1. Fork the repository and create a feature branch off `develop` (or `main`):
-   ```bash
-   git checkout -b feat/your-feature-name
-   ```
-2. Keep changes focused and verify builds, typechecks, and tests before opening a pull request:
-   ```bash
-   # Typecheck frontend and backend
-   npm run typecheck
-
-   # Run backend API tests
-   npm run test:api
-
-   # Run Windows agent tests (inside agents/windows/.venv)
-   pytest
-   ```
-3. Document any architectural or API changes in the corresponding [`docs/`](docs/) files.
-4. Open a Pull Request describing what changed, why, and how you verified it.
-
----
-
-## License
-
-**License: Not Yet Selected (All Rights Reserved)**
-
-No open-source license has been applied to this repository yet. All rights are currently reserved by the author until a formal license is chosen and added.
-
----
-
-## Acknowledgements and Contact
-
-- **Repository:** [github.com/priyammandal11073-source/SentinelX](https://github.com/priyammandal11073-source/SentinelX)
-- **Extended Documentation:** See the [`docs/`](docs/) directory for architecture decisions, database schemas, API specifications, and deployment runbooks.
-- **Design & Motion References:** UI motion patterns align with [Emil Kowalski's Design Skills](https://github.com/emilkowalski/skills.git), prioritizing compositor-only transforms (`transform`, `opacity`) and `prefers-reduced-motion` accessibility.
+<p align="center"><sub>
+  <a href="https://priyammandal11073-source.github.io/SentinelX/">Interactive HTML/CSS Brochure</a> &nbsp;·&nbsp;
+  <a href="https://github.com/priyammandal11073-source/SentinelX">GitHub Repository</a> &nbsp;·&nbsp;
+  <a href="#visual-icon-index">↑ Back to Icon Index</a>
+</sub></p>

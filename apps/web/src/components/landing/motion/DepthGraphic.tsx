@@ -53,7 +53,7 @@ export const DepthGraphic: React.FC<DepthGraphicProps> = ({
           stroke="currentColor"
           strokeWidth="0.75"
           strokeDasharray="2 6"
-          className="text-indigo-400/30"
+          className="text-[#4A111A]/30"
         />
         {/* Cardinal tick marks */}
         {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => {
@@ -101,15 +101,15 @@ export const DepthGraphic: React.FC<DepthGraphicProps> = ({
             stroke="currentColor"
             strokeWidth="0.8"
             strokeDasharray="3 3"
-            className="text-sky-400/40"
+            className="text-[#4A111A]/40"
           />
 
           {/* Node hubs */}
           <circle cx="80" cy="120" r="4.5" className="fill-primary" />
           <circle cx="200" cy="70" r="4.5" className="fill-primary" />
-          <circle cx="320" cy="140" r="4.5" className="fill-indigo-500" />
+          <circle cx="320" cy="140" r="4.5" className="fill-[#4A111A]" />
           <circle cx="280" cy="280" r="4.5" className="fill-primary" />
-          <circle cx="120" cy="290" r="4.5" className="fill-indigo-500" />
+          <circle cx="120" cy="290" r="4.5" className="fill-[#4A111A]" />
           <circle cx="200" cy="200" r="6" className="fill-primary ring-2 ring-primary/30" />
         </svg>
       </motion.div>

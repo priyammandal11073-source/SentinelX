@@ -175,40 +175,40 @@ export class InvestigationEnvironment {
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = isDark ? 'rgba(18, 25, 40, 0.92)' : 'rgba(255, 255, 255, 0.96)';
+    ctx.fillStyle = isDark ? 'rgba(23, 20, 22, 0.92)' : 'rgba(255, 240, 220, 0.96)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.strokeStyle = spec.isCritical
       ? isDark
-        ? '#ff364e'
-        : '#d72517'
+        ? '#790B13'
+        : '#790B13'
       : isDark
-        ? 'rgba(147, 197, 253, 0.42)'
-        : 'rgba(15, 23, 42, 0.24)';
+        ? 'rgba(255, 240, 220, 0.42)'
+        : 'rgba(23, 20, 22, 0.24)';
     ctx.lineWidth = 4;
     ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
 
     ctx.fillStyle = spec.isCritical
       ? isDark
-        ? '#ff364e'
-        : '#d72517'
+        ? '#790B13'
+        : '#790B13'
       : isDark
-        ? '#93c5fd'
-        : '#334155';
+        ? '#FFF0DC'
+        : '#4A111A';
     ctx.fillRect(18, 28, 6, canvas.height - 56);
 
     ctx.font = '600 26px "JetBrains Mono", monospace';
     ctx.fillStyle = spec.isCritical
       ? isDark
-        ? '#ff6b7d'
-        : '#c91f35'
+        ? '#790B13'
+        : '#790B13'
       : isDark
-        ? '#cbd5e1'
-        : '#475569';
+        ? '#FFF0DC'
+        : '#4A111A';
     ctx.fillText(spec.title, 42, 68);
 
     ctx.font = '600 34px Inter, system-ui, sans-serif';
-    ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+    ctx.fillStyle = isDark ? '#FFF0DC' : '#171416';
     ctx.fillText(spec.detail, 42, 134);
   }
 

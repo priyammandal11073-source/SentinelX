@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">File Code (light)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <path d="M5 3H15L19 7V21H5V3Z" fill="none" stroke="#0B090A" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M15 3V7H19" fill="none" stroke="#0B090A" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M10 12L8 14L10 16" fill="none" stroke="#0B090A" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M14 12L16 14L14 16" fill="none" stroke="#790B13" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+  </g>
+</svg>

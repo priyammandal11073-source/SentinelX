@@ -17,39 +17,39 @@ export const LogSourceStatusBadge: React.FC<LogSourceStatusBadgeProps> = ({
     ACTIVE: {
       label: 'Active',
       containerClass:
-        'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 shadow-xs',
-      dotClass: 'bg-emerald-500',
-      pingClass: 'bg-emerald-400',
+        'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30 shadow-xs',
+      dotClass: 'bg-[#4A111A]',
+      pingClass: 'bg-[#4A111A]',
       showPing: true,
     },
     WARNING: {
       label: 'Warning',
       containerClass:
-        'bg-amber-500/15 text-amber-600 dark:text-[#E8B45B] border-amber-500/30 shadow-xs',
-      dotClass: 'bg-amber-500',
-      pingClass: 'bg-amber-400',
+        'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30 shadow-xs',
+      dotClass: 'bg-[#4A111A]',
+      pingClass: 'bg-[#4A111A]',
       showPing: false,
     },
     INACTIVE: {
       label: 'Inactive',
       containerClass:
-        'bg-slate-500/10 text-[#646C7B] dark:text-[#A1A8B1] border-[#E4E2DC] dark:border-[#2B3037] shadow-xs',
-      dotClass: 'bg-[#646C7B] dark:bg-[#A1A8B1]',
+        'bg-[#4A111A]/10 text-[#4A111A]/75 dark:text-[#FFF0DC]/70 border-[#4A111A]/20 dark:border-[#4A111A]/50 shadow-xs',
+      dotClass: 'bg-[#4A111A] dark:bg-[#4A111A]',
       pingClass: '',
       showPing: false,
     },
     ERROR: {
       label: 'Error',
       containerClass:
-        'bg-rose-500/15 text-[#E52D20] dark:text-[#F05A60] border-[var(--line)] shadow-xs',
-      dotClass: 'bg-rose-500',
-      pingClass: 'bg-rose-400',
+        'bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border-[var(--line)] shadow-xs',
+      dotClass: 'bg-[#790B13]',
+      pingClass: 'bg-[#790B13]',
       showPing: true,
     },
   }[status] || {
     label: status,
-    containerClass: 'bg-slate-500/10 text-[#646C7B] border-[#E4E2DC] dark:border-[#2B3037]',
-    dotClass: 'bg-slate-400',
+    containerClass: 'bg-[#4A111A]/10 text-[#4A111A]/75 border-[#4A111A]/20 dark:border-[#4A111A]/50',
+    dotClass: 'bg-[#4A111A]/35',
     pingClass: '',
     showPing: false,
   };

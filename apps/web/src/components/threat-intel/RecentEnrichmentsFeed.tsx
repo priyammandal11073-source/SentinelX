@@ -84,11 +84,11 @@ export const RecentEnrichmentsFeed: React.FC<RecentEnrichmentsFeedProps> = ({
   }, [socket, loadData]);
 
   return (
-    <div className="soc-card rounded-xl border border-[#E4E2DC] dark:border-white/10 overflow-hidden shadow-xs space-y-4 p-5 sm:p-6 select-none">
+    <div className="soc-card rounded-xl border border-[#4A111A]/20 dark:border-[#FFF0DC]/10 overflow-hidden shadow-xs space-y-4 p-5 sm:p-6 select-none">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-            <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+            <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20">
               <Activity className="h-3.5 w-3.5" />
             </span>
             Recent Threat Intel Telemetry Enrichments
@@ -145,14 +145,14 @@ export const RecentEnrichmentsFeed: React.FC<RecentEnrichmentsFeedProps> = ({
             No telemetry indicator match logs recorded in database yet.
           </div>
         ) : (
-          <div className="divide-y divide-[#E4E2DC]/60 dark:divide-white/[0.04]">
+          <div className="divide-y divide-[#4A111A]/15/60 dark:divide-[#FFF0DC]/[0.04]">
             {matchLogs.map((log, idx) => (
               <motion.div
                 key={log._id || idx}
                 initial={isReduced ? { opacity: 1 } : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.22, delay: idx * 0.03, ease: [0.16, 1, 0.3, 1] }}
-                className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] transition-colors rounded-xl px-3 group"
+                className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#790B13]/[0.02] dark:hover:bg-[#FFF0DC]/[0.03] transition-colors rounded-xl px-3 group"
               >
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -217,7 +217,7 @@ export const RecentEnrichmentsFeed: React.FC<RecentEnrichmentsFeedProps> = ({
             No IOC match enrichments recorded in alerts in the last 24 hours.
           </div>
         ) : (
-          <div className="divide-y divide-[#E4E2DC]/60 dark:divide-white/[0.04]">
+          <div className="divide-y divide-[#4A111A]/15/60 dark:divide-[#FFF0DC]/[0.04]">
             {enrichedAlerts.map((alert, idx) => {
               const matches = alert.threat_intel_matches || [];
               return (
@@ -226,7 +226,7 @@ export const RecentEnrichmentsFeed: React.FC<RecentEnrichmentsFeedProps> = ({
                   initial={isReduced ? { opacity: 1 } : { opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.22, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
-                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] transition-colors rounded-xl px-3 group"
+                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#790B13]/[0.02] dark:hover:bg-[#FFF0DC]/[0.03] transition-colors rounded-xl px-3 group"
                 >
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -254,7 +254,7 @@ export const RecentEnrichmentsFeed: React.FC<RecentEnrichmentsFeedProps> = ({
                         {matches.map((m, mIdx) => (
                           <span
                             key={mIdx}
-                            className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-red-500/10 text-red-400 border border-[var(--line)]"
+                            className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-[#790B13]/10 text-[#790B13] border border-[var(--line)]"
                           >
                             {m.type.toUpperCase()}: {m.value} ({m.classification})
                           </span>

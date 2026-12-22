@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Google (light)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(6.7500)">
+    <path d="M16 5.8c2.68 0 5.1.96 7 2.56l-3.26 3.26A5.88 5.88 0 0 0 16 10.35c-2.55 0-4.7 1.66-5.46 3.96L6.46 11.15A10.2 10.2 0 0 1 16 5.8Z" fill="none" stroke="#0B090A" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M10.54 14.31a6 6 0 0 0 0 3.38l-4.08 3.16a10.22 10.22 0 0 1 0-9.7l4.08 3.16Z" fill="none" stroke="#0B090A" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M16 26.2a10.2 10.2 0 0 1-9.54-5.35l4.08-3.16a5.88 5.88 0 0 0 5.46 3.96c1.58 0 2.98-.48 4.05-1.39l3.32 3.16C21.44 25.18 18.92 26.2 16 26.2Z" fill="none" stroke="#0B090A" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M25.95 16.2c0-.72-.07-1.4-.2-2.05H16v3.96h5.52a4.72 4.72 0 0 1-2.06 3.15l3.32 3.16c1.95-1.8 3.17-4.5 3.17-8.22Z" fill="none" stroke="#790B13" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+  </g>
+</svg>

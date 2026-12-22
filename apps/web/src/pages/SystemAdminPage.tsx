@@ -277,8 +277,8 @@ export const SystemAdminPage: React.FC = () => {
             title="Total Users"
             value={totalUsersCount}
             icon={Users}
-            iconColor="#06B6D4"
-            sparklineColor="#06B6D4"
+            iconColor="#2B090E"
+            sparklineColor="#2B090E"
             sparklineData={[
               Math.max(0, totalUsersCount - 3),
               Math.max(0, totalUsersCount - 2),
@@ -293,8 +293,8 @@ export const SystemAdminPage: React.FC = () => {
             title="Configured Roles"
             value={totalRolesCount}
             icon={Shield}
-            iconColor="#8B5CF6"
-            sparklineColor="#8B5CF6"
+            iconColor="#2B090E"
+            sparklineColor="#2B090E"
             sparklineData={[
               Math.max(0, totalRolesCount - 2),
               Math.max(0, totalRolesCount - 1),
@@ -310,8 +310,8 @@ export const SystemAdminPage: React.FC = () => {
             value={health?.database.status === 'CONNECTED' ? 100 : 0}
             valueSuffix="%"
             icon={Server}
-            iconColor="#10B981"
-            sparklineColor="#10B981"
+            iconColor="#171416"
+            sparklineColor="#171416"
             sparklineData={[100, 100, 100, 100]}
             trend={{ value: health?.api.uptime_formatted || 'Online', isPositive: true }}
             supportingText="API Core & Database cluster"
@@ -322,8 +322,8 @@ export const SystemAdminPage: React.FC = () => {
             title="Audit Trail Logs"
             value={auditEntriesCount}
             icon={Terminal}
-            iconColor="#F59E0B"
-            sparklineColor="#F59E0B"
+            iconColor="#4A111A"
+            sparklineColor="#4A111A"
             sparklineData={[
               Math.max(0, auditEntriesCount - 5),
               Math.max(0, auditEntriesCount - 2),

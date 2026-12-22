@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 114" width="192" height="114" role="img" aria-label="08. Log Sources">
+  <g transform="translate(72, 6) scale(0.188)">
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#171416" stroke="#3A2C2E" stroke-width="7"/>
+    <g transform="translate(128 128) scale(1.08) translate(-128 -128)"><polygon points="60,76 74,62 146,62 146,98 60,98" fill="#EFE1CF" />
+    <polygon points="146,62 182,62 196,76 196,98 146,98" fill="#C9B9A6" />
+    <rect x="156" y="74" width="22" height="12" fill="#171416" />
+    <polygon points="60,110 112,110 112,146 60,146" fill="#C9B9A6" />
+    <polygon points="112,110 196,110 196,146 112,146" fill="#EFE1CF" />
+    <rect x="156" y="122" width="22" height="12" fill="#171416" />
+    <polygon points="60,158 146,158 146,194 74,194 60,180" fill="#EFE1CF" />
+    <polygon points="146,158 196,158 196,180 182,194 146,194" fill="#C9B9A6" />
+    <polygon points="167,164 179,176 167,188 155,176" fill="#171416" /></g>
+  </g>
+  <text x="96" y="76" text-anchor="middle" font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#FFF0DC" letter-spacing="0.1"><tspan fill="#B16B67" font-family="ui-monospace, monospace" font-size="12">08.</tspan> Log Sources</text>
+  <text x="96" y="96" text-anchor="middle" font-family="'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="500" fill="#C9B9A6">Agent pairing</text>
+</svg>

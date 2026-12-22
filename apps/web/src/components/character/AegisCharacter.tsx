@@ -20,9 +20,9 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
   const isDark = theme === 'dark';
 
   // SentinelX SOC Color Scheme
-  const crimsonAccent = '#F43F5E';
-  const emeraldAccent = '#10B981';
-  const amberAccent = '#F59E0B';
+  const crimsonAccent = '#790B13';
+  const emeraldAccent = '#4A111A';
+  const amberAccent = '#790B13';
 
   const isLoader = variant === 'loader';
   const isBadge = variant === 'badge';
@@ -56,29 +56,29 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
 
           {/* Matte Graphite Armor Plates Gradient */}
           <linearGradient id="armor-plate-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? '#252A30' : '#2A3040'} />
-            <stop offset="45%" stopColor={isDark ? '#181B1F' : '#1C202C'} />
-            <stop offset="100%" stopColor={isDark ? '#121416' : '#10131B'} />
+            <stop offset="0%" stopColor={isDark ? '#4A111A' : '#4A111A'} />
+            <stop offset="45%" stopColor={isDark ? '#171416' : '#171416'} />
+            <stop offset="100%" stopColor={isDark ? '#171416' : '#171416'} />
           </linearGradient>
 
           {/* Secondary Armor Gradient for Inset Panels */}
           <linearGradient id="armor-inset-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? '#1E2227' : '#222736'} />
-            <stop offset="100%" stopColor={isDark ? '#121416' : '#11141D'} />
+            <stop offset="0%" stopColor={isDark ? '#171416' : '#171416'} />
+            <stop offset="100%" stopColor={isDark ? '#171416' : '#171416'} />
           </linearGradient>
 
           {/* Beveled Chamfer Edge Highlight */}
           <linearGradient id="armor-edge-highlight" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="rgba(255, 255, 255, 0.25)" />
-            <stop offset="50%" stopColor="rgba(244, 63, 94, 0.45)" />
-            <stop offset="100%" stopColor="rgba(255, 255, 255, 0.12)" />
+            <stop offset="0%" stopColor="rgba(255, 240, 220, 0.25)" />
+            <stop offset="50%" stopColor="rgba(121, 11, 19, 0.45)" />
+            <stop offset="100%" stopColor="rgba(255, 240, 220, 0.12)" />
           </linearGradient>
 
           {/* Chest Shield Emblem Gradient */}
           <linearGradient id="shield-emblem-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#1E2330" />
-            <stop offset="50%" stopColor="#0B0D14" />
-            <stop offset="100%" stopColor="#181C26" />
+            <stop offset="0%" stopColor="#171416" />
+            <stop offset="50%" stopColor="#0B090A" />
+            <stop offset="100%" stopColor="#171416" />
           </linearGradient>
 
           {/* Visor Glare Shadow Filter */}
@@ -134,7 +134,7 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
             <circle
               r="140"
               fill="none"
-              stroke="rgba(255, 255, 255, 0.08)"
+              stroke="rgba(255, 240, 220, 0.08)"
               strokeWidth="0.8"
               strokeDasharray="3 6"
             />
@@ -176,11 +176,11 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
               <polygon
                 points="120,245 175,222 170,280 105,296"
                 fill="url(#armor-inset-grad)"
-                stroke="rgba(255, 255, 255, 0.08)"
+                stroke="rgba(255, 240, 220, 0.08)"
                 strokeWidth="1"
               />
               {/* Hydraulic joint bolts */}
-              <circle cx="108" cy="275" r="3.5" fill="#141822" stroke={crimsonAccent} strokeWidth="1" />
+              <circle cx="108" cy="275" r="3.5" fill="#171416" stroke={crimsonAccent} strokeWidth="1" />
               <line x1="125" y1="235" x2="165" y2="280" stroke={crimsonAccent} strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
 
               {/* Right Pauldron (Viewer's Right) */}
@@ -193,11 +193,11 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
               <polygon
                 points="380,245 325,222 330,280 395,296"
                 fill="url(#armor-inset-grad)"
-                stroke="rgba(255, 255, 255, 0.08)"
+                stroke="rgba(255, 240, 220, 0.08)"
                 strokeWidth="1"
               />
               {/* Hydraulic joint bolts */}
-              <circle cx="392" cy="275" r="3.5" fill="#141822" stroke={crimsonAccent} strokeWidth="1" />
+              <circle cx="392" cy="275" r="3.5" fill="#171416" stroke={crimsonAccent} strokeWidth="1" />
               <line x1="375" y1="235" x2="335" y2="280" stroke={crimsonAccent} strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
             </g>
           )}
@@ -219,7 +219,7 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
               <polygon
                 points="178,230 242,230 242,320 185,345 168,285"
                 fill="url(#armor-inset-grad)"
-                stroke="rgba(255, 255, 255, 0.12)"
+                stroke="rgba(255, 240, 220, 0.12)"
                 strokeWidth="1"
               />
               {/* Left Armor Panel Seams */}
@@ -230,7 +230,7 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
               <polygon
                 points="322,230 258,230 258,320 315,345 332,285"
                 fill="url(#armor-inset-grad)"
-                stroke="rgba(255, 255, 255, 0.12)"
+                stroke="rgba(255, 240, 220, 0.12)"
                 strokeWidth="1"
               />
               {/* Right Armor Panel Seams */}
@@ -240,8 +240,8 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
               {/* Abdominal Articulation Plates */}
               <polygon
                 points="200,355 250,345 300,355 292,395 250,410 208,395"
-                fill="#0A0D13"
-                stroke="rgba(255, 255, 255, 0.08)"
+                fill="#0B090A"
+                stroke="rgba(255, 240, 220, 0.08)"
                 strokeWidth="1"
               />
               <line x1="210" y1="375" x2="290" y2="375" stroke={crimsonAccent} strokeWidth="1" strokeOpacity="0.3" strokeDasharray="3 4" />
@@ -262,8 +262,8 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
                 {/* Inner Shield Bevel */}
                 <path
                   d="M 250 262 L 278 273 C 278 302, 264 318, 250 325 C 236 318, 222 302, 222 273 Z"
-                  fill="#0E121B"
-                  stroke="rgba(255, 255, 255, 0.15)"
+                  fill="#171416"
+                  stroke="rgba(255, 240, 220, 0.15)"
                   strokeWidth="1"
                 />
 
@@ -273,14 +273,14 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
                     d="M -12 -12 L -6 -12 L 0 -3 L 6 -12 L 12 -12 L 3 0 L 12 12 L 6 12 L 0 3 L -6 12 L -12 12 L -3 0 Z"
                     fill={crimsonAccent}
                   />
-                  <circle cx="0" cy="0" r="2.5" fill="#FFFFFF" />
+                  <circle cx="0" cy="0" r="2.5" fill="#FFF0DC" />
                 </g>
               </g>
 
               {/* Lower Sovereign Reactor Core Hexagon */}
               <polygon
                 points="250,420 268,432 268,452 250,464 232,452 232,432"
-                fill="#07090D"
+                fill="#0B090A"
                 stroke={emeraldAccent}
                 strokeWidth="1.2"
                 strokeOpacity="0.8"
@@ -295,14 +295,14 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
           <g id="aegis-neck">
             <polygon
               points="218,195 282,195 292,230 208,230"
-              fill="#0E121A"
-              stroke="rgba(255, 255, 255, 0.1)"
+              fill="#171416"
+              stroke="rgba(255, 240, 220, 0.1)"
               strokeWidth="1.2"
             />
             {/* Neck Hydraulic Ring Piston Lines */}
             <line x1="228" y1="202" x2="228" y2="224" stroke={crimsonAccent} strokeWidth="1.5" strokeOpacity="0.6" />
-            <line x1="242" y1="200" x2="242" y2="226" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.3" />
-            <line x1="258" y1="200" x2="258" y2="226" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.3" />
+            <line x1="242" y1="200" x2="242" y2="226" stroke="#FFF0DC" strokeWidth="1" strokeOpacity="0.3" />
+            <line x1="258" y1="200" x2="258" y2="226" stroke="#FFF0DC" strokeWidth="1" strokeOpacity="0.3" />
             <line x1="272" y1="202" x2="272" y2="224" stroke={crimsonAccent} strokeWidth="1.5" strokeOpacity="0.6" />
           </g>
 
@@ -332,7 +332,7 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
             <polygon
               points="194,115 230,105 220,132 188,136"
               fill="url(#armor-inset-grad)"
-              stroke="rgba(255, 255, 255, 0.08)"
+              stroke="rgba(255, 240, 220, 0.08)"
               strokeWidth="1"
             />
             <line x1="198" y1="122" x2="216" y2="120" stroke={crimsonAccent} strokeWidth="1" strokeOpacity="0.6" />
@@ -342,7 +342,7 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
             <polygon
               points="306,115 270,105 280,132 312,136"
               fill="url(#armor-inset-grad)"
-              stroke="rgba(255, 255, 255, 0.08)"
+              stroke="rgba(255, 240, 220, 0.08)"
               strokeWidth="1"
             />
             <line x1="302" y1="122" x2="284" y2="120" stroke={crimsonAccent} strokeWidth="1" strokeOpacity="0.6" />
@@ -351,7 +351,7 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
             {/* Angular Heavy Brow Plate */}
             <polygon
               points="200,134 250,126 300,134 294,142 250,136 206,142"
-              fill="#0D1017"
+              fill="#0B090A"
               stroke={crimsonAccent}
               strokeWidth="1"
               strokeOpacity="0.7"
@@ -364,8 +364,8 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
               {/* Visor Recessed Cavity Background */}
               <polygon
                 points="198,142 240,138 260,138 302,142 296,156 258,152 242,152 204,156"
-                fill="#000000"
-                stroke="#181C26"
+                fill="#0B090A"
+                stroke="#171416"
                 strokeWidth="1"
               />
 
@@ -379,7 +379,7 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
               {/* Core Visor Filament */}
               <path
                 d="M 205 148 L 241 145 L 259 145 L 295 148"
-                stroke="#FFFFFF"
+                stroke="#FFF0DC"
                 strokeWidth="1.4"
                 strokeLinecap="round"
                 opacity={0.9}
@@ -389,15 +389,15 @@ export const AegisCharacter: React.FC<AegisCharacterProps> = ({
             {/* Rebreather Faceplate & Tactical Jawline */}
             <polygon
               points="212,165 240,160 260,160 288,165 278,212 250,222 222,212"
-              fill="#0A0C12"
-              stroke="rgba(255, 255, 255, 0.1)"
+              fill="#0B090A"
+              stroke="rgba(255, 240, 220, 0.1)"
               strokeWidth="1.2"
             />
 
             {/* Rebreather Micro Acoustic Vents */}
             <g opacity={0.65}>
               <line x1="234" y1="178" x2="266" y2="178" stroke={crimsonAccent} strokeWidth="1.2" />
-              <line x1="236" y1="186" x2="264" y2="186" stroke="rgba(255, 255, 255, 0.3)" strokeWidth="1" />
+              <line x1="236" y1="186" x2="264" y2="186" stroke="rgba(255, 240, 220, 0.3)" strokeWidth="1" />
               <line x1="239" y1="194" x2="261" y2="194" stroke={emeraldAccent} strokeWidth="1.2" />
               <line x1="243" y1="202" x2="257" y2="202" stroke={crimsonAccent} strokeWidth="1" />
             </g>

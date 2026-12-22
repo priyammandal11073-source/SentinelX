@@ -164,23 +164,23 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
   const getNodeColor = (type: string, severity?: string) => {
     switch (type) {
       case 'incident':
-        return '#0284c7'; // sky-600
+        return '#4A111A'; // sky-600
       case 'alert':
-        return severity === 'CRITICAL' ? '#ef4444' : '#f97316'; // red or orange
+        return severity === 'CRITICAL' ? '#790B13' : '#790B13'; // red or orange
       case 'endpoint':
-        return '#10b981'; // emerald
+        return '#4A111A'; // emerald
       case 'user':
-        return '#8b5cf6'; // purple
+        return '#4A111A'; // purple
       case 'process':
-        return '#eab308'; // amber
+        return '#4A111A'; // amber
       case 'security_event':
-        return '#64748b'; // slate
+        return '#4A111A'; // slate
       case 'ip':
-        return '#06b6d4'; // cyan
+        return '#4A111A'; // cyan
       case 'ioc':
-        return '#ec4899'; // pink
+        return '#790B13'; // pink
       default:
-        return '#94a3b8';
+        return '#4A111A';
     }
   };
 
@@ -210,14 +210,14 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
             <Filter className="h-3 w-3" /> Filters:
           </span>
           {[
-            { key: 'incident', label: 'Incident', color: '#0284c7' },
-            { key: 'alert', label: 'Alerts', color: '#f97316' },
-            { key: 'endpoint', label: 'Endpoints', color: '#10b981' },
-            { key: 'user', label: 'Users', color: '#8b5cf6' },
-            { key: 'process', label: 'Processes', color: '#eab308' },
-            { key: 'security_event', label: 'Events', color: '#64748b' },
-            { key: 'ip', label: 'IPs', color: '#06b6d4' },
-            { key: 'ioc', label: 'IOCs', color: '#ec4899' },
+            { key: 'incident', label: 'Incident', color: '#4A111A' },
+            { key: 'alert', label: 'Alerts', color: '#790B13' },
+            { key: 'endpoint', label: 'Endpoints', color: '#4A111A' },
+            { key: 'user', label: 'Users', color: '#4A111A' },
+            { key: 'process', label: 'Processes', color: '#4A111A' },
+            { key: 'security_event', label: 'Events', color: '#4A111A' },
+            { key: 'ip', label: 'IPs', color: '#4A111A' },
+            { key: 'ioc', label: 'IOCs', color: '#790B13' },
           ].map((item) => (
             <button
               key={item.key}
@@ -272,7 +272,7 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
       </div>
 
       {error && (
-        <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
+        <div className="p-3 text-xs bg-[#790B13]/10 border border-[var(--line)] rounded-xl text-[#790B13] dark:text-[#FFF0DC] flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -329,7 +329,7 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
                       y1={sPos.y}
                       x2={tPos.x}
                       y2={tPos.y}
-                      stroke={edge.is_inferred ? '#a1a1aa' : '#38bdf8'}
+                      stroke={edge.is_inferred ? '#4A111A' : '#4A111A'}
                       strokeWidth={edge.is_inferred ? '1.2' : '1.8'}
                       strokeDasharray={edge.is_inferred ? '4,4' : undefined}
                       strokeOpacity={0.65}
@@ -376,7 +376,7 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
                     <circle
                       r={isCentral ? 20 : 14}
                       fill={color}
-                      stroke="#ffffff"
+                      stroke="#FFF0DC"
                       strokeWidth={isSelected ? '3' : '1.5'}
                       className="transition-transform group-hover:scale-110 shadow-md"
                     />
@@ -460,11 +460,11 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
         {/* Graph Legend */}
         <div className="absolute left-3 bottom-3 bg-surface-elevated/90 border border-glass-border rounded-lg p-2.5 text-[10px] font-mono text-muted-foreground flex items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <span className="w-5 h-0.5 bg-sky-400 inline-block" />
+            <span className="w-5 h-0.5 bg-[#4A111A] inline-block" />
             <span>Confirmed Edge</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-5 h-0.5 border-t border-dashed border-zinc-400 inline-block" />
+            <span className="w-5 h-0.5 border-t border-dashed border-[#4A111A]/25 inline-block" />
             <span>Inferred Edge</span>
           </div>
         </div>

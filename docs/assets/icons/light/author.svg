@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64" role="img" aria-label="author">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#FFF0DC" stroke="#D8BEA3" stroke-width="6"/>
+  <g transform="translate(128 128) scale(0.92) translate(-128 -128)">
+    <polygon points="98,140 128,158 98,198 76,184" fill="#4A111A" />
+    <polygon points="158,140 180,184 158,198 128,158" fill="#4A111A" />
+    <path
+      fillRule="evenodd"
+      fill="#2B090E"
+      d="M100 60 H156 L180 84 V126 L156 150 H100 L76 126 V84 Z M128 86 L146 104 L128 122 L110 104 Z"
+    />
+  </g>
+</svg>

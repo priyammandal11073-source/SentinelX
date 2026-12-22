@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">SentinelX Threat Intel (dark)</title>
+  <g id="glyph" transform="translate(128 128) scale(1.52) translate(-128 -128)">
+    <polygon points="78,94 94,78 116,78 116,92 100,92 92,100 92,116 78,116" fill="rgba(255, 240, 220, 0.88)" />
+    <polygon points="140,78 162,78 178,94 178,116 164,116 164,100 156,92 140,92" fill="rgba(255, 240, 220, 0.66)" />
+    <polygon points="178,140 178,162 162,178 140,178 140,164 156,164 164,156 164,140" fill="rgba(255, 240, 220, 0.88)" />
+    <polygon points="116,178 94,178 78,162 78,140 92,140 92,156 100,164 116,164" fill="rgba(255, 240, 220, 0.66)" />
+    <rect x="122" y="58" width="12" height="30" fill="#FFF0DC" />
+    <rect x="122" y="168" width="12" height="30" fill="#FFF0DC" />
+    <rect x="58" y="122" width="30" height="12" fill="#FFF0DC" />
+    <rect x="168" y="122" width="30" height="12" fill="#FFF0DC" />
+    <polygon points="128,100 128,156 100,128" fill="#790B13" />
+    <polygon points="128,100 156,128 128,156" fill="#FFF0DC" />
+  </g>
+</svg>

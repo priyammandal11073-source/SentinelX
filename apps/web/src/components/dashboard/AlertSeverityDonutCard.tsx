@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ShieldAlert, ArrowRight } from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
+import { gsap, useGSAP, GSAP_EASE } from '../../lib/gsap';
 import { AnimatedCounter } from '../common';
 import { cn } from '../../lib/utils';
 
@@ -26,6 +27,7 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
   className,
 }) => {
   const isReduced = useReducedMotionPreference();
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const total = Math.max(
     totalAlerts ?? 0,
@@ -34,10 +36,10 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
   );
 
   const categories = [
-    { label: 'Critical', key: 'CRITICAL', color: '#FF4545', count: counts.CRITICAL },
-    { label: 'High', key: 'HIGH', color: '#FF762E', count: counts.HIGH },
-    { label: 'Medium', key: 'MEDIUM', color: '#F5B83D', count: counts.MEDIUM },
-    { label: 'Low', key: 'LOW', color: '#4C9BFF', count: counts.LOW },
+    { label: 'Critical', key: 'CRITICAL', strokeClass: 'stroke-[#790B13]', dotClass: 'bg-[#790B13]', count: counts.CRITICAL },
+    { label: 'High', key: 'HIGH', strokeClass: 'stroke-[#4A111A] dark:stroke-[#790B13]', dotClass: 'bg-[#4A111A] dark:bg-[#790B13]', count: counts.HIGH },
+    { label: 'Medium', key: 'MEDIUM', strokeClass: 'stroke-[#2B090E] dark:stroke-[#FFF0DC]', dotClass: 'bg-[#2B090E] dark:bg-[#FFF0DC]', count: counts.MEDIUM },
+    { label: 'Low', key: 'LOW', strokeClass: 'stroke-[#4A111A]/30 dark:stroke-[#FFF0DC]/30', dotClass: 'bg-[#4A111A]/30 dark:bg-[#FFF0DC]/30', count: counts.LOW },
   ];
 
   // Circle dimensions
@@ -60,13 +62,46 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
     };
   });
 
+  useGSAP(
+    () => {
+      if (isReduced || !cardRef.current) return;
+      const arcs = cardRef.current.querySelectorAll<SVGCircleElement>('[data-donut-seg]');
+      if (arcs.length > 0) {
+        gsap.from(arcs, {
+          strokeDashoffset: circumference,
+          duration: 0.65,
+          stagger: 0.06,
+          ease: GSAP_EASE.emphasized,
+        });
+      }
+      const legendRows = cardRef.current.querySelectorAll<HTMLElement>('[data-donut-legend]');
+      if (legendRows.length > 0) {
+        gsap.fromTo(
+          legendRows,
+          { x: -6, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.22,
+            stagger: 0.035,
+            delay: 0.06,
+            ease: GSAP_EASE.standard,
+            overwrite: 'auto',
+            clearProps: 'transform,opacity',
+          }
+        );
+      }
+    },
+    { scope: cardRef, dependencies: [counts.CRITICAL, counts.HIGH, counts.MEDIUM, counts.LOW, isReduced] }
+  );
+
   return (
-    <div className={cn('soc-card flex flex-col justify-between h-full space-y-4', className)}>
+    <div ref={cardRef} className={cn('soc-card flex flex-col justify-between h-full space-y-4', className)}>
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border/60 dark:border-white/[0.06] pb-3.5">
+      <div className="flex items-center justify-between border-b border-border/60 dark:border-[#FFF0DC]/[0.06] pb-3.5">
         <div>
           <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-[#FF4545]" />
+            <ShieldAlert className="w-4 h-4 text-[#790B13] dark:text-[#FFF0DC]" />
             <span>Alert Severity Breakdown</span>
           </h3>
           <p className="text-xs text-muted-foreground font-mono mt-0.5">
@@ -87,14 +122,14 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
       </div>
 
       {/* Middle: Donut Chart & Vertical Legend */}
-      <div className="flex items-center justify-between gap-4 py-1">
+      <div className="flex items-center justify-between gap-3 py-1">
         {/* Donut SVG with bold center total count */}
-        <div className="relative w-[120px] h-[120px] shrink-0 flex items-center justify-center">
+        <div className="relative w-[108px] h-[108px] xl:w-[120px] xl:h-[120px] shrink-0 flex items-center justify-center">
           <svg
             width={size}
             height={size}
             viewBox={`0 0 ${size} ${size}`}
-            className="rotate-[-90deg] overflow-visible"
+            className="w-full h-full rotate-[-90deg] overflow-visible"
           >
             {/* Background Track */}
             <circle
@@ -103,7 +138,7 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
               r={radius}
               fill="none"
               stroke="currentColor"
-              className="text-muted/50 dark:text-[#E6E8EB]/[0.06]"
+              className="text-[#4A111A]/[0.12] dark:text-[#FFF0DC]/[0.06]"
               strokeWidth={strokeWidth}
             />
 
@@ -113,11 +148,12 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
               return (
                 <circle
                   key={seg.key}
+                  data-donut-seg
                   cx={size / 2}
                   cy={size / 2}
                   r={radius}
                   fill="none"
-                  stroke={seg.color}
+                  className={seg.strokeClass}
                   strokeWidth={strokeWidth}
                   strokeDasharray={seg.strokeDasharray}
                   strokeDashoffset={seg.strokeDashoffset}
@@ -142,12 +178,12 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
         {/* Vertical Legend with counts and percentages */}
         <div className="space-y-2 flex-1 min-w-0">
           {segments.map((s) => (
-            <div key={s.key} className="flex items-center justify-between text-xs font-mono">
-              <div className="flex items-center gap-2 truncate">
-                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
-                <span className="text-foreground truncate">{s.label}</span>
+            <div key={s.key} data-donut-legend className="flex items-center justify-between gap-1.5 text-[11.5px] font-mono">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className={cn('w-2 h-2 rounded-full shrink-0', s.dotClass)} />
+                <span className="text-foreground whitespace-nowrap">{s.label}</span>
               </div>
-              <div className="flex items-center gap-2 text-muted-foreground shrink-0">
+              <div className="flex items-center gap-1 text-muted-foreground shrink-0 tabular-nums">
                 <span className="font-semibold text-foreground">{s.count}</span>
                 <span className="text-[10px]">({s.percent}%)</span>
               </div>
@@ -157,9 +193,9 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
       </div>
 
       {/* Bottom Summary Bar */}
-      <div className="pt-2 border-t border-border/60 dark:border-white/[0.06] flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+      <div className="pt-2 border-t border-border/60 dark:border-[#FFF0DC]/[0.06] flex items-center justify-between text-[11px] font-mono text-muted-foreground">
         <span>Combined Critical &amp; High:</span>
-        <span className="font-bold text-[#FF4545]">
+        <span className="font-bold text-[#790B13] dark:text-[#FFF0DC]">
           {counts.CRITICAL + counts.HIGH} alerts
         </span>
       </div>

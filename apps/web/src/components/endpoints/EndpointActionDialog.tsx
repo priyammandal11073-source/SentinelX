@@ -268,7 +268,7 @@ export const EndpointActionDialog: React.FC<EndpointActionDialogProps> = ({
                     type="button"
                     onClick={handleConfirm}
                     disabled={isSubmitting}
-                    className={`h-8 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-medium text-white transition-colors disabled:opacity-50 ${actionType === 'REVOKE'
+                    className={`h-8 inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-medium text-[#FFF0DC] transition-colors disabled:opacity-50 ${actionType === 'REVOKE'
                         ? 'border border-transparent bg-severity-critical hover:bg-severity-critical/90'
                         : actionType === 'TOGGLE_STATUS' && isDisabling
                           ? 'border border-severity-medium/30 bg-severity-medium hover:bg-severity-medium/90 text-foreground'

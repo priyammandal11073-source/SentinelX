@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 78" width="124" height="78" role="img" aria-label="Live Brochure">
+  <g transform="translate(40, 4) scale(0.172)">
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#FFF0DC" stroke="#DEC3A6" stroke-width="7"/>
+    <g transform="translate(128 128) scale(0.9) translate(-128 -128)"><polygon points="78,94 94,78 116,78 116,92 100,92 92,100 92,116 78,116" fill="#2B090E" />
+    <polygon points="140,78 162,78 178,94 178,116 164,116 164,100 156,92 140,92" fill="#790B13" />
+    <polygon points="178,140 178,162 162,178 140,178 140,164 156,164 164,156 164,140" fill="#2B090E" />
+    <polygon points="116,178 94,178 78,162 78,140 92,140 92,156 100,164 116,164" fill="#790B13" />
+    <rect x="122" y="58" width="12" height="30" fill="#2B090E" />
+    <rect x="122" y="168" width="12" height="30" fill="#2B090E" />
+    <rect x="58" y="122" width="30" height="12" fill="#2B090E" />
+    <rect x="168" y="122" width="30" height="12" fill="#2B090E" />
+    <polygon points="128,100 128,156 100,128" fill="#4A111A" />
+    <polygon points="128,100 156,128 128,156" fill="#2B090E" /></g>
+  </g>
+  <text x="62" y="66" text-anchor="middle" font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#2B090E" letter-spacing="0.2">Live Brochure</text>
+</svg>

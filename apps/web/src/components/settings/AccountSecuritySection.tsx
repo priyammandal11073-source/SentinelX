@@ -139,7 +139,7 @@ export const AccountSecuritySection: React.FC = () => {
       const qrUrl = await QRCode.toDataURL(setup.otpauth_uri, {
         width: 200,
         margin: 1,
-        color: { dark: '#0F172A', light: '#FFFFFF' },
+        color: { dark: '#171416', light: '#FFF0DC' },
       });
       setMfaSetupData(setup);
       setMfaQrDataUrl(qrUrl);
@@ -375,8 +375,8 @@ export const AccountSecuritySection: React.FC = () => {
               className={cn(
                 'px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold uppercase shrink-0',
                 mfaStatus?.enabled
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                  : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                  ? 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30'
+                  : 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30'
               )}
             >
               {mfaStatus?.enabled ? 'Enabled' : 'Disabled'}
@@ -384,7 +384,7 @@ export const AccountSecuritySection: React.FC = () => {
           </div>
 
           {mfaStatus?.mfa_enforced && !mfaStatus.enabled && (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300 flex items-center gap-2">
+            <div className="rounded-lg border border-[#4A111A]/30 bg-[#4A111A]/10 px-3 py-2 text-[11px] text-[#4A111A] dark:text-[#FFF0DC] flex items-center gap-2">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
               <span>Platform MFA policy is enforced. Enroll an authenticator app now.</span>
             </div>
@@ -422,7 +422,7 @@ export const AccountSecuritySection: React.FC = () => {
                     setConfirmPassword('');
                     setMfaConfirmAction('disable');
                   }}
-                  className="h-8 px-3 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/15 text-xs font-medium text-rose-600 dark:text-rose-400 inline-flex items-center gap-1.5 cursor-pointer"
+                  className="h-8 px-3 rounded-lg border border-[#790B13]/30 bg-[#790B13]/10 hover:bg-[#790B13]/15 text-xs font-medium text-[#790B13] dark:text-[#FFF0DC] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>Disable MFA</span>
                 </button>
@@ -518,7 +518,7 @@ export const AccountSecuritySection: React.FC = () => {
         </div>
 
         {!webAuthnSupported && (
-          <div className="text-[11px] text-amber-600 dark:text-amber-400">
+          <div className="text-[11px] text-[#4A111A] dark:text-[#FFF0DC]">
             WebAuthn is unavailable in this browser context. Use HTTPS or localhost in a modern browser.
           </div>
         )}
@@ -549,7 +549,7 @@ export const AccountSecuritySection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleRevokePasskey(pk.id, pk.name)}
-                  className="h-7 px-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/15 text-[11px] font-medium text-rose-600 dark:text-rose-400 inline-flex items-center gap-1 cursor-pointer"
+                  className="h-7 px-2.5 rounded-lg border border-[#790B13]/30 bg-[#790B13]/10 hover:bg-[#790B13]/15 text-[11px] font-medium text-[#790B13] dark:text-[#FFF0DC] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Trash2 className="h-3 w-3" />
                   <span>Revoke</span>
@@ -579,7 +579,7 @@ export const AccountSecuritySection: React.FC = () => {
             <button
               type="button"
               onClick={handleRevokeOtherSessions}
-              className="h-8 px-3 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/15 text-xs font-medium text-rose-600 dark:text-rose-400 inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-3 rounded-lg border border-[#790B13]/30 bg-[#790B13]/10 hover:bg-[#790B13]/15 text-xs font-medium text-[#790B13] dark:text-[#FFF0DC] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Revoke All Other Sessions</span>
@@ -601,7 +601,7 @@ export const AccountSecuritySection: React.FC = () => {
                     <div className="text-xs font-semibold text-foreground flex items-center gap-2 flex-wrap">
                       <span>{s.device_name}</span>
                       {s.is_current && (
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-mono text-[10px]">
+                        <span className="px-1.5 py-0.5 rounded bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 font-mono text-[10px]">
                           Current Session
                         </span>
                       )}
@@ -621,7 +621,7 @@ export const AccountSecuritySection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleRevokeSession(s.session_id, s.is_current)}
-                  className="h-7 px-2.5 rounded-lg border border-border hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-500 text-[11px] font-medium text-muted-foreground inline-flex items-center gap-1 cursor-pointer transition-colors"
+                  className="h-7 px-2.5 rounded-lg border border-border hover:border-[#790B13]/40 hover:bg-[#790B13]/10 hover:text-[#790B13] text-[11px] font-medium text-muted-foreground inline-flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <LogOut className="h-3 w-3" />
                   <span>{s.is_current ? 'Sign Out' : 'Revoke'}</span>
@@ -641,7 +641,7 @@ export const AccountSecuritySection: React.FC = () => {
               <div className="text-xs font-semibold text-foreground flex items-center gap-2">
                 <span>Account Security Alerts</span>
                 {unreadAlertsCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-500 font-mono text-[10px]">
+                  <span className="px-1.5 py-0.5 rounded bg-[#790B13]/15 text-[#790B13] font-mono text-[10px]">
                     {unreadAlertsCount} unread
                   </span>
                 )}
@@ -687,12 +687,12 @@ export const AccountSecuritySection: React.FC = () => {
                       className={cn(
                         'h-2 w-2 rounded-full shrink-0',
                         alert.severity === 'critical'
-                          ? 'bg-rose-500'
+                          ? 'bg-[#790B13]'
                           : alert.severity === 'high'
-                            ? 'bg-orange-500'
+                            ? 'bg-[#790B13]'
                             : alert.severity === 'warning'
-                              ? 'bg-amber-500'
-                              : 'bg-emerald-500'
+                              ? 'bg-[#4A111A]'
+                              : 'bg-[#4A111A]'
                       )}
                     />
                     <span className="font-semibold text-foreground">{alert.title}</span>
@@ -784,13 +784,13 @@ export const AccountSecuritySection: React.FC = () => {
                       <div className="font-medium text-foreground flex items-center gap-1.5">
                         <span>{item.event_type.replace(/_/g, ' ')}</span>
                         {item.is_new_device && (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-mono text-[10px]">
+                          <span className="px-1.5 py-0.5 rounded bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] font-mono text-[10px]">
                             New Device
                           </span>
                         )}
                       </div>
                       {item.failure_reason && (
-                        <div className="text-[11px] text-rose-500">{item.failure_reason}</div>
+                        <div className="text-[11px] text-[#790B13]">{item.failure_reason}</div>
                       )}
                     </td>
                     <td className="px-3 py-2">
@@ -798,10 +798,10 @@ export const AccountSecuritySection: React.FC = () => {
                         className={cn(
                           'inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold',
                           item.status === 'SUCCESS'
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                            ? 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC]'
                             : item.status === 'FAILURE'
-                              ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                              : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                              ? 'bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC]'
+                              : 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC]'
                         )}
                       >
                         {item.status === 'SUCCESS' ? (
@@ -853,7 +853,7 @@ export const AccountSecuritySection: React.FC = () => {
 
         {mfaQrDataUrl && (
           <div className="flex flex-col items-center gap-3 py-2">
-            <div className="p-3 rounded-xl bg-white border border-border shadow-xs">
+            <div className="p-3 rounded-xl bg-[#FFF0DC] border border-border shadow-xs">
               <img src={mfaQrDataUrl} alt="SentinelX TOTP QR Code" className="w-40 h-40" />
             </div>
             {mfaSetupData?.manual_secret && (
@@ -922,7 +922,7 @@ export const AccountSecuritySection: React.FC = () => {
         className="p-6 space-y-4"
       >
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-lg bg-amber-500/15 text-amber-500">
+          <div className="p-2 rounded-lg bg-[#4A111A]/15 text-[#4A111A]">
             <KeyRound className="h-4 w-4" />
           </div>
           <div>
@@ -1039,7 +1039,7 @@ export const AccountSecuritySection: React.FC = () => {
               className={cn(
                 'h-9 px-4 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50',
                 mfaConfirmAction === 'disable'
-                  ? 'bg-rose-600 text-white hover:bg-rose-500'
+                  ? 'bg-[#790B13] text-[#FFF0DC] hover:bg-[#790B13]'
                   : 'bg-primary text-primary-foreground hover:bg-primary/90'
               )}
             >

@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sun, Moon, ArrowRight, Menu, X, Terminal } from '../icons';
+import {
+  SunSquircleIcon,
+  MoonSquircleIcon,
+  ArrowRight,
+  MenuSquircleIcon,
+  X,
+  TerminalSquircleIcon,
+} from '../icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from '../../context/RouterContext';
@@ -69,8 +76,8 @@ export const LandingNavbar: React.FC = () => {
     <header
       ref={headerRef}
       data-lg-adaptive="true"
-      className={`fixed top-3 inset-x-3 sm:inset-x-6 z-50 mx-auto max-w-7xl rounded-2xl glass-topbar border border-slate-900/10 dark:border-[var(--line)] shadow-[0_10px_30px_-10px_rgba(15,23,42,0.12)] dark:shadow-none transition-[border-color,padding] duration-200 ease-out ${
-        isScrolled ? 'py-2.5 border-slate-900/15 dark:border-[var(--line-strong)]' : 'py-3'
+      className={`fixed top-3 inset-x-3 sm:inset-x-6 z-50 mx-auto max-w-7xl rounded-2xl glass-topbar border border-[#4A111A]/10 dark:border-[var(--line)] shadow-[0_10px_30px_-10px_rgba(23,20,22,0.12)] dark:shadow-none transition-[border-color,padding] duration-200 ease-out ${
+        isScrolled ? 'py-2.5 border-[#4A111A]/15 dark:border-[var(--line-strong)]' : 'py-3'
       }`}
     >
       <div className="px-3.5 sm:px-6">
@@ -120,9 +127,9 @@ export const LandingNavbar: React.FC = () => {
               aria-label="Toggle theme"
             >
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <SunSquircleIcon className="h-[18px] w-[18px] shrink-0" />
               ) : (
-                <Moon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <MoonSquircleIcon className="h-[18px] w-[18px] shrink-0" />
               )}
             </button>
 
@@ -131,7 +138,7 @@ export const LandingNavbar: React.FC = () => {
               onClick={() => navigate('/login')}
               className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-medium border border-[var(--line)] bg-[var(--card-elevated)] text-foreground hover:bg-[var(--card-subtle)] transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Terminal className="h-3.5 w-3.5 shrink-0 text-[var(--red)]" strokeWidth={1.75} />
+              <TerminalSquircleIcon className="h-[16px] w-[16px] shrink-0" />
               <span>Sign In</span>
             </button>
 
@@ -154,9 +161,9 @@ export const LandingNavbar: React.FC = () => {
               aria-label="Toggle theme"
             >
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <SunSquircleIcon className="h-[18px] w-[18px] shrink-0" />
               ) : (
-                <Moon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <MoonSquircleIcon className="h-[18px] w-[18px] shrink-0" />
               )}
             </button>
             <button
@@ -169,7 +176,7 @@ export const LandingNavbar: React.FC = () => {
               {isMobileMenuOpen ? (
                 <X className="h-5 w-5 shrink-0" strokeWidth={1.75} />
               ) : (
-                <Menu className="h-5 w-5 shrink-0" strokeWidth={1.75} />
+                <MenuSquircleIcon className="h-[20px] w-[20px] shrink-0" />
               )}
             </button>
           </div>
@@ -215,7 +222,7 @@ export const LandingNavbar: React.FC = () => {
                 }}
                 className="flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[var(--line)] bg-[var(--card-elevated)] text-xs font-semibold text-foreground cursor-pointer"
               >
-                <Terminal className="h-3.5 w-3.5 text-[var(--red)]" />
+                <TerminalSquircleIcon className="h-[16px] w-[16px] shrink-0" />
                 <span>Sign In</span>
               </button>
               <button

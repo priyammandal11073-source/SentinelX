@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Sun (light)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <path d="M12 7L15.5 8.5L17 12L15.5 15.5L12 17L8.5 15.5L7 12L8.5 8.5L12 7Z" fill="none" stroke="#0B090A" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M12 2V4M12 20V22M2 12H4M20 12H22M4.9 4.9L6.4 6.4M17.6 17.6L19.1 19.1M19.1 4.9L17.6 6.4M6.4 17.6L4.9 19.1" fill="none" stroke="#790B13" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+  </g>
+</svg>

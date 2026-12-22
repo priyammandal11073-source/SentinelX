@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">User Check (dark)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <path d="M10 4L13 7L10 10L7 7L10 4Z" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M4 20V16.5L6.5 14H13.5L15 15.5" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M15 18L17.5 20L21 15.5" fill="none" stroke="rgba(255, 240, 220, 0.78)" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+  </g>
+</svg>

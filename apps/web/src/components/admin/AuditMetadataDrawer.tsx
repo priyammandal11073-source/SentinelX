@@ -35,7 +35,7 @@ export const AuditMetadataDrawer: React.FC<AuditMetadataDrawerProps> = ({
                 <span
                   className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                     log.status === 'SUCCESS'
-                      ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                      ? 'bg-[#4A111A]/10 text-[#4A111A] border-[#4A111A]/20'
                       : 'bg-destructive/10 text-destructive border-destructive/20'
                   }`}
                 >
@@ -117,7 +117,7 @@ export const AuditMetadataDrawer: React.FC<AuditMetadataDrawerProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {log.change_delta.before && (
                   <div className="space-y-1">
-                    <span className="text-[11px] font-semibold text-rose-500">Before:</span>
+                    <span className="text-[11px] font-semibold text-[#790B13]">Before:</span>
                     <pre className="p-3 rounded-lg border border-border bg-muted/40 font-mono text-[10px] overflow-x-auto text-foreground max-h-60">
                       {JSON.stringify(log.change_delta.before, null, 2)}
                     </pre>
@@ -126,7 +126,7 @@ export const AuditMetadataDrawer: React.FC<AuditMetadataDrawerProps> = ({
 
                 {log.change_delta.after && (
                   <div className="space-y-1">
-                    <span className="text-[11px] font-semibold text-emerald-500">After:</span>
+                    <span className="text-[11px] font-semibold text-[#4A111A]">After:</span>
                     <pre className="p-3 rounded-lg border border-border bg-muted/40 font-mono text-[10px] overflow-x-auto text-foreground max-h-60">
                       {JSON.stringify(log.change_delta.after, null, 2)}
                     </pre>

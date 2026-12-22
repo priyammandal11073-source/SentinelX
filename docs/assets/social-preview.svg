@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <rect width="1280" height="640" fill="#110F11"/>
+  <polygon points="0,0 780,0 600,640 0,640" fill="#790B13"/>
+  <polygon points="780,0 798,0 618,640 600,640" fill="#FFF0DC"/>
+  <g transform="translate(88, 120) scale(0.42)">
+    <path fill="#FFF0DC" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+    <path fill="#C9B9A6" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+    <path fill="#A85B59" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+  </g>
+  <text x="94" y="294" font-family="'Space Grotesk', system-ui, sans-serif" font-size="76" font-weight="800" fill="#FFF0DC" letter-spacing="3">SENTINELX</text>
+  <text x="96" y="348" font-family="'Inter', system-ui, sans-serif" font-size="25" font-weight="500" fill="#F2D7BD">Local-First SOC &amp; SIEM Platform</text>
+  <text x="96" y="392" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="16" font-weight="700" fill="#FFF0DC" letter-spacing="2">16 PAGES  ·  DARK &amp; LIGHT  ·  0% CLOUD EGRESS</text>
+  <g transform="translate(790, 210)" fill="none" stroke="#FFF0DC" stroke-opacity="0.16">
+    <circle cx="190" cy="110" r="190" stroke-width="1.5"/>
+    <circle cx="190" cy="110" r="135" stroke-width="1.3" stroke-dasharray="6 8"/>
+    <circle cx="190" cy="110" r="78" stroke="#790B13" stroke-opacity="0.7" stroke-width="1.8"/>
+    <line x1="-10" y1="110" x2="390" y2="110"/>
+    <line x1="190" y1="-90" x2="190" y2="310"/>
+    <circle cx="280" cy="52" r="8" fill="#22C55E" stroke="none"/>
+    <circle cx="120" cy="175" r="7" fill="#F43F5E" stroke="none"/>
+  </g>
+  <text x="1192" y="592" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="15" font-weight="700" fill="#C9B9A6" letter-spacing="1.8">GITHUB.COM/PRIYAMMANDAL11073-SOURCE/SENTINELX</text>
+</svg>

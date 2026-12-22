@@ -114,7 +114,7 @@ export const AssociateAlertsModal: React.FC<AssociateAlertsModalProps> = ({
       initial="initial"
       animate="animate"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B090A]/50 dark:bg-[#0B090A]/70 p-4 overflow-y-auto"
       onClick={onClose}
     >
       <motion.div

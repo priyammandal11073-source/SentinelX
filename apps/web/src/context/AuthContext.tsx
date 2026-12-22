@@ -124,11 +124,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const refreshPromise = (async (): Promise<string | null> => {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 2500);
       try {
         const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
+          signal: controller.signal,
         });
 
         // 401 is the expected response for an unauthenticated visitor or expired session
@@ -156,6 +159,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setPermissions([]);
         return null;
       } finally {
+        window.clearTimeout(timeoutId);
         refreshPromiseRef.current = null;
       }
     })();

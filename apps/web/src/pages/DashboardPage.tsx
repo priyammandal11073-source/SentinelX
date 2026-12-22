@@ -220,8 +220,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const endpointSparkline = [onlineEndpointsCount, onlineEndpointsCount];
   const healthSparkline = [systemHealthPct, systemHealthPct];
 
-  // Top covered MITRE tactics derived from real overview
-  const tacticColors = ['#FF4545', '#FF762E', '#F5B83D', '#4C9BFF'];
+  // Top covered MITRE tactics derived from real overview (Strict 6-Color Brand Palette)
+  const tacticColors = ['#790B13', '#4A111A', '#2B090E', '#790B13'];
   const topMitreTactics: MitreTacticSummary[] = React.useMemo(() => {
     if (!mitreOverview?.techniques) return [];
     const counts = new Map<string, number>();
@@ -244,8 +244,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   return (
     <div
       data-sx-scene="monitor"
-      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-6 text-foreground relative flex flex-col space-y-6 sm:space-y-8 pb-16 transition-colors duration-200"
+      className="-m-6 min-h-[calc(100vh-3.5rem)] bg-transparent p-5 sm:p-6 text-foreground relative flex flex-col space-y-4 sm:space-y-5 pb-14 transition-colors duration-200"
     >
+      {/* Subtle Ambient Command-Grid Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(121,11,19,0.14),transparent)]"
+      />
 
       {/* Row 1: Dashboard Header & Time-Range Selector */}
       <motion.div
@@ -264,7 +269,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
       {/* Offline / Error Banner Notification */}
       {error && (
-        <div className="p-3.5 rounded-2xl border border-[var(--line)] bg-red-500/10 text-xs font-mono text-[var(--red)] flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl border border-[var(--line)] bg-[#790B13]/10 text-xs font-mono text-[var(--red)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             <span className="truncate">Telemetry unavailable: {error}</span>
@@ -272,7 +277,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={() => loadDashboardData()}
-            className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 font-semibold cursor-pointer transition-colors duration-150 shrink-0"
+            className="px-2.5 py-1 rounded-lg bg-[#790B13]/20 hover:bg-[#790B13]/30 font-semibold cursor-pointer transition-colors duration-150 shrink-0"
           >
             Retry
           </button>
@@ -284,7 +289,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         variants={staggerVars}
         initial={isReduced ? false : 'hidden'}
         animate="visible"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 relative z-10"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-4 relative z-10"
       >
         {/* KPI 1: Total Alerts */}
         <motion.div variants={itemVars}>
@@ -292,8 +297,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             title="Total Alerts"
             value={totalAlertsCount}
             icon={ShieldAlert}
-            iconColor="#FF4545"
-            sparklineColor="#FF4545"
+            iconColor="#790B13"
+            sparklineColor="#790B13"
             sparklineData={alertSparkline}
             badge={`${severityCounts.CRITICAL} Critical`}
             trend={{ value: `${metrics?.open_triage_alerts ?? 0} open`, isNeutral: true }}
@@ -308,8 +313,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             title="Active Incidents"
             value={activeIncidentsCount}
             icon={Zap}
-            iconColor="#F5B83D"
-            sparklineColor="#F5B83D"
+            iconColor="#790B13"
+            sparklineColor="#790B13"
             sparklineData={incidentSparkline}
             badge={`${p1IncidentsCount} P1`}
             trend={{ value: `${investigatingIncidentsCount} Investigating`, isNeutral: true }}
@@ -324,8 +329,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             title="Monitored Endpoints"
             value={totalEndpointsCount}
             icon={Server}
-            iconColor="#4C9BFF"
-            sparklineColor="#4C9BFF"
+            iconColor="var(--fg)"
+            sparklineColor="#4A111A"
             sparklineData={endpointSparkline}
             badge={`${onlineEndpointsCount}/${totalEndpointsCount} Online`}
             trend={{
@@ -341,9 +346,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             supportingText={
               totalEndpointsCount === 0
                 ? 'Enroll an endpoint agent'
-                : degradedEndpointsCount > 0
-                  ? `${degradedEndpointsCount} degraded sensor(s)`
-                  : 'All sensors healthy'
+                : offlineEndpointsCount === totalEndpointsCount
+                  ? 'All agents offline'
+                  : offlineEndpointsCount > 0
+                    ? `${offlineEndpointsCount} offline sensor(s)`
+                    : degradedEndpointsCount > 0
+                      ? `${degradedEndpointsCount} degraded sensor(s)`
+                      : 'All sensors healthy'
             }
             onClick={() => onNavigate?.('endpoints')}
           />
@@ -356,8 +365,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             value={systemHealthPct}
             valueSuffix="%"
             icon={CheckCircle2}
-            iconColor="#27C58B"
-            sparklineColor="#27C58B"
+            iconColor="var(--fg)"
+            sparklineColor="#790B13"
             sparklineData={healthSparkline}
             badge={error ? 'Offline' : degradedEndpointsCount > 0 ? 'Degraded' : totalEndpointsCount > 0 ? 'Nominal' : 'Standby'}
             trend={{
@@ -380,7 +389,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         initial={isReduced ? false : 'hidden'}
         animate="visible"
         custom={0.08}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-5 relative z-10"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-4 relative z-10"
       >
         {/* Threat Activity Chart (7 Columns) */}
         <div className="lg:col-span-7">
@@ -407,7 +416,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         initial={isReduced ? false : 'hidden'}
         animate="visible"
         custom={0.12}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 relative z-10"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 relative z-10"
       >
         {/* Panel 1: MITRE ATT&CK Coverage (4 Cols) */}
         <div className="lg:col-span-4">

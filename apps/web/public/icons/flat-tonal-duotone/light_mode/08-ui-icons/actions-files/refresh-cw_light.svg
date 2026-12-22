@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Refresh Cw (light)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.5" fill="none" stroke="#0B090A" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M4 4V8.5H8.5" fill="none" stroke="#0B090A" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M4 13A8 8 0 0 0 17.7 17.7L20 15.5" fill="none" stroke="#0B090A" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M20 20V15.5H15.5" fill="none" stroke="#790B13" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+  </g>
+</svg>

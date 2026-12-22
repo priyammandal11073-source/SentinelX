@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Crosshair (dark)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <circle cx="12" cy="12" r="10" fill="none" stroke="#FFF0DC" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="22" x2="18" y1="12" y2="12" fill="none" stroke="#FFF0DC" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="6" x2="2" y1="12" y2="12" fill="none" stroke="#FFF0DC" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="12" x2="12" y1="6" y2="2" fill="none" stroke="#FFF0DC" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="12" x2="12" y1="22" y2="18" fill="none" stroke="rgba(255, 240, 220, 0.78)" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

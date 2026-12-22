@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 114" width="192" height="114" role="img" aria-label="12. Playbooks">
+  <g transform="translate(72, 6) scale(0.188)">
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#FFF0DC" stroke="#DEC3A6" stroke-width="7"/>
+    <g transform="translate(128 128) scale(1.08) translate(-128 -128)"><rect x="106" y="86" width="44" height="12" fill="#0B090A" />
+    <polygon points="122,98 134,98 134,158 150,158 150,170 122,170" fill="#0B090A" />
+    <polygon points="62,76 74,64 110,64 110,116 62,116" fill="#790B13" />
+    <polygon points="62,92 110,92 110,116 62,116" fill="#2B090E" />
+    <polygon points="146,64 182,64 194,76 194,116 146,116" fill="#790B13" />
+    <polygon points="170,76 184,90 170,104 156,90" fill="#FFF0DC" />
+    <polygon points="146,140 194,140 194,180 182,192 146,192" fill="#2B090E" />
+    <polygon points="170,152 184,166 170,180 156,166" fill="#FFF0DC" /></g>
+  </g>
+  <text x="96" y="76" text-anchor="middle" font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#2B090E" letter-spacing="0.1"><tspan fill="#790B13" font-family="ui-monospace, monospace" font-size="12">12.</tspan> Playbooks</text>
+  <text x="96" y="96" text-anchor="middle" font-family="'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="500" fill="#6E4A4E">Drill checklists</text>
+</svg>

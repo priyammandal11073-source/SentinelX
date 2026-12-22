@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ArrowRight, Layers } from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
+import { gsap, useGSAP, GSAP_EASE } from '../../lib/gsap';
 import { cn } from '../../lib/utils';
 
 export interface MitreTacticSummary {
@@ -27,6 +28,7 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
   className,
 }) => {
   const isReduced = useReducedMotionPreference();
+  const cardRef = useRef<HTMLDivElement>(null);
 
   // Circle SVG dimensions
   const size = 110;
@@ -36,13 +38,45 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
   const safePercent = Math.max(0, Math.min(100, coveragePercent));
   const strokeDashoffset = circumference - (safePercent / 100) * circumference;
 
+  useGSAP(
+    () => {
+      if (isReduced || !cardRef.current) return;
+      const arc = cardRef.current.querySelector<SVGCircleElement>('[data-mitre-arc]');
+      if (arc) {
+        gsap.fromTo(
+          arc,
+          { strokeDashoffset: circumference },
+          { strokeDashoffset, duration: 0.7, ease: GSAP_EASE.emphasized }
+        );
+      }
+      const pills = cardRef.current.querySelectorAll<HTMLElement>('[data-mitre-pill]');
+      if (pills.length > 0) {
+        gsap.fromTo(
+          pills,
+          { y: 5, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.2,
+            stagger: 0.025,
+            delay: 0.08,
+            ease: GSAP_EASE.standard,
+            overwrite: 'auto',
+            clearProps: 'transform,opacity',
+          }
+        );
+      }
+    },
+    { scope: cardRef, dependencies: [strokeDashoffset, topTactics.length, isReduced] }
+  );
+
   return (
-    <div className={cn('soc-card flex flex-col justify-between h-full space-y-4', className)}>
+    <div ref={cardRef} className={cn('soc-card flex flex-col justify-between h-full space-y-4', className)}>
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border/60 dark:border-white/[0.06] pb-3.5">
+      <div className="flex items-center justify-between border-b border-border/60 dark:border-[#FFF0DC]/[0.06] pb-3.5">
         <div>
           <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#E52D20] dark:text-[#F05A60]" />
+            <Layers className="w-4 h-4 text-[#790B13] dark:text-[#FFF0DC]" />
             <span>MITRE ATT&amp;CK Coverage</span>
           </h3>
           <p className="text-xs text-muted-foreground font-mono mt-0.5">
@@ -79,17 +113,18 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
               r={radius}
               fill="none"
               stroke="currentColor"
-              className="text-muted/50 dark:text-[#E6E8EB]/[0.06]"
+              className="text-[#4A111A]/[0.12] dark:text-[#FFF0DC]/[0.06]"
               strokeWidth={strokeWidth}
             />
 
             {/* Coverage Fill Arc */}
             <circle
+              data-mitre-arc
               cx={size / 2}
               cy={size / 2}
               r={radius}
               fill="none"
-              stroke="var(--red)"
+              className="stroke-[#790B13] dark:stroke-[#FFF0DC]"
               strokeWidth={strokeWidth}
               strokeDasharray={circumference}
               strokeDashoffset={strokeDashoffset}
@@ -138,6 +173,7 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
             topTactics.map((t) => (
               <span
                 key={t.name}
+                data-mitre-pill
                 className="text-[10px] font-mono px-2 py-0.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] text-foreground flex items-center gap-1.5"
               >
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: t.color }} />

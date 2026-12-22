@@ -226,7 +226,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
       </div>
 
       {error && (
-        <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
+        <div className="p-3 text-xs bg-[#790B13]/10 border border-[var(--line)] rounded-xl text-[#790B13] dark:text-[#FFF0DC] flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -285,17 +285,17 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
                     {/* Status Badge */}
                     <div>
                       {ev.verification_status === 'verified' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30">
                           <ShieldCheck className="h-3 w-3" />
                           VERIFIED
                         </span>
                       ) : ev.verification_status === 'mismatch' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-red-500/25">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border border-[#790B13]/25">
                           <ShieldAlert className="h-3 w-3" strokeWidth={1.75} />
                           MISMATCH
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30">
                           <Clock className="h-3 w-3" />
                           UNVERIFIED
                         </span>
@@ -326,7 +326,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
                       title="Copy SHA-256 Hash"
                     >
                       {copiedHash === ev.sha256_hash ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        <Check className="h-3.5 w-3.5 text-[#4A111A]" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
@@ -387,7 +387,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
 
                     <button
                       onClick={() => handleDelete(ev.evidence_id)}
-                      className="inline-flex items-center justify-center p-1.5 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                      className="inline-flex items-center justify-center p-1.5 rounded-lg text-muted-foreground hover:text-[#790B13] hover:bg-[#790B13]/10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                       title="Delete Evidence"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -403,7 +403,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
       {/* Add Evidence Modal */}
       <AnimatePresence>
         {isAddModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B090A]/60 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -544,7 +544,7 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
       {/* Verification History Modal */}
       <AnimatePresence>
         {historyEvidence && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B090A]/60 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -588,8 +588,8 @@ export const EvidenceLockerView: React.FC<EvidenceLockerViewProps> = ({ incident
                           className={cn(
                             'font-bold uppercase px-1.5 py-0.5 rounded text-[10px] border',
                             vh.status === 'verified'
-                              ? 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30'
-                              : 'bg-rose-500/15 text-rose-600 border-[var(--line)]'
+                              ? 'bg-[#4A111A]/15 text-[#4A111A] border-[#4A111A]/30'
+                              : 'bg-[#790B13]/15 text-[#790B13] border-[var(--line)]'
                           )}
                         >
                           {vh.status}

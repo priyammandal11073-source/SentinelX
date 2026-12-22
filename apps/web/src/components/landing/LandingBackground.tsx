@@ -53,7 +53,7 @@ export const LandingBackground: React.FC = () => {
       {/* =========================================================================
           LAYER 1: ATMOSPHERIC CINEMATIC VIGNETTE (CALIBRATED VERMILION & CHARCOAL)
          ========================================================================= */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_25%,rgba(255,51,34,0.04),transparent_70%)] dark:bg-[radial-gradient(ellipse_80%_55%_at_50%_25%,rgba(255,51,34,0.06),transparent_70%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_25%,rgba(121, 11, 19, 0.04),transparent_70%)] dark:bg-[radial-gradient(ellipse_80%_55%_at_50%_25%,rgba(121, 11, 19, 0.06),transparent_70%)]" />
 
       {/* =========================================================================
           LAYER 2: FINE TECHNICAL HAIRLINE GRID WITH VERTICAL PARALLAX SHIFT
@@ -114,7 +114,7 @@ export const LandingBackground: React.FC = () => {
             stroke="currentColor"
             strokeWidth="1"
             strokeDasharray="5 7"
-            className="text-zinc-500/30"
+            className="text-[#4A111A]/30"
           />
           <path
             d="M 240 920 L 620 860 L 960 980 L 1260 880"
@@ -126,13 +126,13 @@ export const LandingBackground: React.FC = () => {
 
           {/* Connected Network Relay Nodes */}
           <circle cx="480" cy="320" r="3" fill="currentColor" className="text-primary" />
-          <circle cx="720" cy="240" r="2.5" fill="currentColor" className="text-zinc-500/50" />
+          <circle cx="720" cy="240" r="2.5" fill="currentColor" className="text-[#4A111A]/50" />
           <circle cx="1080" cy="360" r="3" fill="currentColor" className="text-primary" />
-          <circle cx="420" cy="540" r="2.5" fill="currentColor" className="text-zinc-500/50" />
+          <circle cx="420" cy="540" r="2.5" fill="currentColor" className="text-[#4A111A]/50" />
           <circle cx="780" cy="720" r="3.5" fill="currentColor" className="text-primary" />
           <circle cx="1120" cy="580" r="2.5" fill="currentColor" className="text-primary" />
           <circle cx="620" cy="860" r="2.5" fill="currentColor" className="text-primary" />
-          <circle cx="960" cy="980" r="3" fill="currentColor" className="text-zinc-500/50" />
+          <circle cx="960" cy="980" r="3" fill="currentColor" className="text-[#4A111A]/50" />
         </svg>
       </motion.div>
 
@@ -161,7 +161,7 @@ export const LandingBackground: React.FC = () => {
           <circle cx="280" cy="380" r="2" fill="currentColor" className="text-primary" />
           <circle cx="940" cy="210" r="1.5" fill="currentColor" className="text-muted-foreground/50" />
           <circle cx="1180" cy="460" r="2" fill="currentColor" className="text-primary" />
-          <circle cx="160" cy="740" r="2" fill="currentColor" className="text-emerald-500" />
+          <circle cx="160" cy="740" r="2" fill="currentColor" className="text-[#4A111A]" />
           <circle cx="740" cy="880" r="1.5" fill="currentColor" className="text-primary" />
           <circle cx="1320" cy="940" r="2" fill="currentColor" className="text-muted-foreground/50" />
         </svg>
@@ -194,7 +194,7 @@ export const LandingBackground: React.FC = () => {
             points="320,1120 326,1132 314,1132"
             stroke="currentColor"
             strokeWidth="1"
-            className="text-emerald-500"
+            className="text-[#4A111A]"
           />
           <circle
             cx="820"

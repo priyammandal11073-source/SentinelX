@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64" role="img" aria-label="detection-rules">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#171416" stroke="#3A2C2E" stroke-width="6"/>
+  <g transform="translate(128 128) scale(1.08) translate(-128 -128)">
+    <rect x="98" y="58" width="12" height="20" fill="#FFF0DC" />
+    <rect x="146" y="58" width="12" height="20" fill="#FFF0DC" />
+    <rect x="98" y="178" width="12" height="20" fill="#FFF0DC" />
+    <rect x="146" y="178" width="12" height="20" fill="#FFF0DC" />
+    <rect x="58" y="98" width="20" height="12" fill="#FFF0DC" />
+    <rect x="58" y="146" width="20" height="12" fill="#FFF0DC" />
+    <rect x="178" y="98" width="20" height="12" fill="#FFF0DC" />
+    <rect x="178" y="146" width="20" height="12" fill="#FFF0DC" />
+    <polygon points="78,90 90,78 178,78 78,178" fill="#EFE1CF" />
+    <polygon points="178,78 178,166 166,178 78,178" fill="#C9B9A6" />
+    <polygon points="128,98 158,128 128,158 98,128" fill="#171416" />
+  </g>
+</svg>

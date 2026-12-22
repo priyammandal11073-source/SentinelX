@@ -80,7 +80,7 @@ export const IntroductionSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="autonomy"
-      className="py-20 md:py-24 border-t border-white/10 dark:border-white/10 bg-transparent relative text-left overflow-hidden"
+      className="py-20 md:py-24 border-t border-[#FFF0DC]/10 dark:border-[#FFF0DC]/10 bg-transparent relative text-left overflow-hidden"
     >
       {/* Section-Specific Background Parallax: Abstract Technical Lines */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
@@ -90,9 +90,9 @@ export const IntroductionSection: React.FC = () => {
         >
           <svg className="w-full h-full" viewBox="0 0 1200 600" fill="none">
             <path d="M 0 120 L 400 120 L 600 300 L 1000 300 L 1200 450" stroke="currentColor" strokeWidth="1" strokeDasharray="6 6" className="text-primary" />
-            <path d="M 1200 150 L 800 150 L 500 350 L 200 350 L 0 500" stroke="currentColor" strokeWidth="1" strokeDasharray="4 8" className="text-indigo-400" />
+            <path d="M 1200 150 L 800 150 L 500 350 L 200 350 L 0 500" stroke="currentColor" strokeWidth="1" strokeDasharray="4 8" className="text-[#4A111A]" />
             <circle cx="600" cy="300" r="4" fill="currentColor" className="text-primary" />
-            <circle cx="500" cy="350" r="3.5" fill="currentColor" className="text-emerald-500" />
+            <circle cx="500" cy="350" r="3.5" fill="currentColor" className="text-[#4A111A]" />
           </svg>
         </motion.div>
       </div>
@@ -169,8 +169,8 @@ export const IntroductionSection: React.FC = () => {
                   className="space-y-4"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="p-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-medium">
+                    <div className="p-4 rounded-lg border border-[#4A111A]/20 bg-[#4A111A]/5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[#4A111A] dark:text-[#FFF0DC] font-mono text-xs font-medium">
                         <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Zero telemetry egress</span>
                       </div>
@@ -179,8 +179,8 @@ export const IntroductionSection: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-medium">
+                    <div className="p-4 rounded-lg border border-[#4A111A]/20 bg-[#4A111A]/5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[#4A111A] dark:text-[#FFF0DC] font-mono text-xs font-medium">
                         <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Sub-second deterministic triage</span>
                       </div>
@@ -189,8 +189,8 @@ export const IntroductionSection: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-medium">
+                    <div className="p-4 rounded-lg border border-[#4A111A]/20 bg-[#4A111A]/5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[#4A111A] dark:text-[#FFF0DC] font-mono text-xs font-medium">
                         <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Air-gap &amp; WAN severance resilience</span>
                       </div>
@@ -199,8 +199,8 @@ export const IntroductionSection: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-medium">
+                    <div className="p-4 rounded-lg border border-[#4A111A]/20 bg-[#4A111A]/5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[#4A111A] dark:text-[#FFF0DC] font-mono text-xs font-medium">
                         <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Predictable operational cost</span>
                       </div>
@@ -212,10 +212,10 @@ export const IntroductionSection: React.FC = () => {
 
                   <div className="p-3.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] flex items-center justify-between flex-wrap gap-2 text-xs">
                     <div className="flex items-center gap-2 text-muted-foreground">
-                      <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
+                      <ShieldCheck className="h-4 w-4 text-[#4A111A] dark:text-[#FFF0DC]" strokeWidth={1.75} />
                       <span>Validated for sovereign defence, air-gapped SCADA, and critical finance environments</span>
                     </div>
-                    <span className="font-mono text-emerald-600 dark:text-emerald-400 text-[11px]">
+                    <span className="font-mono text-[#4A111A] dark:text-[#FFF0DC] text-[11px]">
                       100% on-premises retention
                     </span>
                   </div>
@@ -303,7 +303,7 @@ export const IntroductionSection: React.FC = () => {
                 When an adversary injects unauthorized code, the detection core tracks the signal across network conduits in real-time.
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-medium border border-[var(--line)] bg-red-500/10 text-red-400 shrink-0">
+            <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-medium border border-[var(--line)] bg-[#790B13]/10 text-[#790B13] shrink-0">
               Illustrative security scenario (Simulated threat propagation)
             </span>
           </div>
@@ -333,21 +333,21 @@ export const IntroductionSection: React.FC = () => {
             <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-2">
               <div className="text-[10px] text-muted-foreground flex items-center justify-between">
                 <span>03 &bull; Ingestion Core</span>
-                <span className="text-emerald-600 dark:text-emerald-400 text-[10px]">Active Scan</span>
+                <span className="text-[#4A111A] dark:text-[#FFF0DC] text-[10px]">Active Scan</span>
               </div>
               <div className="text-sm font-semibold text-foreground">Detection Core</div>
               <div className="text-[11px] text-muted-foreground">Deterministic Evaluation</div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 pt-1">AST Sliding Match</div>
+              <div className="text-[10px] text-[#4A111A] dark:text-[#FFF0DC] pt-1">AST Sliding Match</div>
             </div>
 
             <div className="p-4 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] space-y-2">
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 flex items-center justify-between">
+              <div className="text-[10px] text-[#4A111A] dark:text-[#FFF0DC] flex items-center justify-between">
                 <span>04 &bull; Auto-Containment</span>
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="h-2 w-2 rounded-full bg-[#4A111A]" />
               </div>
               <div className="text-sm font-semibold text-foreground">Host Quarantined</div>
               <div className="text-[11px] text-muted-foreground">Handle Terminated</div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 pt-1">T1003.001 Blocked</div>
+              <div className="text-[10px] text-[#4A111A] dark:text-[#FFF0DC] pt-1">T1003.001 Blocked</div>
             </div>
           </div>
         </div>
@@ -372,7 +372,7 @@ export const IntroductionSection: React.FC = () => {
             </div>
 
             {/* Interactive Attack Simulation Trigger */}
-            <div className="flex items-center gap-1.5 p-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs font-mono shrink-0">
+            <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#FFF0DC]/[0.04] border border-[#FFF0DC]/10 text-xs font-mono shrink-0">
               {(['lsass', 'powershell', 'kerberoast'] as const).map((sc) => (
                 <button
                   key={sc}
@@ -396,15 +396,15 @@ export const IntroductionSection: React.FC = () => {
           {/* 3-Stage Dynamic Processing Pipeline */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6 items-center">
             {/* Stage A: Ingest Stream */}
-            <div className="lg:col-span-4 p-4 rounded-xl border border-white/10 bg-white/[0.02] space-y-3 font-mono text-left">
-              <div className="flex items-center justify-between text-xs text-muted-foreground border-b border-white/10 pb-2">
+            <div className="lg:col-span-4 p-4 rounded-xl border border-[#FFF0DC]/10 bg-[#FFF0DC]/[0.02] space-y-3 font-mono text-left">
+              <div className="flex items-center justify-between text-xs text-muted-foreground border-b border-[#FFF0DC]/10 pb-2">
                 <span className="flex items-center gap-1.5">
                   <Activity className="h-3.5 w-3.5 text-primary" />
                   <span>Kernel Event Stream</span>
                 </span>
-                <span className="text-[10px] text-emerald-500">Live Ingest</span>
+                <span className="text-[10px] text-[#4A111A]">Live Ingest</span>
               </div>
-              <div className="p-2.5 rounded bg-black/40 border border-white/5 text-[11px] text-foreground leading-relaxed break-all">
+              <div className="p-2.5 rounded bg-[#0B090A]/40 border border-[#FFF0DC]/5 text-[11px] text-foreground leading-relaxed break-all">
                 {currentScenario.inputEvent}
               </div>
               <div className="text-[10px] text-muted-foreground flex items-center justify-between">
@@ -434,13 +434,13 @@ export const IntroductionSection: React.FC = () => {
             </div>
 
             {/* Stage C: Emerging Verdict */}
-            <div className="lg:col-span-4 p-4 rounded-xl border border-[var(--line)] bg-red-950/20 space-y-3 font-mono text-left">
-              <div className="flex items-center justify-between text-xs text-muted-foreground border-b border-white/10 pb-2">
-                <span className="flex items-center gap-1.5 text-red-400">
+            <div className="lg:col-span-4 p-4 rounded-xl border border-[var(--line)] bg-[#2B090E]/20 space-y-3 font-mono text-left">
+              <div className="flex items-center justify-between text-xs text-muted-foreground border-b border-[#FFF0DC]/10 pb-2">
+                <span className="flex items-center gap-1.5 text-[#790B13]">
                   <ShieldAlert className="h-3.5 w-3.5" />
                   <span>Verdict Signal</span>
                 </span>
-                <span className="px-1.5 py-0.2 rounded bg-red-500/20 text-red-400 text-[10px] font-semibold">
+                <span className="px-1.5 py-0.2 rounded bg-[#790B13]/20 text-[#790B13] text-[10px] font-semibold">
                   {currentScenario.severity}
                 </span>
               </div>
@@ -452,7 +452,7 @@ export const IntroductionSection: React.FC = () => {
                   MITRE: <span className="text-foreground">{currentScenario.technique}</span> &bull; Conf: {currentScenario.confidence}
                 </div>
               </div>
-              <div className="pt-2 border-t border-white/10 text-[10px] text-emerald-400 flex items-center gap-1.5">
+              <div className="pt-2 border-t border-[#FFF0DC]/10 text-[10px] text-[#4A111A] flex items-center gap-1.5">
                 <Check className="h-3 w-3 shrink-0" />
                 <span className="truncate">{currentScenario.action}</span>
               </div>

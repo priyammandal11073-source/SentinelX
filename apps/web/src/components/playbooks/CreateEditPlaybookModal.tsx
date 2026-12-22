@@ -245,7 +245,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
 
           <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto flex-1">
             {errorMsg && (
-              <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-lg text-red-500 dark:text-red-400 flex items-center gap-2">
+              <div className="p-3 text-xs bg-[#790B13]/10 border border-[var(--line)] rounded-lg text-[#790B13] dark:text-[#FFF0DC] flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -359,7 +359,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                   </p>
                 </div>
                 {hasSensitiveAction && (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20 flex items-center gap-1">
                     <ShieldAlert className="w-3 h-3" />
                     Contains Sensitive Action
                   </span>
@@ -386,7 +386,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                         exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: -4 }}
                         transition={{ duration: DURATION.standard, ease: EASING.inOut }}
                         className={`p-3 rounded-lg border flex items-center justify-between gap-3 ${isSensitive
-                          ? 'bg-amber-500/5 border-amber-500/30'
+                          ? 'bg-[#4A111A]/5 border-[#4A111A]/30'
                           : 'bg-muted/30 border-border'
                           }`}
                       >
@@ -400,18 +400,18 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                                 {act.action_type}
                               </span>
                               {isSensitive && (
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-semibold">
+                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 font-semibold">
                                   Requires Approval
                                 </span>
                               )}
                               {isIsolate && (
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-red-500/15 text-red-500 dark:text-red-300 border border-[var(--line)] font-semibold">
+                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)] font-semibold">
                                   Agent Unsupported
                                 </span>
                               )}
                             </div>
                             {isIsolate ? (
-                              <p className="text-[11px] text-red-500 dark:text-red-400 mt-0.5">
+                              <p className="text-[11px] text-[#790B13] dark:text-[#FFF0DC] mt-0.5">
                                 Current endpoint agents lack packet filter drivers; execution will honestly report UNSUPPORTED with manual containment guidelines.
                               </p>
                             ) : (
@@ -444,7 +444,7 @@ export const CreateEditPlaybookModal: React.FC<CreateEditPlaybookModalProps> = (
                           <button
                             type="button"
                             onClick={() => handleRemoveAction(idx)}
-                            className="p-1 rounded text-red-500 hover:text-red-600 hover:bg-red-500/10 ml-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                            className="p-1 rounded text-[#790B13] hover:text-[#790B13] hover:bg-[#790B13]/10 ml-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                             aria-label="Remove action"
                           >
                             <Trash2 className="w-3.5 h-3.5 shrink-0" />

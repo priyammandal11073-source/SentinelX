@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Shield,
@@ -53,6 +54,17 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
     fetchOverview();
   }, []);
 
+  useEffect(() => {
+    if (!selectedTechnique) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedTechnique(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedTechnique]);
+
   const filteredTechniques = (overview?.techniques || []).filter((tech) => {
     const matchesSearch =
       tech.id.toLowerCase().includes(search.toLowerCase()) ||
@@ -61,6 +73,13 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
 
     if (!matchesSearch) return false;
     if (statusFilter === 'ALL') return true;
+    if (statusFilter === 'COVERED') {
+      return (
+        tech.coverage_status === 'COVERED' ||
+        tech.coverage_status === 'ALERTS_ACTIVE' ||
+        tech.detection_rules.length > 0
+      );
+    }
     return tech.coverage_status === statusFilter;
   });
 
@@ -101,9 +120,8 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
         {/* 4 Summary KPI Sparkline Cards */}
         {overview && (
           <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.05 }}
+            initial={isReduced ? false : { opacity: 1, y: 6 }}
+            animate="visible"
             variants={sectionVariants}
             custom={0.06}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
@@ -113,60 +131,60 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
               value={overview.coverage_percent}
               valueSuffix="%"
               icon={Shield}
-              iconColor="#06B6D4"
-              sparklineColor="#06B6D4"
+              iconColor="#2B090E"
+              sparklineColor="#2B090E"
               sparklineData={[
                 Math.max(0, overview.coverage_percent - 10),
                 Math.max(0, overview.coverage_percent - 6),
                 Math.max(0, overview.coverage_percent - 3),
                 overview.coverage_percent,
               ]}
-              trend={{ value: `${overview.covered_techniques}/${overview.total_techniques} covered`, isPositive: overview.coverage_percent >= 50 }}
-              supportingText="Covered by active rules"
+              trend={{ value: `${overview.covered_techniques}/${overview.total_techniques}`, isPositive: overview.coverage_percent >= 50 }}
+              supportingText="Active rules"
             />
 
             <KpiSparklineCard
               title="Techniques Tracked"
               value={overview.total_techniques}
               icon={Layers}
-              iconColor="#10B981"
-              sparklineColor="#10B981"
+              iconColor="#171416"
+              sparklineColor="#171416"
               sparklineData={[
                 overview.total_techniques - 2,
                 overview.total_techniques - 1,
                 overview.total_techniques,
               ]}
-              trend={{ value: 'Across 12 tactics', isNeutral: true }}
-              supportingText="Enterprise matrix scope"
+              trend={{ value: '12 tactics', isNeutral: true }}
+              supportingText="Enterprise scope"
             />
 
             <KpiSparklineCard
               title="Covered by Rules"
               value={overview.covered_techniques}
               icon={CheckCircle2}
-              iconColor="#10B981"
-              sparklineColor="#10B981"
+              iconColor="#171416"
+              sparklineColor="#171416"
               sparklineData={[
                 Math.max(0, overview.covered_techniques - 4),
                 Math.max(0, overview.covered_techniques - 2),
                 overview.covered_techniques,
               ]}
-              trend={{ value: 'Mapped detections', isPositive: true }}
-              supportingText="Active correlation rules"
+              trend={{ value: 'Mapped', isPositive: true }}
+              supportingText="Correlation rules"
             />
 
             <KpiSparklineCard
               title="Active Threat Alerts"
               value={overview.active_alert_techniques}
               icon={AlertTriangle}
-              iconColor="#EF4444"
-              sparklineColor="#EF4444"
+              iconColor="#790B13"
+              sparklineColor="#790B13"
               sparklineData={[
                 Math.max(0, overview.active_alert_techniques - 1),
                 overview.active_alert_techniques,
               ]}
-              trend={{ value: 'Live alert hits', isPositive: false }}
-              supportingText="Techniques triggered"
+              trend={{ value: 'Live hits', isPositive: false }}
+              supportingText="Triggered"
             />
           </motion.div>
         )}
@@ -184,7 +202,11 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
             />
           </div>
 
-          <div className="relative flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] select-none flex-wrap gap-1">
+          <div
+            role="tablist"
+            aria-label="Filter MITRE techniques by coverage status"
+            className="relative flex items-center p-1 rounded-xl border border-[var(--line)] bg-[var(--card-subtle)] select-none flex-wrap gap-1"
+          >
             {(['ALL', 'ALERTS_ACTIVE', 'COVERED', 'UNCOVERED'] as const).map((status) => {
               const isSelected = statusFilter === status;
               const label =
@@ -200,13 +222,13 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                 <button
                   key={status}
                   type="button"
+                  role="tab"
+                  aria-selected={isSelected}
                   onClick={() => setStatusFilter(status)}
                   className={cn(
                     "relative rounded-lg px-3 py-1.5 text-xs font-mono font-medium inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
                     isSelected
-                      ? status === 'ALERTS_ACTIVE' || status === 'COVERED'
-                        ? "text-white font-semibold"
-                        : "text-primary-foreground font-semibold"
+                      ? "text-primary-foreground font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -214,14 +236,7 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                     <motion.span
                       layoutId={isReduced ? undefined : 'mitre-status-pill'}
                       transition={SPRINGS.tab}
-                      className={cn(
-                        'absolute inset-0 rounded-lg z-0',
-                        status === 'ALERTS_ACTIVE'
-                          ? 'bg-[var(--red)]'
-                          : status === 'COVERED'
-                            ? 'bg-emerald-600'
-                            : 'bg-primary'
-                      )}
+                      className="absolute inset-0 rounded-lg bg-primary z-0"
                       aria-hidden="true"
                     />
                   )}
@@ -236,112 +251,171 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
         <div>
           {isLoading ? (
             <SocCardGridSkeleton cards={6} label="Compiling ATT&CK enterprise coverage matrix…" />
+          ) : filteredTechniques.length === 0 ? (
+            <div className="soc-card rounded-2xl border border-[var(--line)] p-10 text-center space-y-3">
+              <Search className="w-8 h-8 text-muted-foreground/60 mx-auto" strokeWidth={1.5} />
+              <h3 className="text-sm font-semibold text-foreground">No matching MITRE techniques</h3>
+              <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+                No techniques matched your current search or coverage filter.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setStatusFilter('ALL');
+                }}
+                className="h-8 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card-elevated)] text-xs font-mono font-medium text-foreground transition-colors cursor-pointer"
+              >
+                Clear filters
+              </button>
+            </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredTechniques.map((tech) => (
-                <button
-                  type="button"
-                  key={tech.id}
-                  onClick={() => setSelectedTechnique(tech)}
-                  className={`w-full text-left p-5 rounded-2xl border transition-colors duration-150 cursor-pointer shadow-sm group ${tech.coverage_status === 'ALERTS_ACTIVE'
-                    ? 'bg-[var(--card)] border-red-500/35 hover:bg-[var(--card-subtle)]/50'
-                    : tech.coverage_status === 'COVERED'
-                      ? 'bg-[var(--card)] border-[var(--line)] hover:bg-[var(--card-subtle)]/50'
-                      : 'bg-[var(--card)]/80 border-[var(--line)] hover:bg-[var(--card-subtle)]/40'
-                    }`}
-                >
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex items-center space-x-2">
-                      <span className="font-mono text-xs px-2 py-0.5 rounded-lg bg-[var(--card-subtle)] text-foreground font-semibold border border-[var(--line)]">
-                        {tech.id}
-                      </span>
-                      <span className="text-[11px] text-muted-foreground font-medium">
-                        {tech.tactic_name}
-                      </span>
-                    </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+              {filteredTechniques.map((tech) => {
+                const isAlertActive = tech.coverage_status === 'ALERTS_ACTIVE';
+                const isCovered = tech.coverage_status === 'COVERED';
+                const primaryRule = tech.detection_rules[0];
+                const extraRulesCount = Math.max(0, tech.detection_rules.length - 1);
 
-                    {tech.coverage_status === 'ALERTS_ACTIVE' ? (
-                      <span className="px-2 py-0.5 rounded-md font-mono bg-red-500/20 border border-[var(--line)] text-red-700 dark:text-red-400 text-[10px] font-bold flex items-center space-x-1 shadow-xs">
-                        <AlertTriangle className="w-3 h-3" />
-                        <span>{tech.alerts_count} Alerts</span>
-                      </span>
-                    ) : tech.coverage_status === 'COVERED' ? (
-                      <span className="px-2 py-0.5 rounded-md font-mono bg-primary/10 border border-[var(--line)] text-primary text-[10px] font-bold flex items-center space-x-1 shadow-xs">
-                        <CheckCircle className="w-3 h-3" />
-                        <span>{tech.detection_rules.length} Rules</span>
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-md font-mono bg-muted text-muted-foreground text-[10px] font-medium">
-                        Uncovered
-                      </span>
+                return (
+                  <button
+                    type="button"
+                    key={tech.id}
+                    onClick={() => setSelectedTechnique(tech)}
+                    className={cn(
+                      'soc-card relative w-full h-[204px] flex flex-col justify-between text-left !p-5 overflow-hidden cursor-pointer group',
+                      'transition-[background-color,border-color,box-shadow] duration-150 hover:bg-[var(--card-elevated)]',
+                      'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#790B13] dark:focus-visible:ring-[#FFF0DC]',
+                      isAlertActive && 'border-[#790B13]/35 dark:border-[#790B13]/60'
                     )}
-                  </div>
+                  >
+                    {/* Signature Top Architectural Accent Rail (Burgundy in Light, Warm Ivory in Dark) */}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'pointer-events-none absolute top-0 left-4 right-10 h-[1.5px] rounded-full bg-gradient-to-r to-transparent',
+                        isAlertActive
+                          ? 'from-[#790B13] via-[rgba(121,11,19,0.45)] dark:from-[#FFF0DC] dark:via-[#FFF0DC]/45'
+                          : isCovered
+                            ? 'from-[#790B13]/60 via-[rgba(121,11,19,0.20)] dark:from-[#FFF0DC]/60 dark:via-[#FFF0DC]/20'
+                            : 'from-[#4A111A]/20 dark:from-[#FFF0DC]/20'
+                      )}
+                    />
 
-                  <h3 className="text-sm font-bold text-foreground mb-1.5 group-hover:text-primary transition-colors">{tech.name}</h3>
-                  <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
-                    {tech.description}
-                  </p>
-
-                  {tech.detection_rules.length > 0 && (
-                    <div className="pt-2 border-t border-border/60 space-y-1">
-                      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
-                        Associated Rules:
-                      </span>
-                      <div className="flex flex-wrap gap-1">
-                        {tech.detection_rules.map((rule, idx) => (
-                          <span
-                            key={idx}
-                            className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono text-[10px]"
-                          >
-                            {rule.name}
+                    {/* Zone 1: ID + Tactic + Status Pill */}
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-mono text-[11px] px-2 py-0.5 rounded-[6px] bg-[#4A111A]/[0.06] dark:bg-[#FFF0DC]/[0.08] text-foreground font-semibold border border-[var(--line)] shrink-0 tabular-nums">
+                            {tech.id}
                           </span>
-                        ))}
+                          <span className="text-[11px] text-muted-foreground font-medium truncate">
+                            {tech.tactic_name}
+                          </span>
+                        </div>
+
+                        {isAlertActive ? (
+                          <span className="px-2 py-0.5 rounded-[6px] font-mono bg-[#790B13] text-[#FFF0DC] text-[10px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 tabular-nums">
+                            <AlertTriangle className="w-3 h-3 shrink-0" />
+                            <span>{tech.alerts_count} {tech.alerts_count === 1 ? 'Alert' : 'Alerts'}</span>
+                          </span>
+                        ) : isCovered ? (
+                          <span className="px-2 py-0.5 rounded-[6px] font-mono bg-[#790B13]/12 dark:bg-[#FFF0DC]/12 border border-[var(--line)] text-[#790B13] dark:text-[#FFF0DC] text-[10px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 tabular-nums">
+                            <CheckCircle className="w-3 h-3 shrink-0" />
+                            <span>{tech.detection_rules.length} {tech.detection_rules.length === 1 ? 'Rule' : 'Rules'}</span>
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-[6px] font-mono bg-[#4A111A]/[0.06] dark:bg-[#FFF0DC]/[0.06] border border-[var(--line)] text-muted-foreground text-[10px] font-medium whitespace-nowrap shrink-0">
+                            Uncovered
+                          </span>
+                        )}
                       </div>
+
+                      {/* Zone 2: Title & 2-Line Description */}
+                      <h3 className="text-[14px] font-semibold tracking-tight text-foreground mb-1.5 line-clamp-1 group-hover:text-[#790B13] dark:group-hover:text-[#FFF0DC] transition-colors">
+                        {tech.name}
+                      </h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                        {tech.description}
+                      </p>
                     </div>
-                  )}
-                </button>
-              ))}
+
+                    {/* Zone 3: Fixed-Baseline Footer (identical on every card) */}
+                    <div className="mt-auto pt-3 border-t border-[var(--line)] flex items-center justify-between gap-2 min-h-[34px]">
+                      {primaryRule ? (
+                        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                          <span
+                            className="px-2 py-0.5 rounded-[6px] bg-[#4A111A]/[0.06] dark:bg-[#FFF0DC]/[0.07] text-foreground/85 font-mono text-[10px] truncate max-w-full"
+                            title={primaryRule.name}
+                          >
+                            {primaryRule.name}
+                          </span>
+                          {extraRulesCount > 0 && (
+                            <span className="px-1.5 py-0.5 rounded-[6px] bg-[#4A111A]/[0.08] dark:bg-[#FFF0DC]/[0.10] text-muted-foreground font-mono text-[10px] font-semibold shrink-0 tabular-nums">
+                              +{extraRulesCount}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-[11px] font-mono text-muted-foreground/75 truncate">
+                          No detection rules mapped
+                        </span>
+                      )}
+                      <span className="text-[10.5px] font-mono font-medium text-[#790B13] dark:text-[#FFF0DC]/80 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                        Inspect
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
       </div>
 
-      {/* Technique Inspection Modal */}
-      <AnimatePresence>
-        {selectedTechnique && (
-          <motion.div
-            key="technique-modal-backdrop"
-            variants={modalBackdropVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="fixed inset-0 z-50 overflow-y-auto bg-black/70 flex items-center justify-center p-4"
-            onClick={() => setSelectedTechnique(null)}
-          >
-            <motion.div
-              key="technique-modal-dialog"
-              variants={modalDialogVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl p-6 space-y-5 text-foreground relative"
-            >
-              <div className="flex items-start justify-between border-b border-border pb-4">
-                <div>
-                  <div className="flex items-center space-x-2 mb-1.5">
-                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-[var(--line)] font-bold">
-                      {selectedTechnique.id}
-                    </span>
-                    <span className="text-xs text-muted-foreground">{selectedTechnique.tactic_name}</span>
-                  </div>
-                  <h2 className="text-lg font-bold text-foreground">{selectedTechnique.name}</h2>
-                </div>
+      {/* Technique Inspection Modal (Portaled to document.body above sidebar & sticky header) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedTechnique && (
+              <motion.div
+                key="technique-modal-backdrop"
+                variants={modalBackdropVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className="fixed inset-0 z-[120] overflow-y-auto bg-[#0B090A]/70 flex items-center justify-center p-4"
+                onClick={() => setSelectedTechnique(null)}
+              >
+                <motion.div
+                  key="technique-modal-dialog"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="mitre-technique-modal-title"
+                  variants={modalDialogVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#FFF0DC] dark:bg-[#171416] border border-[#4A111A]/15 dark:border-[#FFF0DC]/12 rounded-2xl shadow-2xl p-6 space-y-5 text-[#171416] dark:text-[#FFF0DC] relative"
+                >
+                  <div className="flex items-start justify-between border-b border-[#4A111A]/12 dark:border-[#FFF0DC]/10 pb-4">
+                    <div>
+                      <div className="flex items-center space-x-2 mb-1.5">
+                        <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#790B13]/12 dark:bg-[#FFF0DC]/12 text-[#790B13] dark:text-[#FFF0DC] border border-[#790B13]/20 dark:border-[#FFF0DC]/15 font-bold">
+                          {selectedTechnique.id}
+                        </span>
+                        <span className="text-xs text-[#4A111A]/75 dark:text-[#FFF0DC]/65">{selectedTechnique.tactic_name}</span>
+                      </div>
+                      <h2 id="mitre-technique-modal-title" className="text-lg font-bold text-[#0B090A] dark:text-[#FFF0DC]">
+                        {selectedTechnique.name}
+                      </h2>
+                    </div>
                 <motion.button
                   whileHover={isReduced ? {} : { scale: 1.05 }}
                   whileTap={isReduced ? {} : { scale: 0.94 }}
                   onClick={() => setSelectedTechnique(null)}
-                  className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-muted-foreground hover:text-foreground rounded-lg transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="p-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center text-[#4A111A]/70 hover:text-[#0B090A] hover:bg-[#4A111A]/[0.08] dark:text-[#FFF0DC]/65 dark:hover:text-[#FFF0DC] dark:hover:bg-[#FFF0DC]/[0.08] rounded-lg transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   aria-label="Close modal"
                 >
                   <X className="h-4 w-4" />
@@ -349,16 +423,16 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
               </div>
 
               <div>
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
+                <span className="text-xs font-semibold text-[#4A111A]/75 dark:text-[#FFF0DC]/65 uppercase tracking-wider block mb-1.5">
                   Adversary Behavior Description
                 </span>
-                <p className="text-xs text-foreground/90 leading-relaxed bg-muted/40 p-3 rounded-xl border border-border">
+                <p className="text-xs text-[#171416] dark:text-[#FFF0DC]/90 leading-relaxed bg-[#4A111A]/[0.05] dark:bg-[#0B090A]/65 p-3.5 rounded-xl border border-[#4A111A]/10 dark:border-[#FFF0DC]/10">
                   {selectedTechnique.description}
                 </p>
               </div>
 
               <div>
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">
+                <span className="text-xs font-semibold text-[#4A111A]/75 dark:text-[#FFF0DC]/65 uppercase tracking-wider block mb-2">
                   Active SentinelX Detection Rules ({selectedTechnique.detection_rules.length})
                 </span>
                 {selectedTechnique.detection_rules.length > 0 ? (
@@ -366,21 +440,21 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                     {selectedTechnique.detection_rules.map((rule, idx) => (
                       <div
                         key={idx}
-                        className="p-2.5 rounded-lg bg-muted/40 border border-border flex items-center justify-between text-xs"
+                        className="p-2.5 rounded-lg bg-[#4A111A]/[0.05] dark:bg-[#0B090A]/65 border border-[#4A111A]/10 dark:border-[#FFF0DC]/10 flex items-center justify-between text-xs"
                       >
-                        <span className="font-medium text-foreground">{rule.name}</span>
-                        <span className="font-mono text-muted-foreground text-[11px]">{rule.rule_id}</span>
+                        <span className="font-medium text-[#0B090A] dark:text-[#FFF0DC]">{rule.name}</span>
+                        <span className="font-mono text-[#4A111A]/75 dark:text-[#FFF0DC]/65 text-[11px]">{rule.rule_id}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-muted-foreground italic">
+                  <p className="text-xs text-[#4A111A]/75 dark:text-[#FFF0DC]/65 italic">
                     No active detection rules currently cover this technique. Consider creating a rule in the Detection Rules workspace.
                   </p>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-[var(--line)] flex items-center justify-end space-x-3">
+              <div className="pt-3 border-t border-[#4A111A]/12 dark:border-[#FFF0DC]/10 flex items-center justify-end space-x-3">
                 {onNavigate && (
                   <>
                     <button
@@ -388,9 +462,9 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                         setSelectedTechnique(null);
                         onNavigate('events');
                       }}
-                      className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none px-3.5 py-2 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-foreground text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                      className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none px-3.5 py-2 rounded-lg border border-[#4A111A]/20 dark:border-[#FFF0DC]/18 bg-[#FFF0DC] dark:bg-[#0B090A] hover:bg-[#4A111A]/[0.06] dark:hover:bg-[#FFF0DC]/[0.08] text-[#171416] dark:text-[#FFF0DC] text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                     >
-                      <Crosshair className="w-3.5 h-3.5 text-muted-foreground shrink-0" strokeWidth={1.75} />
+                      <Crosshair className="w-3.5 h-3.5 opacity-75 shrink-0" strokeWidth={1.75} />
                       <span>Hunt in Events</span>
                     </button>
                     <button
@@ -398,7 +472,7 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                         setSelectedTechnique(null);
                         onNavigate('detection-rules');
                       }}
-                      className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none px-3.5 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                      className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none px-3.5 py-2 rounded-lg bg-[#790B13] hover:bg-[#5E080E] text-[#FFF0DC] dark:bg-[#FFF0DC] dark:hover:bg-[#FFF0DC]/90 dark:text-[#0B090A] text-xs font-bold transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                     >
                       <Sliders className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                       <span>View Detection Rules</span>
@@ -409,7 +483,9 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+          document.body
+        )}
     </div>
   );
 };

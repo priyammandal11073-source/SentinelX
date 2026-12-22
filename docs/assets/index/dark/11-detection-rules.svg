@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 114" width="192" height="114" role="img" aria-label="11. Rules">
+  <g transform="translate(72, 6) scale(0.188)">
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#171416" stroke="#3A2C2E" stroke-width="7"/>
+    <g transform="translate(128 128) scale(1.08) translate(-128 -128)"><rect x="98" y="58" width="12" height="20" fill="#FFF0DC" />
+    <rect x="146" y="58" width="12" height="20" fill="#FFF0DC" />
+    <rect x="98" y="178" width="12" height="20" fill="#FFF0DC" />
+    <rect x="146" y="178" width="12" height="20" fill="#FFF0DC" />
+    <rect x="58" y="98" width="20" height="12" fill="#FFF0DC" />
+    <rect x="58" y="146" width="20" height="12" fill="#FFF0DC" />
+    <rect x="178" y="98" width="20" height="12" fill="#FFF0DC" />
+    <rect x="178" y="146" width="20" height="12" fill="#FFF0DC" />
+    <polygon points="78,90 90,78 178,78 78,178" fill="#EFE1CF" />
+    <polygon points="178,78 178,166 166,178 78,178" fill="#C9B9A6" />
+    <polygon points="128,98 158,128 128,158 98,128" fill="#171416" /></g>
+  </g>
+  <text x="96" y="76" text-anchor="middle" font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#FFF0DC" letter-spacing="0.1"><tspan fill="#B16B67" font-family="ui-monospace, monospace" font-size="12">11.</tspan> Rules</text>
+  <text x="96" y="96" text-anchor="middle" font-family="'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="500" fill="#C9B9A6">Alert recipes</text>
+</svg>

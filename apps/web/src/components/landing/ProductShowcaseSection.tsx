@@ -231,9 +231,9 @@ export const ProductShowcaseSection: React.FC = () => {
           {/* Top Window Titlebar Chrome */}
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--line)] bg-[var(--card-subtle)]/50 select-none">
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-black/15 dark:bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-black/15 dark:bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-black/15 dark:bg-white/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#0B090A]/15 dark:bg-[#FFF0DC]/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#0B090A]/15 dark:bg-[#FFF0DC]/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#0B090A]/15 dark:bg-[#FFF0DC]/20" />
               <span className="ml-2 text-xs font-mono text-muted-foreground hidden sm:inline">
                 SentinelX Sovereign Console • Node 01
               </span>
@@ -243,7 +243,7 @@ export const ProductShowcaseSection: React.FC = () => {
               <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--card)] border border-[var(--line)] text-muted-foreground truncate max-w-[170px] sm:max-w-none">
                 https://sentinelx.local/soc/console
               </span>
-              <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-medium hidden md:inline shrink-0">
+              <span className="text-[10px] font-mono text-[#4A111A] dark:text-[#FFF0DC] font-medium hidden md:inline shrink-0">
                 ● TLS 1.3 Local
               </span>
             </div>
@@ -270,7 +270,7 @@ export const ProductShowcaseSection: React.FC = () => {
                         <Laptop className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
                       </div>
                       <div className="text-2xl font-semibold font-mono text-foreground mt-1 tabular-nums">128</div>
-                      <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-medium">126 online • 2 disconnected</span>
+                      <span className="text-[10px] font-mono text-[#4A111A] dark:text-[#FFF0DC] font-medium">126 online • 2 disconnected</span>
                     </div>
 
                     <div className="p-3.5 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)]">
@@ -294,7 +294,7 @@ export const ProductShowcaseSection: React.FC = () => {
                     <div className="p-3.5 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)]">
                       <div className="flex items-center justify-between text-muted-foreground text-xs font-mono">
                         <span>Ingestion rate</span>
-                        <Activity className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
+                        <Activity className="h-3.5 w-3.5 text-[#4A111A] dark:text-[#FFF0DC]" strokeWidth={1.75} />
                       </div>
                       <div className="text-2xl font-semibold font-mono text-foreground mt-1 tabular-nums">
                         {eventCount.toLocaleString()}
@@ -306,53 +306,53 @@ export const ProductShowcaseSection: React.FC = () => {
                   {/* Dual Dashboard Modules */}
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
                     {/* Active Incident Card */}
-                    <div className="lg:col-span-2 p-4 rounded-lg border border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.02] space-y-2.5 shadow-xs">
-                      <div className="flex items-center justify-between pb-2 border-b border-[#E4E2DC] dark:border-white/10">
-                        <span className="text-xs font-semibold text-[#20232B] dark:text-foreground font-mono">Active incident dossier</span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0ED] text-[#C92115] border border-[var(--line)] dark:bg-red-500/10 dark:text-red-500">
+                    <div className="lg:col-span-2 p-4 rounded-lg border border-[#4A111A]/20 dark:border-[#FFF0DC]/10 bg-[#FFF0DC] dark:bg-[#FFF0DC]/[0.02] space-y-2.5 shadow-xs">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#4A111A]/20 dark:border-[#FFF0DC]/10">
+                        <span className="text-xs font-semibold text-[#171416] dark:text-foreground font-mono">Active incident dossier</span>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0DC] text-[#790B13] border border-[var(--line)] dark:bg-[#790B13]/10 dark:text-[#FFF0DC]">
                           Priority: P1
                         </span>
                       </div>
                       <div className="space-y-0.5">
-                        <div className="text-xs font-semibold text-[#20232B] dark:text-foreground">INC-20261109-8441: LSASS memory extraction on DC01</div>
-                        <p className="text-[11px] text-[#4A5160] dark:text-muted-foreground">
+                        <div className="text-xs font-semibold text-[#171416] dark:text-foreground">INC-20261109-8441: LSASS memory extraction on DC01</div>
+                        <p className="text-[11px] text-[#4A111A] dark:text-muted-foreground">
                           Adversary tool triggered rule SEC-RUL-002. Endpoint isolated, lead analyst assigned.
                         </p>
                       </div>
-                      <div className="flex items-center justify-between pt-2 border-t border-[#E4E2DC] dark:border-white/10 text-[10px] font-mono text-[#646C7B] dark:text-muted-foreground">
+                      <div className="flex items-center justify-between pt-2 border-t border-[#4A111A]/20 dark:border-[#FFF0DC]/10 text-[10px] font-mono text-[#4A111A]/75 dark:text-muted-foreground">
                         <span>Assignee: Priyam Mandal (Platform Lead)</span>
-                        <span className="text-[#159B72] dark:text-emerald-400 font-medium">SLA: 18m remaining</span>
+                        <span className="text-[#4A111A] dark:text-[#FFF0DC] font-medium">SLA: 18m remaining</span>
                       </div>
                     </div>
 
                     {/* MITRE ATT&CK Tactic Distribution */}
-                    <div className="p-4 rounded-lg border border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.02] space-y-2.5 shadow-xs">
-                      <span className="text-xs font-semibold text-[#20232B] dark:text-foreground font-mono block pb-2 border-b border-[#E4E2DC] dark:border-white/10">
+                    <div className="p-4 rounded-lg border border-[#4A111A]/20 dark:border-[#FFF0DC]/10 bg-[#FFF0DC] dark:bg-[#FFF0DC]/[0.02] space-y-2.5 shadow-xs">
+                      <span className="text-xs font-semibold text-[#171416] dark:text-foreground font-mono block pb-2 border-b border-[#4A111A]/20 dark:border-[#FFF0DC]/10">
                         Tactic breakdown (24h)
                       </span>
                       <div className="space-y-2 text-[11px] font-mono">
                         <div className="flex items-center justify-between">
-                          <span className="text-[#4A5160] dark:text-muted-foreground">Credential Access</span>
-                          <span className="text-[#E52D20] dark:text-red-500 tabular-nums font-semibold">54%</span>
+                          <span className="text-[#4A111A] dark:text-muted-foreground">Credential Access</span>
+                          <span className="text-[#790B13] dark:text-[#FFF0DC] tabular-nums font-semibold">54%</span>
                         </div>
-                        <div className="w-full bg-[#E4E2DC] dark:bg-white/10 rounded-md h-1 overflow-hidden">
-                          <div className="bg-[#E52D20] dark:bg-red-500 h-full w-[54%]" />
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <span className="text-[#4A5160] dark:text-muted-foreground">Execution</span>
-                          <span className="text-amber-600 dark:text-amber-500 tabular-nums font-semibold">32%</span>
-                        </div>
-                        <div className="w-full bg-[#E4E2DC] dark:bg-white/10 rounded-md h-1 overflow-hidden">
-                          <div className="bg-amber-500 h-full w-[32%]" />
+                        <div className="w-full bg-[#4A111A]/10 dark:bg-[#FFF0DC]/10 rounded-md h-1 overflow-hidden">
+                          <div className="bg-[#790B13] dark:bg-[#790B13] h-full w-[54%]" />
                         </div>
 
                         <div className="flex items-center justify-between">
-                          <span className="text-[#4A5160] dark:text-muted-foreground">Persistence</span>
-                          <span className="text-[#E52D20] dark:text-primary tabular-nums font-semibold">14%</span>
+                          <span className="text-[#4A111A] dark:text-muted-foreground">Execution</span>
+                          <span className="text-[#4A111A] dark:text-[#FFF0DC] tabular-nums font-semibold">32%</span>
                         </div>
-                        <div className="w-full bg-[#E4E2DC] dark:bg-white/10 rounded-md h-1 overflow-hidden">
-                          <div className="bg-[#E52D20] dark:bg-primary h-full w-[14%]" />
+                        <div className="w-full bg-[#4A111A]/10 dark:bg-[#FFF0DC]/10 rounded-md h-1 overflow-hidden">
+                          <div className="bg-[#4A111A] h-full w-[32%]" />
+                        </div>
+
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#4A111A] dark:text-muted-foreground">Persistence</span>
+                          <span className="text-[#790B13] dark:text-primary tabular-nums font-semibold">14%</span>
+                        </div>
+                        <div className="w-full bg-[#4A111A]/10 dark:bg-[#FFF0DC]/10 rounded-md h-1 overflow-hidden">
+                          <div className="bg-[#790B13] dark:bg-primary h-full w-[14%]" />
                         </div>
                       </div>
                     </div>
@@ -372,7 +372,7 @@ export const ProductShowcaseSection: React.FC = () => {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#4A111A]" />
                       <span className="text-xs font-mono text-foreground font-medium">
                         Simulated ingestion stream
                       </span>
@@ -381,16 +381,16 @@ export const ProductShowcaseSection: React.FC = () => {
                     {!isReducedMotion && (
                       <button
                         onClick={() => setIsStreaming(!isStreaming)}
-                        className="inline-flex items-center justify-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono border border-border/80 dark:border-white/10 bg-surface-elevated/80 dark:bg-white/[0.04] hover:bg-surface-elevated dark:hover:bg-white/[0.08] text-muted-foreground transition-colors cursor-pointer leading-none active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="inline-flex items-center justify-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono border border-border/80 dark:border-[#FFF0DC]/10 bg-surface-elevated/80 dark:bg-[#FFF0DC]/[0.04] hover:bg-surface-elevated dark:hover:bg-[#FFF0DC]/[0.08] text-muted-foreground transition-colors cursor-pointer leading-none active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {isStreaming ? (
                           <>
-                            <Pause className="h-3 w-3 shrink-0 text-amber-500" />
+                            <Pause className="h-3 w-3 shrink-0 text-[#4A111A]" />
                             <span>Pause telemetry</span>
                           </>
                         ) : (
                           <>
-                            <Play className="h-3 w-3 shrink-0 text-emerald-500" />
+                            <Play className="h-3 w-3 shrink-0 text-[#4A111A]" />
                             <span>Resume telemetry</span>
                           </>
                         )}
@@ -398,9 +398,9 @@ export const ProductShowcaseSection: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="rounded-lg border border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.02] overflow-x-auto shadow-xs">
+                  <div className="rounded-lg border border-[#4A111A]/20 dark:border-[#FFF0DC]/10 bg-[#FFF0DC] dark:bg-[#FFF0DC]/[0.02] overflow-x-auto shadow-xs">
                     <table className="w-full text-left text-xs font-mono min-w-[560px]">
-                      <thead className="bg-[#F0EFEA] dark:bg-white/[0.03] border-b border-[#E4E2DC] dark:border-white/10 text-[10px] text-[#4A5160] dark:text-muted-foreground">
+                      <thead className="bg-[#FFF0DC] dark:bg-[#FFF0DC]/[0.03] border-b border-[#4A111A]/20 dark:border-[#FFF0DC]/10 text-[10px] text-[#4A111A] dark:text-muted-foreground">
                         <tr>
                           <th className="py-2 px-3 font-medium">Severity</th>
                           <th className="py-2 px-3 font-medium">Event / Rule</th>
@@ -409,30 +409,30 @@ export const ProductShowcaseSection: React.FC = () => {
                           <th className="py-2 px-3 font-medium">Time</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E4E2DC] dark:divide-white/5">
+                      <tbody className="divide-y divide-[#4A111A]/15 dark:divide-[#FFF0DC]/5">
                         {events.map((ev) => (
                           <tr
                             key={ev.id}
-                            className="hover:bg-[#F0EFEA]/70 dark:hover:bg-white/[0.03] transition-colors"
+                            className="hover:bg-[#FFF0DC]/70 dark:hover:bg-[#FFF0DC]/[0.03] transition-colors"
                           >
                             <td className="py-2 px-3">
                               <span className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-medium ${ev.severity === 'CRITICAL'
-                                ? 'bg-[#FFF0ED] text-[#C92115] border border-[var(--line)] dark:bg-red-500/10 dark:text-red-500'
+                                ? 'bg-[#FFF0DC] text-[#790B13] border border-[var(--line)] dark:bg-[#790B13]/10 dark:text-[#FFF0DC]'
                                 : ev.severity === 'HIGH'
-                                  ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                                  ? 'bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC]'
                                   : ev.severity === 'MEDIUM'
-                                    ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400'
-                                    : 'bg-[#F0EFEA] dark:bg-white/[0.05] text-[#4A5160] dark:text-muted-foreground'
+                                    ? 'bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC]'
+                                    : 'bg-[#FFF0DC] dark:bg-[#FFF0DC]/[0.05] text-[#4A111A] dark:text-muted-foreground'
                                 }`}>
                                 {ev.severity}
                               </span>
                             </td>
-                            <td className="py-2 px-3 font-medium text-[#20232B] dark:text-foreground">
+                            <td className="py-2 px-3 font-medium text-[#171416] dark:text-foreground">
                               {ev.title}
                             </td>
-                            <td className="py-2 px-3 text-[#4A5160] dark:text-muted-foreground">{ev.hostname}</td>
-                            <td className="py-2 px-3 text-[#E52D20] dark:text-primary font-medium">{ev.mitre}</td>
-                            <td className="py-2 px-3 text-[#646C7B] dark:text-muted-foreground tabular-nums">{ev.timestamp}</td>
+                            <td className="py-2 px-3 text-[#4A111A] dark:text-muted-foreground">{ev.hostname}</td>
+                            <td className="py-2 px-3 text-[#790B13] dark:text-primary font-medium">{ev.mitre}</td>
+                            <td className="py-2 px-3 text-[#4A111A]/75 dark:text-muted-foreground tabular-nums">{ev.timestamp}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -452,43 +452,43 @@ export const ProductShowcaseSection: React.FC = () => {
                   className="space-y-3.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-medium text-[#20232B] dark:text-foreground">Endpoint registry</span>
-                    <span className="text-[10px] font-mono text-[#646C7B] dark:text-muted-foreground">Order: Heartbeat</span>
+                    <span className="text-xs font-mono font-medium text-[#171416] dark:text-foreground">Endpoint registry</span>
+                    <span className="text-[10px] font-mono text-[#4A111A]/75 dark:text-muted-foreground">Order: Heartbeat</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-lg border border-[var(--line)] bg-[#FFF0ED] dark:bg-red-500/[0.03] space-y-1.5 shadow-xs">
+                    <div className="p-3.5 rounded-lg border border-[var(--line)] bg-[#FFF0DC] dark:bg-[#790B13]/[0.03] space-y-1.5 shadow-xs">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Server className="h-4 w-4 text-[#E52D20] dark:text-primary" />
-                          <span className="text-xs font-semibold font-mono text-[#20232B] dark:text-foreground">WIN-SRV-DC01</span>
+                          <Server className="h-4 w-4 text-[#790B13] dark:text-primary" />
+                          <span className="text-xs font-semibold font-mono text-[#171416] dark:text-foreground">WIN-SRV-DC01</span>
                         </div>
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white text-[#C92115] border border-[var(--line)] dark:bg-red-500/10 dark:text-red-500 font-medium">
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#FFF0DC] text-[#790B13] border border-[var(--line)] dark:bg-[#790B13]/10 dark:text-[#FFF0DC] font-medium">
                           Threat active
                         </span>
                       </div>
-                      <div className="text-[11px] font-mono text-[#4A5160] dark:text-muted-foreground">
+                      <div className="text-[11px] font-mono text-[#4A111A] dark:text-muted-foreground">
                         Windows Server 2022 • IP: 10.0.1.10 • Spool: 0
                       </div>
-                      <div className="text-[10px] font-mono text-[#159B72] dark:text-emerald-400 font-medium">
+                      <div className="text-[10px] font-mono text-[#4A111A] dark:text-[#FFF0DC] font-medium">
                         Heartbeat: 1s ago (Sub-second sync)
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-lg border border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.02] space-y-1.5 shadow-xs">
+                    <div className="p-3.5 rounded-lg border border-[#4A111A]/20 dark:border-[#FFF0DC]/10 bg-[#FFF0DC] dark:bg-[#FFF0DC]/[0.02] space-y-1.5 shadow-xs">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Laptop className="h-4 w-4 text-[#646C7B] dark:text-muted-foreground" />
-                          <span className="text-xs font-semibold font-mono text-[#20232B] dark:text-foreground">SECENG-WS01</span>
+                          <Laptop className="h-4 w-4 text-[#4A111A]/75 dark:text-muted-foreground" />
+                          <span className="text-xs font-semibold font-mono text-[#171416] dark:text-foreground">SECENG-WS01</span>
                         </div>
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#E8F8F2] text-[#159B72] border border-[#159B72]/20 dark:bg-emerald-500/10 dark:text-emerald-400 font-medium">
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#FFF0DC] text-[#4A111A] border border-[#4A111A]/20 dark:bg-[#4A111A]/10 dark:text-[#FFF0DC] font-medium">
                           Healthy
                         </span>
                       </div>
-                      <div className="text-[11px] font-mono text-[#4A5160] dark:text-muted-foreground">
+                      <div className="text-[11px] font-mono text-[#4A111A] dark:text-muted-foreground">
                         Windows 11 Enterprise • IP: 10.0.4.42 • Spool: 0
                       </div>
-                      <div className="text-[10px] font-mono text-[#646C7B] dark:text-muted-foreground">
+                      <div className="text-[10px] font-mono text-[#4A111A]/75 dark:text-muted-foreground">
                         Heartbeat: 2s ago (Active)
                       </div>
                     </div>
@@ -506,35 +506,35 @@ export const ProductShowcaseSection: React.FC = () => {
                   transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                   className="space-y-3.5 text-left"
                 >
-                  <div className="p-4 rounded-lg border border-[#E4E2DC] dark:border-white/10 bg-[#F7F6F2] dark:bg-white/[0.02] space-y-2.5 shadow-xs">
-                    <div className="flex items-center justify-between pb-2 border-b border-[#E4E2DC] dark:border-white/10">
+                  <div className="p-4 rounded-lg border border-[#4A111A]/20 dark:border-[#FFF0DC]/10 bg-[#FFF0DC] dark:bg-[#FFF0DC]/[0.02] space-y-2.5 shadow-xs">
+                    <div className="flex items-center justify-between pb-2 border-b border-[#4A111A]/20 dark:border-[#FFF0DC]/10">
                       <div className="flex items-center gap-2">
-                        <FolderGit2 className="h-4 w-4 text-[#E52D20] dark:text-primary" />
-                        <span className="text-xs font-mono font-semibold text-[#20232B] dark:text-foreground">
+                        <FolderGit2 className="h-4 w-4 text-[#790B13] dark:text-primary" />
+                        <span className="text-xs font-mono font-semibold text-[#171416] dark:text-foreground">
                           Case dossier: INC-20261109-8441
                         </span>
                       </div>
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0ED] text-[#C92115] border border-[var(--line)] dark:bg-red-500/10 dark:text-red-500">
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#FFF0DC] text-[#790B13] border border-[var(--line)] dark:bg-[#790B13]/10 dark:text-[#FFF0DC]">
                         Priority: P1
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
                       <div>
-                        <span className="text-[10px] text-[#646C7B] dark:text-muted-foreground block">Classification</span>
-                        <span className="text-[#20232B] dark:text-foreground font-semibold">True positive</span>
+                        <span className="text-[10px] text-[#4A111A]/75 dark:text-muted-foreground block">Classification</span>
+                        <span className="text-[#171416] dark:text-foreground font-semibold">True positive</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-[#646C7B] dark:text-muted-foreground block">Lead assignee</span>
-                        <span className="text-[#20232B] dark:text-foreground font-semibold">Priyam Mandal</span>
+                        <span className="text-[10px] text-[#4A111A]/75 dark:text-muted-foreground block">Lead assignee</span>
+                        <span className="text-[#171416] dark:text-foreground font-semibold">Priyam Mandal</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-[#646C7B] dark:text-muted-foreground block">Containment state</span>
-                        <span className="text-[#159B72] dark:text-emerald-400 font-semibold">Contained</span>
+                        <span className="text-[10px] text-[#4A111A]/75 dark:text-muted-foreground block">Containment state</span>
+                        <span className="text-[#4A111A] dark:text-[#FFF0DC] font-semibold">Contained</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-[#646C7B] dark:text-muted-foreground block">Correlated alerts</span>
-                        <span className="text-[#E52D20] dark:text-primary font-semibold tabular-nums">3 detected</span>
+                        <span className="text-[10px] text-[#4A111A]/75 dark:text-muted-foreground block">Correlated alerts</span>
+                        <span className="text-[#790B13] dark:text-primary font-semibold tabular-nums">3 detected</span>
                       </div>
                     </div>
                   </div>

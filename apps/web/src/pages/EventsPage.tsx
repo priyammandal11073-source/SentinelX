@@ -214,8 +214,8 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
             title="Matched Security Events"
             value={totalEvents}
             icon={Crosshair}
-            iconColor="#06B6D4"
-            sparklineColor="#06B6D4"
+            iconColor="#2B090E"
+            sparklineColor="#2B090E"
             sparklineData={[
               Math.max(0, totalEvents - 12),
               Math.max(0, totalEvents - 8),
@@ -231,8 +231,8 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
             title="Affected Endpoints"
             value={uniqueHosts}
             icon={Server}
-            iconColor="#10B981"
-            sparklineColor="#10B981"
+            iconColor="#171416"
+            sparklineColor="#171416"
             sparklineData={[
               Math.max(0, uniqueHosts - 3),
               Math.max(0, uniqueHosts - 2),
@@ -247,8 +247,8 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
             title="Targeted User Accounts"
             value={uniqueUsers}
             icon={User}
-            iconColor="#F59E0B"
-            sparklineColor="#F59E0B"
+            iconColor="#4A111A"
+            sparklineColor="#4A111A"
             sparklineData={[
               Math.max(0, uniqueUsers - 2),
               Math.max(0, uniqueUsers - 1),
@@ -263,8 +263,8 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
             value={executionTimeMs || 0}
             valueSuffix=" ms"
             icon={Zap}
-            iconColor="#8B5CF6"
-            sparklineColor="#8B5CF6"
+            iconColor="#2B090E"
+            sparklineColor="#2B090E"
             sparklineData={[
               Math.max(0, (executionTimeMs || 50) - 20),
               Math.max(0, (executionTimeMs || 50) - 10),
@@ -282,7 +282,7 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
           viewport={{ once: true, amount: 0.05 }}
           variants={sectionVariants}
           custom={0.18}
-          className="rounded-2xl bg-card border border-border overflow-hidden shadow-sm"
+          className="soc-card relative z-10 p-0 overflow-hidden shadow-xs"
         >
           {isExecuting ? (
             <SocTableSkeleton rows={6} label="Searching normalized event index…" />
@@ -294,9 +294,11 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
           ) : (
             <>
               <TableScrollContainer ariaLabel="Security events table">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-border bg-muted/40 text-muted-foreground">
+                    <tr
+                      className="border-0 bg-[rgba(74,17,26,0.045)] dark:bg-[#0B090A]/[0.40] text-[11px] uppercase tracking-[0.06em] font-mono font-semibold text-[rgba(74,17,26,0.80)] dark:text-[#FFF0DC]/[0.65]"
+                    >
                       <th className="py-3 px-4 font-semibold">Timestamp</th>
                       <th className="py-3 px-4 font-semibold">Action / Code</th>
                       <th className="py-3 px-4 font-semibold">Endpoint</th>
@@ -305,27 +307,28 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
                       <th className="py-3 px-4 font-semibold text-right">Inspect</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/60">
+                  <tbody className="divide-y divide-[rgba(74,17,26,0.08)] dark:divide-[#FFF0DC]/[0.05]">
                     {events.map((ev, idx) => (
                       <motion.tr
                         key={ev._id || idx}
-                        layout="position"
                         initial={{ opacity: 0, y: 3 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                         onClick={() => setSelectedEvent(ev)}
-                        className="hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors group"
+                        className="hover:bg-[#0B090A]/[0.025] dark:hover:bg-[#FFF0DC]/[0.035] cursor-pointer transition-colors group"
                       >
-                        <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono text-[11px] text-[rgba(74,17,26,0.85)] dark:text-[#FFF0DC]/[0.75] tabular-nums whitespace-nowrap">
                           {formatTimestamp(ev['@timestamp'])}
                         </td>
                         <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-[var(--line)] font-mono text-[11px] font-semibold">
+                          <span
+                            className="inline-flex items-center px-2 py-0.5 rounded-md bg-[rgba(74,17,26,0.07)] dark:bg-[#FFF0DC]/[0.09] text-[#171416] dark:text-[#FFF0DC] border-0 font-mono text-[11px] font-semibold"
+                          >
                             {ev.event?.action || ev.event?.code || 'event'}
                           </span>
                         </td>
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-foreground font-mono group-hover:text-primary transition-colors">
+                          <div className="font-semibold text-foreground font-mono group-hover:text-[#790B13] dark:group-hover:text-[#FFF0DC] transition-colors">
                             {ev.host?.hostname || 'Unknown'}
                           </div>
                           <div className="text-[11px] text-muted-foreground font-mono">
@@ -371,7 +374,9 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
               </TableScrollContainer>
 
               {/* Pagination Footer */}
-              <div className="p-4 border-t border-[var(--line)] bg-[var(--card-subtle)]/40 flex items-center justify-between text-xs text-muted-foreground">
+              <div
+                className="p-4 border-0 bg-[#0B090A]/[0.025] dark:bg-[#0B090A]/[0.45] flex items-center justify-between text-xs text-muted-foreground font-mono"
+              >
                 <span>
                   Showing page <strong className="text-foreground">{page}</strong> of <strong className="text-foreground">{totalPages}</strong> ({totalEvents} total)
                 </span>
@@ -427,7 +432,7 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center space-x-2">
-            <Bookmark className="w-5 h-5 text-amber-500 shrink-0" />
+            <Bookmark className="w-5 h-5 text-[#4A111A] dark:text-[#FFF0DC]/90 shrink-0" />
             <h3 className="text-base font-bold text-foreground">Save Threat Hunt Query</h3>
           </div>
           <button

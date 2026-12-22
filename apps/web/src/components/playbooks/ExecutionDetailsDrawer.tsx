@@ -31,37 +31,37 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
     switch (status) {
       case 'COMPLETED':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" /> COMPLETED
           </span>
         );
       case 'FAILED':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)] flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)] flex items-center gap-1.5">
             <XCircle className="w-3.5 h-3.5" /> FAILED
           </span>
         );
       case 'PENDING_APPROVAL':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5" strokeWidth={1.75} /> PENDING APPROVAL
           </span>
         );
       case 'APPROVED':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-blue-500/15 text-blue-500 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" /> APPROVED
           </span>
         );
       case 'RUNNING':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-purple-500/15 text-purple-500 dark:text-purple-400 border border-purple-500/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 animate-spin" /> RUNNING
           </span>
         );
       case 'REJECTED':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)] flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)] flex items-center gap-1.5">
             <XCircle className="w-3.5 h-3.5" /> REJECTED
           </span>
         );
@@ -125,9 +125,9 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                 <div className="p-3.5 bg-muted/20 border border-border rounded-lg space-y-1">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1.5">
                     {execution.target?.type === 'ENDPOINT' ? (
-                      <Server className="w-3 h-3 text-cyan-500" />
+                      <Server className="w-3 h-3 text-[#4A111A]" />
                     ) : (
-                      <FileText className="w-3 h-3 text-amber-500" />
+                      <FileText className="w-3 h-3 text-[#4A111A]" />
                     )}
                     Target Entity ({execution.target?.type})
                   </span>
@@ -147,7 +147,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                 {/* Requester */}
                 <div className="p-3.5 bg-muted/20 border border-border rounded-lg space-y-1">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <User className="w-3 h-3 text-indigo-500" />
+                    <User className="w-3 h-3 text-[#4A111A]" />
                     Requested By
                   </span>
                   <p className="text-xs font-semibold text-foreground">
@@ -174,21 +174,21 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
 
               {/* Approval Lifecycle Card */}
               {execution.approval?.required && (
-                <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg space-y-2">
+                <div className="p-4 bg-[#4A111A]/10 border border-[#4A111A]/30 rounded-lg space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-amber-500 dark:text-amber-400 flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-[#4A111A] dark:text-[#FFF0DC] flex items-center gap-1.5">
                       <ShieldAlert className="w-4 h-4" /> Dual-Authorization Approval State
                     </span>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300">
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC]">
                       {execution.approval.status}
                     </span>
                   </div>
 
                   {execution.approval.status === 'PENDING' && (
-                    <p className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
+                    <p className="text-xs text-[#4A111A] dark:text-[#FFF0DC] leading-relaxed">
                       This execution requires approval by a SOC Manager or Lead Responder.
                       {execution.approval.expires_at && (
-                        <span className="block mt-1 font-mono text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                        <span className="block mt-1 font-mono text-[11px] font-semibold text-[#4A111A] dark:text-[#FFF0DC]">
                           Expires: {new Date(execution.approval.expires_at).toLocaleString()}
                         </span>
                       )}
@@ -196,7 +196,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                   )}
 
                   {execution.approval.approver && (
-                    <div className="pt-2 text-xs border-t border-amber-500/20 space-y-1">
+                    <div className="pt-2 text-xs border-t border-[#4A111A]/20 space-y-1">
                       <p className="text-foreground">
                         <strong className="text-muted-foreground">Decision By:</strong>{' '}
                         {execution.approval.approver.username} ({execution.approval.approver.role})
@@ -208,7 +208,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                         </p>
                       )}
                       {execution.approval.rationale && (
-                        <p className="text-amber-700 dark:text-amber-300 text-xs italic">
+                        <p className="text-[#4A111A] dark:text-[#FFF0DC] text-xs italic">
                           <strong>Decision Rationale:</strong> "{execution.approval.rationale}"
                         </p>
                       )}
@@ -266,11 +266,11 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                         <div
                           key={result.action_id || idx}
                           className={`p-3.5 rounded-lg border space-y-2 ${isComplete
-                              ? 'bg-emerald-500/5 border-emerald-500/30'
+                              ? 'bg-[#4A111A]/5 border-[#4A111A]/30'
                               : isUnsupported
-                                ? 'bg-amber-500/10 border-amber-500/30'
+                                ? 'bg-[#4A111A]/10 border-[#4A111A]/30'
                                 : isFailed
-                                  ? 'bg-red-500/10 border-[var(--line)]'
+                                  ? 'bg-[#790B13]/10 border-[var(--line)]'
                                   : 'bg-muted/20 border-border'
                             }`}
                         >
@@ -292,17 +292,17 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
                                 </span>
                               )}
                               {isComplete && (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30">
                                   COMPLETED
                                 </span>
                               )}
                               {isUnsupported && (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/40">
                                   UNSUPPORTED
                                 </span>
                               )}
                               {isFailed && (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-500 dark:text-red-400 border border-[var(--line)]">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)]">
                                   FAILED
                                 </span>
                               )}
@@ -314,13 +314,13 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
 
                           {/* Honest Unsupported Capability Banner */}
                           {isUnsupported && (
-                            <div className="p-2.5 bg-amber-500/15 border border-amber-500/30 rounded-lg text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
-                              <HelpCircle className="w-4 h-4 shrink-0 text-amber-500 mt-0.5" />
+                            <div className="p-2.5 bg-[#4A111A]/15 border border-[#4A111A]/30 rounded-lg text-xs text-[#4A111A] dark:text-[#FFF0DC] flex items-start gap-2">
+                              <HelpCircle className="w-4 h-4 shrink-0 text-[#4A111A] mt-0.5" />
                               <div className="space-y-1">
-                                <p className="font-bold text-amber-600 dark:text-amber-400">
+                                <p className="font-bold text-[#4A111A] dark:text-[#FFF0DC]">
                                   Agent Capability Limitation Detected
                                 </p>
-                                <p className="text-[11px] leading-relaxed text-amber-800 dark:text-amber-300">
+                                <p className="text-[11px] leading-relaxed text-[#4A111A] dark:text-[#FFF0DC]">
                                   {result.error ||
                                     'Endpoint network isolation is not supported by current agent version. The installed telemetry agent lacks filtering driver capabilities for network isolation. Manual containment required.'}
                                 </p>
@@ -330,7 +330,7 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
 
                           {/* Standard Error Message */}
                           {isFailed && (
-                            <div className="p-2.5 bg-red-500/15 border border-[var(--line)] rounded-lg text-xs text-red-500 dark:text-red-400 flex items-start gap-2">
+                            <div className="p-2.5 bg-[#790B13]/15 border border-[var(--line)] rounded-lg text-xs text-[#790B13] dark:text-[#FFF0DC] flex items-start gap-2">
                               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                               <p className="text-[11px] leading-relaxed">{result.error}</p>
                             </div>

@@ -105,7 +105,7 @@ export const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({
                         <Lock className="h-2.5 w-2.5" /> System
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/10 text-blue-500 border border-blue-500/20">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20">
                         Custom
                       </span>
                     )}
@@ -222,7 +222,7 @@ export const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({
                         return (
                           <td key={action} className="py-3 px-3 text-center">
                             {isGranted ? (
-                              <span className="inline-flex items-center justify-center h-6 w-6 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 mx-auto">
+                              <span className="inline-flex items-center justify-center h-6 w-6 rounded-md bg-[#4A111A]/15 text-[#4A111A] border border-[#4A111A]/30 mx-auto">
                                 <Check className="h-3.5 w-3.5" />
                               </span>
                             ) : (
@@ -263,7 +263,7 @@ export const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({
         </div>
 
         {(roleToDelete?.user_count ?? 0) > 0 ? (
-          <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs">
+          <div className="p-3 rounded-lg bg-[#4A111A]/10 border border-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] text-xs">
             <strong>Cannot Delete:</strong> This role is currently assigned to{' '}
             {roleToDelete?.user_count} user(s). Reassign these users before deleting.
           </div>

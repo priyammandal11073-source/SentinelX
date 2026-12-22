@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Sidebar } from './Sidebar';
 import { TopBar, type EngineStatus } from './TopBar';
 import { SocPageTransition } from '../common/SocLoadingMotion';
+import { SocOrbitalBackdrop } from '../background/SocOrbitalBackdrop';
 import { CommandPalette } from '../glass/CommandPalette';
 import { NotificationPanel, type NotificationItem } from '../glass/NotificationPanel';
 import { HelpShortcutsModal } from '../glass/HelpShortcutsModal';
@@ -74,7 +75,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false);
   const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
-  const [isScrolled, setIsScrolled] = useState<boolean>(false);
 
   // Live shell telemetry state (never hardcoded)
   const [openAlertsCount, setOpenAlertsCount] = useState<number>(0);
@@ -131,13 +131,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
     return () => window.removeEventListener('resize', handleViewportResize);
   }, []);
 
-  const handleScroll = (e: React.UIEvent<HTMLElement>) => {
-    const target = e.currentTarget;
-    const scrolled = target.scrollTop > 8;
-    if (scrolled !== isScrolled) {
-      setIsScrolled(scrolled);
-    }
-  };
+
 
   // Sync sidebar state when Analyst Preferences change in Settings
   useEffect(() => {
@@ -509,8 +503,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
   const unreadNotificationsCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <div className="sentinelx-3d-shell relative flex h-screen w-screen overflow-hidden md:p-2.5 md:gap-2.5 text-foreground transition-colors duration-200">
-      {/* Primary Collapsible Floating Liquid Glass Sidebar */}
+    <div className="sentinelx-3d-shell relative flex h-screen w-screen overflow-hidden md:p-0 md:gap-0 text-foreground transition-colors duration-200">
+      {/* Primary Collapsible Borderless Sidebar blended with TopBar */}
       <Sidebar
         activeModule={activeModule}
         onSelectModule={handleNavigate}
@@ -531,8 +525,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
       />
 
       {/* Main View Area */}
-      <div className="flex flex-1 flex-col overflow-hidden relative min-w-0">
-        {/* Top Floating Liquid Glass Header */}
+      <div className="flex flex-1 flex-col overflow-hidden relative z-10 min-w-0">
+        {/* Borderless Top Header */}
         <TopBar
           activeModule={activeModule}
           theme={theme}
@@ -544,24 +538,27 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
           unreadNotificationsCount={unreadNotificationsCount}
           engineStatus={engineStatus}
           pipelineEps={pipelineEps}
-          isScrolled={isScrolled}
           onToggleMobileNav={() => setIsMobileNavOpen((prev) => !prev)}
           isMobileNavOpen={isMobileNavOpen}
         />
 
-        {/* Dynamic Main Body Content */}
-        <main
-          ref={mainRef}
-          onScroll={handleScroll}
-          className="sentinelx-3d-main flex-1 overflow-y-auto px-3 sm:px-5 pt-4 pb-6 md:px-3 md:pt-5 scroll-smooth focus:outline-none"
-          tabIndex={0}
-          role="region"
-          aria-label="Main content"
-        >
-          <SocPageTransition moduleKey={activeModule}>
-            {children(activeModule, handleNavigate)}
-          </SocPageTransition>
-        </main>
+        {/* SOC Workspace Area — Animated orbital backdrop strictly clipped here (never behind Sidebar or TopBar) */}
+        <div className="relative flex-1 overflow-hidden min-h-0">
+          <SocOrbitalBackdrop />
+
+          {/* Dynamic Main Body Content */}
+          <main
+            ref={mainRef}
+            className="sentinelx-3d-main relative z-10 h-full overflow-y-auto px-4 sm:px-6 pt-5 pb-8 md:px-7 md:pt-6 focus:outline-none"
+            tabIndex={0}
+            role="region"
+            aria-label="Main content"
+          >
+            <SocPageTransition moduleKey={activeModule}>
+              {children(activeModule, handleNavigate)}
+            </SocPageTransition>
+          </main>
+        </div>
       </div>
 
       {/* Liquid Glass Command Palette Modal */}

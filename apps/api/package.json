@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:seed": "node dist/scripts/seed.js 2>/dev/null || tsx src/scripts/seed.ts",
+    "db:seed:demo": "node dist/scripts/seedDemoData.js 2>/dev/null || tsx src/scripts/seedDemoData.ts",
     "db:indexes": "node dist/scripts/initIndexes.js 2>/dev/null || tsx src/scripts/initIndexes.ts",
     "admin:update": "tsx src/scripts/updateAdmin.ts"
   },

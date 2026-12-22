@@ -132,7 +132,7 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
 
       {/* Error state */}
       {error && (
-        <div className="mt-3 p-3 rounded-xl border border-[var(--line)] bg-red-500/10 text-xs text-red-400 flex items-center gap-2">
+        <div className="mt-3 p-3 rounded-xl border border-[var(--line)] bg-[#790B13]/10 text-xs text-[#790B13] flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -150,15 +150,15 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
             className="mt-4"
           >
             {result ? (
-              <div className="rounded-xl border border-[var(--line)] bg-red-500/10 dark:bg-red-950/20 p-4 shadow-sm">
+              <div className="rounded-xl border border-[var(--line)] bg-[#790B13]/10 dark:bg-[#2B090E]/20 p-4 shadow-sm">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <div className="p-2.5 rounded-xl bg-red-500/20 text-red-500 shrink-0 mt-0.5 shadow-xs">
+                    <div className="p-2.5 rounded-xl bg-[#790B13]/20 text-[#790B13] shrink-0 mt-0.5 shadow-xs">
                       <AlertTriangle className="h-5 w-5" />
                     </div>
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-red-500">
+                        <span className="text-xs font-bold uppercase tracking-wider text-[#790B13]">
                           Threat Intel Match Detected
                         </span>
                         {getSeverityBadge(result.severity)}
@@ -211,7 +211,7 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
                     <motion.button
                       whileTap={isReduced ? {} : { scale: 0.97 }}
                       onClick={() => onSelectIndicator(result)}
-                      className="h-8 px-3.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-medium text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                      className="h-8 px-3.5 rounded-lg bg-[#790B13] hover:bg-[#790B13] text-[#FFF0DC] font-medium text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
                     >
                       <span>View IOC Dossier</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -220,14 +220,14 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-950/20 p-4 shadow-sm">
+              <div className="rounded-xl border border-[#4A111A]/30 bg-[#4A111A]/10 dark:bg-[#2B090E]/20 p-4 shadow-sm">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-500 shrink-0 shadow-xs">
+                    <div className="p-2.5 rounded-xl bg-[#4A111A]/20 text-[#4A111A] shrink-0 shadow-xs">
                       <ShieldCheck className="h-5 w-5" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#4A111A] dark:text-[#FFF0DC]">
                         No Local Threat Intel Match Found
                       </h4>
                       <p className="text-xs text-muted-foreground mt-0.5 font-mono">
@@ -239,7 +239,7 @@ export const QuickLookupCard: React.FC<QuickLookupCardProps> = ({
                   <motion.button
                     whileTap={isReduced ? {} : { scale: 0.97 }}
                     onClick={() => onOpenAddModal({ value: query })}
-                    className="h-8 px-3.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors shrink-0 cursor-pointer"
+                    className="h-8 px-3.5 rounded-lg border border-[#4A111A]/30 bg-[#4A111A]/15 hover:bg-[#4A111A]/25 text-[#4A111A] dark:text-[#FFF0DC] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors shrink-0 cursor-pointer"
                   >
                     <PlusCircle className="h-3.5 w-3.5" />
                     <span>Add to IOC Database</span>
