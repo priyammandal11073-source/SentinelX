@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 64" width="920" height="64" role="img" aria-label="License &amp; Author">
+  <g transform="translate(0, 6) scale(0.22)">
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#171416" stroke="#3A2C2E" stroke-width="7"/>
+    <g transform="translate(128 128) scale(0.9) translate(-128 -128)"><polygon points="98,140 128,158 98,198 76,184" fill="#B16B67" />
+    <polygon points="158,140 180,184 158,198 128,158" fill="#B16B67" />
+    <path
+      fillRule="evenodd"
+      fill="#FFF0DC"
+      d="M100 60 H156 L180 84 V126 L156 150 H100 L76 126 V84 Z M128 86 L146 104 L128 122 L110 104 Z"
+    /></g>
+  </g>
+  <text x="72" y="20" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#B16B67" letter-spacing="2.2">COLOPHON</text>
+  <text x="72" y="47" font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="27" font-weight="800" fill="#FFF0DC" letter-spacing="-0.3">License &amp; Author</text>
+  
+</svg>

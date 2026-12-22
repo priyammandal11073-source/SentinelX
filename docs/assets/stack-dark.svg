@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 104" width="1110" height="104" role="img" aria-label="SentinelX Tech Stack">
+
+  <g transform="translate(0, 0)">
+    <rect width="210" height="104" rx="10" fill="#171416" stroke="#3A2C2E" stroke-width="1.3"/>
+    <rect x="0" y="0" width="210" height="4" rx="2" fill="#B16B67"/>
+    <text x="16" y="28" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#B16B67" letter-spacing="1.4">FRONTEND</text>
+    <text x="16" y="54" font-family="'Space Grotesk', system-ui, sans-serif" font-size="16" font-weight="800" fill="#FFF0DC">React 18 + TS</text>
+    <text x="16" y="78" font-family="'Inter', system-ui, sans-serif" font-size="10.5" fill="#C9B9A6">Vite · Tailwind · Motion · Three.js · Socket.IO</text>
+  </g>
+  <g transform="translate(224, 0)">
+    <rect width="210" height="104" rx="10" fill="#171416" stroke="#3A2C2E" stroke-width="1.3"/>
+    <rect x="0" y="0" width="210" height="4" rx="2" fill="#C9B9A6"/>
+    <text x="16" y="28" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#B16B67" letter-spacing="1.4">BACKEND API</text>
+    <text x="16" y="54" font-family="'Space Grotesk', system-ui, sans-serif" font-size="16" font-weight="800" fill="#FFF0DC">Node.js + Express</text>
+    <text x="16" y="78" font-family="'Inter', system-ui, sans-serif" font-size="10.5" fill="#C9B9A6">Zod · Argon2id · JWT · Passkeys · TOTP</text>
+  </g>
+  <g transform="translate(448, 0)">
+    <rect width="210" height="104" rx="10" fill="#171416" stroke="#3A2C2E" stroke-width="1.3"/>
+    <rect x="0" y="0" width="210" height="4" rx="2" fill="#B16B67"/>
+    <text x="16" y="28" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#B16B67" letter-spacing="1.4">DETECTION</text>
+    <text x="16" y="54" font-family="'Space Grotesk', system-ui, sans-serif" font-size="16" font-weight="800" fill="#FFF0DC">Python FastAPI</text>
+    <text x="16" y="78" font-family="'Inter', system-ui, sans-serif" font-size="10.5" fill="#C9B9A6">Pydantic · PyYAML · Rules · IOC Cache</text>
+  </g>
+  <g transform="translate(672, 0)">
+    <rect width="210" height="104" rx="10" fill="#171416" stroke="#3A2C2E" stroke-width="1.3"/>
+    <rect x="0" y="0" width="210" height="4" rx="2" fill="#C9B9A6"/>
+    <text x="16" y="28" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#B16B67" letter-spacing="1.4">AGENT</text>
+    <text x="16" y="54" font-family="'Space Grotesk', system-ui, sans-serif" font-size="16" font-weight="800" fill="#FFF0DC">Windows Python</text>
+    <text x="16" y="78" font-family="'Inter', system-ui, sans-serif" font-size="10.5" fill="#C9B9A6">pywin32 · psutil · SQLite WAL · DPAPI</text>
+  </g>
+  <g transform="translate(896, 0)">
+    <rect width="210" height="104" rx="10" fill="#171416" stroke="#3A2C2E" stroke-width="1.3"/>
+    <rect x="0" y="0" width="210" height="4" rx="2" fill="#B16B67"/>
+    <text x="16" y="28" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#B16B67" letter-spacing="1.4">VAULT &amp; OPS</text>
+    <text x="16" y="54" font-family="'Space Grotesk', system-ui, sans-serif" font-size="16" font-weight="800" fill="#FFF0DC">MongoDB 7.0</text>
+    <text x="16" y="78" font-family="'Inter', system-ui, sans-serif" font-size="10.5" fill="#C9B9A6">Mongoose 8 · Docker Compose · Nginx</text>
+  </g>
+</svg>

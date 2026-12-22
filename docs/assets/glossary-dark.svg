@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 362" width="1110" height="362" role="img" aria-label="Plain-English Security Glossary">
+
+  <g transform="translate(0, 0)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">SIEM</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">Gathers security logs from all your computers into one place.</text>
+  </g>
+  <g transform="translate(376, 0)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">SOC</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">The security control room watching for attacks in real time.</text>
+  </g>
+  <g transform="translate(752, 0)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">Endpoint</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">Any everyday computer — laptop, office PC, or server.</text>
+  </g>
+  <g transform="translate(0, 94)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">Agent</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">Small quiet helper program reporting key computer activity.</text>
+  </g>
+  <g transform="translate(376, 94)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">Event</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">One single action, like a sign-in or wrong password.</text>
+  </g>
+  <g transform="translate(752, 94)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">Alert</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">Automatic warning raised when activity looks suspicious.</text>
+  </g>
+  <g transform="translate(0, 188)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">Incident</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">Formal case folder grouping related warnings together.</text>
+  </g>
+  <g transform="translate(376, 188)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">IOC</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">Known-bad clue: malicious IP, website, or file hash.</text>
+  </g>
+  <g transform="translate(752, 188)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">MITRE ATT&amp;CK</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">Shared encyclopedia of tricks attackers commonly use.</text>
+  </g>
+  <g transform="translate(0, 282)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">Playbook</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">Step-by-step emergency checklist for responding fast.</text>
+  </g>
+  <g transform="translate(376, 282)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">MFA / Passkey</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">Extra sign-in lock beyond just a regular password.</text>
+  </g>
+  <g transform="translate(752, 282)">
+    <rect width="358" height="80" rx="9" fill="#171416" stroke="#3A2C2E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="4" height="80" rx="2" fill="#B16B67"/>
+    <text x="18" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">RBAC</text>
+    <text x="18" y="54" font-family="'Inter', system-ui, sans-serif" font-size="12" fill="#C9B9A6">Rules controlling who can view or change each module.</text>
+  </g>
+</svg>

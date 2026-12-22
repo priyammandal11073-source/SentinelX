@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64" role="img" aria-label="endpoints">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#FFF0DC" stroke="#D8BEA3" stroke-width="6"/>
+  <g transform="translate(128 128) scale(1.08) translate(-128 -128)">
+    <polygon points="60,82 74,68 128,68 128,116 60,116" fill="#790B13" />
+    <polygon points="128,68 182,68 196,82 196,116 128,116" fill="#2B090E" />
+    <rect x="80" y="86" width="34" height="12" fill="#FFF0DC" />
+    <rect x="150" y="86" width="26" height="12" fill="#FFF0DC" />
+    <polygon points="60,136 128,136 128,188 74,188 60,174" fill="#2B090E" />
+    <polygon points="128,136 196,136 196,174 182,188 128,188" fill="#790B13" />
+    <rect x="80" y="156" width="38" height="12" fill="#FFF0DC" />
+    <polygon points="162,146 178,162 162,178 146,162" fill="#FFF0DC" />
+  </g>
+</svg>

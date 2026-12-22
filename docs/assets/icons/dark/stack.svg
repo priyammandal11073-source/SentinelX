@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64" role="img" aria-label="stack">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#171416" stroke="#3A2C2E" stroke-width="6"/>
+  <g transform="translate(128 128) scale(0.92) translate(-128 -128)">
+    <rect x="98" y="58" width="12" height="20" fill="#B16B67" />
+    <rect x="146" y="58" width="12" height="20" fill="#B16B67" />
+    <rect x="98" y="178" width="12" height="20" fill="#B16B67" />
+    <rect x="146" y="178" width="12" height="20" fill="#B16B67" />
+    <rect x="58" y="98" width="20" height="12" fill="#B16B67" />
+    <rect x="58" y="146" width="20" height="12" fill="#B16B67" />
+    <rect x="178" y="98" width="20" height="12" fill="#B16B67" />
+    <rect x="178" y="146" width="20" height="12" fill="#B16B67" />
+    <path
+      fillRule="evenodd"
+      fill="#FFF0DC"
+      d="M90 78 H178 V166 L166 178 H78 V90 Z M128 98 L158 128 L128 158 L98 128 Z"
+    />
+  </g>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 150" width="1110" height="150" role="img" aria-label="Security and Hardening Summary">
+
+  <g transform="translate(0, 0)">
+    <rect width="264" height="68" rx="9" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.2"/>
+    <circle cx="22" cy="34" r="6" fill="#15803D" fill-opacity="0.18" stroke="#15803D" stroke-width="1.6"/>
+    <text x="38" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14.5" font-weight="800" fill="#2B090E">Argon2id</text>
+    <text x="38" y="48" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#5E4346">Modern password hashing</text>
+  </g>
+  <g transform="translate(282, 0)">
+    <rect width="264" height="68" rx="9" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.2"/>
+    <circle cx="22" cy="34" r="6" fill="#15803D" fill-opacity="0.18" stroke="#15803D" stroke-width="1.6"/>
+    <text x="38" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14.5" font-weight="800" fill="#2B090E">TOTP MFA</text>
+    <text x="38" y="48" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#5E4346">6-digit 2-step verification</text>
+  </g>
+  <g transform="translate(564, 0)">
+    <rect width="264" height="68" rx="9" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.2"/>
+    <circle cx="22" cy="34" r="6" fill="#15803D" fill-opacity="0.18" stroke="#15803D" stroke-width="1.6"/>
+    <text x="38" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14.5" font-weight="800" fill="#2B090E">WebAuthn Passkeys</text>
+    <text x="38" y="48" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#5E4346">Fingerprint / hardware key</text>
+  </g>
+  <g transform="translate(846, 0)">
+    <rect width="264" height="68" rx="9" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.2"/>
+    <circle cx="22" cy="34" r="6" fill="#15803D" fill-opacity="0.18" stroke="#15803D" stroke-width="1.6"/>
+    <text x="38" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14.5" font-weight="800" fill="#2B090E">Zod Validation</text>
+    <text x="38" y="48" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#5E4346">Strict payload gatekeeping</text>
+  </g>
+  <g transform="translate(0, 82)">
+    <rect width="264" height="68" rx="9" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.2"/>
+    <circle cx="22" cy="34" r="6" fill="#15803D" fill-opacity="0.18" stroke="#15803D" stroke-width="1.6"/>
+    <text x="38" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14.5" font-weight="800" fill="#2B090E">AES-256-GCM</text>
+    <text x="38" y="48" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#5E4346">Encrypted settings at rest</text>
+  </g>
+  <g transform="translate(282, 82)">
+    <rect width="264" height="68" rx="9" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.2"/>
+    <circle cx="22" cy="34" r="6" fill="#15803D" fill-opacity="0.18" stroke="#15803D" stroke-width="1.6"/>
+    <text x="38" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14.5" font-weight="800" fill="#2B090E">Windows DPAPI</text>
+    <text x="38" y="48" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#5E4346">Protected agent API keys</text>
+  </g>
+  <g transform="translate(564, 82)">
+    <rect width="264" height="68" rx="9" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.2"/>
+    <circle cx="22" cy="34" r="6" fill="#15803D" fill-opacity="0.18" stroke="#15803D" stroke-width="1.6"/>
+    <text x="38" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14.5" font-weight="800" fill="#2B090E">RBAC Policies</text>
+    <text x="38" y="48" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#5E4346">Least-privilege role checks</text>
+  </g>
+  <g transform="translate(846, 82)">
+    <rect width="264" height="68" rx="9" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.2"/>
+    <circle cx="22" cy="34" r="6" fill="#15803D" fill-opacity="0.18" stroke="#15803D" stroke-width="1.6"/>
+    <text x="38" y="30" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14.5" font-weight="800" fill="#2B090E">Immutable Audit Log</text>
+    <text x="38" y="48" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#5E4346">Actor, IP &amp; timestamp trail</text>
+  </g>
+</svg>

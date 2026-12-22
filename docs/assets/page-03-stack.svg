@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" width="1200" height="410" role="img" aria-labelledby="p3-title p3-desc">
+  <title id="p3-title">Chapter 03 — Technology Stack (No Jargon)</title>
+  <desc id="p3-desc">Warm Ivory Ligne Claire monograph card grid detailing SentinelX's 6 core technologies in plain English.</desc>
+
+  <defs>
+    <pattern id="p3-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#E7D4BC" stroke-width="0.9"/>
+    </pattern>
+    <clipPath id="p3-clip">
+      <rect x="0" y="0" width="1200" height="410" rx="10"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#p3-clip)">
+    <rect x="0" y="0" width="1200" height="410" fill="#FFF0DC"/>
+    <rect x="0" y="0" width="1200" height="410" fill="url(#p3-grid)"/>
+
+    <!-- Header bar -->
+    <rect x="0" y="0" width="1200" height="44" fill="#FFF8EE"/>
+    <polygon points="0,0 245,0 220,44 0,44" fill="#790B13"/>
+    <line x1="0" y1="44" x2="1200" y2="44" stroke="#790B13" stroke-width="2"/>
+    <g transform="translate(26, 10) scale(0.095)">
+      <path fill="#FFF0DC" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+      <path fill="#C9B9A6" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+      <path fill="#A85B59" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+    </g>
+    <text x="60" y="27" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#FFF0DC" letter-spacing="3">SENTINELX</text>
+    <text x="275" y="26.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#171416" letter-spacing="2.4">03 // TECHNOLOGY STACK (NO JARGON)</text>
+    <line x1="1124" y1="10" x2="1124" y2="34" stroke="#790B13" stroke-width="1.5"/>
+    <text x="1142" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="800" fill="#171416">14</text>
+
+    <!-- Title -->
+    <text x="48" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="2.6">CONFIRMED TECHNOLOGIES — EXPLAINED SIMPLY</text>
+    <text x="48" y="116" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="34" font-weight="900" fill="#171416" letter-spacing="-0.5">Six Tools. Zero Bloat.</text>
+
+    <!-- Row 1: 3 Cards -->
+    <g transform="translate(48, 138)">
+      <rect width="352" height="106" fill="#FFF8EE" stroke="#171416" stroke-width="1.5"/>
+      <rect width="352" height="4" fill="#790B13"/>
+      <text x="18" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#790B13" letter-spacing="1.4">01 // ENDPOINT AGENT</text>
+      <text x="18" y="54" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="800" fill="#171416">Python + pywin32</text>
+      <text x="18" y="76" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">Reads Windows' built-in security diary quietly</text>
+      <text x="18" y="92" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">and buffers offline safely with SQLite WAL.</text>
+    </g>
+
+    <g transform="translate(424, 138)">
+      <rect width="352" height="106" fill="#FFF8EE" stroke="#171416" stroke-width="1.5"/>
+      <rect width="352" height="4" fill="#171416"/>
+      <text x="18" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#790B13" letter-spacing="1.4">02 // INGESTION GATE</text>
+      <text x="18" y="54" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="800" fill="#171416">Node.js + Express + Zod</text>
+      <text x="18" y="76" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">Checks every ID badge, validates every JSON</text>
+      <text x="18" y="92" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">envelope, and secures analyst authentication.</text>
+    </g>
+
+    <g transform="translate(800, 138)">
+      <rect width="352" height="106" fill="#FFF8EE" stroke="#171416" stroke-width="1.5"/>
+      <rect width="352" height="4" fill="#790B13"/>
+      <text x="18" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#790B13" letter-spacing="1.4">03 // DETECTION ENGINE</text>
+      <text x="18" y="54" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="800" fill="#171416">Python FastAPI</text>
+      <text x="18" y="76" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">High-speed inspector checking rules, sliding</text>
+      <text x="18" y="92" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">time windows, and known-bad IOC matches.</text>
+    </g>
+
+    <!-- Row 2: 3 Cards -->
+    <g transform="translate(48, 258)">
+      <rect width="352" height="106" fill="#FFF8EE" stroke="#171416" stroke-width="1.5"/>
+      <rect width="352" height="4" fill="#171416"/>
+      <text x="18" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#790B13" letter-spacing="1.4">04 // LOCAL VAULT</text>
+      <text x="18" y="54" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="800" fill="#171416">MongoDB 7.0</text>
+      <text x="18" y="76" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">Flexible local document cabinet storing</text>
+      <text x="18" y="92" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">events, alerts, incidents, rules &amp; audit logs.</text>
+    </g>
+
+    <g transform="translate(424, 258)">
+      <rect width="352" height="106" fill="#FFF8EE" stroke="#171416" stroke-width="1.5"/>
+      <rect width="352" height="4" fill="#790B13"/>
+      <text x="18" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#790B13" letter-spacing="1.4">05 // SOC CONSOLE</text>
+      <text x="18" y="54" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="800" fill="#171416">React 18 + Socket.IO</text>
+      <text x="18" y="76" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">Real-time control room pushing live alerts,</text>
+      <text x="18" y="92" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">EPS throughput, and MITRE coverage views.</text>
+    </g>
+
+    <g transform="translate(800, 258)">
+      <rect width="352" height="106" fill="#FFF8EE" stroke="#171416" stroke-width="1.5"/>
+      <rect width="352" height="4" fill="#171416"/>
+      <text x="18" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#790B13" letter-spacing="1.4">06 // PORTABLE STACK</text>
+      <text x="18" y="54" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="800" fill="#171416">Docker Compose</text>
+      <text x="18" y="76" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">Self-contained software containers so the</text>
+      <text x="18" y="92" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">entire platform boots cleanly on one laptop.</text>
+    </g>
+
+    <!-- Footer Strip -->
+    <rect x="0" y="378" width="1200" height="32" fill="#110F11"/>
+    <text x="48" y="398" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#C9B9A6" letter-spacing="1.6">← LIVE OPERATIONS CONSOLE</text>
+    <text x="600" y="398" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#FFF0DC" letter-spacing="2">03 // TECHNOLOGY STACK</text>
+    <text x="1152" y="398" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#F2D7BD" letter-spacing="1.4">14 — 20 / NEXT →</text>
+
+    <rect x="0.75" y="0.75" width="1198.5" height="408.5" rx="9.5" fill="none" stroke="#171416" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64" role="img" aria-label="database">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#FFF0DC" stroke="#D8BEA3" stroke-width="6"/>
+  <g transform="translate(128 128) scale(0.92) translate(-128 -128)">
+    <path
+      fillRule="evenodd"
+      fill="#2B090E"
+      d="M74 62 H182 L196 76 V98 H60 V76 Z M156 74 H178 V86 H156 Z"
+    />
+    <path
+      fillRule="evenodd"
+      fill="#790B13"
+      d="M60 110 H196 V146 H60 Z M156 122 H178 V134 H156 Z"
+    />
+    <path
+      fillRule="evenodd"
+      fill="#2B090E"
+      d="M60 158 H196 V180 L182 194 H74 L60 180 Z M167 164 L179 176 L167 188 L155 176 Z"
+    />
+  </g>
+</svg>

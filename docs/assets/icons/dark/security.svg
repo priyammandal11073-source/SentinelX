@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64" role="img" aria-label="security">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#171416" stroke="#3A2C2E" stroke-width="6"/>
+  <g transform="translate(128 128) scale(0.92) translate(-128 -128)">
+    <path
+      fillRule="evenodd"
+      fill="#FFF0DC"
+      d="M128 58 L70 84 V132 C70 162 94 186 128 198 C162 186 186 162 186 132 V84 Z M90 130 L102 118 L118 134 L154 98 L166 110 L118 158 Z"
+    />
+    <polygon points="128,58 186,84 176,98 128,76 80,98 70,84" fill="#B16B67" />
+  </g>
+</svg>

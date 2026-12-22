@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 114" width="192" height="114" role="img" aria-label="14. Admin">
+  <g transform="translate(72, 6) scale(0.188)">
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#171416" stroke="#3A2C2E" stroke-width="7"/>
+    <g transform="translate(128 128) scale(1.08) translate(-128 -128)"><polygon points="104,64 104,116 78,90" fill="#B16B67" />
+    <polygon points="104,64 130,90 104,116" fill="#FFF0DC" />
+    <polygon points="60,192 60,152 78,134 104,134 104,192" fill="#EFE1CF" />
+    <polygon points="104,134 130,134 148,152 148,192 104,192" fill="#C9B9A6" />
+    <polygon points="158,72 184,96 158,120 148,110 164,96 148,82" fill="#FFF0DC" />
+    <polygon points="158,138 180,138 196,154 196,192 158,192" fill="#EFE1CF" /></g>
+  </g>
+  <text x="96" y="76" text-anchor="middle" font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#FFF0DC" letter-spacing="0.1"><tspan fill="#B16B67" font-family="ui-monospace, monospace" font-size="12">14.</tspan> Admin</text>
+  <text x="96" y="96" text-anchor="middle" font-family="'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="500" fill="#C9B9A6">Keys &amp; roles</text>
+</svg>

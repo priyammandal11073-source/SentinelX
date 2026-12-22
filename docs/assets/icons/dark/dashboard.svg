@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64" role="img" aria-label="dashboard">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#171416" stroke="#3A2C2E" stroke-width="6"/>
+  <g transform="translate(128 128) scale(1.08) translate(-128 -128)">
+    <polygon points="62,76 76,62 120,62 62,120" fill="#FFF0DC" />
+    <polygon points="120,62 120,120 62,120" fill="#EFE1CF" />
+    <polygon points="136,62 180,62 194,76 194,94 136,94" fill="#B16B67" />
+    <polygon points="136,94 194,94 194,120 136,120" fill="#C9B9A6" />
+    <polygon points="62,136 92,136 92,194 76,194 62,180" fill="#C9B9A6" />
+    <polygon points="92,136 120,136 120,194 92,194" fill="#C9B9A6" />
+    <polygon points="165,135 165,195 135,165" fill="#B16B67" />
+    <polygon points="165,135 195,165 165,195" fill="#FFF0DC" />
+  </g>
+</svg>

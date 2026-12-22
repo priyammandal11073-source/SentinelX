@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelX — Interactive Monograph Brochure</title>
+  <meta name="description" content="Interactive Ligne Claire monograph brochure for SentinelX — an offline-first SOC & SIEM platform." />
+  <link rel="icon" type="image/svg+xml" href="assets/logo-light.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crimson: #790b13;
+      --crimson-bright: #b91c28;
+      --ivory: #fff0dc;
+      --cream: #fff8ee;
+      --charcoal: #171416;
+      --graphite: #110f11;
+      --stone: #c9b9a6;
+      --green: #22c55e;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Theme tokens (dark default) */
+      --bg: #110f11;
+      --surface: #171416;
+      --surface-2: #1f191b;
+      --surface-elevated: #231618;
+      --text: #fff0dc;
+      --text-muted: #c9b9a6;
+      --text-soft: #9e8f80;
+      --border: rgba(201, 185, 166, 0.22);
+      --border-strong: #790b13;
+      --grid-line: rgba(255, 240, 220, 0.04);
+      --nav-bg: rgba(17, 15, 17, 0.86);
+      --code-bg: #0c0a0b;
+      --pill-active-bg: #fff0dc;
+      --pill-active-fg: #171416;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6e7d4;
+      --surface: #fff0dc;
+      --surface-2: #fff8ee;
+      --surface-elevated: #f3dcc2;
+      --text: #171416;
+      --text-muted: #4a3f41;
+      --text-soft: #6e5f5f;
+      --border: rgba(23, 20, 22, 0.16);
+      --border-strong: #790b13;
+      --grid-line: rgba(121, 11, 19, 0.055);
+      --nav-bg: rgba(255, 240, 220, 0.88);
+      --code-bg: #171416;
+      --pill-active-bg: #790b13;
+      --pill-active-fg: #fff0dc;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 38px 38px;
+      transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
+      overflow-x: hidden;
+    }
+
+    .font-display { font-family: 'Space Grotesk', system-ui, sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    /* Top Reading Progress */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--crimson), #e11d48, var(--ivory));
+      z-index: 100;
+      transition: width 0.08s linear;
+    }
+
+    /* Sticky Glass Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      font-size: 13px;
+    }
+    .brand svg { width: 26px; height: 26px; flex-shrink: 0; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s var(--ease-out);
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(121, 11, 19, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Tactile Live Toggle Switches */
+    .switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: border-color 0.25s, transform 0.2s var(--ease-out), box-shadow 0.25s;
+    }
+    .switch-btn:hover {
+      border-color: var(--crimson-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(121, 11, 19, 0.2);
+    }
+    .switch-track {
+      width: 28px;
+      height: 15px;
+      border-radius: 999px;
+      background: rgba(121, 11, 19, 0.35);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      display: inline-block;
+      transition: background 0.25s;
+    }
+    .switch-thumb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--ivory);
+      position: absolute;
+      top: 1px;
+      left: 2px;
+      transition: transform 0.28s var(--ease-out);
+    }
+    .switch-btn[aria-pressed="true"] .switch-track { background: var(--crimson); }
+    .switch-btn[aria-pressed="true"] .switch-thumb { transform: translateX(12px); }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Section Spread Framing */
+    .spread {
+      margin: 48px auto;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.22);
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.35s var(--ease-out);
+    }
+    .spread:hover { border-color: rgba(121, 11, 19, 0.55); }
+
+    .spread-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--crimson);
+      background: var(--surface-2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+    }
+    .spread-header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .spread-tag {
+      background: var(--crimson);
+      color: var(--ivory);
+      font-weight: 700;
+      padding: 11px 22px 11px 18px;
+      clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+      padding-right: 30px;
+    }
+    .spread-chapter { color: var(--text); font-weight: 600; }
+    .spread-page {
+      padding: 10px 20px;
+      border-left: 1px solid var(--border);
+      font-weight: 700;
+      color: var(--text);
+    }
+    .spread-body { padding: 36px; }
+
+    /* Hero Cover */
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      min-height: 460px;
+      background: var(--ivory);
+      color: var(--charcoal);
+      overflow: hidden;
+    }
+    .hero-left {
+      position: relative;
+      background: var(--crimson);
+      color: var(--ivory);
+      padding: 48px 56px 44px 44px;
+      clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-scan {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: linear-gradient(180deg, transparent, rgba(255, 240, 220, 0.18), transparent);
+      animation: scanY 5s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes scanY {
+      from { top: -60px; }
+      to { top: 100%; }
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(17, 15, 17, 0.65);
+      border: 1px solid rgba(255, 240, 220, 0.3);
+    }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      color: #f2d7bd;
+      margin: 26px 0 8px;
+    }
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.4rem, 4.6vw, 3.85rem);
+      line-height: 0.98;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      color: #f2d7bd;
+      font-size: 15px;
+      max-width: 440px;
+      margin: 18px 0 26px;
+    }
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 11px 18px;
+      border-radius: 7px;
+      border: 1.5px solid var(--ivory);
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.25s var(--ease-out), background 0.25s, color 0.25s, box-shadow 0.25s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28); }
+    .btn-primary { background: var(--ivory); color: var(--charcoal); }
+    .btn-primary:hover { background: #fff; }
+    .btn-ghost { background: transparent; color: var(--ivory); border-color: rgba(255, 240, 220, 0.55); }
+    .btn-ghost:hover { background: rgba(255, 240, 220, 0.14); }
+    .btn-crimson { background: var(--crimson); color: var(--ivory); border-color: var(--crimson); }
+    .btn-crimson:hover { background: var(--crimson-bright); }
+
+    .hero-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      background-image:
+        linear-gradient(to right, rgba(121, 11, 19, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(121, 11, 19, 0.07) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .radar-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+    }
+    .radar-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.4px solid rgba(121, 11, 19, 0.3);
+    }
+    .radar-ring.r2 { inset: 34px; border-style: dashed; animation: spinSlow 28s linear infinite reverse; }
+    .radar-ring.r3 { inset: 74px; border-color: rgba(23, 20, 22, 0.25); }
+    .radar-sweep {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(121, 11, 19, 0) 0deg 290deg, rgba(121, 11, 19, 0.28) 360deg);
+      animation: spinSlow 5.5s linear infinite;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    .radar-core {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .radar-core svg { width: 72px; height: 72px; filter: drop-shadow(0 8px 18px rgba(121, 11, 19, 0.25)); }
+
+    /* Telemetry Strip */
+    .telemetry-strip {
+      background: var(--graphite);
+      color: var(--ivory);
+      border-top: 2px solid var(--crimson);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+    }
+    .telemetry-item { display: inline-flex; align-items: center; gap: 7px; }
+
+    /* Typography Helpers */
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--crimson-bright);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    html[data-theme="light"] .eyebrow { color: var(--crimson); }
+    .h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      line-height: 1.1;
+    }
+    .lead { color: var(--text-muted); max-width: 780px; margin: 0 0 24px; font-size: 15px; }
+
+    /* Interactive Cards with Hover Physics */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .card {
+      background: var(--surface-2);
+      border: 1.2px solid var(--border);
+      border-top: 3px solid var(--crimson);
+      border-radius: 0;
+      padding: 20px;
+      transition: transform 0.28s var(--ease-out), border-color 0.25s, box-shadow 0.28s var(--ease-out);
+      cursor: default;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--crimson-bright);
+      box-shadow: 0 14px 30px rgba(121, 11, 19, 0.16);
+    }
+    .card-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--crimson-bright);
+      margin-bottom: 6px;
+    }
+    html[data-theme="light"] .card-kicker { color: var(--crimson); }
+    .card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; margin: 0 0 8px; }
+    .card p { margin: 0; font-size: 13.5px; color: var(--text-muted); }
+
+    /* Callout Box */
+    .callout {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--crimson);
+      border-radius: 0;
+      padding: 18px 22px;
+      margin: 22px 0;
+    }
+    .callout strong {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--crimson-bright);
+      margin-bottom: 6px;
+    }
+    html[data-theme="light"] .callout strong { color: var(--crimson); }
+
+    /* Segmented Tabs / Pills */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 9px 14px;
+      border-radius: 7px;
+      border: 1.2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.22s var(--ease-out);
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--crimson-bright); transform: translateY(-1px); }
+    .tab-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      border-color: var(--pill-active-bg);
+      box-shadow: 0 6px 16px rgba(121, 11, 19, 0.22);
+    }
+
+    /* Pipeline Inspector */
+    .pipeline-stage {
+      cursor: pointer;
+      position: relative;
+    }
+    .pipeline-stage.active {
+      background: var(--surface-elevated);
+      border-color: var(--crimson-bright);
+      box-shadow: 0 12px 28px rgba(121, 11, 19, 0.25);
+      transform: translateY(-4px);
+    }
+    .stage-detail {
+      margin-top: 18px;
+      background: var(--surface-2);
+      border: 1.2px solid var(--crimson);
+      border-radius: 10px;
+      padding: 22px;
+      animation: fadeSlide 0.28s var(--ease-out);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Code Block with Copy Button */
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      color: #fff0dc;
+      border: 1px solid rgba(201, 185, 166, 0.22);
+      border-radius: 9px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+    .code-wrap pre { margin: 0; white-space: pre; }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 240, 220, 0.28);
+      background: rgba(121, 11, 19, 0.85);
+      color: var(--ivory);
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .copy-btn:hover { background: var(--crimson-bright); transform: translateY(-1px); }
+
+    /* Screenshot Showcase */
+    .shot-frame {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0c0a0b;
+      cursor: zoom-in;
+      transition: border-color 0.25s, transform 0.28s var(--ease-out), box-shadow 0.28s;
+    }
+    .shot-frame:hover {
+      border-color: var(--crimson-bright);
+      transform: translateY(-2px);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+    }
+    .shot-frame img { display: block; width: 100%; height: auto; }
+    .shot-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Search Input */
+    .search-input {
+      width: 100%;
+      max-width: 440px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 11px 16px;
+      border-radius: 8px;
+      border: 1.4px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+      margin-bottom: 18px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--crimson-bright);
+      box-shadow: 0 0 0 3px rgba(121, 11, 19, 0.2);
+    }
+
+    /* Brand Swatches */
+    .swatch {
+      border-radius: 9px;
+      padding: 18px;
+      cursor: pointer;
+      border: 1.2px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.24s var(--ease-out), box-shadow 0.24s;
+    }
+    .swatch:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.26); }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(10, 8, 9, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img { max-width: 96vw; max-height: 90vh; border-radius: 10px; border: 1.5px solid var(--crimson); }
+
+    /* Reduced motion switch */
+    html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { clip-path: none; padding: 36px 28px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .spread-body { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#cover">
+      <svg viewBox="0 0 256 256" aria-hidden="true">
+        <path fill="#790B13" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+        <path fill="currentColor" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+        <path fill="#A85B59" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+      </svg>
+      <span>SENTINELX</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Chapters">
+      <a href="#challenge">01 Vision</a>
+      <a href="#pipeline">02 Pipeline</a>
+      <a href="#trace">03 Trace</a>
+      <a href="#console">04 Console</a>
+      <a href="#quickstart">05 Deploy</a>
+      <a href="#glossary">06 Glossary</a>
+    </nav>
+
+    <div class="nav-controls">
+      <button id="theme-toggle" class="switch-btn" type="button" aria-pressed="false" title="Switch Warm Ivory / Obsidian theme">
+        <span id="theme-label">OBSIDIAN</span>
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+      </button>
+      <button id="motion-toggle" class="switch-btn" type="button" aria-pressed="true" title="Toggle motion graphics">
+        <span id="motion-label">MOTION</span>
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- COVER -->
+    <section id="cover" class="spread">
+      <div class="hero">
+        <div class="hero-left">
+          <div class="hero-scan"></div>
+          <div>
+            <div class="live-pill"><span class="dot-live"></span> SYSTEM LIVE · LOCAL-FIRST</div>
+            <div class="hero-eyebrow">THE ART OF DIGITAL VIGILANCE</div>
+            <h1 class="hero-title">SEE BEYOND<br />THE SIGNAL.</h1>
+            <p class="hero-sub">
+              An interactive, offline-first Security Operations &amp; Threat Intelligence Platform (SOC/SIEM) turning Windows 11 activity into verified, centralized security records.
+            </p>
+          </div>
+          <div class="cta-row">
+            <a href="#pipeline" class="btn btn-primary">Explore Pipeline →</a>
+            <a href="#console" class="btn btn-ghost">Live Console</a>
+            <a href="https://github.com/priyammandal11073-source/SentinelX" target="_blank" rel="noreferrer" class="btn btn-ghost">GitHub Repo ↗</a>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="radar-wrap" aria-hidden="true">
+            <div class="radar-ring"></div>
+            <div class="radar-ring r2"></div>
+            <div class="radar-ring r3"></div>
+            <div class="radar-sweep"></div>
+            <div class="radar-core">
+              <svg viewBox="0 0 256 256">
+                <path fill="#790B13" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+                <path fill="#2B090E" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+                <path fill="#171416" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="telemetry-strip">
+        <span class="telemetry-item"><span class="dot-live"></span> INGESTION GATE: ONLINE</span>
+        <span class="telemetry-item"><span class="dot-live" style="background:#e11d48"></span> DETECTION ENGINE: FASTAPI</span>
+        <span class="telemetry-item"><span class="dot-live"></span> CLOUD EGRESS: 0.0%</span>
+        <span class="telemetry-item">EDITION v1.0 · DEC 2026</span>
+      </div>
+    </section>
+
+    <!-- CHAPTER 01: CHALLENGE -->
+    <section id="challenge" class="spread">
+      <div class="spread-header">
+        <div class="spread-header-left">
+          <span class="spread-tag">SENTINELX</span>
+          <span class="spread-chapter">01 // THE SECURITY CHALLENGE</span>
+        </div>
+        <span class="spread-page">03</span>
+      </div>
+      <div class="spread-body">
+        <div class="eyebrow">Why Security Monitoring Exists</div>
+        <h2 class="h2">Why Security Blind Spots Happen.</h2>
+        <p class="lead">Every Windows 11 computer silently records thousands of system events every day — logins, failed passwords, and program launches. The real challenge isn't creating data; it's gathering, verifying, and understanding it before trouble spreads.</p>
+
+        <div class="callout">
+          <strong>IN PLAIN ENGLISH — THE UNREAD VISITOR LOGBOOK</strong>
+          Imagine an office building where every door keeps its own paper notebook of who walked in, but nobody ever collects those notebooks at a central security desk. If someone slips in uninvited, the clue exists — <em>but no one sees it in time.</em>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-kicker">01 / BLIND SPOTS</div>
+            <h3>Trapped Clues</h3>
+            <p>Without a dedicated collector agent on Windows 11, valuable security logs stay trapped inside individual computers instead of reaching a central review point.</p>
+          </div>
+          <div class="card">
+            <div class="card-kicker">02 / TRUST GAPS</div>
+            <h3>Unverified Reports</h3>
+            <p>If a monitoring server accepts data without checking who sent it, spoofed or noisy entries pollute the records and hide genuine warnings.</p>
+          </div>
+          <div class="card">
+            <div class="card-kicker">03 / BLACK BOXES</div>
+            <h3>Hidden Mechanics</h3>
+            <p>Commercial suites are expensive black boxes. Analysts, students, and engineers benefit from transparent, local-first tools they can inspect end-to-end.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:26px;">
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" type="button" data-compare="with">◉ With SentinelX Local-First</button>
+            <button class="tab-btn" type="button" data-compare="without">◯ Without Central Monitoring</button>
+          </div>
+          <div id="compare-panel" class="stage-detail">
+            <strong>With SentinelX Local-First:</strong> A Python endpoint agent ships structured Windows 11 logs with offline SQLite WAL buffering, API keys and Zod schemas gate every payload, and FastAPI + Node.js + MongoDB run transparently inside local Docker — zero cloud egress.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 02: PIPELINE -->
+    <section id="pipeline" class="spread">
+      <div class="spread-header">
+        <div class="spread-header-left">
+          <span class="spread-tag">SENTINELX</span>
+          <span class="spread-chapter">02 // THE SENTINELX ECOSYSTEM</span>
+        </div>
+        <span class="spread-page">05</span>
+      </div>
+      <div class="spread-body">
+        <div class="eyebrow">Interactive 4-Stage Telemetry Bus</div>
+        <h2 class="h2">Click Any Stage to Inspect Its Contract.</h2>
+        <p class="lead">SentinelX divides monitoring into four cleanly decoupled stages running end-to-end on your own hardware.</p>
+
+        <div class="grid-4" id="pipeline-cards">
+          <div class="card pipeline-stage active" data-stage="0">
+            <div class="card-kicker">01 // THE WATCHMAN</div>
+            <h3>Windows 11 PC</h3>
+            <p>Python agent with offline SQLite WAL spool.</p>
+          </div>
+          <div class="card pipeline-stage" data-stage="1">
+            <div class="card-kicker">02 // THE ID CHECK</div>
+            <h3>Ingestion Gate</h3>
+            <p>Node.js API key check + Zod schema validation.</p>
+          </div>
+          <div class="card pipeline-stage" data-stage="2">
+            <div class="card-kicker">03 // THE INSPECTOR</div>
+            <h3>FastAPI Service</h3>
+            <p>Rules, sliding-window correlation &amp; IOC cache.</p>
+          </div>
+          <div class="card pipeline-stage" data-stage="3">
+            <div class="card-kicker">04 // THE VAULT</div>
+            <h3>MongoDB 7.0</h3>
+            <p>Indexed local storage + Socket.IO live push.</p>
+          </div>
+        </div>
+
+        <div id="stage-inspector" class="stage-detail"></div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 03: EVENT TRACE -->
+    <section id="trace" class="spread">
+      <div class="spread-header">
+        <div class="spread-header-left">
+          <span class="spread-tag">SENTINELX</span>
+          <span class="spread-chapter">03 // SCENARIO &amp; EVENT ANATOMY</span>
+        </div>
+        <span class="spread-page">12</span>
+      </div>
+      <div class="spread-body">
+        <div class="eyebrow">Windows Event ID 4625 · Failed Sign-In</div>
+        <h2 class="h2">A Failed Login, Traced End-to-End.</h2>
+        <p class="lead">Step through the four real stages when someone enters the wrong password repeatedly on a Windows 11 workstation.</p>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" type="button" data-trace="0">01 Trigger</button>
+          <button class="tab-btn" type="button" data-trace="1">02 Agent Send</button>
+          <button class="tab-btn" type="button" data-trace="2">03 Gate &amp; Detect</button>
+          <button class="tab-btn" type="button" data-trace="3">04 Live Alert</button>
+          <button class="btn btn-crimson" type="button" id="auto-trace-btn">▶ Auto-Trace</button>
+        </div>
+
+        <div id="trace-desc" style="margin-bottom:14px; font-size:14.5px; color:var(--text-muted);"></div>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button" data-copy-target="trace-code">Copy</button>
+          <pre id="trace-code"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE CONSOLE SHOWCASE -->
+    <section id="console" class="spread">
+      <div class="spread-header">
+        <div class="spread-header-left">
+          <span class="spread-tag">SENTINELX</span>
+          <span class="spread-chapter">03 // LIVE OPERATIONS EXPERIENCE</span>
+        </div>
+        <span class="spread-page">13</span>
+      </div>
+      <div class="spread-body">
+        <div class="eyebrow">Fresh Live Captures · Dec 23, 2026 (01:17 IST) · Zero PDF Screenshots</div>
+        <h2 class="h2">Switch Between Live SOC Views.</h2>
+        <p class="lead">Every screenshot below was captured directly from the latest local <code>apps/web</code> dev server. Click the image to zoom fullscreen.</p>
+
+        <div class="tab-bar" id="shot-tabs"></div>
+        <div class="shot-frame" id="shot-frame" title="Click to view fullscreen">
+          <img id="shot-img" src="screenshots/soc-dashboard.png" alt="SentinelX Security Operations Console" />
+          <div class="shot-caption">
+            <span id="shot-label"><strong>/dashboard</strong> — Live KPIs, threat activity curve, MITRE summary &amp; audit stream</span>
+            <span class="font-mono" style="font-size:11px; color:var(--crimson-bright);">CLICK TO ZOOM ↗</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECH STACK -->
+    <section id="stack" class="spread">
+      <div class="spread-header">
+        <div class="spread-header-left">
+          <span class="spread-tag">SENTINELX</span>
+          <span class="spread-chapter">03 // TECHNOLOGY STACK (NO JARGON)</span>
+        </div>
+        <span class="spread-page">14</span>
+      </div>
+      <div class="spread-body">
+        <div class="eyebrow">Confirmed Stack</div>
+        <h2 class="h2">Six Tools. Zero Bloat.</h2>
+        <div class="grid-3">
+          <div class="card"><div class="card-kicker">01 // ENDPOINT AGENT</div><h3>Python + pywin32</h3><p>Watches Windows' built-in security diary and buffers offline telemetry inside SQLite WAL.</p></div>
+          <div class="card"><div class="card-kicker">02 // INGESTION GATE</div><h3>Node.js + Express + Zod</h3><p>Verifies enrolled agent keys, validates every JSON payload, and secures analyst IAM.</p></div>
+          <div class="card"><div class="card-kicker">03 // DETECTION ENGINE</div><h3>Python FastAPI</h3><p>Evaluates YAML/JSON rules, sliding-window correlations, and in-memory IOC matches.</p></div>
+          <div class="card"><div class="card-kicker">04 // LOCAL VAULT</div><h3>MongoDB 7.0</h3><p>Stores events, alerts, incidents, rules, IOCs, and audit logs privately with TTL retention.</p></div>
+          <div class="card"><div class="card-kicker">05 // SOC CONSOLE</div><h3>React 18 + Socket.IO</h3><p>Real-time control room pushing live alerts, EPS throughput, and MITRE coverage views.</p></div>
+          <div class="card"><div class="card-kicker">06 // PORTABLE STACK</div><h3>Docker Compose</h3><p>Self-contained containers so the entire platform boots cleanly on a single machine.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="quickstart" class="spread">
+      <div class="spread-header">
+        <div class="spread-header-left">
+          <span class="spread-tag">SENTINELX</span>
+          <span class="spread-chapter">04 // LOCAL QUICK-START LAUNCHER</span>
+        </div>
+        <span class="spread-page">18</span>
+      </div>
+      <div class="spread-body">
+        <div class="eyebrow">Three-Step Local Evaluation</div>
+        <h2 class="h2">Run SentinelX on Your Own Machine.</h2>
+        <div class="tab-bar">
+          <button class="tab-btn active" type="button" data-mode="docker">Docker Compose</button>
+          <button class="tab-btn" type="button" data-mode="native">Native Dev</button>
+          <button class="tab-btn" type="button" data-mode="agent">Windows 11 Agent</button>
+        </div>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button" data-copy-target="setup-code">Copy</button>
+          <pre id="setup-code"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section id="glossary" class="spread">
+      <div class="spread-header">
+        <div class="spread-header-left">
+          <span class="spread-tag">SENTINELX</span>
+          <span class="spread-chapter">04 // NO-JARGON DICTIONARY &amp; IDENTITY</span>
+        </div>
+        <span class="spread-page">19</span>
+      </div>
+      <div class="spread-body">
+        <div class="eyebrow">Interactive Glossary</div>
+        <h2 class="h2">Plain-English Security Terms.</h2>
+        <input id="glossary-search" class="search-input" type="search" placeholder="Filter terms (e.g. SIEM, IOC, Agent, MITRE)..." aria-label="Filter glossary terms" />
+        <div class="grid-3" id="glossary-grid"></div>
+
+        <div style="margin-top:34px;">
+          <div class="eyebrow">The Guardian Fox Brand Palette — Click Any Swatch to Copy Hex</div>
+          <div class="grid-4" style="margin-top:12px;">
+            <div class="swatch" data-hex="#790B13" style="background:#790B13; color:#FFF0DC;"><strong>Deep Crimson</strong><div class="font-mono" style="font-size:12px;">#790B13</div></div>
+            <div class="swatch" data-hex="#FFF0DC" style="background:#FFF0DC; color:#171416;"><strong>Warm Ivory</strong><div class="font-mono" style="font-size:12px;">#FFF0DC</div></div>
+            <div class="swatch" data-hex="#171416" style="background:#171416; color:#FFF0DC;"><strong>Charcoal</strong><div class="font-mono" style="font-size:12px;">#171416</div></div>
+            <div class="swatch" data-hex="#110F11" style="background:#110F11; color:#FFF0DC;"><strong>Graphite</strong><div class="font-mono" style="font-size:12px;">#110F11</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="text-align:center; padding:18px 0 56px; color:var(--text-soft); font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em;">
+      SENTINELX v1.0 · DECEMBER 2026 · DEVELOPED BY PRIYAM MANDAL ·
+      <a href="https://github.com/priyammandal11073-source/SentinelX" style="color:var(--crimson-bright);">GITHUB ↗</a>
+    </footer>
+  </main>
+
+  <div id="lightbox" role="dialog" aria-label="Screenshot preview">
+    <img id="lightbox-img" src="" alt="Full-size screenshot preview" />
+  </div>
+
+  <script>
+    // Progress bar
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }, { passive: true });
+
+    // Theme switch
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeLabel = document.getElementById('theme-label');
+    themeToggle.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      document.documentElement.setAttribute('data-theme', isLight ? 'dark' : 'light');
+      themeToggle.setAttribute('aria-pressed', String(!isLight));
+      themeLabel.textContent = isLight ? 'OBSIDIAN' : 'IVORY';
+    });
+
+    // Motion switch
+    const motionToggle = document.getElementById('motion-toggle');
+    const motionLabel = document.getElementById('motion-label');
+    motionToggle.addEventListener('click', () => {
+      const reduced = document.documentElement.getAttribute('data-motion') === 'reduced';
+      document.documentElement.setAttribute('data-motion', reduced ? 'full' : 'reduced');
+      motionToggle.setAttribute('aria-pressed', String(reduced));
+      motionLabel.textContent = reduced ? 'MOTION' : 'STATIC';
+    });
+
+    // Compare toggle
+    const compareText = {
+      with: '<strong>With SentinelX Local-First:</strong> A Python endpoint agent ships structured Windows 11 logs with offline SQLite WAL buffering, API keys and Zod schemas gate every payload, and FastAPI + Node.js + MongoDB run transparently inside local Docker — zero cloud egress.',
+      without: '<strong>Without Central Monitoring:</strong> Windows 11 logs stay scattered inside local Event Viewer, unverified senders risk noisy records, heavy enterprise clusters demand weeks of setup, and opaque suites hide how detections fire.'
+    };
+    document.querySelectorAll('[data-compare]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-compare]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('compare-panel').innerHTML = compareText[btn.dataset.compare];
+      });
+    });
+
+    // Pipeline stage inspector
+    const stages = [
+      { title: '01 // THE WATCHMAN — Windows 11 Python Agent', path: 'agents/windows/', body: 'Reads authentic Windows Security & System Event Logs (4624, 4625, 4688, 7045) via pywin32, encrypts API credentials using Windows DPAPI (.credentials.enc), buffers offline events in SQLite WAL (agent_buffer.db), and sends 30s heartbeats.' },
+      { title: '02 // THE ID CHECK — Node.js Ingestion Gateway', path: 'apps/api/', body: 'Issues single-use enrollment tokens (POST /api/v1/agents/tokens), checks X-SentinelX-Agent-ID & X-SentinelX-Agent-Key on every batch (POST /api/v1/events/ingest), validates strictly with Zod, and normalizes into Common Event Schema v1.0.0.' },
+      { title: '03 // THE INSPECTOR — Python FastAPI Detection Engine', path: 'services/detection/', body: 'Evaluates declarative YAML/JSON rules, tracks sliding-window correlations (e.g., repeated failed logins), matches IPs/domains/hashes against an in-memory IOC cache, and suppresses duplicate alerts (DEFAULT_SUPPRESSION_WINDOW_SEC=300).' },
+      { title: '04 // THE VAULT — Local MongoDB 7.0 + Socket.IO', path: 'MongoDB 7.0', body: 'Stores security_events, alerts, incidents, detection_rules, iocs, users, agents, audit_logs, and playbooks privately with compound deduplication & TTL indexes. Pushes live updates to the React 18 SOC Console via Socket.IO.' }
+    ];
+    const inspector = document.getElementById('stage-inspector');
+    function renderStage(i) {
+      const s = stages[i];
+      inspector.innerHTML = `<div class="card-kicker">${s.path}</div><h3 style="margin:0 0 8px;font-family:'Space Grotesk',sans-serif;">${s.title}</h3><p style="margin:0;color:var(--text-muted);font-size:14px;">${s.body}</p>`;
+    }
+    renderStage(0);
+    document.querySelectorAll('.pipeline-stage').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.pipeline-stage').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        renderStage(Number(card.dataset.stage));
+      });
+    });
+
+    // Event 4625 trace
+    const traces = [
+      { desc: 'Step 01 // TRIGGER — Windows 11 records a failed interactive sign-in inside the local Security Event Log.', code: 'Channel:   Security\nEventID:   4625  (An account failed to log on)\nComputer:  WIN11-LAB-01\nAccount:   analyst_local\nLogonType: 2 (Interactive)\nTime:      2026-12-23T01:17Z' },
+      { desc: 'Step 02 // AGENT SEND — The Python agent wraps the event into JSON and transmits it with its enrolled API key headers (or buffers in SQLite WAL offline).', code: 'POST /api/v1/events/ingest\nX-SentinelX-Agent-ID: ep_win11_01\n\n{\n  "host": "WIN11-LAB-01",\n  "event_id": 4625,\n  "source": "windows_security",\n  "account": "analyst_local",\n  "schema": "CES-1.0.0"\n}' },
+      { desc: 'Step 03 // GATE & DETECT — Node.js verifies the agent key & Zod schema, stores the CES record in MongoDB, and forwards the batch to FastAPI.', code: 'POST /internal/detect/batch\nX-Internal-Service-Key: <redacted>\n\n-> Single-event rule check: PASS\n-> Sliding-window (4625 count >= 5 / 60s): MATCH\n-> Suppression window check: NEW ALERT' },
+      { desc: 'Step 04 // LIVE ALERT — FastAPI emits the alert back to Node.js, persists it to MongoDB, and pushes it live via Socket.IO to the SOC Console.', code: '{\n  "rule_id": "WIN-BRUTE-FORCE-001",\n  "mitre": "T1110",\n  "severity": "HIGH",\n  "host": "WIN11-LAB-01",\n  "stored_local": true\n}' }
+    ];
+    let traceIdx = 0;
+    let traceTimer = null;
+    function setTrace(i) {
+      traceIdx = i;
+      document.querySelectorAll('[data-trace]').forEach(b => b.classList.toggle('active', Number(b.dataset.trace) === i));
+      document.getElementById('trace-desc').textContent = traces[i].desc;
+      document.getElementById('trace-code').textContent = traces[i].code;
+    }
+    setTrace(0);
+    document.querySelectorAll('[data-trace]').forEach(btn => btn.addEventListener('click', () => {
+      if (traceTimer) { clearInterval(traceTimer); traceTimer = null; document.getElementById('auto-trace-btn').textContent = '▶ Auto-Trace'; }
+      setTrace(Number(btn.dataset.trace));
+    }));
+    document.getElementById('auto-trace-btn').addEventListener('click', (e) => {
+      if (traceTimer) {
+        clearInterval(traceTimer); traceTimer = null; e.target.textContent = '▶ Auto-Trace'; return;
+      }
+      e.target.textContent = '■ Stop';
+      setTrace((traceIdx + 1) % traces.length);
+      traceTimer = setInterval(() => setTrace((traceIdx + 1) % traces.length), 2400);
+    });
+
+    // Fresh screenshot switcher
+    const shots = [
+      { label: 'Dashboard', path: 'screenshots/soc-dashboard.png', caption: '<strong>/dashboard</strong> — Live KPIs, threat activity curve, MITRE summary &amp; audit stream' },
+      { label: 'Landing', path: 'screenshots/landing-page.png', caption: '<strong>/</strong> — Public enclave landing page (captured Dec 23, 2026 · 01:17 IST)' },
+      { label: 'Sign-In', path: 'screenshots/login-page.png', caption: '<strong>/login</strong> — Split-screen IAM with Argon2id, Passkeys, Google &amp; GitHub SSO' },
+      { label: 'Endpoints', path: 'screenshots/endpoints-inventory.png', caption: '<strong>/endpoints</strong> — Fleet health overview, OS filter &amp; per-host alert counts' },
+      { label: 'Alerts', path: 'screenshots/alerts-management.png', caption: '<strong>/alerts</strong> — Filterable detection queue ranked by severity &amp; MITRE mapping' },
+      { label: 'Incidents', path: 'screenshots/incidents-management.png', caption: '<strong>/incidents</strong> — P1–P4 formal case tracking &amp; containment workflows' },
+      { label: 'Hunting', path: 'screenshots/events-hunting.png', caption: '<strong>/events</strong> — Multi-field CES threat hunting query builder' },
+      { label: 'Threat Intel', path: 'screenshots/threat-intelligence.png', caption: '<strong>/threat-intel</strong> — Offline-first IOC inventory &amp; instant observable lookup' },
+      { label: 'MITRE ATT&CK', path: 'screenshots/mitre-attack.png', caption: '<strong>/mitre-attack</strong> — Offline enterprise technique matrix &amp; rule coverage' }
+    ];
+    const shotTabs = document.getElementById('shot-tabs');
+    shots.forEach((s, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab-btn' + (idx === 0 ? ' active' : '');
+      b.textContent = s.label;
+      b.addEventListener('click', () => {
+        shotTabs.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        document.getElementById('shot-img').src = s.path;
+        document.getElementById('shot-label').innerHTML = s.caption;
+      });
+      shotTabs.appendChild(b);
+    });
+
+    // Lightbox
+    const lightbox = document.getElementById('lightbox');
+    document.getElementById('shot-frame').addEventListener('click', () => {
+      document.getElementById('lightbox-img').src = document.getElementById('shot-img').src;
+      lightbox.classList.add('open');
+    });
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') lightbox.classList.remove('open'); });
+
+    // Setup switcher
+    const setups = {
+      docker: 'git clone https://github.com/priyammandal11073-source/SentinelX.git\ncd SentinelX\ncp .env.example .env\ndocker compose up -d --build\ndocker compose exec sentinelx-api npm run db:seed\ndocker compose exec sentinelx-api npm run db:indexes',
+      native: 'npm run docker:db:up && npm install\nnpm run db:seed && npm run db:indexes\nnpm run dev\n\n# Separate terminal — Detection Engine (:8000)\ncd services/detection && python -m venv .venv && .\\.venv\\Scripts\\Activate.ps1\npip install -r requirements.txt && .\\.venv\\Scripts\\uvicorn app.main:app --reload --port 8000',
+      agent: '# Run in Administrator PowerShell\ncd agents/windows && py -m venv .venv && .\\.venv\\Scripts\\Activate.ps1\npip install -r requirements.txt\npython -m sentinelx_agent enroll --token <YOUR_TOKEN> --gateway http://127.0.0.1:3000\npython -m sentinelx_agent run'
+    };
+    document.getElementById('setup-code').textContent = setups.docker;
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('setup-code').textContent = setups[btn.dataset.mode];
+      });
+    });
+
+    // Copy buttons
+    document.querySelectorAll('[data-copy-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = document.getElementById(btn.dataset.copyTarget).textContent;
+        navigator.clipboard?.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied ✓';
+        setTimeout(() => btn.textContent = orig, 1400);
+      });
+    });
+
+    // Swatch click-to-copy
+    document.querySelectorAll('.swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        const hex = sw.dataset.hex;
+        navigator.clipboard?.writeText(hex);
+        const sub = sw.querySelector('div');
+        sub.textContent = 'COPIED ' + hex;
+        setTimeout(() => sub.textContent = hex, 1100);
+      });
+    });
+
+    // Glossary search
+    const terms = [
+      { t: 'SOC & SIEM', d: 'A security control room (SOC) and the software (SIEM) that gathers computer logs into one central place to spot trouble.' },
+      { t: 'Endpoint & Agent', d: 'An endpoint is an everyday computer like a Windows 11 PC; an agent is the small helper program that reads its security diary.' },
+      { t: 'Security Event', d: 'A single recorded action on a computer — for example, "User admin signed in" or "PowerShell launched at 02:14 AM."' },
+      { t: 'Alert & Incident', d: 'An alert warns you about a suspicious pattern; an incident is a formal investigation case tracking cleanup.' },
+      { t: 'IOC', d: 'Indicator of Compromise — a known-bad IP address, domain, URL, or file hash checked automatically against activity.' },
+      { t: 'MITRE ATT&CK', d: 'A public catalog naming the tactics and techniques attackers use so teams can spot monitoring blind spots.' }
+    ];
+    function renderGlossary(q = '') {
+      const grid = document.getElementById('glossary-grid');
+      const filtered = terms.filter(x => (x.t + ' ' + x.d).toLowerCase().includes(q.toLowerCase()));
+      grid.innerHTML = filtered.map(x => `<div class="card"><div class="card-kicker">TERM</div><h3>${x.t}</h3><p>${x.d}</p></div>`).join('') || '<p style="color:var(--text-muted)">No matching terms.</p>';
+    }
+    renderGlossary();
+    document.getElementById('glossary-search').addEventListener('input', e => renderGlossary(e.target.value));
+  </script>
+</body>
+</html>

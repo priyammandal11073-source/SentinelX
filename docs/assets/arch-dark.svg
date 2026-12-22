@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 212" width="1110" height="212" role="img" aria-label="SentinelX Architecture Flow">
+  <!-- Header strip -->
+  <text x="0" y="22" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#B16B67" letter-spacing="2.2">END-TO-END LIVE TELEMETRY FLOW  ·  ZERO CLOUD UPLOAD</text>
+  <line x1="0" y1="32" x2="1110" y2="32" stroke="#3A2C2E" stroke-width="1.2"/>
+
+  <!-- Bus line behind nodes -->
+  <line x1="85" y1="107" x2="1025" y2="107" stroke="#B16B67" stroke-width="2.2" stroke-dasharray="6 6" stroke-opacity="0.55"/>
+
+  <!-- Travelling data packets -->
+  <circle cy="107" r="5" fill="#790B13" stroke="#FFF0DC" stroke-width="1.6">
+    <animate attributeName="cx" values="85;1025" dur="4.2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.06;0.94;1" dur="4.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cy="107" r="4" fill="#22C55E">
+    <animate attributeName="cx" values="85;1025" dur="4.2s" begin="2.1s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.06;0.94;1" dur="4.2s" begin="2.1s" repeatCount="indefinite"/>
+  </circle>
+
+  <g transform="translate(0, 54)">
+    <rect width="170" height="106" rx="10" fill="#171416" stroke="#3A2C2E" stroke-width="1.6"/>
+    <rect width="170" height="4" rx="2" fill="#B16B67"/>
+    <circle cx="152" cy="22" r="3.2" fill="#B16B67">
+      <animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/>
+    </circle>
+    <text x="16" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" font-weight="700" fill="#B16B67" letter-spacing="1.4">01</text>
+    <text x="16" y="58" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">Windows 11 PC</text>
+    <text x="16" y="80" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#C9B9A6">Event Diary</text>
+  </g>
+  <g transform="translate(188, 54)">
+    <rect width="170" height="106" rx="10" fill="#171416" stroke="#3A2C2E" stroke-width="1.6"/>
+    <rect width="170" height="4" rx="2" fill="#B16B67"/>
+    <circle cx="152" cy="22" r="3.2" fill="#B16B67">
+      <animate attributeName="opacity" values="1;0.25;1" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+    <text x="16" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" font-weight="700" fill="#B16B67" letter-spacing="1.4">02</text>
+    <text x="16" y="58" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">Python Agent</text>
+    <text x="16" y="80" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#C9B9A6">SQLite Backup</text>
+  </g>
+  <g transform="translate(376, 54)">
+    <rect width="170" height="106" rx="10" fill="#231417" stroke="#B16B67" stroke-width="1.6"/>
+    <rect width="170" height="4" rx="2" fill="#790B13"/>
+    <circle cx="152" cy="22" r="3.2" fill="#22C55E">
+      <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="16" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" font-weight="700" fill="#B16B67" letter-spacing="1.4">03</text>
+    <text x="16" y="58" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">API Gate</text>
+    <text x="16" y="80" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#C9B9A6">ID Badge Check</text>
+  </g>
+  <g transform="translate(564, 54)">
+    <rect width="170" height="106" rx="10" fill="#171416" stroke="#3A2C2E" stroke-width="1.6"/>
+    <rect width="170" height="4" rx="2" fill="#B16B67"/>
+    <circle cx="152" cy="22" r="3.2" fill="#B16B67">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2.0s" repeatCount="indefinite"/>
+    </circle>
+    <text x="16" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" font-weight="700" fill="#B16B67" letter-spacing="1.4">04</text>
+    <text x="16" y="58" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">MongoDB Vault</text>
+    <text x="16" y="80" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#C9B9A6">Private Storage</text>
+  </g>
+  <g transform="translate(752, 54)">
+    <rect width="170" height="106" rx="10" fill="#171416" stroke="#3A2C2E" stroke-width="1.6"/>
+    <rect width="170" height="4" rx="2" fill="#B16B67"/>
+    <circle cx="152" cy="22" r="3.2" fill="#B16B67">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="16" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" font-weight="700" fill="#B16B67" letter-spacing="1.4">05</text>
+    <text x="16" y="58" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">FastAPI Engine</text>
+    <text x="16" y="80" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#C9B9A6">Rules &amp; IOCs</text>
+  </g>
+  <g transform="translate(940, 54)">
+    <rect width="170" height="106" rx="10" fill="#231417" stroke="#B16B67" stroke-width="1.6"/>
+    <rect width="170" height="4" rx="2" fill="#790B13"/>
+    <circle cx="152" cy="22" r="3.2" fill="#22C55E">
+      <animate attributeName="opacity" values="1;0.25;1" dur="2.4s" repeatCount="indefinite"/>
+    </circle>
+    <text x="16" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" font-weight="700" fill="#B16B67" letter-spacing="1.4">06</text>
+    <text x="16" y="58" font-family="'Space Grotesk', system-ui, sans-serif" font-size="15.5" font-weight="800" fill="#FFF0DC">SOC Console</text>
+    <text x="16" y="80" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#C9B9A6">16 Live Pages</text>
+  </g>
+  <!-- Bottom legend -->
+  <text x="0" y="194" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" fill="#9B8A7C" letter-spacing="1.4">TRANSPORT: HTTPS / JSON   ·   OFFLINE BUFFER: SQLITE WAL   ·   VALIDATION: ZOD + API KEY   ·   LIVE PUSH: SOCKET.IO</text>
+  <text x="1110" y="194" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" font-weight="700" fill="#22C55E" letter-spacing="1.4">● STREAM ACTIVE</text>
+</svg>

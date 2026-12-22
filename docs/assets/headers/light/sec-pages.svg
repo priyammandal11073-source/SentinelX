@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 64" width="920" height="64" role="img" aria-label="Explore Every Page (Dark &amp; Light)">
+  <g transform="translate(0, 6) scale(0.22)">
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#FFF0DC" stroke="#DEC3A6" stroke-width="7"/>
+    <g transform="translate(128 128) scale(1.08) translate(-128 -128)"><polygon points="60,64 88,64 88,78 74,78 74,128 60,128" fill="#790B13" />
+    <polygon points="60,128 74,128 74,178 88,178 88,192 60,192" fill="#2B090E" />
+    <polygon points="168,64 196,64 196,128 182,128 182,78 168,78" fill="#2B090E" />
+    <polygon points="182,128 196,128 196,192 168,192 168,178 182,178" fill="#790B13" />
+    <polygon points="82,121 98,121 114,80 124,80 106,135 82,135" fill="#790B13" />
+    <polygon points="114,80 124,80 142,176 132,176" fill="#0B090A" />
+    <polygon points="132,176 142,176 158,121 174,121 174,135 164,135 149,176" fill="#790B13" /></g>
+  </g>
+  <text x="72" y="20" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="2.2">FULL-PAGE DARK &amp; LIGHT SHOWCASE</text>
+  <text x="72" y="47" font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="27" font-weight="800" fill="#2B090E" letter-spacing="-0.3">Explore Every Page (Dark &amp; Light)</text>
+  
+</svg>

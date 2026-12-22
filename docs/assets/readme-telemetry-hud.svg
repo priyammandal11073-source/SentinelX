@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 110" width="1200" height="110" role="img" aria-labelledby="hud-title hud-desc">
+  <title id="hud-title">SentinelX Live Telemetry HUD</title>
+  <desc id="hud-desc">Animated futuristic telemetry waveform and status monitor for SentinelX.</desc>
+
+  <defs>
+    <clipPath id="hud-clip">
+      <rect x="0" y="0" width="1200" height="110" rx="10"/>
+    </clipPath>
+    <linearGradient id="wave-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#790B13" stop-opacity="0.2"/>
+      <stop offset="50%" stop-color="#E11D48" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#FFF0DC" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#hud-clip)">
+    <rect x="0" y="0" width="1200" height="110" fill="#110F11"/>
+    <rect x="0.75" y="0.75" width="1198.5" height="108.5" rx="9.5" fill="none" stroke="#790B13" stroke-width="1.5"/>
+
+    <!-- Subtle grid -->
+    <g stroke="#FFF0DC" stroke-opacity="0.06" stroke-width="1">
+      <line x1="0" y1="36" x2="1200" y2="36"/>
+      <line x1="0" y1="74" x2="1200" y2="74"/>
+      <line x1="300" y1="0" x2="300" y2="110"/>
+      <line x1="600" y1="0" x2="600" y2="110"/>
+      <line x1="900" y1="0" x2="900" y2="110"/>
+    </g>
+
+    <!-- Animated scanning curtain -->
+    <rect x="-120" y="0" width="120" height="110" fill="#790B13" fill-opacity="0.16">
+      <animate attributeName="x" values="-120;1200" dur="4.5s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- Live EKG / Telemetry Waveform -->
+    <path d="M 32 76 L 120 76 L 138 56 L 154 90 L 172 34 L 190 82 L 210 64 L 228 76 L 340 76 L 358 60 L 374 88 L 392 42 L 410 80 L 428 76 L 560 76 L 578 48 L 594 92 L 612 28 L 630 82 L 650 66 L 668 76 L 820 76 L 838 56 L 854 88 L 872 38 L 890 82 L 908 76 L 1168 76"
+          fill="none" stroke="url(#wave-glow)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+          stroke-dasharray="1400" stroke-dashoffset="1400">
+      <animate attributeName="stroke-dashoffset" values="1400;0;0" keyTimes="0;0.7;1" dur="3.8s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- Top HUD Status Indicators -->
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="1.4">
+      <circle cx="38" cy="24" r="3.6" fill="#22C55E">
+        <animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite"/>
+      </circle>
+      <text x="50" y="27.5" fill="#FFF0DC">INGESTION GATE: ONLINE</text>
+
+      <circle cx="328" cy="24" r="3.6" fill="#E11D48">
+        <animate attributeName="opacity" values="1;0.2;1" dur="1.5s" begin="0.3s" repeatCount="indefinite"/>
+      </circle>
+      <text x="340" y="27.5" fill="#FFF0DC">DETECTION ENGINE: ACTIVE</text>
+
+      <circle cx="628" cy="24" r="3.6" fill="#22C55E">
+        <animate attributeName="opacity" values="1;0.2;1" dur="1.8s" begin="0.6s" repeatCount="indefinite"/>
+      </circle>
+      <text x="640" y="27.5" fill="#FFF0DC">CLOUD EGRESS: 0.0%</text>
+
+      <circle cx="928" cy="24" r="3.6" fill="#FFF0DC">
+        <animate attributeName="opacity" values="1;0.2;1" dur="1.4s" begin="0.9s" repeatCount="indefinite"/>
+      </circle>
+      <text x="940" y="27.5" fill="#F2D7BD">LOCAL VAULT: ENCRYPTED</text>
+    </g>
+
+    <!-- Corner accent -->
+    <text x="1168" y="96" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#C9B9A6" letter-spacing="1.6">SENTINELX TELEMETRY BUS // CES v1.0.0</text>
+  </g>
+</svg>

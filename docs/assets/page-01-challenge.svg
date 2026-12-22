@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-labelledby="p1-title p1-desc">
+  <title id="p1-title">Chapter 01 — Why Security Blind Spots Happen</title>
+  <desc id="p1-desc">Ligne Claire PDF-style monograph page detailing the security challenge and SentinelX's local-first solution.</desc>
+
+  <defs>
+    <pattern id="p1-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#E7D4BC" stroke-width="0.9"/>
+    </pattern>
+    <clipPath id="p1-clip">
+      <rect x="0" y="0" width="1200" height="540" rx="10"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#p1-clip)">
+    <!-- Warm Ivory paper background -->
+    <rect x="0" y="0" width="1200" height="540" fill="#FFF0DC"/>
+    <rect x="0" y="0" width="1200" height="540" fill="url(#p1-grid)"/>
+
+    <!-- Top Monograph Header Bar -->
+    <rect x="0" y="0" width="1200" height="44" fill="#FFF8EE"/>
+    <polygon points="0,0 245,0 220,44 0,44" fill="#790B13"/>
+    <line x1="0" y1="44" x2="1200" y2="44" stroke="#790B13" stroke-width="2"/>
+    <g transform="translate(26, 10) scale(0.095)">
+      <path fill="#FFF0DC" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+      <path fill="#C9B9A6" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+      <path fill="#A85B59" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+    </g>
+    <text x="60" y="27" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#FFF0DC" letter-spacing="3">SENTINELX</text>
+    <text x="275" y="26.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#171416" letter-spacing="2.4">01 // THE SECURITY CHALLENGE</text>
+    <line x1="1124" y1="10" x2="1124" y2="34" stroke="#790B13" stroke-width="1.5"/>
+    <text x="1142" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="800" fill="#171416">03</text>
+
+    <!-- Title Block -->
+    <text x="48" y="84" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="2.8">WHY SECURITY MONITORING EXISTS</text>
+    <text x="48" y="128" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="38" font-weight="900" fill="#171416" letter-spacing="-0.6">Why Security Blind Spots Happen.</text>
+    <text x="48" y="158" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" fill="#3E3436">Every Windows 11 computer silently records thousands of system events every day — logins, failed passwords, and program launches.</text>
+    <text x="48" y="178" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" fill="#3E3436">The real challenge isn't creating data; it's gathering, verifying, and understanding it before trouble spreads.</text>
+
+    <!-- Plain English Callout Box -->
+    <rect x="48" y="200" width="1104" height="72" fill="#F6E2CC" stroke="#DEC3A4" stroke-width="1"/>
+    <rect x="48" y="200" width="5" height="72" fill="#790B13"/>
+    <text x="72" y="224" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#790B13" letter-spacing="1.8">IN PLAIN ENGLISH — THE UNREAD VISITOR LOGBOOK</text>
+    <text x="72" y="246" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" fill="#171416">Imagine an office building where every door keeps its own paper notebook of who walked in, but nobody ever collects those</text>
+    <text x="72" y="264" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" fill="#171416">notebooks at a central security desk. If someone slips in uninvited, the clue exists — but no one sees it in time.</text>
+
+    <!-- 3 Problem Columns -->
+    <g transform="translate(48, 294)">
+      <line x1="0" y1="0" x2="348" y2="0" stroke="#790B13" stroke-width="2"/>
+      <text x="0" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="1.8">01 / BLIND SPOTS</text>
+      <text x="0" y="50" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="800" fill="#171416">Trapped Clues</text>
+      <text x="0" y="74" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#3E3436">Without a dedicated collector agent on</text>
+      <text x="0" y="92" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#3E3436">Windows 11, valuable security logs stay</text>
+      <text x="0" y="110" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#3E3436">trapped inside individual computers.</text>
+    </g>
+
+    <g transform="translate(426, 294)">
+      <line x1="0" y1="0" x2="348" y2="0" stroke="#790B13" stroke-width="2"/>
+      <text x="0" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="1.8">02 / TRUST GAPS</text>
+      <text x="0" y="50" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="800" fill="#171416">Unverified Reports</text>
+      <text x="0" y="74" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#3E3436">If a monitoring server accepts data without</text>
+      <text x="0" y="92" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#3E3436">checking who sent it, spoofed or noisy</text>
+      <text x="0" y="110" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#3E3436">entries pollute records and hide warnings.</text>
+    </g>
+
+    <g transform="translate(804, 294)">
+      <line x1="0" y1="0" x2="348" y2="0" stroke="#790B13" stroke-width="2"/>
+      <text x="0" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="1.8">03 / BLACK BOXES</text>
+      <text x="0" y="50" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="800" fill="#171416">Hidden Mechanics</text>
+      <text x="0" y="74" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#3E3436">Commercial security suites are expensive</text>
+      <text x="0" y="92" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#3E3436">black boxes. Analysts benefit from open,</text>
+      <text x="0" y="110" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#3E3436">local-first tools they can inspect fully.</text>
+    </g>
+
+    <!-- Bottom Comparison Boxes -->
+    <g transform="translate(48, 428)">
+      <rect width="540" height="68" fill="#F8ECE0" stroke="#C9B29A" stroke-width="1"/>
+      <rect width="4" height="68" fill="#A68D75"/>
+      <text x="20" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#786454" letter-spacing="1.4">WITHOUT CENTRAL MONITORING</text>
+      <text x="20" y="42" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">Scattered Event Viewer logs, unverified senders, heavy clusters,</text>
+      <text x="20" y="58" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#3E3436">and opaque suites that hide how detections actually fire.</text>
+    </g>
+
+    <g transform="translate(612, 428)">
+      <rect width="540" height="68" fill="#FFF8EE" stroke="#790B13" stroke-width="1.6"/>
+      <rect width="5" height="68" fill="#790B13"/>
+      <circle cx="520" cy="18" r="3.2" fill="#22C55E">
+        <animate attributeName="opacity" values="1;0.25;1" dur="1.6s" repeatCount="indefinite"/>
+      </circle>
+      <text x="20" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#790B13" letter-spacing="1.4">WITH SENTINELX LOCAL-FIRST</text>
+      <text x="20" y="42" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#171416">Python agent + SQLite spool, API key &amp; Zod gate, FastAPI rules,</text>
+      <text x="20" y="58" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#171416">and local MongoDB 7.0 — transparent, fast, and cloud-free.</text>
+    </g>
+
+    <!-- Bottom Page Footer Strip -->
+    <rect x="0" y="508" width="1200" height="32" fill="#110F11"/>
+    <text x="48" y="528" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#C9B9A6" letter-spacing="1.6">← MONOGRAPH INDEX</text>
+    <text x="600" y="528" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#FFF0DC" letter-spacing="2">01 // THE SECURITY CHALLENGE</text>
+    <text x="1152" y="528" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#F2D7BD" letter-spacing="1.4">03 — 20 / NEXT →</text>
+
+    <rect x="0.75" y="0.75" width="1198.5" height="538.5" rx="9.5" fill="none" stroke="#171416" stroke-width="1.5"/>
+  </g>
+</svg>

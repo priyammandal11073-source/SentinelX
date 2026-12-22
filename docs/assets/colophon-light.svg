@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 120" width="1110" height="120" role="img" aria-label="SentinelX Colophon Footer">
+  <rect x="0.75" y="0.75" width="1108.5" height="118.5" rx="12" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.4"/>
+  <rect x="0" y="0" width="1110" height="4" rx="2" fill="#790B13"/>
+  <g transform="translate(34, 30) scale(0.23)">
+    <path fill="#2B090E" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+    <path fill="#5E4346" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+    <path fill="#790B13" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+  </g>
+  <text x="110" y="54" font-family="'Space Grotesk', system-ui, sans-serif" font-size="22" font-weight="800" fill="#2B090E" letter-spacing="2.5">SENTINEL<tspan fill="#790B13">X</tspan></text>
+  <text x="110" y="78" font-family="'Inter', system-ui, sans-serif" font-size="13" fill="#5E4346">Local-First SOC &amp; SIEM Platform  ·  Built by Priyam Mandal  ·  All Rights Reserved</text>
+  <text x="1074" y="56" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="1.4">EDITION v1.0  ·  DEC 2026</text>
+  <text x="1074" y="78" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" fill="#7D6264" letter-spacing="1.1">ZERO CLOUD EGRESS  ·  16 LIVE PAGES</text>
+</svg>
