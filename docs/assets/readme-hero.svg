@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">SentinelX — See Beyond the Signal</title>
+  <desc id="hero-desc">Ligne Claire architectural monograph cover banner for SentinelX, an offline-first Security Operations and Threat Intelligence Platform.</desc>
+
+  <defs>
+    <pattern id="draft-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#E8D8C3" stroke-width="1"/>
+    </pattern>
+    <pattern id="dark-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#9B1D26" stroke-width="0.6" stroke-opacity="0.35"/>
+    </pattern>
+    <clipPath id="crimson-slash">
+      <polygon points="0,0 715,0 565,396 0,396"/>
+    </clipPath>
+    <clipPath id="frame-clip">
+      <rect x="0" y="0" width="1200" height="440" rx="10"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frame-clip)">
+    <!-- Right field: Warm Ivory architectural drafting ground -->
+    <rect x="0" y="0" width="1200" height="396" fill="#FFF0DC"/>
+    <rect x="520" y="0" width="680" height="396" fill="url(#draft-grid)"/>
+
+    <!-- Architectural radar schematic on right ivory panel -->
+    <g transform="translate(885, 198)" fill="none">
+      <circle r="158" stroke="#D9C4AA" stroke-width="1.2"/>
+      <circle r="122" stroke="#C9B193" stroke-width="1" stroke-dasharray="5 5"/>
+      <circle r="86" stroke="#790B13" stroke-width="1.2" stroke-opacity="0.45"/>
+      <circle r="48" stroke="#171416" stroke-width="1" stroke-opacity="0.35"/>
+      <line x1="-185" y1="0" x2="185" y2="0" stroke="#C9B193" stroke-width="1"/>
+      <line x1="0" y1="-175" x2="0" y2="175" stroke="#C9B193" stroke-width="1"/>
+      <line x1="-125" y1="-125" x2="125" y2="125" stroke="#D9C4AA" stroke-width="0.9" stroke-dasharray="3 4"/>
+      <line x1="125" y1="-125" x2="-125" y2="125" stroke="#D9C4AA" stroke-width="0.9" stroke-dasharray="3 4"/>
+      <!-- Sweep wedge -->
+      <path d="M 0 0 L 86 -86 A 122 122 0 0 1 122 0 Z" fill="#790B13" fill-opacity="0.11"/>
+      <line x1="0" y1="0" x2="86" y2="-86" stroke="#790B13" stroke-width="1.8"/>
+      <!-- Telemetry nodes -->
+      <circle cx="72" cy="-42" r="4.5" fill="#790B13"/>
+      <circle cx="72" cy="-42" r="9" stroke="#790B13" stroke-width="1" stroke-opacity="0.5"/>
+      <circle cx="-58" cy="48" r="4" fill="#171416"/>
+      <circle cx="34" cy="78" r="3.5" fill="#790B13"/>
+      <circle cx="-94" cy="-28" r="3.5" fill="#171416"/>
+      <circle cx="0" cy="0" r="5" fill="#171416"/>
+    </g>
+
+    <!-- Floating technical callout cards on right panel -->
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+      <rect x="655" y="42" width="168" height="44" fill="#FFF8EE" stroke="#171416" stroke-width="1.4"/>
+      <rect x="655" y="42" width="168" height="4" fill="#790B13"/>
+      <text x="667" y="61" font-size="9.5" font-weight="700" fill="#790B13" letter-spacing="1.2">01 // ENDPOINT</text>
+      <text x="667" y="76" font-size="10.5" fill="#171416">Windows Event Log</text>
+
+      <rect x="985" y="54" width="168" height="44" fill="#FFF8EE" stroke="#171416" stroke-width="1.4"/>
+      <rect x="985" y="54" width="168" height="4" fill="#171416"/>
+      <text x="997" y="73" font-size="9.5" font-weight="700" fill="#790B13" letter-spacing="1.2">02 // AUTH GATE</text>
+      <text x="997" y="88" font-size="10.5" fill="#171416">API Key + Zod Schema</text>
+
+      <rect x="630" y="308" width="178" height="44" fill="#FFF8EE" stroke="#171416" stroke-width="1.4"/>
+      <rect x="630" y="308" width="178" height="4" fill="#171416"/>
+      <text x="642" y="327" font-size="9.5" font-weight="700" fill="#790B13" letter-spacing="1.2">03 // ENGINE</text>
+      <text x="642" y="342" font-size="10.5" fill="#171416">FastAPI + Correlation</text>
+
+      <rect x="975" y="302" width="178" height="44" fill="#FFF8EE" stroke="#171416" stroke-width="1.4"/>
+      <rect x="975" y="302" width="178" height="4" fill="#790B13"/>
+      <text x="987" y="321" font-size="9.5" font-weight="700" fill="#790B13" letter-spacing="1.2">04 // VAULT</text>
+      <text x="987" y="336" font-size="10.5" fill="#171416">Local MongoDB 7.0</text>
+    </g>
+
+    <!-- Diagonal crisp divider edge -->
+    <polygon points="715,0 731,0 581,396 565,396" fill="#FFF0DC"/>
+    <line x1="726" y1="0" x2="576" y2="396" stroke="#171416" stroke-width="2.2"/>
+
+    <!-- Left field: Deep Crimson Burgundy -->
+    <g clip-path="url(#crimson-slash)">
+      <rect x="0" y="0" width="725" height="396" fill="#790B13"/>
+      <rect x="0" y="0" width="725" height="396" fill="url(#dark-grid)"/>
+      <!-- Subtle target arcs -->
+      <circle cx="145" cy="92" r="195" fill="none" stroke="#FFF0DC" stroke-width="0.9" stroke-opacity="0.16"/>
+      <circle cx="145" cy="92" r="130" fill="none" stroke="#FFF0DC" stroke-width="0.9" stroke-opacity="0.14" stroke-dasharray="4 6"/>
+      <circle cx="48" cy="360" r="140" fill="none" stroke="#FFF0DC" stroke-width="0.8" stroke-opacity="0.14"/>
+      <!-- Crosshair accent -->
+      <g stroke="#FFF0DC" stroke-opacity="0.28" stroke-width="1">
+        <line x1="480" y1="268" x2="512" y2="268"/>
+        <line x1="496" y1="252" x2="496" y2="284"/>
+      </g>
+    </g>
+
+    <!-- Authentic SentinelX Apex Vulpine Emblem -->
+    <g transform="translate(52, 48) scale(0.27)">
+      <path fill="#FFF0DC" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+      <path fill="#C9B9A6" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+      <path fill="#A85B59" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+    </g>
+
+    <!-- Brand wordmark -->
+    <text x="132" y="94" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="30" font-weight="800" fill="#FFF0DC" letter-spacing="5">SENTINELX</text>
+
+    <!-- Eyebrow -->
+    <text x="56" y="156" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#F2D7BD" letter-spacing="3.5">THE ART OF DIGITAL VIGILANCE</text>
+
+    <!-- Hero Headline -->
+    <text x="54" y="218" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="900" fill="#FFF0DC" letter-spacing="-0.5">SEE BEYOND</text>
+    <text x="54" y="274" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="900" fill="#FFF0DC" letter-spacing="-0.5">THE SIGNAL.</text>
+
+    <!-- Subtitle -->
+    <text x="56" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="600" fill="#F2D7BD" letter-spacing="2.8">OFFLINE-FIRST SOC &amp; SIEM PLATFORM</text>
+
+    <!-- Small index stamp -->
+    <text x="56" y="362" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#E6C2A3" letter-spacing="1.6">EDITION v1.0  ·  4 CHAPTERS  ·  OPEN ARCHITECTURE</text>
+
+    <!-- Bottom Graphite Footer Strip -->
+    <rect x="0" y="396" width="1200" height="44" fill="#110F11"/>
+    <line x1="0" y1="396" x2="1200" y2="396" stroke="#790B13" stroke-width="2"/>
+    <text x="56" y="423" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#FFF0DC" letter-spacing="2.2">SENTINELX  •  WINDOWS 11 AGENT  •  FASTAPI &amp; NODE.JS  •  MONGODB 7.0  •  DOCKER</text>
+    <text x="1148" y="423" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#F2D7BD" letter-spacing="1.8">01 // MONOGRAPH →</text>
+
+    <!-- Outer hairline border -->
+    <rect x="0.75" y="0.75" width="1198.5" height="438.5" rx="9.5" fill="none" stroke="#171416" stroke-width="1.5"/>
+  </g>
+</svg>

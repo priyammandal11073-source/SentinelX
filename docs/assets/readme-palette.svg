@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 180" width="1200" height="180" role="img" aria-labelledby="pal-title pal-desc">
+  <title id="pal-title">The Guardian Fox — SentinelX Brand Identity Palette</title>
+  <desc id="pal-desc">Brand identity swatch card showing Deep Crimson (#790B13), Warm Ivory (#FFF0DC), Charcoal (#171416), and Graphite (#110F11).</desc>
+
+  <rect x="0" y="0" width="1200" height="180" rx="8" fill="#171416"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="178.5" rx="7.5" fill="none" stroke="#790B13" stroke-width="1.5"/>
+
+  <!-- Left brand header -->
+  <g transform="translate(36, 30) scale(0.24)">
+    <path fill="#FFF0DC" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+    <path fill="#C9B9A6" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+    <path fill="#A85B59" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+  </g>
+  <text x="114" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#F2D7BD" letter-spacing="2.2">SYMBOL OF DIGITAL VIGILANCE</text>
+  <text x="114" y="82" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="800" fill="#FFF0DC">The Guardian Fox.</text>
+  <text x="36" y="128" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#C9B9A6">Sharp observation, quiet alertness, and spotting subtle</text>
+  <text x="36" y="147" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#C9B9A6">anomalies early — rendered in Ligne Claire contrast.</text>
+
+  <!-- 4 Swatch Cards -->
+  <g transform="translate(460, 42)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <!-- Deep Crimson -->
+    <rect x="0" y="0" width="166" height="96" fill="#790B13" stroke="#FFF0DC" stroke-width="0.9" stroke-opacity="0.35"/>
+    <text x="14" y="58" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#FFF0DC">Deep Crimson</text>
+    <text x="14" y="78" font-size="12" fill="#F2D7BD">#790B13</text>
+
+    <!-- Warm Ivory -->
+    <rect x="180" y="0" width="166" height="96" fill="#FFF0DC" stroke="#171416" stroke-width="1"/>
+    <text x="194" y="58" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#171416">Warm Ivory</text>
+    <text x="194" y="78" font-size="12" fill="#790B13">#FFF0DC</text>
+
+    <!-- Charcoal -->
+    <rect x="360" y="0" width="166" height="96" fill="#171416" stroke="#C9B9A6" stroke-width="1" stroke-opacity="0.45"/>
+    <text x="374" y="58" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#FFF0DC">Charcoal</text>
+    <text x="374" y="78" font-size="12" fill="#C9B9A6">#171416</text>
+
+    <!-- Graphite -->
+    <rect x="540" y="0" width="166" height="96" fill="#110F11" stroke="#C9B9A6" stroke-width="1" stroke-opacity="0.45"/>
+    <text x="554" y="58" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#FFF0DC">Graphite</text>
+    <text x="554" y="78" font-size="12" fill="#C9B9A6">#110F11</text>
+  </g>
+</svg>

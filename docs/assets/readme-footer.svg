@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220" role="img" aria-labelledby="foot-title foot-desc">
+  <title id="foot-title">SentinelX — Vigilance Engineered from the Ground Up</title>
+  <desc id="foot-desc">Closing monograph banner for the SentinelX GitHub repository.</desc>
+
+  <defs>
+    <clipPath id="foot-clip">
+      <rect x="0" y="0" width="1200" height="220" rx="10"/>
+    </clipPath>
+    <clipPath id="foot-slash">
+      <polygon points="0,0 440,0 355,180 0,180"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#foot-clip)">
+    <!-- Night sky / Obsidian ground -->
+    <rect x="0" y="0" width="1200" height="180" fill="#171416"/>
+    <!-- Subtle horizon reticle -->
+    <g transform="translate(1010, 92)" fill="none" stroke="#FFF0DC" stroke-opacity="0.14">
+      <circle r="115" stroke-width="1"/>
+      <circle r="76" stroke-width="0.9" stroke-dasharray="4 5"/>
+      <line x1="-140" y1="0" x2="140" y2="0"/>
+      <line x1="0" y1="-125" x2="0" y2="125"/>
+    </g>
+
+    <!-- Diagonal Crimson Accent -->
+    <g clip-path="url(#foot-slash)">
+      <rect x="0" y="0" width="460" height="180" fill="#790B13"/>
+      <circle cx="110" cy="70" r="145" fill="none" stroke="#FFF0DC" stroke-width="0.8" stroke-opacity="0.15"/>
+    </g>
+    <polygon points="440,0 452,0 367,180 355,180" fill="#FFF0DC"/>
+
+    <!-- Emblem & Name -->
+    <g transform="translate(46, 40) scale(0.24)">
+      <path fill="#FFF0DC" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+      <path fill="#C9B9A6" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+      <path fill="#A85B59" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+    </g>
+    <text x="120" y="79" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="800" fill="#FFF0DC" letter-spacing="4">SENTINELX</text>
+    <text x="50" y="128" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#F2D7BD" letter-spacing="2.4">THE ART OF DIGITAL VIGILANCE</text>
+
+    <!-- Right closing headline -->
+    <text x="485" y="78" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="34" font-weight="900" fill="#FFF0DC" letter-spacing="-0.4">Vigilance Engineered from the Ground Up.</text>
+    <text x="485" y="112" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#C9B9A6">Inspect the Windows 11 Python agent, Node.js ingestion gateway, FastAPI</text>
+    <text x="485" y="134" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#C9B9A6">detection engine, and local MongoDB vault — zero cloud lock-in.</text>
+
+    <!-- Bottom bar -->
+    <rect x="0" y="180" width="1200" height="40" fill="#110F11"/>
+    <line x1="0" y1="180" x2="1200" y2="180" stroke="#790B13" stroke-width="1.8"/>
+    <text x="48" y="205" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#FFF0DC" letter-spacing="1.8">EDITION v1.0  •  DECEMBER 2026  •  DEVELOPED BY PRIYAM MANDAL</text>
+    <text x="1152" y="205" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#F2D7BD" letter-spacing="1.6">GITHUB.COM/PRIYAMMANDAL11073-SOURCE/SENTINELX</text>
+
+    <!-- Outer border -->
+    <rect x="0.75" y="0.75" width="1198.5" height="218.5" rx="9.5" fill="none" stroke="#171416" stroke-width="1.5"/>
+  </g>
+</svg>
