@@ -7,32 +7,32 @@
 <br />
 
 <p>
-  <img src="https://img.shields.io/badge/EDITION-v1.0.0-790B13?style=flat-square&labelColor=171416" alt="Edition v1.0.0" />
-  <img src="https://img.shields.io/badge/MODE-LOCAL--FIRST-790B13?style=flat-square&labelColor=171416" alt="Local-First" />
-  <img src="https://img.shields.io/badge/AGENT-WINDOWS_11_PYTHON-171416?style=flat-square&labelColor=790B13&logo=python&logoColor=FFF0DC" alt="Python Agent" />
-  <img src="https://img.shields.io/badge/API-NODE.JS_%2B_EXPRESS-171416?style=flat-square&labelColor=171416&logo=nodedotjs&logoColor=FFF0DC" alt="Node.js API" />
-  <img src="https://img.shields.io/badge/ENGINE-FASTAPI-171416?style=flat-square&labelColor=790B13&logo=fastapi&logoColor=FFF0DC" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/VAULT-MONGODB_7.0-171416?style=flat-square&labelColor=171416&logo=mongodb&logoColor=FFF0DC" alt="MongoDB 7.0" />
-  <img src="https://img.shields.io/badge/UI-REACT_18_%2B_TS-171416?style=flat-square&labelColor=790B13&logo=react&logoColor=FFF0DC" alt="React 18 + TypeScript" />
-  <img src="https://img.shields.io/badge/DEPLOY-DOCKER_COMPOSE-171416?style=flat-square&labelColor=171416&logo=docker&logoColor=FFF0DC" alt="Docker Compose" />
+  <a href="#the-road-ahead"><img src="https://img.shields.io/badge/EDITION-v1.0.0-790B13?style=flat-square&labelColor=171416" alt="Edition v1.0.0" /></a>
+  <a href="#why-local-first-matters"><img src="https://img.shields.io/badge/MODE-LOCAL--FIRST-790B13?style=flat-square&labelColor=171416" alt="Local-First" /></a>
+  <a href="#the-sentinelx-ecosystem"><img src="https://img.shields.io/badge/AGENT-WINDOWS_11_PYTHON-171416?style=flat-square&labelColor=790B13&logo=python&logoColor=FFF0DC" alt="Python Agent" /></a>
+  <a href="#system-architecture-blueprint"><img src="https://img.shields.io/badge/API-NODE.JS_%2B_EXPRESS-171416?style=flat-square&labelColor=171416&logo=nodedotjs&logoColor=FFF0DC" alt="Node.js API" /></a>
+  <a href="#system-architecture-blueprint"><img src="https://img.shields.io/badge/ENGINE-FASTAPI-171416?style=flat-square&labelColor=790B13&logo=fastapi&logoColor=FFF0DC" alt="FastAPI" /></a>
+  <a href="#system-architecture-blueprint"><img src="https://img.shields.io/badge/VAULT-MONGODB_7.0-171416?style=flat-square&labelColor=171416&logo=mongodb&logoColor=FFF0DC" alt="MongoDB 7.0" /></a>
+  <a href="#live-operations-experience"><img src="https://img.shields.io/badge/UI-REACT_18_%2B_TS-171416?style=flat-square&labelColor=790B13&logo=react&logoColor=FFF0DC" alt="React 18 + TypeScript" /></a>
+  <a href="#local-quick-start--review"><img src="https://img.shields.io/badge/DEPLOY-DOCKER_COMPOSE-171416?style=flat-square&labelColor=171416&logo=docker&logoColor=FFF0DC" alt="Docker Compose" /></a>
 </p>
 
 <p>
-  <a href="#chapter-01--vision--platform"><strong>01 · Vision</strong></a> &nbsp;·&nbsp;
-  <a href="#chapter-02--collection--trust"><strong>02 · Collection</strong></a> &nbsp;·&nbsp;
-  <a href="#chapter-03--detection--architecture"><strong>03 · Architecture</strong></a> &nbsp;·&nbsp;
-  <a href="#live-operations-experience"><strong>Live Console</strong></a> &nbsp;·&nbsp;
-  <a href="#chapter-04--identity-quick-start--roadmap"><strong>04 · Quick-Start</strong></a> &nbsp;·&nbsp;
-  <a href="#no-jargon-security-dictionary"><strong>Dictionary</strong></a>
+  <a href="#chapter-01--vision--platform"><strong>[ 01 · Vision ]</strong></a> &nbsp;
+  <a href="#chapter-02--collection--trust"><strong>[ 02 · Collection ]</strong></a> &nbsp;
+  <a href="#chapter-03--detection--architecture"><strong>[ 03 · Architecture ]</strong></a> &nbsp;
+  <a href="#live-operations-experience"><strong>[ Live Console ]</strong></a> &nbsp;
+  <a href="#chapter-04--identity-quick-start--roadmap"><strong>[ 04 · Quick-Start ]</strong></a> &nbsp;
+  <a href="#no-jargon-security-dictionary"><strong>[ Dictionary ]</strong></a>
 </p>
 
 <br />
 
 <a href="docs/screenshots/landing-page.png">
-  <img src="docs/screenshots/landing-page.png" alt="SentinelX Live Landing Page" width="960" />
+  <img src="docs/screenshots/landing-page.png" alt="SentinelX Live Landing Page — Captured December 23, 2026" width="960" />
 </a>
 
-<p><sub><strong>LIVE CAPTURE · DECEMBER 23, 2026</strong> — SentinelX public enclave landing page (<code>/</code>), rendered in the signature Crimson, Warm Ivory, and Obsidian design system.</sub></p>
+<p><sub><strong>LIVE CAPTURE · DECEMBER 23, 2026 (01:17 IST)</strong> — SentinelX public enclave landing page (<code>/</code>), captured directly from the latest running local app (<code>apps/web</code>). <em>Click any screenshot to inspect full resolution.</em></sub></p>
 
 </div>
 
@@ -40,7 +40,7 @@
 
 ## Monograph Directory
 
-<sub>`4 CHAPTERS` · `OFFLINE-FIRST SOC & SIEM PLATFORM` · `NO CLOUD EGRESS`</sub>
+<sub>`4 INTERACTIVE CHAPTERS` · `CLICK ANY SECTION OR DROPDOWN TO EXPLORE` · `OFFLINE-FIRST SOC & SIEM`</sub>
 
 **SentinelX** is an independent, local-first cybersecurity Blue Team platform that turns Windows 11 activity into verified, centralized security records — giving analysts, students, and reviewers one clear control room to monitor, detect, investigate, and respond.
 
@@ -100,13 +100,16 @@
 
 Every Windows 11 computer silently records thousands of system events every day — logins, failed passwords, program launches, and background service installations. The real challenge isn't creating data; it's **gathering, verifying, and understanding it before trouble spreads.**
 
-> **IN PLAIN ENGLISH — THE UNREAD VISITOR LOGBOOK**
-> Imagine an office building where every door keeps its own paper notebook of who walked in, but nobody ever collects those notebooks at a central security desk. If someone slips in uninvited, the clue exists — **but no one sees it in time.**
-
 | `01 / BLIND SPOTS` | `02 / TRUST GAPS` | `03 / BLACK BOXES` |
 | :--- | :--- | :--- |
 | **Trapped Clues** | **Unverified Reports** | **Hidden Mechanics** |
 | Without a dedicated collector agent on Windows 11, valuable security logs stay trapped inside individual computers instead of reaching a central review point. | If a monitoring server accepts data without checking who sent it, spoofed or noisy entries can pollute the records and hide genuine warnings. | Commercial security suites are expensive black boxes. Analysts, students, and engineers benefit from transparent, local-first platforms they can inspect end-to-end. |
+
+<details open>
+<summary><strong>▸ In Plain English — The Unread Visitor Logbook</strong></summary>
+<br />
+Imagine an office building where every door keeps its own paper notebook of who walked in, but nobody ever collects those notebooks at a central security desk. If someone slips in uninvited, the clue exists — <strong>but no one sees it in time.</strong>
+</details>
 
 ---
 
@@ -116,8 +119,11 @@ Every Windows 11 computer silently records thousands of system events every day 
 
 SentinelX unifies a **lightweight Python endpoint agent** on Windows 11, an **authenticated Node.js/Express ingestion gateway**, a **Python FastAPI detection engine**, **MongoDB 7.0 local storage**, and a **React 18 SOC console** — running cleanly inside local Docker with zero cloud dependency.
 
-> **IN PLAIN ENGLISH — HOW IT WORKS IN ONE SENTENCE**
-> A small helper program watches your Windows 11 computer, proves its identity with an enrolled credential, sends structured activity logs to a local inspection server, and displays live threats privately on your own hardware.
+<details>
+<summary><strong>▸ In Plain English — How SentinelX Works in One Sentence</strong></summary>
+<br />
+A small helper program watches your Windows 11 computer, proves its identity with an enrolled credential, sends structured activity logs to a local inspection server, and displays live threats privately on your own hardware.
+</details>
 
 ### What SentinelX Solves
 
@@ -134,50 +140,69 @@ SentinelX unifies a **lightweight Python endpoint agent** on Windows 11, an **au
   </tr>
 </table>
 
+<p align="right"><sub><a href="#monograph-directory">↑ Back to Monograph Directory</a> &nbsp;·&nbsp; <a href="#chapter-02--collection--trust">Next: Chapter 02 →</a></sub></p>
+
 ---
 
 # Chapter 02 // Collection & Trust
 
 ## The SentinelX Ecosystem
 
-<sub>`THE BIG PICTURE`</sub>
-
-Just like a well-organized security headquarters separates field officers, badge verification, analysts, and archives, SentinelX divides its work into **four clear, decoupled stages**:
+<sub>`THE BIG PICTURE — CLICK ANY STAGE BELOW TO INSPECT ITS CODE & CONTRACT`</sub>
 
 <div align="center">
-  <img src="docs/assets/readme-ecosystem.svg" alt="The SentinelX Ecosystem — Four Connected Stages" width="100%" />
+  <a href="#endpoint-visibility--trust-gate">
+    <img src="docs/assets/readme-ecosystem.svg" alt="The SentinelX Ecosystem — Four Connected Stages" width="100%" />
+  </a>
 </div>
 
-| Stage | Component | Guarantee |
-| :--- | :--- | :--- |
-| `01 // THE WATCHMAN` | Python Endpoint Agent (`agents/windows`) | Lightweight host telemetry with offline SQLite WAL buffering. |
-| `02 // THE ID CHECK` | Node.js Ingestion Gateway (`apps/api`) | Single-use enrollment tokens, per-agent API keys, and Zod schema validation. |
-| `03 // THE INSPECTOR` | FastAPI Detection Engine (`services/detection`) | Declarative YAML/JSON rules, sliding-window correlation, and in-memory IOC matching. |
-| `04 // THE VAULT` | MongoDB 7.0 + Socket.IO | Indexed local storage with TTL retention and live alert pushes to the React console. |
+<details open>
+<summary><strong>01 // THE WATCHMAN — Windows 11 Python Endpoint Agent (<code>agents/windows</code>)</strong></summary>
+
+- Reads authentic Windows Security & System Event Logs (`4624` Logon Success, `4625` Logon Failure, `4688` Process Creation, `7045` Service Installed) via `pywin32`.
+- Stores credentials encrypted on disk via **Windows DPAPI** (`.credentials.enc`).
+- Writes events into a local transactional **SQLite WAL spool** (`agent_buffer.db`) so telemetry is never lost when offline.
+- Flushes queued batches using exponential backoff with jitter and sends 30-second heartbeats.
+</details>
+
+<details>
+<summary><strong>02 // THE ID CHECK — Node.js Ingestion Gateway (<code>apps/api</code>)</strong></summary>
+
+- Issues single-use enrollment tokens (`POST /api/v1/agents/tokens`) and registers hosts (`POST /api/v1/agents/register`).
+- Verifies `X-SentinelX-Agent-ID` and `X-SentinelX-Agent-Key` on every incoming batch (`POST /api/v1/events/ingest`).
+- Enforces strict **Zod schema validation** and normalizes Windows XML fields into **Common Event Schema (CES v1.0.0)**.
+</details>
+
+<details>
+<summary><strong>03 // THE INSPECTOR — Python FastAPI Detection Engine (<code>services/detection</code>)</strong></summary>
+
+- Evaluates normalized events against declarative YAML/JSON detection rules (inspired by Sigma).
+- Runs **sliding-window correlation** to spot multi-event attacks (e.g., repeated failed logins).
+- Matches IPs, domains, URLs, and file hashes against an in-memory **Threat Intelligence (IOC)** cache.
+- Prevents alert fatigue with configurable suppression windows (`DEFAULT_SUPPRESSION_WINDOW_SEC`, default `300s`).
+</details>
+
+<details>
+<summary><strong>04 // THE VAULT — Local MongoDB 7.0 + Socket.IO Live Stream</strong></summary>
+
+- Persists `security_events`, `alerts`, `incidents`, `detection_rules`, `iocs`, `users`, `agents`, `audit_logs`, and `playbooks` locally.
+- Uses compound unique indexes for deduplication and **TTL indexes** for automatic retention.
+- Pushes new alerts, endpoint status updates, and pipeline EPS metrics to the React console in real time via **Socket.IO**.
+</details>
 
 ---
 
 ## Endpoint Visibility & Trust Gate
 
-<sub>`STAGES 01 & 02 — HOST TELEMETRY & IDENTITY`</sub>
+<sub>`EXPLICIT ENROLLMENT & OFFLINE RESILIENCE`</sub>
 
-SentinelX never trusts anonymous traffic. Every Windows 11 endpoint goes through explicit enrollment and proves its identity on every batch:
-
-1. **Computer Enrollment (`POST /api/v1/agents/register`):** An operator generates a single-use enrollment token in the web console. The Python agent uses it once to register the host and receive dedicated credentials.
-2. **DPAPI Credential Protection:** On Windows, the agent stores its API key encrypted locally using **Windows DPAPI** (`.credentials.enc`).
-3. **Every-Request Verification Gate:** Incoming batches (`POST /api/v1/events/ingest`) must present valid `X-SentinelX-Agent-ID` and `X-SentinelX-Agent-Key` headers and pass strict **Zod schema validation**. Unknown or malformed requests are rejected immediately.
-4. **Offline-First Resilience:** If the server is unreachable, the agent buffers events into a transactional **SQLite WAL spool** (`agent_buffer.db`) and replays them using exponential backoff with jitter once connectivity returns.
-
-> **IN PLAIN ENGLISH — THE SEALED BADGE ANALOGY**
-> Every enrolled computer carries its own unique ID badge. Before any activity report is allowed inside the headquarters, the front gate checks the badge and inspects the envelope format. Strangers and torn envelopes are turned away at the door.
-
----
+<details>
+<summary><strong>▸ In Plain English — The Sealed Badge Analogy</strong></summary>
+<br />
+Every enrolled computer carries its own unique ID badge. Before any activity report is allowed inside the headquarters, the front gate checks the badge and inspects the envelope format. Strangers and torn envelopes are turned away at the door.
+</details>
 
 ## Security Event Collection
-
-<sub>`STAGE 03 — THE SECURE COURIER`</sub>
-
-Raw Windows Event Viewer logs are noisy and inconsistent. SentinelX gathers security-relevant events (`4624` Logon Success, `4625` Logon Failure, `4688` Process Creation, `7045` Service Installed), converts them into a uniform **Common Event Schema (CES v1.0.0)**, and ships them in deduplicated batches over the authenticated boundary.
 
 | On Your Windows 11 PC (`Python Agent`) | At the Local Server (`Node.js + FastAPI`) |
 | :--- | :--- |
@@ -185,15 +210,15 @@ Raw Windows Event Viewer logs are noisy and inconsistent. SentinelX gathers secu
 | Buffers events safely in local SQLite WAL storage when offline. | Validates agent headers & Zod payload contracts before persisting. |
 | Normalizes timestamps, hostnames, and event metadata. | Hands verified CES events to MongoDB and the FastAPI Detection Engine. |
 
+<p align="right"><sub><a href="#monograph-directory">↑ Back to Monograph Directory</a> &nbsp;·&nbsp; <a href="#chapter-03--detection--architecture">Next: Chapter 03 →</a></sub></p>
+
 ---
 
 # Chapter 03 // Detection & Architecture
 
 ## System Architecture Blueprint
 
-<sub>`HOW ALL FOUR TIERS CONNECT`</sub>
-
-SentinelX separates web presentation, ingestion/business logic, detection analysis, and persistent storage into clean, inspectable layers:
+<sub>`INTERACTIVE MERMAID DIAGRAM — USE GITHUB'S BUILT-IN ZOOM, PAN & FULLSCREEN CONTROLS`</sub>
 
 ```mermaid
 flowchart TD
@@ -203,7 +228,7 @@ flowchart TD
         WIN --> AGENT
     end
 
-    subgraph Presentation["PRESENTATION // React 18 + Vite (Port 80 / 5173 / 8088)"]
+    subgraph Presentation["PRESENTATION // React 18 + Vite (Port 5173 / 80 / 8088)"]
         WEB["SentinelX SOC Console<br/>(Crimson / Ivory / Obsidian UI + Socket.IO Client)"]
     end
 
@@ -232,80 +257,94 @@ flowchart TD
 ```
 
 <details>
-<summary>Inspect inter-service authentication &amp; alert suppression details</summary>
+<summary><strong>▸ Inspect Inter-Service Authentication &amp; Security Controls</strong></summary>
 
-- **Agent-to-API:** Protected via `X-SentinelX-Agent-ID` and `X-SentinelX-Agent-Key` issued from single-use enrollment tokens.
-- **API-to-Detection:** Internal routes (`/internal/detect/batch`, `/internal/rules/active`, `/api/v1/alerts/internal`) require a shared `INTERNAL_SERVICE_KEY`.
-- **Alert Suppression:** `DEFAULT_SUPPRESSION_WINDOW_SEC` (default `300s`) prevents identical rule firings from flooding the analyst queue.
-- **Retention:** `security_events` uses compound unique indexes for deduplication and TTL indexes for automatic local retention.
-
+- **Agent → API:** `X-SentinelX-Agent-ID` and `X-SentinelX-Agent-Key` issued from single-use enrollment tokens.
+- **API → Detection:** Shared `INTERNAL_SERVICE_KEY` protects `/internal/detect/batch`, `/internal/rules/active`, and `/api/v1/alerts/internal`.
+- **Analyst Auth:** Argon2id password hashing, short-lived JWT access tokens + signed `httpOnly` refresh cookies, TOTP MFA, WebAuthn Passkeys, and optional OAuth 2.0.
+- **RBAC:** Least-privilege enforcement across `ADMIN`, `SOC_MANAGER`, `INCIDENT_RESPONDER`, and `SECURITY_ANALYST`.
+- **At-Rest Encryption:** AES-256-GCM (`SETTINGS_ENCRYPTION_KEY`) for sensitive platform settings and Windows DPAPI for endpoint credentials.
 </details>
 
 ---
 
 ## A Failed Login, Traced End-to-End
 
-<sub>`SCENARIO & EVENT ANATOMY // WINDOWS EVENT ID 4625`</sub>
+<sub>`INTERACTIVE SCENARIO WALKTHROUGH — CLICK EACH STEP TO TRACE WINDOWS EVENT ID 4625`</sub>
 
-To see how SentinelX works without jargon, follow one everyday security event: **someone enters the wrong password repeatedly on a Windows 11 workstation.**
+<details open>
+<summary><strong>Step 01 // TRIGGER — Raw Windows 11 Security Log</strong></summary>
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <strong><code>01 // RAW WINDOWS 11 LOG</code></strong>
-      <pre><code>Channel:   Security
-EventID:   4625
+```text
+Channel:   Security
+EventID:   4625  (An account failed to log on)
 Computer:  WIN11-LAB-01
 Account:   analyst_local
 LogonType: 2 (Interactive)
-Time:      2026-12-23T01:12Z</code></pre>
-      <sub>Trapped inside local OS Event Viewer unless an agent reads and forwards it.</sub>
-    </td>
-    <td width="33%" valign="top">
-      <strong><code>02 // VERIFIED JSON SEND</code></strong>
-      <pre><code>POST /api/v1/events/ingest
-X-SentinelX-Agent-ID: ep_01
+Time:      2026-12-23T01:17Z
+```
+<sub>Trapped inside local OS Event Viewer unless an endpoint agent reads and forwards it.</sub>
+</details>
+
+<details>
+<summary><strong>Step 02 // COLLECT — Verified JSON Send from Python Agent</strong></summary>
+
+```json
 {
   "host": "WIN11-LAB-01",
   "event_id": 4625,
   "source": "windows_security",
-  "ts": "2026-12-23T01:12Z"
-}</code></pre>
-      <sub>Validated by the gateway API key check and strict Zod schema contract.</sub>
-    </td>
-    <td width="33%" valign="top">
-      <strong><code>03 // MONGODB &amp; ALERT</code></strong>
-      <pre><code>{
+  "account": "analyst_local",
+  "ts": "2026-12-23T01:17Z"
+}
+```
+<sub>Sent over `POST /api/v1/events/ingest` with `X-SentinelX-Agent-ID` and `X-SentinelX-Agent-Key` headers (or buffered in SQLite WAL if offline).</sub>
+</details>
+
+<details>
+<summary><strong>Step 03 // INSPECT — Zod Validation &amp; FastAPI Correlation</strong></summary>
+
+- Node.js verifies the agent credentials and normalizes the payload into **Common Event Schema (CES v1.0.0)**.
+- FastAPI evaluates single-event rules and tracks repeated `4625` failures inside a sliding time window.
+</details>
+
+<details>
+<summary><strong>Step 04 // ALERT &amp; VAULT — MongoDB Persistence &amp; Live Console Push</strong></summary>
+
+```json
+{
   "rule_id": "WIN-BRUTE-FORCE-001",
   "mitre": "T1110",
   "severity": "HIGH",
   "host": "WIN11-LAB-01",
   "stored_local": true
-}</code></pre>
-      <sub>Sliding-window correlation raises a live alert in the SOC console via Socket.IO.</sub>
-    </td>
-  </tr>
-</table>
+}
+```
+<sub>Stored privately in local MongoDB and pushed immediately to analysts via Socket.IO.</sub>
+</details>
 
 ---
 
 ## Live Operations Experience
 
-<sub>`ACTUAL RUNNING INTERFACE // FRESHLY CAPTURED ON DECEMBER 23, 2026`</sub>
+<sub>`FRESHLY CAPTURED FROM LIVE LOCAL DEV SERVER (apps/web) ON DECEMBER 23, 2026 · 01:17 IST`</sub>
 
-Every screenshot below was freshly captured directly from the live running SentinelX stack (`http://localhost:8088`) on **December 23, 2026** — zero old or mocked screenshots.
+All screenshots below were captured directly from your running application (`http://localhost:5174`, proxying to the live API on `:3000`) — **zero screenshots from any PDF**.
 
-### 01 // Security Operations Console (`/dashboard`)
-
+<details open>
+<summary><strong>01 // Security Operations Console (<code>/dashboard</code>)</strong></summary>
+<br />
 <div align="center">
   <a href="docs/screenshots/soc-dashboard.png">
     <img src="docs/screenshots/soc-dashboard.png" alt="SentinelX Security Operations Console" width="960" />
   </a>
-  <p><sub><strong>Security Operations Console:</strong> Live KPIs (Total Alerts, Active Incidents, Monitored Endpoints, System Health), Threat Activity curve, Top Affected Endpoints, MITRE ATT&amp;CK summary, and Recent Activity stream.</sub></p>
+  <p><sub>Live KPIs (Total Alerts, Active Incidents, Monitored Endpoints, System Health), Threat Activity curve, Top Affected Endpoints, MITRE ATT&amp;CK summary, and Recent Activity stream.</sub></p>
 </div>
+</details>
 
-### 02 // Zero-Trust Operator Access & Fleet Telemetry
-
+<details open>
+<summary><strong>02 // Zero-Trust Operator Access &amp; Fleet Telemetry (<code>/login</code> · <code>/endpoints</code>)</strong></summary>
+<br />
 <table>
   <tr>
     <td width="50%" valign="top">
@@ -313,20 +352,22 @@ Every screenshot below was freshly captured directly from the live running Senti
         <img src="docs/screenshots/login-page.png" alt="SentinelX Operator Sign In" />
       </a>
       <br />
-      <sub><strong><code>02.1</code> Operator Sign-In (<code>/login</code>):</strong> Split-screen enclave IAM supporting Argon2id credentials, TOTP MFA, WebAuthn Passkeys, and optional OAuth SSO.</sub>
+      <sub><strong><code>02.1</code> Operator Sign-In (<code>/login</code>):</strong> Latest split-screen enclave IAM supporting Argon2id credentials, WebAuthn Passkeys, Google, and GitHub SSO.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="docs/screenshots/endpoints-inventory.png">
         <img src="docs/screenshots/endpoints-inventory.png" alt="SentinelX Endpoint Inventory" />
       </a>
       <br />
-      <sub><strong><code>02.2</code> Endpoint Inventory (<code>/endpoints</code>):</strong> Fleet health overview with OS filtering, live connectivity status, CPU/RAM metrics, and per-host alert counts.</sub>
+      <sub><strong><code>02.2</code> Endpoint Inventory (<code>/endpoints</code>):</strong> Fleet health overview with OS filtering, connectivity status, CPU/RAM metrics, and per-host alert counts.</sub>
     </td>
   </tr>
 </table>
+</details>
 
-### 03 // Detection Triage & Incident Case Management
-
+<details>
+<summary><strong>03 // Detection Triage &amp; Incident Case Management (<code>/alerts</code> · <code>/incidents</code>)</strong></summary>
+<br />
 <table>
   <tr>
     <td width="50%" valign="top">
@@ -345,9 +386,11 @@ Every screenshot below was freshly captured directly from the live running Senti
     </td>
   </tr>
 </table>
+</details>
 
-### 04 // Threat Hunting, Intelligence & MITRE ATT&CK Coverage
-
+<details>
+<summary><strong>04 // Threat Hunting, Intelligence &amp; MITRE ATT&amp;CK (<code>/events</code> · <code>/threat-intel</code> · <code>/mitre-attack</code>)</strong></summary>
+<br />
 <table>
   <tr>
     <td width="50%" valign="top">
@@ -375,15 +418,14 @@ Every screenshot below was freshly captured directly from the live running Senti
     </td>
   </tr>
 </table>
+</details>
 
-> [!NOTE]
+> [!TIP]
 > Additional implemented modules — **Log Sources**, **Detection Rules**, **Playbooks**, **Reports & Compliance**, **Administration**, **UI Audit & Repair**, and **Settings** — are live inside the web console under `apps/web/src/pages/`.
 
 ---
 
 ## Technology Stack (No Jargon)
-
-<sub>`CONFIRMED TECHNOLOGIES — EXPLAINED SIMPLY`</sub>
 
 | Technology | Role in SentinelX | In Everyday Terms (No Jargon) |
 | :--- | :--- | :--- |
@@ -394,6 +436,8 @@ Every screenshot below was freshly captured directly from the live running Senti
 | **React 18 + TypeScript + Vite** | SOC web console (`apps/web`) | The mission-control screen where analysts investigate threats, hunt logs, and manage cases. |
 | **Socket.IO** | Real-time push channel | Pushes new alerts and live metrics to the screen instantly without refreshing the page. |
 | **Docker Compose** | Local-first container stack | Self-contained software boxes so the entire platform boots reproducibly on one machine. |
+
+<p align="right"><sub><a href="#monograph-directory">↑ Back to Monograph Directory</a> &nbsp;·&nbsp; <a href="#chapter-04--identity-quick-start--roadmap">Next: Chapter 04 →</a></sub></p>
 
 ---
 
@@ -413,8 +457,6 @@ Cybersecurity defense isn't about brute force — it's about **sharp observation
 
 ## Why Local-First Matters
 
-<sub>`FOUR ENGINEERING PRINCIPLES`</sub>
-
 | `01 / LOCAL-FIRST PRIVACY` | `02 / CLEAN SEPARATION` | `03 / TRUST BY DESIGN` | `04 / PRACTICAL PROOF` |
 | :--- | :--- | :--- | :--- |
 | **Zero Cloud Lock-In** | **Modular Building Blocks** | **Verify Before Listening** | **Working Software Over Hype** |
@@ -423,8 +465,6 @@ Cybersecurity defense isn't about brute force — it's about **sharp observation
 ---
 
 ## The Road Ahead
-
-<sub>`IMPLEMENTED VS. PLANNED`</sub>
 
 | Phase | Status | Scope |
 | :--- | :--- | :--- |
@@ -436,9 +476,10 @@ Cybersecurity defense isn't about brute force — it's about **sharp observation
 
 ## Local Quick-Start & Review
 
-<sub>`THREE-STEP LOCAL EVALUATION WORKFLOW`</sub>
+<sub>`INTERACTIVE SETUP SWITCHER — CHOOSE HOW YOU WANT TO RUN SENTINELX`</sub>
 
-### Option A — Docker Compose (Fastest)
+<details open>
+<summary><strong>Option A // Docker Compose (Fastest — Full Stack in 3 Commands)</strong></summary>
 
 ```bash
 # 01 // Clone & prepare environment
@@ -458,8 +499,10 @@ Verify health anytime:
 ```powershell
 .\scripts\healthcheck.ps1     # Linux / macOS: ./scripts/healthcheck.sh
 ```
+</details>
 
-### Option B — Native Local Development
+<details>
+<summary><strong>Option B // Native Local Development (Best for Editing Code)</strong></summary>
 
 ```bash
 # 01 // Start MongoDB container & install Node workspace deps
@@ -481,9 +524,10 @@ python -m venv .venv
 pip install -r requirements.txt
 .\.venv\Scripts\uvicorn app.main:app --reload --port 8000
 ```
+</details>
 
 <details>
-<summary>Optional: Enroll &amp; run the Windows 11 Endpoint Agent</summary>
+<summary><strong>Option C // Enroll &amp; Run the Windows 11 Endpoint Agent</strong></summary>
 
 Open an **Administrator PowerShell** (required for the Windows `Security` event log):
 
@@ -500,7 +544,6 @@ python -m sentinelx_agent enroll --token <YOUR_ENROLLMENT_TOKEN> --gateway http:
 python -m sentinelx_agent run
 python -m sentinelx_agent status
 ```
-
 </details>
 
 ### Service Endpoints & Default Dev Login
@@ -519,6 +562,9 @@ python -m sentinelx_agent status
 
 ## Project Structure
 
+<details>
+<summary><strong>▸ Expand Full Repository Directory Tree</strong></summary>
+
 ```text
 SentinelX/
 ├── apps/
@@ -531,25 +577,32 @@ SentinelX/
 ├── docker/               # MongoDB init scripts & container configs
 ├── docs/
 │   ├── assets/           # Ligne Claire SVG visuals & brand marks
-│   └── screenshots/      # Fresh live application captures (Dec 23, 2026)
+│   └── screenshots/      # Fresh live captures from apps/web (Dec 23, 2026)
 ├── scripts/              # Deployment & healthcheck scripts (.ps1 / .sh)
 ├── docker-compose.yml    # Full-stack multi-container orchestration
 └── .env.example          # Environment variable template
 ```
+</details>
 
 ---
 
 ## No-Jargon Security Dictionary
 
+<details open>
+<summary><strong>▸ Expand / Collapse Plain-English Glossary</strong></summary>
+<br />
+
 | Term | Plain-English Meaning |
 | :--- | :--- |
-| **SOC & SIEM** | A security control room (**SOC**) and the software (**SIEM**) that collects computer logs into one central place to spot trouble. |
-| **Endpoint & Agent** | An **endpoint** is an everyday computer (like a Windows 11 PC); an **agent** is the small helper program that reads its security diary. |
+| **SOC &amp; SIEM** | A security control room (**SOC**) and the software (**SIEM**) that collects computer logs into one central place to spot trouble. |
+| **Endpoint &amp; Agent** | An **endpoint** is an everyday computer (like a Windows 11 PC); an **agent** is the small helper program that reads its security diary. |
 | **Security Event** | A single recorded action on a computer — e.g., *"User admin signed in"* or *"PowerShell launched at 02:14 AM."* |
-| **Alert & Incident** | An **alert** is an automatic warning when activity matches a suspicious pattern; an **incident** is a formal investigation case. |
+| **Alert &amp; Incident** | An **alert** is an automatic warning when activity matches a suspicious pattern; an **incident** is a formal investigation case. |
 | **IOC** *(Indicator of Compromise)* | A known-bad artifact — malicious IP, domain, URL, or file hash — checked automatically against incoming activity. |
-| **MITRE ATT&CK** | A public catalog naming the tactics and techniques attackers use so teams can spot blind spots in their coverage. |
+| **MITRE ATT&amp;CK** | A public catalog naming the tactics and techniques attackers use so teams can spot blind spots in their coverage. |
 | **Local-First** | Running privately on your own hardware instead of a third-party cloud — giving you full data ownership and transparency. |
+
+</details>
 
 ---
 
@@ -560,7 +613,11 @@ SentinelX/
 - **Contributing:** Fork the repo, create a branch (`git checkout -b feat/your-feature`), verify with `npm run typecheck` and `npm run test:api`, and open a Pull Request.
 - **License:** **All Rights Reserved** — No open-source license has been selected yet.
 
+<p align="right"><sub><a href="#monograph-directory">↑ Back to Monograph Directory</a></sub></p>
+
 <div align="center">
   <br />
-  <img src="docs/assets/readme-footer.svg" alt="SentinelX — Vigilance Engineered from the Ground Up" width="100%" />
+  <a href="#monograph-directory">
+    <img src="docs/assets/readme-footer.svg" alt="SentinelX — Vigilance Engineered from the Ground Up" width="100%" />
+  </a>
 </div>
