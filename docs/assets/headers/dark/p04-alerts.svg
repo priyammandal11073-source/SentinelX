@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 78" width="920" height="78" role="img" aria-label="Alerts Management">
+  <g transform="translate(0, 6) scale(0.22)">
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#171416" stroke="#3A2C2E" stroke-width="7"/>
+    <g transform="translate(128 128) scale(1.08) translate(-128 -128)"><polygon points="128,58 128,168 56,174 114,72" fill="#EFE1CF" />
+    <polygon points="128,58 142,72 200,174 128,168" fill="#C9B9A6" />
+    <polygon points="56,174 128,168 200,174 188,188 68,188" fill="#9E8E80" />
+    <polygon points="118,94 138,94 134,136 122,136" fill="#171416" />
+    <polygon points="128,144 138,154 128,164 118,154" fill="#171416" /></g>
+  </g>
+  <text x="72" y="20" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#B16B67" letter-spacing="2.2">PAGE 04 // MONITOR</text>
+  <text x="72" y="47" font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="27" font-weight="800" fill="#FFF0DC" letter-spacing="-0.3">Alerts Management</text>
+  <text x="72" y="64" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="500" fill="#C9B9A6">Route: /alerts  ·  apps/web/src/pages/AlertsPage.tsx</text>
+</svg>

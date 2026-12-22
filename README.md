@@ -6,9 +6,7 @@
   <img alt="SentinelX" src="apps/web/public/branding/logo-icon-light.svg" width="88" height="88" />
 </picture>
 
-# SentinelX
-
-**Think of SentinelX as a smart home-security system — except for computers.**
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/hero-title.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/hero-title.svg" /><img src="docs/assets/headers/dark/hero-title.svg" alt="SentinelX — Smart home-security system for computers" width="100%" /></picture>
 
 *It watches Windows laptops and desktops in the background, spots suspicious behavior early, and gives your team one clear control room to check what happened and fix it — all privately on your own hardware.*
 
@@ -42,7 +40,7 @@
 
 <a id="what-does-sentinelx-do"></a>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/overview.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/overview.svg" /><img src="docs/assets/icons/dark/overview.svg" alt="Overview" width="30" height="30" align="absmiddle" /></picture> What Does SentinelX Do? (In Plain English)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-overview.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-overview.svg" /><img src="docs/assets/headers/dark/sec-overview.svg" alt="What Does SentinelX Do?" width="100%" /></picture>
 
 Every computer quietly keeps a diary of what happens on it — *who logged in, who typed the wrong password, what apps opened, and what background services started.* Normally, those diaries stay hidden inside each individual computer. If someone breaks into a laptop, nobody notices until it's too late.
 
@@ -73,7 +71,7 @@ Every computer quietly keeps a diary of what happens on it — *who logged in, w
 
 <a id="visual-icon-index"></a>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/mitre-attack.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/mitre-attack.svg" /><img src="docs/assets/icons/dark/mitre-attack.svg" alt="Icon Index" width="30" height="30" align="absmiddle" /></picture> Visual Icon Index — All 16 Pages
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-index.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-index.svg" /><img src="docs/assets/headers/dark/sec-index.svg" alt="Visual Icon Index — All 16 Pages" width="100%" /></picture>
 
 Click any **SentinelX segmented vector icon** below to jump straight to that page's plain-English guide and full-page **Dark & Light Mode** screenshots *(freshly captured December 23, 2026)*.
 
@@ -88,13 +86,13 @@ Click any **SentinelX segmented vector icon** below to jump straight to that pag
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/events.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/events.svg" /><img src="docs/assets/icons/dark/events.svg" alt="Every Page" width="30" height="30" align="absmiddle" /></picture> Explore Every Page (Dark & Light)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-pages.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-pages.svg" /><img src="docs/assets/headers/dark/sec-pages.svg" alt="Explore Every Page (Dark & Light)" width="100%" /></picture>
 
 Every screenshot below is a **fresh full-page long capture** taken **December 23, 2026** directly from the live latest application (`apps/web`). Click any image to inspect it full-size!
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/landing.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/landing.svg" /><img src="docs/assets/icons/dark/landing.svg" alt="Landing Page" width="28" height="28" align="absmiddle" /></picture> 1. Landing Page
+<a id="1-landing-page"></a>
 
-**Route:** `/` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/LandingPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p01-landing.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p01-landing.svg" /><img src="docs/assets/headers/dark/p01-landing.svg" alt="1. Landing Page" width="100%" /></picture>
 
 **In plain English:** This is the front door of SentinelX — the welcome page anyone sees before logging in. It explains what SentinelX does in friendly language, lets visitors preview the security console, switch between Dark and Light themes, and jump straight to Sign-In.
 
@@ -118,9 +116,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/login.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/login.svg" /><img src="docs/assets/icons/dark/login.svg" alt="Sign-In & Registration" width="28" height="28" align="absmiddle" /></picture> 2. Sign-In & Registration
+<a id="2-sign-in-registration"></a>
 
-**Route:** `/login` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/LoginPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p02-login.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p02-login.svg" /><img src="docs/assets/headers/dark/p02-login.svg" alt="2. Sign-In & Registration" width="100%" /></picture>
 
 **In plain English:** This is the locked reception desk that makes sure only authorized people can view your security data. Just like a bank app, it lets you log in with a password, a fingerprint/face passkey, or a connected Google/GitHub account.
 
@@ -144,9 +142,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/dashboard.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/dashboard.svg" /><img src="docs/assets/icons/dark/dashboard.svg" alt="Security Operations Console (Dashboard)" width="28" height="28" align="absmiddle" /></picture> 3. Security Operations Console (Dashboard)
+<a id="3-security-operations-console-dashboard"></a>
 
-**Route:** `/dashboard` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/DashboardPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p03-dashboard.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p03-dashboard.svg" /><img src="docs/assets/headers/dark/p03-dashboard.svg" alt="3. Security Operations Console (Dashboard)" width="100%" /></picture>
 
 **In plain English:** This is the main **security guard's TV wall**. Instead of clicking through ten different menus, one glance tells you: *Are my computers healthy? How many warnings popped up today? Which laptop needs attention first?*
 
@@ -172,9 +170,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/alerts.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/alerts.svg" /><img src="docs/assets/icons/dark/alerts.svg" alt="Alerts Management" width="28" height="28" align="absmiddle" /></picture> 4. Alerts Management
+<a id="4-alerts-management"></a>
 
-**Route:** `/alerts` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/AlertsPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p04-alerts.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p04-alerts.svg" /><img src="docs/assets/headers/dark/p04-alerts.svg" alt="4. Alerts Management" width="100%" /></picture>
 
 **In plain English:** Think of this page as your **security warning inbox**. Whenever SentinelX notices something fishy (like repeated wrong passwords or a strange program running), it drops a warning here sorted by how urgent it is — just like urgent emails at the top of your inbox.
 
@@ -198,9 +196,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/incidents.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/incidents.svg" /><img src="docs/assets/icons/dark/incidents.svg" alt="Incident Management" width="28" height="28" align="absmiddle" /></picture> 5. Incident Management
+<a id="5-incident-management"></a>
 
-**Route:** `/incidents` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/IncidentsPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p05-incidents.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p05-incidents.svg" /><img src="docs/assets/headers/dark/p05-incidents.svg" alt="5. Incident Management" width="100%" /></picture>
 
 **In plain English:** If **Alerts** are single smoke alarms going off, **Incidents** are the full **detective case folders**. When several warnings belong to the same real problem, you group them into one case so the whole team can track what happened, who's fixing it, and whether the threat is contained.
 
@@ -225,9 +223,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/events.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/events.svg" /><img src="docs/assets/icons/dark/events.svg" alt="Events & Threat Hunting" width="28" height="28" align="absmiddle" /></picture> 6. Events & Threat Hunting
+<a id="6-events-threat-hunting"></a>
 
-**Route:** `/events` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/EventsPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p06-events.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p06-events.svg" /><img src="docs/assets/headers/dark/p06-events.svg" alt="6. Events & Threat Hunting" width="100%" /></picture>
 
 **In plain English:** This is a **super-fast search engine for everything your computers have been doing**. Instead of waiting for an alarm to go off, an investigator can ask questions like: *"Show me every computer that ran PowerShell in the last 24 hours."*
 
@@ -252,9 +250,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/endpoints.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/endpoints.svg" /><img src="docs/assets/icons/dark/endpoints.svg" alt="Endpoint Inventory" width="28" height="28" align="absmiddle" /></picture> 7. Endpoint Inventory
+<a id="7-endpoint-inventory"></a>
 
-**Route:** `/endpoints` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/EndpointsPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p07-endpoints.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p07-endpoints.svg" /><img src="docs/assets/headers/dark/p07-endpoints.svg" alt="7. Endpoint Inventory" width="100%" /></picture>
 
 **In plain English:** This is the **attendance sheet for all your computers**. At a glance, you can see every laptop, desktop, and server connected to SentinelX — whether it's online or offline, how hard its CPU/memory is working, and how many warnings it has triggered.
 
@@ -278,9 +276,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/log-sources.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/log-sources.svg" /><img src="docs/assets/icons/dark/log-sources.svg" alt="Log Sources & Agent Setup" width="28" height="28" align="absmiddle" /></picture> 8. Log Sources & Agent Setup
+<a id="8-log-sources-agent-setup"></a>
 
-**Route:** `/log-sources` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/LogSourcesPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p08-log-sources.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p08-log-sources.svg" /><img src="docs/assets/headers/dark/p08-log-sources.svg" alt="8. Log Sources & Agent Setup" width="100%" /></picture>
 
 **In plain English:** This is the **doorbell & camera pairing screen**. Whenever you want SentinelX to start watching a brand-new computer, you come here to create a safe one-time setup code and check that data feeds are flowing smoothly.
 
@@ -304,9 +302,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/threat-intel.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/threat-intel.svg" /><img src="docs/assets/icons/dark/threat-intel.svg" alt="Threat Intelligence" width="28" height="28" align="absmiddle" /></picture> 9. Threat Intelligence
+<a id="9-threat-intelligence"></a>
 
-**Route:** `/threat-intel` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/ThreatIntelPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p09-threat-intel.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p09-threat-intel.svg" /><img src="docs/assets/headers/dark/p09-threat-intel.svg" alt="9. Threat Intelligence" width="100%" /></picture>
 
 **In plain English:** Think of this as SentinelX's **wanted poster board**. It keeps a list of known-bad internet addresses, suspicious websites, and dangerous file fingerprints so SentinelX can immediately spot if any of your computers touches something dangerous.
 
@@ -330,9 +328,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/mitre-attack.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/mitre-attack.svg" /><img src="docs/assets/icons/dark/mitre-attack.svg" alt="MITRE ATT&CK Matrix" width="28" height="28" align="absmiddle" /></picture> 10. MITRE ATT&CK Matrix
+<a id="10-mitre-attck-matrix"></a>
 
-**Route:** `/mitre-attack` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/MitreAttackPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p10-mitre.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p10-mitre.svg" /><img src="docs/assets/headers/dark/p10-mitre.svg" alt="10. MITRE ATT&CK Matrix" width="100%" /></picture>
 
 **In plain English:** Imagine a **checklist of every trick burglars like to use** (picking locks, sneaking through a window, cutting the alarm). Security experts worldwide use a shared list called **MITRE ATT&CK**. This page colors in which attacker tricks SentinelX is already watching for, which ones triggered warnings, and where your blind spots are.
 
@@ -356,9 +354,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/detection-rules.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/detection-rules.svg" /><img src="docs/assets/icons/dark/detection-rules.svg" alt="Detection Rules" width="28" height="28" align="absmiddle" /></picture> 11. Detection Rules
+<a id="11-detection-rules"></a>
 
-**Route:** `/detection-rules` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/DetectionRulesPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p11-rules.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p11-rules.svg" /><img src="docs/assets/headers/dark/p11-rules.svg" alt="11. Detection Rules" width="100%" /></picture>
 
 **In plain English:** These are the **actual recipes SentinelX uses to spot trouble** (for example: *"If someone fails a password 5 times in 1 minute, raise a High alert"*). Nothing is a secret black box — you can read, turn on/off, test, or write your own rules right here.
 
@@ -382,9 +380,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/playbooks.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/playbooks.svg" /><img src="docs/assets/icons/dark/playbooks.svg" alt="Response Playbooks" width="28" height="28" align="absmiddle" /></picture> 12. Response Playbooks
+<a id="12-response-playbooks"></a>
 
-**Route:** `/playbooks` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/PlaybooksPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p12-playbooks.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p12-playbooks.svg" /><img src="docs/assets/headers/dark/p12-playbooks.svg" alt="12. Response Playbooks" width="100%" /></picture>
 
 **In plain English:** A playbook is an **emergency checklist** — just like a fire-drill binder on the wall. Instead of panicking when an attack happens, responders follow clear, repeatable steps, with an optional approval step before taking big actions.
 
@@ -408,9 +406,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/reports.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/reports.svg" /><img src="docs/assets/icons/dark/reports.svg" alt="Reports & Compliance" width="28" height="28" align="absmiddle" /></picture> 13. Reports & Compliance
+<a id="13-reports-compliance"></a>
 
-**Route:** `/reports` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/ReportsCompliancePage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p13-reports.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p13-reports.svg" /><img src="docs/assets/headers/dark/p13-reports.svg" alt="13. Reports & Compliance" width="100%" /></picture>
 
 **In plain English:** This is the **report card & safety-inspection binder** you hand to a manager, client, or auditor. It summarizes how well your security setup is doing and tracks whether you meet well-known safety checklists (like NIST, CIS, and ISO 27001).
 
@@ -434,9 +432,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/admin.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/admin.svg" /><img src="docs/assets/icons/dark/admin.svg" alt="System Administration" width="28" height="28" align="absmiddle" /></picture> 14. System Administration
+<a id="14-system-administration"></a>
 
-**Route:** `/admin` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/SystemAdminPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p14-admin.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p14-admin.svg" /><img src="docs/assets/headers/dark/p14-admin.svg" alt="14. System Administration" width="100%" /></picture>
 
 **In plain English:** This is the **building manager's office** (only visible to Admins). Here you decide *who* gets a key to SentinelX, *which rooms* they are allowed to enter, check if the server engines are healthy, and inspect the permanent activity logbook of every action taken.
 
@@ -461,9 +459,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/ui-audit.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/ui-audit.svg" /><img src="docs/assets/icons/dark/ui-audit.svg" alt="UI Audit & Repair" width="28" height="28" align="absmiddle" /></picture> 15. UI Audit & Repair
+<a id="15-ui-audit-repair"></a>
 
-**Route:** `/ui-audit` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/UiAuditPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p15-ui-audit.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p15-ui-audit.svg" /><img src="docs/assets/headers/dark/p15-ui-audit.svg" alt="15. UI Audit & Repair" width="100%" /></picture>
 
 **In plain English:** Think of this as SentinelX's **built-in quality inspector**. It checks the web app itself for visual bugs, cramped mobile screens, or accessibility problems, proposes safe fixes, and lets an Admin approve or undo them anytime.
 
@@ -487,9 +485,9 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 ---
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/settings.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/settings.svg" /><img src="docs/assets/icons/dark/settings.svg" alt="Settings & Account Security" width="28" height="28" align="absmiddle" /></picture> 16. Settings & Account Security
+<a id="16-settings-account-security"></a>
 
-**Route:** `/settings` &nbsp;·&nbsp; **Source:** `apps/web/src/pages/SettingsPage.tsx`
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/p16-settings.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/p16-settings.svg" /><img src="docs/assets/headers/dark/p16-settings.svg" alt="16. Settings & Account Security" width="100%" /></picture>
 
 **In plain English:** This is your **personal control panel** — where you make SentinelX feel comfortable for your eyes and keep your own login extra safe. Admins also see system-wide switches here for data retention and alert behavior.
 
@@ -517,7 +515,7 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 <a id="how-it-all-fits-together"></a>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/architecture.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/architecture.svg" /><img src="docs/assets/icons/dark/architecture.svg" alt="Architecture" width="30" height="30" align="absmiddle" /></picture> How It All Fits Together
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-arch.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-arch.svg" /><img src="docs/assets/headers/dark/sec-arch.svg" alt="How It All Fits Together" width="100%" /></picture>
 
 ```mermaid
 flowchart LR
@@ -539,7 +537,7 @@ flowchart LR
 
 <a id="quick-start"></a>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/quickstart.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/quickstart.svg" /><img src="docs/assets/icons/dark/quickstart.svg" alt="Quick Start" width="30" height="30" align="absmiddle" /></picture> Quick Start
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-quickstart.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-quickstart.svg" /><img src="docs/assets/headers/dark/sec-quickstart.svg" alt="Quick Start" width="100%" /></picture>
 
 ### <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/terminal.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/terminal.svg" /><img src="docs/assets/icons/dark/terminal.svg" alt="Docker" width="22" height="22" align="absmiddle" /></picture> Easiest Way: Docker Compose
 
@@ -599,7 +597,7 @@ python -m sentinelx_agent run
 
 <a id="plain-english-glossary"></a>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/glossary.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/glossary.svg" /><img src="docs/assets/icons/dark/glossary.svg" alt="Glossary" width="30" height="30" align="absmiddle" /></picture> Plain-English Glossary
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-glossary.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-glossary.svg" /><img src="docs/assets/headers/dark/sec-glossary.svg" alt="Plain-English Glossary" width="100%" /></picture>
 
 | Word You Might See | Simple Meaning |
 | :--- | :--- |
@@ -619,7 +617,7 @@ python -m sentinelx_agent run
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/stack.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/stack.svg" /><img src="docs/assets/icons/dark/stack.svg" alt="Tech Stack" width="30" height="30" align="absmiddle" /></picture> Tech Stack &amp; <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/structure.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/structure.svg" /><img src="docs/assets/icons/dark/structure.svg" alt="Structure" width="30" height="30" align="absmiddle" /></picture> Project Structure
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-stack.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-stack.svg" /><img src="docs/assets/headers/dark/sec-stack.svg" alt="Tech Stack & Project Structure" width="100%" /></picture>
 
 | Layer | Technologies |
 | :--- | :--- |
@@ -645,7 +643,7 @@ SentinelX/
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/author.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/author.svg" /><img src="docs/assets/icons/dark/author.svg" alt="Author" width="30" height="30" align="absmiddle" /></picture> License &amp; Author
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-author.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-author.svg" /><img src="docs/assets/headers/dark/sec-author.svg" alt="License & Author" width="100%" /></picture>
 
 - **Created by:** Priyam Mandal — [github.com/priyammandal11073-source/SentinelX](https://github.com/priyammandal11073-source/SentinelX)
 - **Interactive Brochure:** [priyammandal11073-source.github.io/SentinelX](https://priyammandal11073-source.github.io/SentinelX/)

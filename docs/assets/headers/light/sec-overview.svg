@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 64" width="920" height="64" role="img" aria-label="What Does SentinelX Do?">
+  <g transform="translate(0, 6) scale(0.22)">
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#FFF0DC" stroke="#DEC3A6" stroke-width="7"/>
+    <g transform="translate(128 128) scale(0.9) translate(-128 -128)"><polygon points="116,56 134,106 184,124 134,142 116,192 98,142 48,124 98,106" fill="#2B090E" />
+    <polygon points="178,138 188,162 212,172 188,182 178,206 168,182 144,172 168,162" fill="#4A111A" /></g>
+  </g>
+  <text x="72" y="20" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="2.2">PLAIN-ENGLISH GUIDE</text>
+  <text x="72" y="47" font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="27" font-weight="800" fill="#2B090E" letter-spacing="-0.3">What Does SentinelX Do?</text>
+  
+</svg>
