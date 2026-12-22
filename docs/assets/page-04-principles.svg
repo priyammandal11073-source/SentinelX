@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" width="1200" height="410" role="img" aria-labelledby="p4-title p4-desc">
+  <title id="p4-title">Chapter 04 — Local-First Principles &amp; Roadmap</title>
+  <desc id="p4-desc">Dark Ligne Claire PDF-style monograph page showing SentinelX's four engineering principles and three-phase roadmap.</desc>
+
+  <defs>
+    <pattern id="p4-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#2D2325" stroke-width="0.9"/>
+    </pattern>
+    <clipPath id="p4-clip">
+      <rect x="0" y="0" width="1200" height="410" rx="10"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#p4-clip)">
+    <rect x="0" y="0" width="1200" height="410" fill="#171416"/>
+    <rect x="0" y="0" width="1200" height="410" fill="url(#p4-grid)"/>
+
+    <!-- Header bar -->
+    <rect x="0" y="0" width="1200" height="44" fill="#110F11"/>
+    <polygon points="0,0 245,0 220,44 0,44" fill="#790B13"/>
+    <line x1="0" y1="44" x2="1200" y2="44" stroke="#790B13" stroke-width="2"/>
+    <g transform="translate(26, 10) scale(0.095)">
+      <path fill="#FFF0DC" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+      <path fill="#C9B9A6" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+      <path fill="#A85B59" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+    </g>
+    <text x="60" y="27" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#FFF0DC" letter-spacing="3">SENTINELX</text>
+    <text x="275" y="26.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#FFF0DC" letter-spacing="2.4">04 // PHILOSOPHY &amp; TRANSPARENT ROADMAP</text>
+    <line x1="1124" y1="10" x2="1124" y2="34" stroke="#790B13" stroke-width="1.5"/>
+    <text x="1142" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="800" fill="#FFF0DC">17</text>
+
+    <!-- Title -->
+    <text x="48" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#F2D7BD" letter-spacing="2.6">HOW SENTINELX IS ENGINEERED</text>
+    <text x="48" y="116" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="34" font-weight="900" fill="#FFF0DC" letter-spacing="-0.5">Why Local-First Matters. The Road Ahead.</text>
+
+    <!-- 4 Principle Boxes -->
+    <g transform="translate(48, 138)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+      <rect width="264" height="92" fill="#1F191B" stroke="#790B13" stroke-width="1.4"/>
+      <text x="16" y="24" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#F2D7BD" letter-spacing="1.2">01 / PRIVACY</text>
+      <text x="16" y="48" font-size="15" font-weight="800" fill="#FFF0DC">Zero Cloud Lock-In</text>
+      <text x="16" y="70" font-size="11.5" fill="#C9B9A6">Telemetry stays 100% local in Docker.</text>
+    </g>
+
+    <g transform="translate(328, 138)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+      <rect width="264" height="92" fill="#1F191B" stroke="#C9B9A6" stroke-opacity="0.35" stroke-width="1.2"/>
+      <text x="16" y="24" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#F2D7BD" letter-spacing="1.2">02 / MODULARITY</text>
+      <text x="16" y="48" font-size="15" font-weight="800" fill="#FFF0DC">Clean Separation</text>
+      <text x="16" y="70" font-size="11.5" fill="#C9B9A6">Agent, API, engine &amp; DB scale apart.</text>
+    </g>
+
+    <g transform="translate(608, 138)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+      <rect width="264" height="92" fill="#1F191B" stroke="#C9B9A6" stroke-opacity="0.35" stroke-width="1.2"/>
+      <text x="16" y="24" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#F2D7BD" letter-spacing="1.2">03 / TRUST</text>
+      <text x="16" y="48" font-size="15" font-weight="800" fill="#FFF0DC">Verify Before Listening</text>
+      <text x="16" y="70" font-size="11.5" fill="#C9B9A6">API keys, Zod, Argon2id, MFA &amp; RBAC.</text>
+    </g>
+
+    <g transform="translate(888, 138)" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+      <rect width="264" height="92" fill="#1F191B" stroke="#790B13" stroke-width="1.4"/>
+      <text x="16" y="24" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#F2D7BD" letter-spacing="1.2">04 / PROOF</text>
+      <text x="16" y="48" font-size="15" font-weight="800" fill="#FFF0DC">Software Over Hype</text>
+      <text x="16" y="70" font-size="11.5" fill="#C9B9A6">Real Blue Team mechanics, open code.</text>
+    </g>
+
+    <!-- 3-Phase Roadmap Bar -->
+    <line x1="48" y1="262" x2="1152" y2="262" stroke="#3D3134" stroke-width="2"/>
+    <rect x="48" y="260" width="736" height="4" fill="#790B13"/>
+
+    <g transform="translate(48, 274)">
+      <rect width="352" height="84" fill="#231215" stroke="#790B13" stroke-width="1.6"/>
+      <circle cx="332" cy="20" r="3.4" fill="#22C55E">
+        <animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/>
+      </circle>
+      <text x="16" y="24" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#22C55E" letter-spacing="1.2">PHASE 01 · IMPLEMENTED</text>
+      <text x="16" y="46" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#FFF0DC">Verified Core Loop</text>
+      <text x="16" y="68" font-family="system-ui, sans-serif" font-size="11.5" fill="#C9B9A6">Win11 Agent · Zod Gate · FastAPI · MongoDB</text>
+    </g>
+
+    <g transform="translate(424, 274)">
+      <rect width="352" height="84" fill="#231215" stroke="#790B13" stroke-width="1.6"/>
+      <circle cx="332" cy="20" r="3.4" fill="#22C55E">
+        <animate attributeName="opacity" values="1;0.3;1" dur="1.6s" begin="0.4s" repeatCount="indefinite"/>
+      </circle>
+      <text x="16" y="24" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#22C55E" letter-spacing="1.2">PHASE 02 · IMPLEMENTED</text>
+      <text x="16" y="46" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#FFF0DC">Full 14-Module SOC Console</text>
+      <text x="16" y="68" font-family="system-ui, sans-serif" font-size="11.5" fill="#C9B9A6">Alerts · Incidents · Hunting · TI · MITRE · IAM</text>
+    </g>
+
+    <g transform="translate(800, 274)">
+      <rect width="352" height="84" fill="#1F191B" stroke="#C9B9A6" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <circle cx="332" cy="20" r="3.4" fill="#F2D7BD">
+        <animate attributeName="opacity" values="1;0.25;1" dur="2.1s" repeatCount="indefinite"/>
+      </circle>
+      <text x="16" y="24" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#F2D7BD" letter-spacing="1.2">PHASE 03 · PLANNED NEXT</text>
+      <text x="16" y="46" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#FFF0DC">Future Horizon</text>
+      <text x="16" y="68" font-family="system-ui, sans-serif" font-size="11.5" fill="#C9B9A6">Linux auditd Agent · License Selection</text>
+    </g>
+
+    <!-- Footer Strip -->
+    <rect x="0" y="378" width="1200" height="32" fill="#110F11"/>
+    <text x="48" y="398" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#C9B9A6" letter-spacing="1.6">← THE GUARDIAN FOX</text>
+    <text x="600" y="398" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#FFF0DC" letter-spacing="2">04 // PHILOSOPHY &amp; ROADMAP</text>
+    <text x="1152" y="398" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#F2D7BD" letter-spacing="1.4">17 — 20 / NEXT →</text>
+
+    <rect x="0.75" y="0.75" width="1198.5" height="408.5" rx="9.5" fill="none" stroke="#790B13" stroke-width="1.5"/>
+  </g>
+</svg>
