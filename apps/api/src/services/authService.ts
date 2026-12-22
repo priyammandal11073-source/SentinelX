@@ -58,6 +58,14 @@ export interface AuthSessionUser {
   };
 }
 
+export interface RegisterResult {
+  status: 'PENDING_APPROVAL';
+  message: string;
+}
+
+const GENERIC_REGISTER_MESSAGE =
+  'Enrollment request received. If eligible, your SOC Administrator will review and activate this account.';
+
 export interface AuthResult {
   mfaRequired?: false;
   accessToken: string;
@@ -786,13 +794,11 @@ export class AuthService {
    * Self-service analyst registration. Creates an ACTIVE SECURITY_ANALYST account
    * and issues an authenticated session.
    */
-  static async register(params: RegisterParams): Promise<AuthResult> {
+  static async register(params: RegisterParams): Promise<RegisterResult> {
     const {
       name,
       email,
       password,
-      rememberMe = true,
-      previousRefreshToken,
       ipAddress,
       userAgent,
     } = params;
@@ -805,14 +811,6 @@ export class AuthService {
     }
 
     const emailClean = email.toLowerCase().trim();
-    const existingByEmail = await User.findOne({ email: emailClean });
-    if (existingByEmail) {
-      throw ApiError.conflict(
-        `An account with email '${emailClean}' is already registered`,
-        'EMAIL_TAKEN'
-      );
-    }
-
     const minLength = await getSettingNumber('password_min_length', 8, 8, 32);
     const passValidation = validatePasswordStrength(password, minLength);
     if (!passValidation.isValid) {
@@ -820,6 +818,29 @@ export class AuthService {
         passValidation.message || 'Password does not meet complexity requirements',
         'WEAK_PASSWORD'
       );
+    }
+
+    // #3 Email Enumeration Protection: if email already exists, normalize timing
+    // with a dummy Argon2id check, audit privately, and return the exact same 202 message.
+    const existingByEmail = await User.findOne({ email: emailClean });
+    if (existingByEmail) {
+      await verifyPassword(DUMMY_HASH, password).catch(() => false);
+      await recordAudit({
+        actor: {
+          user_id: existingByEmail._id,
+          username: existingByEmail.username,
+          ip_address: ipAddress,
+          user_agent: userAgent,
+        },
+        action: 'AUTH_REGISTER_DUPLICATE_ATTEMPT',
+        target_resource: { collection_name: 'users', resource_id: existingByEmail._id.toString() },
+        status: 'FAILURE',
+        metadata: { registration_method: 'self_service', existing_status: existingByEmail.status },
+      });
+      return {
+        status: 'PENDING_APPROVAL',
+        message: GENERIC_REGISTER_MESSAGE,
+      };
     }
 
     const defaultRole = await Role.findOne({ name: 'SECURITY_ANALYST' });
@@ -848,12 +869,13 @@ export class AuthService {
 
     const hashedPassword = await hashPassword(password, minLength);
 
+    // #1 Admin Approval Gate: create account as PENDING_SETUP; never issue session tokens on sign-up.
     const createdUserDoc = await User.create({
       username: finalUsername,
       email: emailClean,
       password_hash: hashedPassword,
       role_id: defaultRole._id,
-      status: 'ACTIVE',
+      status: 'PENDING_SETUP',
       profile: {
         first_name: firstName,
         last_name: lastName,
@@ -867,22 +889,24 @@ export class AuthService {
       },
     });
 
-    const populatedUser = await User.findById(createdUserDoc._id).populate<{ role_id: IRole }>(
-      'role_id'
-    );
-    if (!populatedUser) {
-      throw ApiError.internal('Failed to load newly registered analyst account');
-    }
-
-    return AuthService.issueSessionForUser(populatedUser, {
-      rememberMe,
-      authMethod: 'password',
-      ipAddress,
-      userAgent,
-      previousRefreshToken,
-      auditAction: 'AUTH_REGISTER_SUCCESS',
-      auditMetadata: { registration_method: 'self_service' },
+    await recordAudit({
+      actor: {
+        user_id: createdUserDoc._id,
+        username: finalUsername,
+        role: defaultRole.name,
+        ip_address: ipAddress,
+        user_agent: userAgent,
+      },
+      action: 'AUTH_REGISTER_PENDING',
+      target_resource: { collection_name: 'users', resource_id: createdUserDoc._id.toString() },
+      status: 'SUCCESS',
+      metadata: { registration_method: 'self_service', status: 'PENDING_SETUP' },
     });
+
+    return {
+      status: 'PENDING_APPROVAL',
+      message: GENERIC_REGISTER_MESSAGE,
+    };
   }
 }
 

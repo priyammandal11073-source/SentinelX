@@ -16,8 +16,17 @@ const REFRESH_COOKIE_NAME = 'refreshToken';
 const SESSION_HINT_COOKIE_NAME = 'sx_has_session';
 const OAUTH_STATE_COOKIE_NAME = 'oauth_state';
 
-function getCookieOptions(rememberMe = true) {
-  const isProduction = env.NODE_ENV === 'production';
+function isHttpsRequest(req?: Request): boolean {
+  if (!req) return env.NODE_ENV === 'production';
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  if (typeof forwardedProto === 'string') {
+    return forwardedProto.split(',')[0].trim().toLowerCase() === 'https';
+  }
+  return Boolean(req.secure);
+}
+
+function getCookieOptions(rememberMe = true, req?: Request) {
+  const isSecure = env.NODE_ENV === 'production' && isHttpsRequest(req);
   const base: {
     httpOnly: boolean;
     secure: boolean;
@@ -26,8 +35,8 @@ function getCookieOptions(rememberMe = true) {
     maxAge?: number;
   } = {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: (isProduction ? 'strict' : 'lax') as 'strict' | 'lax',
+    secure: isSecure,
+    sameSite: (isSecure ? 'strict' : 'lax') as 'strict' | 'lax',
     path: '/api/v1/auth',
   };
 
@@ -44,7 +53,7 @@ function getCookieOptions(rememberMe = true) {
  * on unauthenticated public page loads.
  */
 function setRefreshCookies(res: Response, refreshToken: string, rememberMe = true): void {
-  const opts = getCookieOptions(rememberMe);
+  const opts = getCookieOptions(rememberMe, res.req as Request | undefined);
   res.cookie(REFRESH_COOKIE_NAME, refreshToken, opts);
   res.cookie(SESSION_HINT_COOKIE_NAME, '1', {
     httpOnly: false,
@@ -187,16 +196,11 @@ export class AuthController {
         userAgent,
       });
 
-      setRefreshCookies(res, result.refreshToken, result.rememberMe);
-
-      res.status(201).json({
+      // #1 Admin Approval Gate + #3 Email Enumeration Protection:
+      // Always return 202 Accepted without setting session cookies.
+      res.status(202).json({
         success: true,
-        data: {
-          access_token: result.accessToken,
-          expires_in: result.expiresIn,
-          remember_me: result.rememberMe,
-          user: result.user,
-        },
+        data: result,
       });
     } catch (err) {
       next(err);
