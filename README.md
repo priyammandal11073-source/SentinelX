@@ -3,7 +3,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/branding/logo-icon-light.svg" />
   <source media="(prefers-color-scheme: light)" srcset="apps/web/public/branding/logo-icon.svg" />
-  <img alt="SentinelX" src="apps/web/public/branding/logo-icon-light.svg" width="88" height="88" />
+  <img alt="SentinelX" src="apps/web/public/branding/logo-icon-light.svg" width="84" height="84" />
 </picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/hero-title.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/hero-title.svg" /><img src="docs/assets/headers/dark/hero-title.svg" alt="SentinelX — Smart home-security system for computers" width="100%" /></picture>
@@ -12,15 +12,25 @@
 
 <p>
   <img src="https://img.shields.io/badge/v1.0.0-790B13?style=flat-square&labelColor=2B090E" alt="Version 1.0.0" />
-  <img src="https://img.shields.io/badge/16_PAGES-DARK_%26_LIGHT-4A111A?style=flat-square&labelColor=0B090A" alt="16 Pages" />
-  <img src="https://img.shields.io/badge/ICONS-SEGMENTED_VECTOR_PACK-790B13?style=flat-square&labelColor=171416" alt="Segmented Vector Icons" />
-  <img src="https://img.shields.io/badge/MODE-LOCAL--FIRST-2B090E?style=flat-square&labelColor=4A111A" alt="Local First" />
-  <img src="https://img.shields.io/badge/React_18-171416?style=flat-square&logo=react&logoColor=FFF0DC" alt="React 18" />
-  <img src="https://img.shields.io/badge/Node.js-2B090E?style=flat-square&logo=nodedotjs&logoColor=FFF0DC" alt="Node.js" />
-  <img src="https://img.shields.io/badge/FastAPI-4A111A?style=flat-square&logo=fastapi&logoColor=FFF0DC" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/MongoDB_7.0-171416?style=flat-square&logo=mongodb&logoColor=FFF0DC" alt="MongoDB" />
-  <img src="https://img.shields.io/badge/Docker-790B13?style=flat-square&logo=docker&logoColor=FFF0DC" alt="Docker" />
+  <img src="https://img.shields.io/github/last-commit/priyammandal11073-source/SentinelX/main?style=flat-square&color=4A111A&labelColor=171416" alt="Last Commit" />
+  <img src="https://img.shields.io/github/repo-size/priyammandal11073-source/SentinelX?style=flat-square&color=2B090E&labelColor=171416" alt="Repo Size" />
+  <img src="https://img.shields.io/github/stars/priyammandal11073-source/SentinelX?style=flat-square&color=790B13&labelColor=171416" alt="Stars" />
+  <img src="https://img.shields.io/badge/LOCAL--FIRST-0%25_CLOUD-15803D?style=flat-square&labelColor=171416" alt="Local First" />
 </p>
+
+<br />
+
+<!-- ANIMATED DARK <-> LIGHT THEME PREVIEW GIF -->
+<a href="#visual-icon-index">
+  <img src="docs/assets/sentinelx-theme-preview.gif" alt="SentinelX Live Dark & Light Theme Preview" width="920" />
+</a>
+<br />
+<sub><strong>Live Theme Morph:</strong> Obsidian Dark &amp; Warm Ivory Light — 16 real pages captured December 23, 2026.</sub>
+
+<br /><br />
+
+<!-- KEY FACTS STAT STRIP -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/stats-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/stats-light.svg" /><img src="docs/assets/stats-dark.svg" alt="SentinelX Key Facts: 16 Live Pages, 2 Themes, 146 Vector Icons, 0% Cloud Egress" width="100%" /></picture>
 
 <br />
 
@@ -44,25 +54,7 @@
 
 Every computer quietly keeps a diary of what happens on it — *who logged in, who typed the wrong password, what apps opened, and what background services started.* Normally, those diaries stay hidden inside each individual computer. If someone breaks into a laptop, nobody notices until it's too late.
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/endpoints.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/endpoints.svg" /><img src="docs/assets/icons/dark/endpoints.svg" alt="Collector Agent" width="34" height="34" align="absmiddle" /></picture><br />
-      <strong>1. Quiet Helper Program</strong><br />
-      <sub>Sits on each Windows computer and sends copies of important diary entries to your private SentinelX server.</sub>
-    </td>
-    <td width="33%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/detection-rules.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/detection-rules.svg" /><img src="docs/assets/icons/dark/detection-rules.svg" alt="Smart Checker" width="34" height="34" align="absmiddle" /></picture><br />
-      <strong>2. Automatic Pattern Checker</strong><br />
-      <sub>Spots trouble early — like 5 wrong passwords in a row, or a computer visiting a known-bad website.</sub>
-    </td>
-    <td width="33%" valign="top">
-      <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/dashboard.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/dashboard.svg" /><img src="docs/assets/icons/dark/dashboard.svg" alt="Control Room" width="34" height="34" align="absmiddle" /></picture><br />
-      <strong>3. One Clear Control Room</strong><br />
-      <sub>Shows everything in both <strong>Dark Mode (Obsidian)</strong> and <strong>Light Mode (Warm Ivory)</strong> with zero confusing log dumps.</sub>
-    </td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/compare-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/compare-light.svg" /><img src="docs/assets/compare-dark.svg" alt="Without SentinelX vs With SentinelX" width="100%" /></picture></p>
 
 > <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/security.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/security.svg" /><img src="docs/assets/icons/dark/security.svg" alt="Local-First" width="18" height="18" align="absmiddle" /></picture> **Why "local-first"?** Unlike cloud security tools that upload your private data to another company's servers, SentinelX runs entirely on your own computer or private network. Nothing leaves your machine.
 
@@ -73,7 +65,7 @@ Every computer quietly keeps a diary of what happens on it — *who logged in, w
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-index.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-index.svg" /><img src="docs/assets/headers/dark/sec-index.svg" alt="Visual Icon Index — All 16 Pages" width="100%" /></picture>
 
-Click any **SentinelX segmented vector icon** below to jump straight to that page's plain-English guide and full-page **Dark & Light Mode** screenshots *(freshly captured December 23, 2026)*.
+<p align="center"><sub>Click any <strong>SentinelX segmented vector icon</strong> below to jump straight to that page's plain-English guide and full-page <strong>Dark &amp; Light Mode</strong> screenshots.</sub></p>
 
 <div align="center">
 <a href="#1-landing-page"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/01-landing.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/01-landing.svg" /><img src="docs/assets/index/dark/01-landing.svg" alt="01. Landing Page" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#2-sign-in-registration"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/02-login.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/02-login.svg" /><img src="docs/assets/index/dark/02-login.svg" alt="02. Sign-In" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#3-security-operations-console-dashboard"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/03-dashboard.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/03-dashboard.svg" /><img src="docs/assets/index/dark/03-dashboard.svg" alt="03. Dashboard" width="184" height="109" /></picture></a>&nbsp;&nbsp;<a href="#4-alerts-management"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/index/dark/04-alerts.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/index/light/04-alerts.svg" /><img src="docs/assets/index/dark/04-alerts.svg" alt="04. Alerts" width="184" height="109" /></picture></a><br />
@@ -101,20 +93,22 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Toggle between **Dark Mode** and **Light Mode** right from the top navigation bar.
 - Click **Sign in** to enter the working control room.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/landing.png"><img src="docs/screenshots/dark/landing.png" alt="Landing Page — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/landing.png"><img src="docs/screenshots/light/landing.png" alt="Landing Page — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/landing.png"><img src="docs/screenshots/dark/landing-preview.png" alt="Landing Page — Dark Mode Preview" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/landing.png"><img src="docs/screenshots/light/landing-preview.png" alt="Landing Page — Light Mode Preview" width="49%" /></a>
+</p>
+<p align="center"><sub>
+  <strong>Full continuous 14,340px captures (with all background scenes intact):</strong>
+  <a href="docs/screenshots/dark/landing.png">View Full Dark Mode →</a> &nbsp;·&nbsp;
+  <a href="docs/screenshots/light/landing.png">View Full Light Mode →</a>
+</sub></p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="2-sign-in-registration"></a>
 
@@ -127,20 +121,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Log in with email/username & password, a **Passkey** (like Windows Hello or a security key), **Google**, or **GitHub** (when enabled).
 - Recover a forgotten password, toggle **Keep session active**, or switch Dark/Light mode at the top.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/login.png"><img src="docs/screenshots/dark/login.png" alt="Sign-In & Registration — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/login.png"><img src="docs/screenshots/light/login.png" alt="Sign-In & Registration — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/login.png"><img src="docs/screenshots/dark/login.png" alt="Sign-In & Registration — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/login.png"><img src="docs/screenshots/light/login.png" alt="Sign-In & Registration — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="3-security-operations-console-dashboard"></a>
 
@@ -155,20 +146,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Review **MITRE ATT&CK Coverage**, **Alert Severity Breakdown**, **Recent Activity Stream**, and **Active Incidents & Triage Queue**.
 - Press `Ctrl + K` anytime to jump quickly to any page, or click **`+ New Incident`** to open a new case.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/dashboard.png"><img src="docs/screenshots/dark/dashboard.png" alt="Security Operations Console (Dashboard) — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/dashboard.png"><img src="docs/screenshots/light/dashboard.png" alt="Security Operations Console (Dashboard) — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/dashboard.png"><img src="docs/screenshots/dark/dashboard.png" alt="Security Operations Console (Dashboard) — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/dashboard.png"><img src="docs/screenshots/light/dashboard.png" alt="Security Operations Console (Dashboard) — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="4-alerts-management"></a>
 
@@ -181,20 +169,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Filter by urgency (**Critical**, **High**, **Medium**, **Low**, **Informational**), status, assignee, or attack technique.
 - Click any warning to see *why* it fired, mark it as **Investigating**, **Resolved**, or **False Positive**, or escalate it into a formal **Incident**.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/alerts.png"><img src="docs/screenshots/dark/alerts.png" alt="Alerts Management — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/alerts.png"><img src="docs/screenshots/light/alerts.png" alt="Alerts Management — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/alerts.png"><img src="docs/screenshots/dark/alerts.png" alt="Alerts Management — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/alerts.png"><img src="docs/screenshots/light/alerts.png" alt="Alerts Management — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="5-incident-management"></a>
 
@@ -208,20 +193,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Inside a case folder, explore the **Unified Timeline**, **Process Tree**, **Relationship Graph**, **Evidence Locker**, and **Findings Report**.
 - Close a case cleanly with a clear outcome (*True Positive*, *Benign Suspicious*, or *False Positive*).
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/incidents.png"><img src="docs/screenshots/dark/incidents.png" alt="Incident Management — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/incidents.png"><img src="docs/screenshots/light/incidents.png" alt="Incident Management — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/incidents.png"><img src="docs/screenshots/dark/incidents.png" alt="Incident Management — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/incidents.png"><img src="docs/screenshots/light/incidents.png" alt="Incident Management — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="6-events-threat-hunting"></a>
 
@@ -235,20 +217,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Save favorite searches under **Saved Hunts** so you can re-run them anytime.
 - Click any result to inspect the full details of that single computer action.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/events.png"><img src="docs/screenshots/dark/events.png" alt="Events & Threat Hunting — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/events.png"><img src="docs/screenshots/light/events.png" alt="Events & Threat Hunting — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/events.png"><img src="docs/screenshots/dark/events.png" alt="Events & Threat Hunting — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/events.png"><img src="docs/screenshots/light/events.png" alt="Events & Threat Hunting — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="7-endpoint-inventory"></a>
 
@@ -261,20 +240,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Filter by computer name, operating system (Windows / Linux), or online status.
 - Click any computer to view its full health details and recent activity, or pause/manage it when needed.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/endpoints.png"><img src="docs/screenshots/dark/endpoints.png" alt="Endpoint Inventory — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/endpoints.png"><img src="docs/screenshots/light/endpoints.png" alt="Endpoint Inventory — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/endpoints.png"><img src="docs/screenshots/dark/endpoints.png" alt="Endpoint Inventory — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/endpoints.png"><img src="docs/screenshots/light/endpoints.png" alt="Endpoint Inventory — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="8-log-sources-agent-setup"></a>
 
@@ -287,20 +263,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Check how many messages per second (EPS) are arriving and how many events were collected in the last 24 hours.
 - Pause, edit, inspect, or remove any data feed that's no longer needed.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/log-sources.png"><img src="docs/screenshots/dark/log-sources.png" alt="Log Sources & Agent Setup — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/log-sources.png"><img src="docs/screenshots/light/log-sources.png" alt="Log Sources & Agent Setup — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/log-sources.png"><img src="docs/screenshots/dark/log-sources.png" alt="Log Sources & Agent Setup — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/log-sources.png"><img src="docs/screenshots/light/log-sources.png" alt="Log Sources & Agent Setup — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="9-threat-intelligence"></a>
 
@@ -313,20 +286,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Add your own indicators or import offline threat lists (**CSV**, **JSON**, or **STIX 2.1**).
 - Export your list or view **Recent Enrichments** to see where known threats matched your computer activity.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/threat-intel.png"><img src="docs/screenshots/dark/threat-intel.png" alt="Threat Intelligence — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/threat-intel.png"><img src="docs/screenshots/light/threat-intel.png" alt="Threat Intelligence — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/threat-intel.png"><img src="docs/screenshots/dark/threat-intel.png" alt="Threat Intelligence — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/threat-intel.png"><img src="docs/screenshots/light/threat-intel.png" alt="Threat Intelligence — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="10-mitre-attck-matrix"></a>
 
@@ -339,20 +309,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Filter by **All**, **Active Alerts**, **Covered**, or **Uncovered** to see what's protected and what needs more rules.
 - Click any technique card (like *PowerShell* or *Valid Accounts*) to read what it means and see which rules guard against it.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/mitre-attack.png"><img src="docs/screenshots/dark/mitre-attack.png" alt="MITRE ATT&CK Matrix — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/mitre-attack.png"><img src="docs/screenshots/light/mitre-attack.png" alt="MITRE ATT&CK Matrix — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/mitre-attack.png"><img src="docs/screenshots/dark/mitre-attack.png" alt="MITRE ATT&CK Matrix — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/mitre-attack.png"><img src="docs/screenshots/light/mitre-attack.png" alt="MITRE ATT&CK Matrix — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="11-detection-rules"></a>
 
@@ -365,20 +332,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Toggle any rule **Enabled** or **Disabled** with one click.
 - Edit a rule or run a safe **Test** against sample data before letting it alert your team.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/detection-rules.png"><img src="docs/screenshots/dark/detection-rules.png" alt="Detection Rules — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/detection-rules.png"><img src="docs/screenshots/light/detection-rules.png" alt="Detection Rules — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/detection-rules.png"><img src="docs/screenshots/dark/detection-rules.png" alt="Detection Rules — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/detection-rules.png"><img src="docs/screenshots/light/detection-rules.png" alt="Detection Rules — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="12-response-playbooks"></a>
 
@@ -391,20 +355,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Review sensitive actions waiting for human sign-off in the **Approval Queue**.
 - Check **Execution History** to see every step that ran, when it ran, and whether it succeeded.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/playbooks.png"><img src="docs/screenshots/dark/playbooks.png" alt="Response Playbooks — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/playbooks.png"><img src="docs/screenshots/light/playbooks.png" alt="Response Playbooks — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/playbooks.png"><img src="docs/screenshots/dark/playbooks.png" alt="Response Playbooks — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/playbooks.png"><img src="docs/screenshots/light/playbooks.png" alt="Response Playbooks — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="13-reports-compliance"></a>
 
@@ -417,20 +378,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Preview reports before saving, then download past reports from **Report History**.
 - Track and update security control statuses inside the **Compliance Matrix** (managers & admins can edit statuses).
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/reports.png"><img src="docs/screenshots/dark/reports.png" alt="Reports & Compliance — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/reports.png"><img src="docs/screenshots/light/reports.png" alt="Reports & Compliance — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/reports.png"><img src="docs/screenshots/dark/reports.png" alt="Reports & Compliance — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/reports.png"><img src="docs/screenshots/light/reports.png" alt="Reports & Compliance — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="14-system-administration"></a>
 
@@ -444,20 +402,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Check server, database, and detection-engine status in **System Health**.
 - Search every login, role change, and admin action in the **Audit Log Explorer**.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/admin.png"><img src="docs/screenshots/dark/admin.png" alt="System Administration — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/admin.png"><img src="docs/screenshots/light/admin.png" alt="System Administration — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/admin.png"><img src="docs/screenshots/dark/admin.png" alt="System Administration — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/admin.png"><img src="docs/screenshots/light/admin.png" alt="System Administration — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="15-ui-audit-repair"></a>
 
@@ -470,20 +425,17 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Inspect detected layout or accessibility findings with screenshot evidence under **Issues**.
 - **Approve**, **Reject**, **Apply**, or **Rollback** suggested fixes in **Repair Proposals**, and check past changes in **History**.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/ui-audit.png"><img src="docs/screenshots/dark/ui-audit.png" alt="UI Audit & Repair — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/ui-audit.png"><img src="docs/screenshots/light/ui-audit.png" alt="UI Audit & Repair — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/ui-audit.png"><img src="docs/screenshots/dark/ui-audit.png" alt="UI Audit & Repair — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/ui-audit.png"><img src="docs/screenshots/light/ui-audit.png" alt="UI Audit & Repair — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
----
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 <a id="16-settings-account-security"></a>
 
@@ -496,16 +448,12 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 - Change your password, turn on **2-step verification (TOTP MFA)**, register **Passkeys**, and check active sessions.
 - *(Admins only)* Tune detection thresholds, agent settings, notifications, and clean up old stored logs safely.
 
-<table>
-  <tr>
-    <th width="50%">Dark Mode (Obsidian)</th>
-    <th width="50%">Light Mode (Warm Ivory)</th>
-  </tr>
-  <tr>
-    <td valign="top"><a href="docs/screenshots/dark/settings.png"><img src="docs/screenshots/dark/settings.png" alt="Settings & Account Security — Dark Mode" /></a></td>
-    <td valign="top"><a href="docs/screenshots/light/settings.png"><img src="docs/screenshots/light/settings.png" alt="Settings & Account Security — Light Mode" /></a></td>
-  </tr>
-</table>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/shot-labels-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/shot-labels-light.svg" /><img src="docs/assets/shot-labels-dark.svg" alt="Dark Mode and Light Mode" width="100%" /></picture></p>
+<p align="center">
+  <a href="docs/screenshots/dark/settings.png"><img src="docs/screenshots/dark/settings.png" alt="Settings & Account Security — Dark Mode" width="49%" /></a>
+  &nbsp;
+  <a href="docs/screenshots/light/settings.png"><img src="docs/screenshots/light/settings.png" alt="Settings & Account Security — Light Mode" width="49%" /></a>
+</p>
 
 <p align="right"><sub><a href="#visual-icon-index">↑ Back to Icon Index</a></sub></p>
 
@@ -517,14 +465,7 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-arch.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-arch.svg" /><img src="docs/assets/headers/dark/sec-arch.svg" alt="How It All Fits Together" width="100%" /></picture>
 
-```mermaid
-flowchart LR
-    A["Windows 11 PC<br/>(Diary of Actions)"] --> B["Python Helper<br/>(Saves safely offline)"]
-    B -->|"Checked Badge + Data"| C["Front Gate API<br/>(Node.js / Express)"]
-    C --> D[("Local Vault<br/>MongoDB 7.0")]
-    C --> E["Smart Checker<br/>(FastAPI Rules + IOCs)"]
-    E -->|"Instant Alert"| F["Web Control Room<br/>(16 Pages · Dark & Light)"]
-```
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/arch-light.svg" /><img src="docs/assets/arch-dark.svg" alt="Animated SentinelX 6-Node Architecture Flow" width="100%" /></picture></p>
 
 1. **Windows records an action** (like a sign-in, failed password, or new app starting).
 2. **The helper agent picks it up** and keeps a backup copy on disk if the network drops.
@@ -584,13 +525,9 @@ python -m sentinelx_agent run
 
 </details>
 
-| What | Docker Address | Local Dev Address |
-| :--- | :--- | :--- |
-| **SentinelX Web App** | `http://localhost` *(or `WEB_PORT`)* | `http://localhost:5173` |
-| **Backend API** | `http://localhost:3000/api/v1` | `http://localhost:3000/api/v1` |
-| **Detection Docs** | `http://localhost:8000/docs` | `http://localhost:8000/docs` |
-
-> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/alerts.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/alerts.svg" /><img src="docs/assets/icons/dark/alerts.svg" alt="Security Note" width="18" height="18" align="absmiddle" /></picture> **Default demo login:** `admin` / `admin@sentinelx.local` · `AdminP@ssw0rd2026!` *(Please change all passwords and secret keys in `.env` before sharing on any network.)*
+> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/alerts.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/alerts.svg" /><img src="docs/assets/icons/dark/alerts.svg" alt="Security Note" width="18" height="18" align="absmiddle" /></picture> **Service URLs:** Web App `http://localhost` *(Dev: `:5173`)* &nbsp;·&nbsp; API `http://localhost:3000/api/v1` &nbsp;·&nbsp; Detection Docs `http://localhost:8000/docs`
+>
+> **Default demo login:** `admin` / `admin@sentinelx.local` · `AdminP@ssw0rd2026!` *(Please change all passwords and secret keys in `.env` before sharing on any network.)*
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
@@ -599,33 +536,14 @@ python -m sentinelx_agent run
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-glossary.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-glossary.svg" /><img src="docs/assets/headers/dark/sec-glossary.svg" alt="Plain-English Glossary" width="100%" /></picture>
 
-| Word You Might See | Simple Meaning |
-| :--- | :--- |
-| **SIEM** | Software that gathers security logs from all your computers into one central place. |
-| **SOC** | The "security control room" (both the team and the dashboard) that watches for attacks. |
-| **Endpoint** | Any everyday computer — like a laptop, office PC, or server. |
-| **Agent** | A small quiet helper program installed on a computer to report important activity. |
-| **Event** | One single recorded action (e.g., *"User logged in"* or *"Wrong password typed"*). |
-| **Alert** | A warning raised when SentinelX notices something suspicious. |
-| **Incident** | A formal case folder grouping related warnings into one investigation. |
-| **IOC** | A known-bad clue — like a hacker's IP address, malicious website, or virus file fingerprint. |
-| **MITRE ATT&amp;CK** | A public encyclopedia of tricks hackers commonly use. |
-| **Playbook** | A step-by-step emergency checklist for handling a specific kind of problem. |
-| **MFA / Passkey** | Extra login protection beyond a password (a 6-digit phone code, fingerprint, or security key). |
-| **RBAC** | Rules deciding who is allowed to view or change things (Admin vs regular analyst). |
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glossary-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/glossary-light.svg" /><img src="docs/assets/glossary-dark.svg" alt="Plain-English Security Glossary" width="100%" /></picture></p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-stack.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-stack.svg" /><img src="docs/assets/headers/dark/sec-stack.svg" alt="Tech Stack & Project Structure" width="100%" /></picture>
 
-| Layer | Technologies |
-| :--- | :--- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/dashboard.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/dashboard.svg" /><img src="docs/assets/icons/dark/dashboard.svg" alt="dashboard" width="18" height="18" align="absmiddle" /></picture> **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, Motion, Three.js, Socket.IO |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/security.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/security.svg" /><img src="docs/assets/icons/dark/security.svg" alt="security" width="18" height="18" align="absmiddle" /></picture> **Backend API** | Node.js, Express 4, TypeScript, Zod, Argon2id, JWT, `otpauth`, `@simplewebauthn` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/detection-rules.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/detection-rules.svg" /><img src="docs/assets/icons/dark/detection-rules.svg" alt="detection-rules" width="18" height="18" align="absmiddle" /></picture> **Detection Engine** | Python 3.11+, FastAPI, Pydantic, PyYAML, Motor/PyMongo |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/endpoints.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/endpoints.svg" /><img src="docs/assets/icons/dark/endpoints.svg" alt="endpoints" width="18" height="18" align="absmiddle" /></picture> **Endpoint Agent** | Python 3.10+, `pywin32`, `psutil`, SQLite (WAL), Windows DPAPI |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/database.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/database.svg" /><img src="docs/assets/icons/dark/database.svg" alt="database" width="18" height="18" align="absmiddle" /></picture> **Database &amp; Ops** | MongoDB 7.0, Mongoose 8, Docker Compose, Nginx |
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/stack-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/stack-light.svg" /><img src="docs/assets/stack-dark.svg" alt="SentinelX Tech Stack" width="100%" /></picture></p>
 
 ```text
 SentinelX/
@@ -635,7 +553,7 @@ SentinelX/
 ├── agents/windows/        # Windows helper program that collects computer logs
 ├── docker/                # Container setup files
 ├── docs/
-│   ├── assets/icons/      # Authentic SentinelX Dark & Light Segmented SVG Icons
+│   ├── assets/            # Adaptive SVG icons, headers, animated arch & theme GIF
 │   └── screenshots/       # Fresh full-page Dark & Light captures (Dec 23, 2026)
 └── docker-compose.yml     # One-command full-stack launcher
 ```
@@ -645,7 +563,14 @@ SentinelX/
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-author.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-author.svg" /><img src="docs/assets/headers/dark/sec-author.svg" alt="License & Author" width="100%" /></picture>
 
-- **Created by:** Priyam Mandal — [github.com/priyammandal11073-source/SentinelX](https://github.com/priyammandal11073-source/SentinelX)
-- **Interactive Brochure:** [priyammandal11073-source.github.io/SentinelX](https://priyammandal11073-source.github.io/SentinelX/)
-- **Icon System:** Built with SentinelX's **Sample 1 Segmented Color-Blocking** vector icon pack (`socSquircleIcons.tsx` &amp; `uiSegmentedIcons.tsx`) in **Warm Ivory (`#FFF0DC`) / Deep Crimson (`#790B13`) / Wine (`#2B090E`) / Charcoal (`#171416`)**.
-- **License:** **All Rights Reserved** (no open-source license selected yet).
+<p align="center">
+  <a href="https://github.com/priyammandal11073-source/SentinelX">
+    <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/colophon-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/colophon-light.svg" /><img src="docs/assets/colophon-dark.svg" alt="SentinelX — Built by Priyam Mandal · All Rights Reserved" width="100%" /></picture>
+  </a>
+</p>
+
+<p align="center"><sub>
+  <a href="https://priyammandal11073-source.github.io/SentinelX/">Interactive HTML/CSS Brochure</a> &nbsp;·&nbsp;
+  <a href="https://github.com/priyammandal11073-source/SentinelX">GitHub Repository</a> &nbsp;·&nbsp;
+  <a href="#visual-icon-index">↑ Back to Icon Index</a>
+</sub></p>

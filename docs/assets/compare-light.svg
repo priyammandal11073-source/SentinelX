@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 198" width="1110" height="198" role="img" aria-label="Without SentinelX vs With SentinelX">
+  <!-- Without -->
+  <g transform="translate(0, 0)">
+    <rect width="540" height="198" rx="12" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.3"/>
+    <rect width="540" height="5" rx="2" fill="#7D6264"/>
+    <text x="28" y="38" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="700" fill="#7D6264" letter-spacing="2">WITHOUT SENTINELX</text>
+    <text x="28" y="68" font-family="'Space Grotesk', system-ui, sans-serif" font-size="22" font-weight="800" fill="#2B090E">Hidden Diaries &amp; Late Alarms</text>
+    <g font-family="'Inter', system-ui, sans-serif" font-size="13.5" fill="#5E4346">
+      <text x="28" y="102">•  Important logs stay trapped inside each separate PC</text>
+      <text x="28" y="128">•  Raw text entries are hard for non-experts to read</text>
+      <text x="28" y="154">•  Cloud security tools upload private data externally</text>
+      <text x="28" y="180">•  Problems are discovered only after damage spreads</text>
+    </g>
+  </g>
+  <!-- With -->
+  <g transform="translate(570, 0)">
+    <rect width="540" height="198" rx="12" fill="#F8E6D2" stroke="#790B13" stroke-width="1.8"/>
+    <rect width="540" height="5" rx="2" fill="#790B13"/>
+    <circle cx="512" cy="33" r="4" fill="#15803D">
+      <animate attributeName="opacity" values="1;0.25;1" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+    <text x="28" y="38" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="700" fill="#790B13" letter-spacing="2">WITH SENTINELX</text>
+    <text x="28" y="68" font-family="'Space Grotesk', system-ui, sans-serif" font-size="22" font-weight="800" fill="#2B090E">One Clear Local Control Room</text>
+    <g font-family="'Inter', system-ui, sans-serif" font-size="13.5" fill="#2B090E">
+      <text x="28" y="102">•  Every Windows PC reports safely to one private desk</text>
+      <text x="28" y="128">•  Plain-English warnings sorted by real urgency</text>
+      <text x="28" y="154">•  100% local-first — zero data leaves your hardware</text>
+      <text x="28" y="180">•  Spots brute-force &amp; bad sites the moment they happen</text>
+    </g>
+  </g>
+</svg>

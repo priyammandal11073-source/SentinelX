@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 96" width="1110" height="96" role="img" aria-label="SentinelX Key Facts">
+
+  <g transform="translate(0, 0)">
+    <rect width="264" height="96" rx="10" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.3"/>
+    <rect x="0" y="0" width="264" height="4" rx="2" fill="#790B13"/>
+    <text x="22" y="48" font-family="'Space Grotesk', system-ui, sans-serif" font-size="34" font-weight="800" fill="#2B090E">16</text>
+    <text x="22" y="70" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="1.8">LIVE PAGES</text>
+    <text x="22" y="85" font-family="'Inter', system-ui, sans-serif" font-size="11" fill="#7D6264">Dark & Light views</text>
+  </g>
+  <g transform="translate(282, 0)">
+    <rect width="264" height="96" rx="10" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.3"/>
+    <rect x="0" y="0" width="264" height="4" rx="2" fill="#5E4346"/>
+    <text x="22" y="48" font-family="'Space Grotesk', system-ui, sans-serif" font-size="34" font-weight="800" fill="#2B090E">2</text>
+    <text x="22" y="70" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="1.8">BUILT-IN THEMES</text>
+    <text x="22" y="85" font-family="'Inter', system-ui, sans-serif" font-size="11" fill="#7D6264">Obsidian & Warm Ivory</text>
+  </g>
+  <g transform="translate(564, 0)">
+    <rect width="264" height="96" rx="10" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.3"/>
+    <rect x="0" y="0" width="264" height="4" rx="2" fill="#5E4346"/>
+    <text x="22" y="48" font-family="'Space Grotesk', system-ui, sans-serif" font-size="34" font-weight="800" fill="#2B090E">146</text>
+    <text x="22" y="70" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="1.8">VECTOR ICONS</text>
+    <text x="22" y="85" font-family="'Inter', system-ui, sans-serif" font-size="11" fill="#7D6264">Segmented pack</text>
+  </g>
+  <g transform="translate(846, 0)">
+    <rect width="264" height="96" rx="10" fill="#FFF8EE" stroke="#DEC3A6" stroke-width="1.3"/>
+    <rect x="0" y="0" width="264" height="4" rx="2" fill="#790B13"/>
+    <text x="22" y="48" font-family="'Space Grotesk', system-ui, sans-serif" font-size="34" font-weight="800" fill="#2B090E">0%</text>
+    <text x="22" y="70" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#790B13" letter-spacing="1.8">CLOUD EGRESS</text>
+    <text x="22" y="85" font-family="'Inter', system-ui, sans-serif" font-size="11" fill="#7D6264">100% local-first</text>
+  </g>
+</svg>
