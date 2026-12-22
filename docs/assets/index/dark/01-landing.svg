@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 114" width="192" height="114" role="img" aria-label="01. Landing Page">
+  <g transform="translate(72, 6) scale(0.188)">
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#171416" stroke="#3A2C2E" stroke-width="7"/>
+    <g transform="translate(128 128) scale(0.9) translate(-128 -128)"><polygon points="78,94 94,78 116,78 116,92 100,92 92,100 92,116 78,116" fill="#FFF0DC" />
+    <polygon points="140,78 162,78 178,94 178,116 164,116 164,100 156,92 140,92" fill="#C9B9A6" />
+    <polygon points="178,140 178,162 162,178 140,178 140,164 156,164 164,156 164,140" fill="#FFF0DC" />
+    <polygon points="116,178 94,178 78,162 78,140 92,140 92,156 100,164 116,164" fill="#C9B9A6" />
+    <rect x="122" y="58" width="12" height="30" fill="#FFF0DC" />
+    <rect x="122" y="168" width="12" height="30" fill="#FFF0DC" />
+    <rect x="58" y="122" width="30" height="12" fill="#FFF0DC" />
+    <rect x="168" y="122" width="30" height="12" fill="#FFF0DC" />
+    <polygon points="128,100 128,156 100,128" fill="#B16B67" />
+    <polygon points="128,100 156,128 128,156" fill="#FFF0DC" /></g>
+  </g>
+  <text x="96" y="76" text-anchor="middle" font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="800" fill="#FFF0DC" letter-spacing="0.1"><tspan fill="#B16B67" font-family="ui-monospace, monospace" font-size="12">01.</tspan> Landing Page</text>
+  <text x="96" y="96" text-anchor="middle" font-family="'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="500" fill="#C9B9A6">Welcome &amp; overview</text>
+</svg>

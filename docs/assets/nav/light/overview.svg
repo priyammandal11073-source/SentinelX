@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 78" width="124" height="78" role="img" aria-label="Overview">
+  <g transform="translate(40, 4) scale(0.172)">
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="#FFF0DC" stroke="#DEC3A6" stroke-width="7"/>
+    <g transform="translate(128 128) scale(0.9) translate(-128 -128)"><polygon points="116,56 134,106 184,124 134,142 116,192 98,142 48,124 98,106" fill="#2B090E" />
+    <polygon points="178,138 188,162 212,172 188,182 178,206 168,182 144,172 168,162" fill="#4A111A" /></g>
+  </g>
+  <text x="62" y="66" text-anchor="middle" font-family="'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#2B090E" letter-spacing="0.2">Overview</text>
+</svg>
