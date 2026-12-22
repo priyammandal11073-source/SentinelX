@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Building (dark)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <path d="M4 21V4L6 2H14L16 4V21" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M16 9H20V21" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M8 7H12" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M8 11H12" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M8 15H12" fill="none" stroke="rgba(255, 240, 220, 0.78)" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+  </g>
+</svg>

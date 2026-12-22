@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Terminal (light)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <polyline points="4 17 10 11 4 5" fill="none" stroke="#0B090A" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="12" x2="20" y1="19" y2="19" fill="none" stroke="#790B13" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

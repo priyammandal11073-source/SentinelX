@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Award (dark)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <path d="M12 3L17 6V12L12 15L7 12V6L12 3Z" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M9 14L7 21L12 18.5L17 21L15 14" fill="none" stroke="rgba(255, 240, 220, 0.78)" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+  </g>
+</svg>

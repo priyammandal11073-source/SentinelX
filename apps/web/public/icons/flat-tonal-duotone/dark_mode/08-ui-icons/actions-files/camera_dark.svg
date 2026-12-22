@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Camera (dark)</title>
+  <g id="glyph" transform="translate(20.00 20.00) scale(9.0000)">
+    <path d="M4 7H8L10 4H14L16 7H20V19H4V7Z" fill="none" stroke="#FFF0DC" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M12 10L15 13L12 16L9 13L12 10Z" fill="none" stroke="rgba(255, 240, 220, 0.78)" stroke-width="1.90" stroke-linecap="square" stroke-linejoin="miter" />
+  </g>
+</svg>

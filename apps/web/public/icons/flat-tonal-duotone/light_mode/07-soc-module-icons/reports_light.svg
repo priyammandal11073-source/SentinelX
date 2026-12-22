@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">SentinelX Reports (light)</title>
+  <g id="glyph" transform="translate(128 128) scale(1.52) translate(-128 -128)">
+    <polygon points="70,60 144,60 144,196 70,196" fill="#790B13" />
+    <polygon points="144,60 148,60 186,98 186,196 144,196" fill="#2B090E" />
+    <polygon points="144,60 186,98 144,98" fill="#4A111A" />
+    <rect x="88" y="134" width="16" height="40" fill="#FFF0DC" />
+    <rect x="120" y="108" width="16" height="66" fill="#FFF0DC" />
+    <rect x="152" y="146" width="16" height="28" fill="#FFF0DC" />
+  </g>
+</svg>

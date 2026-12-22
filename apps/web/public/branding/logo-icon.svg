@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
   <title id="title">SentinelX Apex Vulpine Emblem</title>
   <g id="symbol">
-    <path fill="#0B0E14" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
-    <path fill="#0B0E14" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
-    <path fill="#B91C1C" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+    <path fill="#790B13" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
+    <path fill="#2B090E" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
+    <path fill="#0B090A" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
   </g>
 </svg>
