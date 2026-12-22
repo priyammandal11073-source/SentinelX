@@ -1,55 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220" role="img" aria-labelledby="foot-title foot-desc">
-  <title id="foot-title">SentinelX — Vigilance Engineered from the Ground Up</title>
-  <desc id="foot-desc">Closing monograph banner for the SentinelX GitHub repository.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 230" width="1200" height="230" role="img" aria-labelledby="foot-title foot-desc">
+  <title id="foot-title">SentinelX — Animated Closing Banner</title>
+  <desc id="foot-desc">Animated closing monograph banner for the SentinelX GitHub repository.</desc>
 
   <defs>
     <clipPath id="foot-clip">
-      <rect x="0" y="0" width="1200" height="220" rx="10"/>
+      <rect x="0" y="0" width="1200" height="230" rx="12"/>
     </clipPath>
     <clipPath id="foot-slash">
-      <polygon points="0,0 440,0 355,180 0,180"/>
+      <polygon points="0,0 440,0 355,186 0,186"/>
     </clipPath>
   </defs>
 
   <g clip-path="url(#foot-clip)">
-    <!-- Night sky / Obsidian ground -->
-    <rect x="0" y="0" width="1200" height="180" fill="#171416"/>
-    <!-- Subtle horizon reticle -->
-    <g transform="translate(1010, 92)" fill="none" stroke="#FFF0DC" stroke-opacity="0.14">
-      <circle r="115" stroke-width="1"/>
-      <circle r="76" stroke-width="0.9" stroke-dasharray="4 5"/>
+    <rect x="0" y="0" width="1200" height="186" fill="#171416"/>
+
+    <!-- Rotating horizon reticle -->
+    <g transform="translate(1015, 95)" fill="none" stroke="#FFF0DC" stroke-opacity="0.18">
+      <circle r="118" stroke-width="1"/>
+      <circle r="80" stroke-width="1" stroke-dasharray="5 7">
+        <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="30s" repeatCount="indefinite"/>
+      </circle>
+      <circle r="10" stroke="#790B13" stroke-width="1.4" stroke-opacity="0">
+        <animate attributeName="r" values="10;115" dur="3.4s" repeatCount="indefinite"/>
+        <animate attributeName="stroke-opacity" values="0.7;0" dur="3.4s" repeatCount="indefinite"/>
+      </circle>
       <line x1="-140" y1="0" x2="140" y2="0"/>
       <line x1="0" y1="-125" x2="0" y2="125"/>
     </g>
 
     <!-- Diagonal Crimson Accent -->
     <g clip-path="url(#foot-slash)">
-      <rect x="0" y="0" width="460" height="180" fill="#790B13"/>
-      <circle cx="110" cy="70" r="145" fill="none" stroke="#FFF0DC" stroke-width="0.8" stroke-opacity="0.15"/>
+      <rect x="0" y="0" width="460" height="186" fill="#790B13"/>
+      <circle cx="110" cy="70" r="145" fill="none" stroke="#FFF0DC" stroke-width="0.8" stroke-opacity="0.18"/>
     </g>
-    <polygon points="440,0 452,0 367,180 355,180" fill="#FFF0DC"/>
+    <polygon points="440,0 452,0 367,186 355,186" fill="#FFF0DC"/>
 
     <!-- Emblem & Name -->
-    <g transform="translate(46, 40) scale(0.24)">
+    <g transform="translate(46, 42) scale(0.24)">
       <path fill="#FFF0DC" d="M 40 30 L 108 98 L 78 128 L 116 166 V 220 L 28 132 Z"/>
       <path fill="#C9B9A6" d="M 216 30 L 228 132 L 140 220 V 166 L 178 128 L 148 98 Z"/>
-      <path fill="#A85B59" d="M 128 102 L 154 128 L 128 154 L 102 128 Z"/>
+      <path fill="#A85B59" d="M 128 102 L 154 128 L 128 154 L 102 128 Z">
+        <animate attributeName="opacity" values="1;0.4;1" dur="2.2s" repeatCount="indefinite"/>
+      </path>
     </g>
-    <text x="120" y="79" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="800" fill="#FFF0DC" letter-spacing="4">SENTINELX</text>
-    <text x="50" y="128" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#F2D7BD" letter-spacing="2.4">THE ART OF DIGITAL VIGILANCE</text>
+    <text x="120" y="81" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="800" fill="#FFF0DC" letter-spacing="4">SENTINELX</text>
+    <text x="50" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#F2D7BD" letter-spacing="2.4">THE ART OF DIGITAL VIGILANCE</text>
 
     <!-- Right closing headline -->
-    <text x="485" y="78" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="34" font-weight="900" fill="#FFF0DC" letter-spacing="-0.4">Vigilance Engineered from the Ground Up.</text>
-    <text x="485" y="112" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#C9B9A6">Inspect the Windows 11 Python agent, Node.js ingestion gateway, FastAPI</text>
-    <text x="485" y="134" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#C9B9A6">detection engine, and local MongoDB vault — zero cloud lock-in.</text>
+    <text x="485" y="80" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="34" font-weight="900" fill="#FFF0DC" letter-spacing="-0.4">Vigilance Engineered from the Ground Up.</text>
+    <text x="485" y="114" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#C9B9A6">Inspect the Windows 11 Python agent, Node.js ingestion gateway, FastAPI</text>
+    <text x="485" y="136" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#C9B9A6">detection engine, and local MongoDB vault — zero cloud lock-in.</text>
 
-    <!-- Bottom bar -->
-    <rect x="0" y="180" width="1200" height="40" fill="#110F11"/>
-    <line x1="0" y1="180" x2="1200" y2="180" stroke="#790B13" stroke-width="1.8"/>
-    <text x="48" y="205" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#FFF0DC" letter-spacing="1.8">EDITION v1.0  •  DECEMBER 2026  •  DEVELOPED BY PRIYAM MANDAL</text>
-    <text x="1152" y="205" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#F2D7BD" letter-spacing="1.6">GITHUB.COM/PRIYAMMANDAL11073-SOURCE/SENTINELX</text>
+    <!-- Bottom bar with travelling pulse -->
+    <rect x="0" y="186" width="1200" height="44" fill="#110F11"/>
+    <line x1="0" y1="186" x2="1200" y2="186" stroke="#790B13" stroke-width="1.8"/>
+    <rect x="-180" y="185" width="180" height="3" fill="#FFF0DC" fill-opacity="0.85">
+      <animate attributeName="x" values="-180;1200" dur="4.2s" repeatCount="indefinite"/>
+    </rect>
+    <text x="48" y="213" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#FFF0DC" letter-spacing="1.8">EDITION v1.0  •  DECEMBER 2026  •  DEVELOPED BY PRIYAM MANDAL</text>
+    <text x="1152" y="213" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#F2D7BD" letter-spacing="1.6">GITHUB.COM/PRIYAMMANDAL11073-SOURCE/SENTINELX</text>
 
-    <!-- Outer border -->
-    <rect x="0.75" y="0.75" width="1198.5" height="218.5" rx="9.5" fill="none" stroke="#171416" stroke-width="1.5"/>
+    <rect x="0.75" y="0.75" width="1198.5" height="228.5" rx="11.5" fill="none" stroke="#171416" stroke-width="1.5"/>
   </g>
 </svg>
