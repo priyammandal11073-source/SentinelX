@@ -261,3 +261,18 @@ storage/
 
 
 .ui-audit/
+
+# Local tool state & media/export bundles
+.taste-skill/
+/sentinelx_walkthrough.mp4
+/sentinelx_walkthrough_light.mp4
+/narration_script.txt
+/brochure_4k_shots.zip
+/lc_brochure_shots.zip
+/sentinelx-all-logos-and-icons.zip
+/sentinelx-logos.zip
+/sentinelx-website-logos.zip
+/sentinelx-*-icons-*.png
+/sentinelx-icons-*.png
+/artifacts/sentinelx-icons-*.png
+
