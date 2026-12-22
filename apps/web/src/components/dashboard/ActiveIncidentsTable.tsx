@@ -137,21 +137,21 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
       {/* Incidents Table (Full Width) */}
       <TableScrollContainer
         ariaLabel="Active incidents table"
-        className="rounded-lg"
+        className="border-t border-[#FFF0DC] dark:border-[#2B090E]"
       >
         <table className="w-full text-left text-xs border-collapse min-w-[700px]">
           <thead>
-            <tr className="border-b border-[#4A111A]/12 dark:border-[#FFF0DC]/[0.08] text-[#4A111A]/65 dark:text-[#FFF0DC]/50 text-[11px] font-mono font-medium">
-              <th className="py-2.5 px-3 font-semibold">ID</th>
-              <th className="py-2.5 px-3 font-semibold">Incident Title</th>
-              <th className="py-2.5 px-3 font-semibold">Priority</th>
-              <th className="py-2.5 px-3 font-semibold">Status</th>
-              <th className="py-2.5 px-3 font-semibold">Assigned To</th>
-              <th className="py-2.5 px-3 font-semibold">Updated</th>
-              <th className="py-2.5 px-3 font-semibold text-right">Actions</th>
+            <tr className="border-b border-[#FFF0DC] dark:border-[#2B090E] bg-[#FFF0DC]/60 dark:bg-[#171416]/60 text-xs font-semibold text-[#4A111A] dark:text-[#FFF0DC]">
+              <th className="py-3 px-5 font-mono font-semibold">ID</th>
+              <th className="py-3 px-5 font-mono font-semibold">Incident Title</th>
+              <th className="py-3 px-5 font-mono font-semibold">Priority</th>
+              <th className="py-3 px-5 font-mono font-semibold">Status</th>
+              <th className="py-3 px-5 font-mono font-semibold">Assigned To</th>
+              <th className="py-3 px-5 font-mono font-semibold">Updated</th>
+              <th className="py-3 px-5 font-mono font-semibold text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#4A111A]/8 dark:divide-[#FFF0DC]/[0.05]">
+          <tbody className="divide-y divide-[#FFF0DC] dark:divide-[#2B090E]">
             {filteredIncidents.map((inc) => {
               const assignedName =
                 typeof inc.assigned_to === 'object' && inc.assigned_to
@@ -168,30 +168,31 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
               return (
                 <tr
                   key={inc._id || inc.incident_id}
-                  className="hover:bg-[#4A111A]/[0.03] dark:hover:bg-[#FFF0DC]/[0.03] transition-colors group"
+                  onClick={() => onInvestigateIncident?.(inc)}
+                  className="cursor-pointer transition-colors hover:bg-[#FFF0DC]/80 dark:hover:bg-[#171416]/70 group"
                 >
                   {/* ID */}
-                  <td className="py-3 px-3 font-mono font-semibold text-foreground group-hover:text-[#790B13] dark:group-hover:text-[#FFF0DC] transition-colors tabular-nums">
+                  <td className="py-3.5 px-5 font-mono font-semibold text-[#790B13] dark:text-[#FFF0DC] whitespace-nowrap tabular-nums">
                     {inc.incident_id}
                   </td>
 
                   {/* Title & Metadata */}
-                  <td className="py-3 px-3 max-w-[280px]">
-                    <div className="font-sans font-medium text-foreground truncate text-[12.5px]">
+                  <td className="py-3.5 px-5 max-w-[280px]">
+                    <div className="font-medium text-[#171416] dark:text-[#FFF0DC] group-hover:text-[#790B13] dark:group-hover:text-[#FFF0DC] transition-colors truncate">
                       {inc.title}
                     </div>
                     {inc.affected_endpoints && inc.affected_endpoints.length > 0 && (
-                      <div className="font-mono text-[10.5px] text-[#4A111A]/65 dark:text-[#FFF0DC]/50 truncate mt-0.5">
+                      <div className="font-mono text-[11px] text-[#4A111A] dark:text-[#FFF0DC]/70 truncate mt-0.5">
                         Host: {inc.affected_endpoints.map((ep: any) => typeof ep === 'object' ? ep.hostname : ep).join(', ')}
                       </div>
                     )}
                   </td>
 
                   {/* Priority Pill */}
-                  <td className="py-3 px-3">
+                  <td className="py-3.5 px-5 whitespace-nowrap">
                     <span
                       className={cn(
-                        'inline-flex items-center px-2 py-0.5 rounded-[6px] border font-mono text-[10.5px] font-semibold',
+                        'inline-flex items-center px-2.5 py-0.5 rounded-md font-mono text-[11px] font-semibold',
                         getPriorityBadge(inc.priority || 'P2')
                       )}
                     >
@@ -200,10 +201,10 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
                   </td>
 
                   {/* Status Badge */}
-                  <td className="py-3 px-3">
+                  <td className="py-3.5 px-5 whitespace-nowrap">
                     <span
                       className={cn(
-                        'inline-flex items-center px-2 py-0.5 rounded-[6px] border font-mono text-[10.5px] font-semibold',
+                        'inline-flex items-center px-2.5 py-0.5 rounded-md font-mono text-[11px] font-semibold',
                         getStatusBadge(inc.status)
                       )}
                     >
@@ -212,29 +213,32 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
                   </td>
 
                   {/* Assigned To */}
-                  <td className="py-3 px-3">
+                  <td className="py-3.5 px-5 whitespace-nowrap">
                     <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-[6px] bg-[#4A111A]/[0.08] dark:bg-[#2B090E] border border-[#4A111A]/15 dark:border-[#FFF0DC]/12 flex items-center justify-center text-[9.5px] font-mono font-semibold text-foreground shrink-0">
+                      <div className="w-5 h-5 rounded-md bg-[rgba(74,17,26,0.08)] dark:bg-[#2B090E] flex items-center justify-center text-[10px] font-mono font-semibold text-[#171416] dark:text-[#FFF0DC] shrink-0">
                         {initial}
                       </div>
-                      <span className="truncate max-w-[120px] text-foreground/90 font-sans text-[12px]">
+                      <span className="truncate max-w-[140px] text-[#171416] dark:text-[#FFF0DC]/90 text-xs">
                         {assignedName}
                       </span>
                     </div>
                   </td>
 
                   {/* Updated Time */}
-                  <td className="py-3 px-3 font-mono text-[#4A111A]/65 dark:text-[#FFF0DC]/50 text-[11px] tabular-nums">
+                  <td className="py-3.5 px-5 whitespace-nowrap font-mono text-[#4A111A] dark:text-[#FFF0DC]/70 text-[11px] tabular-nums">
                     {formatRelativeTime(inc.updated_at || inc.created_at)}
                   </td>
 
                   {/* Actions */}
-                  <td className="py-3 px-3 text-right">
+                  <td className="py-3.5 px-5 text-right whitespace-nowrap">
                     <motion.button
                       type="button"
                       whileTap={{ scale: 0.97 }}
-                      onClick={() => onInvestigateIncident?.(inc)}
-                      className="h-7 px-2.5 rounded-[7px] border border-[#4A111A]/14 dark:border-[#FFF0DC]/12 bg-[#FFF0DC] dark:bg-[#0B090A] hover:bg-[#790B13] hover:border-[#790B13] hover:text-[#FFF0DC] dark:hover:bg-[#FFF0DC] dark:hover:border-[#FFF0DC] dark:hover:text-[#0B090A] text-[11.5px] font-medium text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-[background-color,border-color,color] duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#790B13] dark:focus-visible:ring-[#FFF0DC]"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onInvestigateIncident?.(inc);
+                      }}
+                      className="rounded-lg bg-[rgba(74,17,26,0.06)] dark:bg-[rgba(121,11,19,0.26)] px-3 py-1.5 text-[11px] font-mono font-semibold text-[#171416] dark:text-[#FFF0DC] hover:bg-[#790B13] hover:text-[#FFF0DC] dark:hover:bg-[#FFF0DC] dark:hover:text-[#0B090A] inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#790B13] dark:focus-visible:ring-[#FFF0DC]"
                     >
                       Investigate
                     </motion.button>

@@ -131,17 +131,6 @@ function formatBadge(badge?: string | number): string | null {
   return String(num);
 }
 
-function getSpineGradient(startT: number, endT: number, isDark = true): string {
-  const clampedStart = Math.max(0, Math.min(1, startT));
-  const clampedEnd = Math.max(0, Math.min(1, endT));
-  const startAlpha = (0.14 + clampedStart * 0.86).toFixed(3);
-  const endAlpha = (0.14 + clampedEnd * 0.86).toFixed(3);
-  if (!isDark) {
-    return `linear-gradient(to bottom, rgba(121, 11, 19, ${startAlpha}), rgba(121, 11, 19, ${endAlpha}))`;
-  }
-  return `linear-gradient(to bottom, rgba(255, 240, 220, ${(Number(startAlpha) * 0.55).toFixed(3)}), rgba(255, 240, 220, ${(Number(endAlpha) * 0.85).toFixed(3)}))`;
-}
-
 function buildSparklinePath(values: number[]): string {
   if (!values || values.length < 2) {
     return 'M0 18 L200 18';
@@ -294,9 +283,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const visibleSystemItems = useMemo(() => SYSTEM_ITEMS.filter(canAccessItem), [role, permissions]);
 
-  const spineItems = useMemo(() => visibleGroups.flatMap((g) => g.items), [visibleGroups]);
-  const activeIndex = spineItems.findIndex((item) => item.id === activeModule);
-
   const epsDisplay = formatEpsValue(pipelineEps, engineStatus);
   const sparkPath = useMemo(() => buildSparklinePath(epsHistory), [epsHistory]);
   const statusDotClass =
@@ -396,16 +382,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           {visibleGroups.map((group, groupIdx) => {
             const isFirstGroup = groupIdx === 0;
-            const firstItemIdx = spineItems.findIndex((s) => s.id === group.items[0]?.id);
-
-            let gapStyle: React.CSSProperties = {
-              background: 'var(--sx-spine-base)',
-            };
-            if (!isFirstGroup && activeIndex >= firstItemIdx && activeIndex > 0) {
-              const startT = Math.max(0, firstItemIdx - 0.5) / activeIndex;
-              const endT = firstItemIdx / activeIndex;
-              gapStyle = { background: getSpineGradient(startT, endT, isDark) };
-            }
 
             return (
               <div key={group.id} className="relative">
@@ -423,15 +399,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </div>
                 ) : (
                   !isFirstGroup && (
-                    <div className="relative h-5 w-full" aria-hidden="true">
-                      <div
-                        className="absolute top-0 bottom-0 w-[2px]"
-                        style={{
-                          left: 'calc(50% - 1px)',
-                          ...gapStyle,
-                        }}
-                      />
-                    </div>
+                    <div className="relative h-3 w-full" aria-hidden="true" />
                   )
                 )}
 
@@ -440,29 +408,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {group.items.map((item) => {
                     const Icon = item.icon;
                     const isActive = activeModule === item.id;
-                    const itemSpineIdx = spineItems.findIndex((s) => s.id === item.id);
                     const formattedBadgeVal = formatBadge(item.badge);
-
-                    const isFirstSpineItem = itemSpineIdx === 0;
-                    const isLastSpineItem = itemSpineIdx === spineItems.length - 1;
-
-                    let topConnectorStyle: React.CSSProperties = {
-                      background: 'var(--sx-spine-base)',
-                    };
-                    if (activeIndex >= 0 && itemSpineIdx > 0 && itemSpineIdx <= activeIndex) {
-                      const startT = (itemSpineIdx - 0.5) / activeIndex;
-                      const endT = itemSpineIdx / activeIndex;
-                      topConnectorStyle = { background: getSpineGradient(startT, endT, isDark) };
-                    }
-
-                    let bottomConnectorStyle: React.CSSProperties = {
-                      background: 'var(--sx-spine-base)',
-                    };
-                    if (activeIndex >= 0 && itemSpineIdx < activeIndex) {
-                      const startT = itemSpineIdx / activeIndex;
-                      const endT = (itemSpineIdx + 0.5) / activeIndex;
-                      bottomConnectorStyle = { background: getSpineGradient(startT, endT, isDark) };
-                    }
 
                     return !collapsed ? (
                       /* EXPANDED NAV ROW (264px) — Sample 1 Clean Editorial Row */
@@ -547,28 +493,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         key={item.id}
                         className="relative h-12 w-11 mx-auto flex items-center justify-center shrink-0"
                       >
-                        {!isFirstSpineItem && (
-                          <div
-                            aria-hidden="true"
-                            className="absolute top-0 h-1/2 w-[2px]"
-                            style={{
-                              left: 'calc(50% - 1px)',
-                              ...topConnectorStyle,
-                            }}
-                          />
-                        )}
-
-                        {!isLastSpineItem && (
-                          <div
-                            aria-hidden="true"
-                            className="absolute top-1/2 bottom-0 w-[2px]"
-                            style={{
-                              left: 'calc(50% - 1px)',
-                              ...bottomConnectorStyle,
-                            }}
-                          />
-                        )}
-
                         <button
                           type="button"
                           onClick={() => onSelectModule(item.id)}
@@ -623,7 +547,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               : undefined
                           }
                           className={cn(
-                            'group relative z-10 flex h-9 w-9 items-center justify-center rounded-full cursor-pointer transition-colors duration-150',
+                            'group relative z-10 flex h-9 w-9 items-center justify-center rounded-xl cursor-pointer transition-colors duration-150',
                             isActive
                               ? isDark
                                 ? 'bg-[#FFF0DC] text-[#0B090A] shadow-sm'
@@ -781,7 +705,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         : undefined
                     }
                     className={cn(
-                      'group flex h-9 w-9 items-center justify-center mx-auto rounded-full cursor-pointer transition-colors duration-150',
+                      'group flex h-9 w-9 items-center justify-center mx-auto rounded-xl cursor-pointer transition-colors duration-150',
                       isActive
                         ? isDark
                           ? 'bg-[#FFF0DC] text-[#0B090A]'
