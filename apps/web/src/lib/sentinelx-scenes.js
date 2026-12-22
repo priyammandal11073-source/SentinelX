@@ -13,36 +13,37 @@
 
   var TAU = Math.PI * 2;
 
-  /* Official SentinelX Colour Palette (separately tuned for Dark and Light themes) */
+  /* Official SentinelX Strict 6-Colour Palette:
+     #790B13 | #FFF0DC | #0B090A | #171416 | #2B090E | #4A111A */
   var THEMES = {
     dark: {
       name: 'dark',
-      bgPrimary: '#171416',
-      bgSecondary: '#201B1D',
-      bgCard: '#292124',
+      bgPrimary: '#0B090A',
+      bgSecondary: '#171416',
+      bgCard: '#2B090E',
       brand: '121,11,19',       // #790B13 Deep Crimson Burgundy
-      highlight: '149,27,38',   // #951B26 Burgundy Highlight
-      rose: '184,116,124',      // Muted rose accent
-      ivory: '255,240,220',     // #FFF0DC Warm Ivory
-      secondary: '184,169,154', // #B8A99A
-      muted: '129,118,113',     // #817671
-      border: '68,52,56',       // #443438
-      vignette: '10,8,9',
+      highlight: '74,17,26',    // #4A111A Muted Burgundy
+      rose: '74,17,26',         // #4A111A Muted Burgundy
+      ivory: '255,240,220',     // #FFF0DC Warm Ivory Cream
+      secondary: '255,240,220', // #FFF0DC Warm Ivory Cream
+      muted: '74,17,26',        // #4A111A Muted Burgundy
+      border: '74,17,26',       // #4A111A Muted Burgundy
+      vignette: '11,9,10',      // #0B090A Deep Black
       isLight: false
     },
     light: {
       name: 'light',
-      bgPrimary: '#F7F2EA',
-      bgSecondary: '#F0E8DC',
-      bgCard: '#FFFCF7',
+      bgPrimary: '#FFF0DC',
+      bgSecondary: '#FFF0DC',
+      bgCard: '#FFF0DC',
       brand: '121,11,19',       // #790B13 Deep Crimson Burgundy
-      highlight: '149,27,38',   // #951B26 Burgundy Highlight
-      rose: '149,78,86',        // Muted warm burgundy tint
-      ivory: '255,255,255',     // #FFFFFF Elevated surface highlight
-      secondary: '113,102,101', // #716665
-      muted: '153,140,134',     // #998C86
-      border: '229,217,204',    // #E5D9CC
-      vignette: '224,210,194',
+      highlight: '74,17,26',    // #4A111A Muted Burgundy
+      rose: '74,17,26',         // #4A111A Muted Burgundy
+      ivory: '255,240,220',     // #FFF0DC Warm Ivory Cream
+      secondary: '23,20,22',    // #171416 Charcoal
+      muted: '23,20,22',        // #171416 Charcoal
+      border: '74,17,26',       // #4A111A Muted Burgundy
+      vignette: '43,9,14',      // #2B090E Dark Burgundy
       isLight: true
     }
   };
@@ -735,13 +736,12 @@
       // 1. Base gradient
       var base = ctx.createLinearGradient(0, 0, W, H);
       if (isLight) {
-        base.addColorStop(0, '#FFFCF7');
-        base.addColorStop(0.52, '#F7F2EA');
-        base.addColorStop(1, '#F0E8DC');
+        base.addColorStop(0, '#FFF0DC');
+        base.addColorStop(1, '#FFF0DC');
       } else {
-        base.addColorStop(0, '#201B1D');
-        base.addColorStop(0.5, '#171416');
-        base.addColorStop(1, '#141012');
+        base.addColorStop(0, '#2B090E');
+        base.addColorStop(0.45, '#171416');
+        base.addColorStop(1, '#0B090A');
       }
       ctx.fillStyle = base;
       ctx.fillRect(0, 0, W, H);
@@ -797,13 +797,12 @@
       // 1. Cinematic base gradient
       var base = ctx.createRadialGradient(W * 0.36, H * 0.46, 0, W * 0.50, H * 0.50, maxR * 0.85);
       if (isLight) {
-        base.addColorStop(0, '#FFFCF7');
-        base.addColorStop(0.55, '#F7F2EA');
-        base.addColorStop(1, '#EDE2D3');
+        base.addColorStop(0, '#FFF0DC');
+        base.addColorStop(1, '#FFF0DC');
       } else {
-        base.addColorStop(0, '#251B1E');
-        base.addColorStop(0.46, '#1A1517');
-        base.addColorStop(1, '#110E10');
+        base.addColorStop(0, '#2B090E');
+        base.addColorStop(0.46, '#171416');
+        base.addColorStop(1, '#0B090A');
       }
       ctx.fillStyle = base;
       ctx.fillRect(0, 0, W, H);

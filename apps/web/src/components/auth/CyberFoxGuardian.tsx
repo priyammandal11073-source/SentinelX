@@ -13,7 +13,7 @@ interface CyberFoxGuardianProps {
 
 /**
  * Geometric SentinelX Cyber Fox Guardian inside the curved obsidian overlay panel.
- * Features cursor-tracking cyan eyes (#38BDF8), pulsing Crimson 'X' forehead mark (#EF4444),
+ * Features cursor-tracking cyan eyes (#4A111A), pulsing Crimson 'X' forehead mark (#790B13),
  * concentric radar rings, and dynamic TLS 1.3 telemetry feedback.
  * Honors prefers-reduced-motion by disabling parallax, pulse, and ring rotation.
  */
@@ -80,7 +80,7 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
   }, [isErrorState, isReduced]);
 
   const eyeFill = isGrantState
-    ? '#10B981'
+    ? '#4A111A'
     : isErrorState
       ? 'url(#fox-eye-warning)'
       : isVerifying
@@ -94,7 +94,7 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
   return (
     <div
       ref={stageRef}
-      className="relative h-full w-full flex flex-col items-center justify-center gap-3 px-7 py-6 text-center text-white select-none overflow-hidden"
+      className="relative h-full w-full flex flex-col items-center justify-center gap-3 px-7 py-6 text-center text-[#FFF0DC] select-none overflow-hidden"
     >
       {/* Warm Radial Depth Highlight inside Crimson Wing */}
       <div
@@ -105,14 +105,14 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
         )}
         style={{
           background: isGrantState
-            ? 'radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.30), transparent 64%)'
+            ? 'radial-gradient(circle at 50% 42%, rgba(74, 17, 26, 0.30), transparent 64%)'
             : isErrorState
-              ? 'radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.24), transparent 64%)'
+              ? 'radial-gradient(circle at 50% 42%, rgba(121, 11, 19, 0.24), transparent 64%)'
               : isVerifying
-                ? 'radial-gradient(circle at 50% 42%, rgba(149, 27, 38, 0.42), transparent 64%)'
+                ? 'radial-gradient(circle at 50% 42%, rgba(121, 11, 19, 0.42), transparent 64%)'
                 : isMfaScan
-                  ? 'radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.20), transparent 64%)'
-                  : 'radial-gradient(circle at 50% 38%, rgba(255, 240, 220, 0.14), rgba(149, 27, 38, 0.18) 38%, transparent 66%)',
+                  ? 'radial-gradient(circle at 50% 42%, rgba(74, 17, 26, 0.20), transparent 64%)'
+                  : 'radial-gradient(circle at 50% 38%, rgba(255, 240, 220, 0.14), rgba(121, 11, 19, 0.18) 38%, transparent 66%)',
         }}
       />
 
@@ -125,7 +125,7 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
             className="pointer-events-none absolute inset-3 rounded-full overflow-hidden z-20"
           >
             <div
-              className="w-full h-[2px] bg-gradient-to-r from-transparent via-sky-300/80 to-transparent shadow-[0_0_10px_rgba(56,189,248,0.85)]"
+              className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#4A111A]/80 to-transparent shadow-[0_0_10px_rgba(74,17,26,0.85)]"
               style={{
                 animation: 'sx-fox-mfa-scan 2.2s ease-in-out infinite',
               }}
@@ -151,18 +151,18 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
             fill="none"
             stroke={
               isErrorState
-                ? 'rgba(251, 191, 36, 0.42)'
+                ? 'rgba(255, 240, 220, 0.42)'
                 : isMfaScan
-                  ? 'rgba(125, 211, 252, 0.42)'
-                  : 'rgba(255,255,255,0.22)'
+                  ? 'rgba(255, 240, 220, 0.42)'
+                  : 'rgba(255, 240, 220, 0.22)'
             }
             strokeWidth="1"
             strokeDasharray="4 6"
           />
-          <circle cx="120" cy="10" r="2.6" fill="#FFFFFF" opacity="0.8" />
-          <circle cx="230" cy="120" r="2" fill="#FFFFFF" opacity="0.6" />
-          <circle cx="120" cy="230" r="2.6" fill="#FFFFFF" opacity="0.8" />
-          <circle cx="10" cy="120" r="2" fill="#FFFFFF" opacity="0.6" />
+          <circle cx="120" cy="10" r="2.6" fill="#FFF0DC" opacity="0.8" />
+          <circle cx="230" cy="120" r="2" fill="#FFF0DC" opacity="0.6" />
+          <circle cx="120" cy="230" r="2.6" fill="#FFF0DC" opacity="0.8" />
+          <circle cx="10" cy="120" r="2" fill="#FFF0DC" opacity="0.6" />
         </svg>
 
         {/* Inner Counter-Clockwise Hexagon Ring (64s cycle) */}
@@ -184,12 +184,12 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
             fill="none"
             stroke={
               isGrantState
-                ? 'rgba(16, 185, 129, 0.55)'
+                ? 'rgba(74, 17, 26, 0.55)'
                 : isErrorState
-                  ? 'rgba(251, 191, 36, 0.5)'
+                  ? 'rgba(255, 240, 220, 0.5)'
                   : isMfaScan
-                    ? 'rgba(125, 211, 252, 0.48)'
-                    : 'rgba(255, 255, 255, 0.24)'
+                    ? 'rgba(255, 240, 220, 0.48)'
+                    : 'rgba(255, 240, 220, 0.24)'
             }
             strokeWidth="1"
             strokeDasharray="6 4"
@@ -205,53 +205,53 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
         >
           <svg
             viewBox="0 0 220 220"
-            className="w-full h-full drop-shadow-[0_14px_26px_rgba(0,0,0,0.55)]"
+            className="w-full h-full drop-shadow-[0_14px_26px_rgba(11,9,10,0.55)]"
             role="img"
             aria-label="SentinelX Cyber Fox Guardian"
           >
             <defs>
               <linearGradient id="fox-orange-left" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#FB923C" />
-                <stop offset="100%" stopColor="#EA580C" />
+                <stop offset="0%" stopColor="#790B13" />
+                <stop offset="100%" stopColor="#790B13" />
               </linearGradient>
               <linearGradient id="fox-orange-right" x1="1" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#F97316" />
-                <stop offset="100%" stopColor="#C2410C" />
+                <stop offset="0%" stopColor="#790B13" />
+                <stop offset="100%" stopColor="#790B13" />
               </linearGradient>
               <linearGradient id="fox-obsidian" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#262A36" />
-                <stop offset="100%" stopColor="#12151E" />
+                <stop offset="0%" stopColor="#4A111A" />
+                <stop offset="100%" stopColor="#171416" />
               </linearGradient>
               <linearGradient id="fox-cheek" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FFF7ED" />
-                <stop offset="100%" stopColor="#E2E8F0" />
+                <stop offset="0%" stopColor="#FFF0DC" />
+                <stop offset="100%" stopColor="#FFF0DC" />
               </linearGradient>
               <radialGradient id="fox-eye-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#7DD3FC" />
-                <stop offset="65%" stopColor="#38BDF8" />
-                <stop offset="100%" stopColor="#0284C7" />
+                <stop offset="0%" stopColor="#FFF0DC" />
+                <stop offset="65%" stopColor="#4A111A" />
+                <stop offset="100%" stopColor="#4A111A" />
               </radialGradient>
               <radialGradient id="fox-eye-auth-red" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FCA5A5" />
-                <stop offset="60%" stopColor="#EF4444" />
-                <stop offset="100%" stopColor="#B91C1C" />
+                <stop offset="0%" stopColor="#FFF0DC" />
+                <stop offset="60%" stopColor="#790B13" />
+                <stop offset="100%" stopColor="#790B13" />
               </radialGradient>
               <radialGradient id="fox-eye-warning" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FDE68A" />
-                <stop offset="60%" stopColor="#F59E0B" />
-                <stop offset="100%" stopColor="#D97706" />
+                <stop offset="0%" stopColor="#FFF0DC" />
+                <stop offset="60%" stopColor="#790B13" />
+                <stop offset="100%" stopColor="#790B13" />
               </radialGradient>
             </defs>
 
             {/* Left Ear Outer + Charcoal Tip + Inner Circuit */}
             <polygon points="44,86 30,22 86,58" fill="url(#fox-orange-left)" />
             <polygon points="30,22 50,36 42,60" fill="url(#fox-obsidian)" />
-            <polygon points="48,74 39,38 75,58" fill="#181C26" opacity="0.72" />
+            <polygon points="48,74 39,38 75,58" fill="#171416" opacity="0.72" />
 
             {/* Right Ear Outer + Charcoal Tip + Inner Circuit */}
             <polygon points="176,86 190,22 134,58" fill="url(#fox-orange-right)" />
             <polygon points="190,22 170,36 178,60" fill="url(#fox-obsidian)" />
-            <polygon points="172,74 181,38 145,58" fill="#181C26" opacity="0.72" />
+            <polygon points="172,74 181,38 145,58" fill="#171416" opacity="0.72" />
 
             {/* Crown & Temples (Layered Charcoal + Amber Facets) */}
             <polygon points="86,58 110,48 134,58 110,104" fill="url(#fox-obsidian)" />
@@ -265,15 +265,15 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
             <polygon points="158,118 110,164 174,144 188,126" fill="url(#fox-cheek)" />
 
             {/* Muzzle Bridge */}
-            <polygon points="62,118 110,104 110,164 90,148" fill="#FB923C" />
-            <polygon points="158,118 110,104 110,164 130,148" fill="#EA580C" />
+            <polygon points="62,118 110,104 110,164 90,148" fill="#790B13" />
+            <polygon points="158,118 110,104 110,164 130,148" fill="#790B13" />
 
             {/* Chin & Obsidian Nose */}
-            <polygon points="90,148 110,164 130,148 110,186" fill="#1E293B" />
-            <polygon points="100,162 120,162 110,176" fill="#090A0F" />
+            <polygon points="90,148 110,164 130,148 110,186" fill="#4A111A" />
+            <polygon points="100,162 120,162 110,176" fill="#0B090A" />
 
             {/* Left Eye Socket & Cursor-Tracking Pupil */}
-            <polygon points="65,112 96,118 88,131 66,125" fill="#0B0E14" />
+            <polygon points="65,112 96,118 88,131 66,125" fill="#0B090A" />
             <g
               style={{
                 transform: isReduced
@@ -287,11 +287,11 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
                 r="5.6"
                 fill={eyeFill}
               />
-              <circle cx="82.5" cy="119.5" r="1.8" fill="#FFFFFF" opacity="0.9" />
+              <circle cx="82.5" cy="119.5" r="1.8" fill="#FFF0DC" opacity="0.9" />
             </g>
 
             {/* Right Eye Socket & Cursor-Tracking Pupil */}
-            <polygon points="155,112 124,118 132,131 154,125" fill="#0B0E14" />
+            <polygon points="155,112 124,118 132,131 154,125" fill="#0B090A" />
             <g
               style={{
                 transform: isReduced
@@ -305,19 +305,19 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
                 r="5.6"
                 fill={eyeFill}
               />
-              <circle cx="140.5" cy="119.5" r="1.8" fill="#FFFFFF" opacity="0.9" />
+              <circle cx="140.5" cy="119.5" r="1.8" fill="#FFF0DC" opacity="0.9" />
             </g>
 
-            {/* Crimson 'X' Forehead Emblem (#EF4444 — subtle pulse when motion enabled) */}
+            {/* Crimson 'X' Forehead Emblem (#790B13 — subtle pulse when motion enabled) */}
             <g className={cn(!isReduced && 'animate-pulse')}>
               <path
                 d="M102 68 L118 84 M118 68 L102 84"
                 stroke={
                   isGrantState
-                    ? '#10B981'
+                    ? '#4A111A'
                     : isErrorState
-                      ? '#F59E0B'
-                      : '#EF4444'
+                      ? '#790B13'
+                      : '#790B13'
                 }
                 strokeWidth="3.8"
                 strokeLinecap="round"
@@ -329,17 +329,17 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
 
       {/* SentinelX SOC Guard Pill + Mode Switch Prompt & Toggle CTA */}
       <div className="relative z-10 max-w-[300px] flex flex-col items-center space-y-3">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-white/95 shadow-xs">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FFF0DC]/15 bg-[#0B090A]/40 px-3.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#FFF0DC]/95 shadow-xs">
           <ShieldCheck
             className={cn(
               'h-3 w-3 shrink-0',
               isGrantState
-                ? 'text-emerald-400'
+                ? 'text-[#4A111A]'
                 : isErrorState
-                  ? 'text-amber-400'
+                  ? 'text-[#4A111A]'
                   : isMfaScan
-                    ? 'text-sky-400'
-                    : 'text-emerald-400'
+                    ? 'text-[#4A111A]'
+                    : 'text-[#4A111A]'
             )}
             strokeWidth={2}
           />
@@ -357,10 +357,10 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
         </div>
 
         <div className="space-y-1.5">
-          <h2 className="text-2xl sm:text-[26px] font-semibold tracking-[-0.025em] text-white">
+          <h2 className="text-2xl sm:text-[26px] font-semibold tracking-[-0.025em] text-[#FFF0DC]">
             {mode === 'signin' ? 'New Operator' : 'Operator Sign In'}
           </h2>
-          <p className="text-xs sm:text-[13px] text-white/90 leading-relaxed">
+          <p className="text-xs sm:text-[13px] text-[#FFF0DC]/90 leading-relaxed">
             {mode === 'signin'
               ? 'Request SOC operator credentials to access host telemetry, detection rules, and incident response.'
               : 'Sign in with your provisioned SentinelX operator credentials to enter the SOC console.'}
@@ -371,12 +371,12 @@ export const CyberFoxGuardian: React.FC<CyberFoxGuardianProps> = ({
           type="button"
           disabled={disabled}
           onClick={onToggleMode}
-          className="h-10 px-6 rounded-lg border border-white/25 bg-white/10 hover:bg-white/15 hover:border-white/50 active:scale-[0.98] text-xs font-mono font-semibold uppercase tracking-[0.12em] text-white inline-flex items-center justify-center gap-2 cursor-pointer transition-[background-color,border-color,transform] duration-150 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
+          className="h-10 px-6 rounded-lg border border-[#FFF0DC]/25 bg-[#FFF0DC]/10 hover:bg-[#FFF0DC]/15 hover:border-[#FFF0DC]/50 active:scale-[0.98] text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#FFF0DC] inline-flex items-center justify-center gap-2 cursor-pointer transition-[background-color,border-color,transform] duration-150 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFF0DC] focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
         >
           <span>{mode === 'signin' ? 'Request Access' : 'Sign In'}</span>
         </button>
 
-        <div className="pt-3 border-t border-white/10 w-full flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-mono text-white/70">
+        <div className="pt-3 border-t border-[#FFF0DC]/10 w-full flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-mono text-[#FFF0DC]/70">
           <span>TLS 1.3</span>
           <span>·</span>
           <span>Memory-Only Token</span>

@@ -309,7 +309,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                 <button
                   disabled={isBulkActing}
                   onClick={handleBulkDelete}
-                  className="h-8 px-3 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-[var(--line)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none active:scale-[0.975] cursor-pointer transition-all disabled:opacity-50"
+                  className="h-8 px-3 rounded-lg bg-[rgba(121,11,19,0.15)] hover:bg-[rgba(121,11,19,0.25)] dark:bg-[rgba(121,11,19,0.35)] dark:hover:bg-[rgba(121,11,19,0.45)] text-[#790B13] dark:text-[#FFF0DC] border-0 text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none active:scale-[0.975] cursor-pointer transition-all disabled:opacity-50"
                   title="Bulk Delete Selected Indicators"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -322,7 +322,9 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
       </AnimatePresence>
 
       {/* Main Content: Desktop Table + Mobile Card View in SOC Glass Card */}
-      <div className="soc-card rounded-xl overflow-hidden border border-[#E4E2DC] dark:border-white/10 shadow-xs">
+      <div
+        className="soc-card rounded-xl overflow-hidden border-0 shadow-xs"
+      >
         {/* Loading Spinner */}
         {isLoading ? (
           <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
@@ -349,7 +351,9 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
             {/* Desktop Table View (Hidden on mobile) */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="border-b border-[#E4E2DC] dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.02] text-[11px] font-semibold text-[#4A5160] dark:text-[#A1A8B1] uppercase tracking-wider font-mono">
+                <thead
+                  className="border-0 bg-[rgba(74,17,26,0.045)] dark:bg-[#0B090A]/[0.40] text-[11px] font-semibold text-[rgba(74,17,26,0.80)] dark:text-[#FFF0DC]/[0.65] uppercase tracking-[0.06em] font-mono"
+                >
                   <tr>
                     <th className="py-3 px-3 w-8 text-center">
                       <button
@@ -376,12 +380,12 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E4E2DC]/60 dark:divide-white/[0.04] font-mono">
+                <tbody className="divide-y divide-[rgba(74,17,26,0.08)] dark:divide-[#FFF0DC]/[0.05] font-mono">
                   {indicatorList.map((ioc) => (
                     <tr
                       key={ioc._id}
                       onClick={() => onSelectIndicator(ioc)}
-                      className={`hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] cursor-pointer transition-colors group ${selectedIds.includes(ioc._id) ? 'bg-primary/5 dark:bg-primary/10' : ''
+                      className={`hover:bg-[#0B090A]/[0.025] dark:hover:bg-[#FFF0DC]/[0.03] cursor-pointer transition-colors group ${selectedIds.includes(ioc._id) ? 'bg-[rgba(121,11,19,0.06)] dark:bg-[#FFF0DC]/[0.06]' : ''
                         }`}
                     >
                       <td className="py-3 px-3 text-center" onClick={(e) => e.stopPropagation()}>
@@ -421,7 +425,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
 
                       <td className="py-3 px-3">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded text-[11px] font-semibold uppercase border ${getClassificationColor(
+                          className={`inline-block px-2 py-0.5 rounded text-[11px] font-semibold uppercase border-0 ${getClassificationColor(
                             ioc.classification
                           )}`}
                         >
@@ -451,9 +455,9 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
 
                       <td className="py-3 px-3 text-center">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded-md font-mono text-[11px] font-bold ${ioc.matchCount > 0
-                            ? 'bg-red-500/15 text-red-400 border border-[var(--line)]'
-                            : 'bg-muted text-muted-foreground'
+                          className={`inline-block px-2 py-0.5 rounded-md font-mono text-[11px] font-bold tabular-nums border-0 ${ioc.matchCount > 0
+                            ? 'bg-[#790B13] text-[#FFF0DC] dark:bg-[rgba(121,11,19,0.48)] dark:text-[#FFF0DC]'
+                            : 'bg-[#171416]/[0.06] text-[rgba(74,17,26,0.75)] dark:bg-[#FFF0DC]/[0.06] dark:text-[#FFF0DC]/[0.65]'
                             }`}
                         >
                           {ioc.matchCount}
@@ -462,7 +466,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
 
                       <td className="py-3 px-3">{getStatusBadge(ioc.status)}</td>
 
-                      <td className="py-3 px-3 text-muted-foreground text-[11px] whitespace-nowrap">
+                      <td className="py-3 px-3 text-[rgba(74,17,26,0.85)] dark:text-[#FFF0DC]/[0.75] text-[11px] tabular-nums whitespace-nowrap">
                         {ioc.lastSeen ? new Date(ioc.lastSeen).toLocaleDateString() : 'Never'}
                       </td>
 
@@ -483,7 +487,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                               e.stopPropagation();
                               onDeleteIndicator(ioc._id, ioc.value);
                             }}
-                            className="p-1 rounded-md hover:bg-red-500/15 text-muted-foreground hover:text-red-400 inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+                            className="p-1 rounded-md hover:bg-[rgba(121,11,19,0.15)] dark:hover:bg-[#FFF0DC]/[0.12] text-muted-foreground hover:text-[#790B13] dark:hover:text-[#FFF0DC] inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                             title="Delete IOC"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -532,7 +536,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5">
                     {getSeverityBadge(ioc.severity)}
                     <span
-                      className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded border ${getClassificationColor(
+                      className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded border-0 ${getClassificationColor(
                         ioc.classification
                       )}`}
                     >
@@ -542,7 +546,9 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
                       Conf: {ioc.confidence}%
                     </span>
                     {ioc.matchCount > 0 && (
-                      <span className="text-[10px] font-mono text-red-400 bg-red-500/15 border border-[var(--line)] px-1.5 py-0.5 rounded">
+                      <span
+                        className="text-[10px] font-mono font-semibold text-[#FFF0DC] bg-[#790B13] dark:bg-[rgba(121,11,19,0.48)] border-0 px-1.5 py-0.5 rounded-md tabular-nums"
+                      >
                         {ioc.matchCount} Matches
                       </span>
                     )}
@@ -550,7 +556,7 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
 
                   <div className="flex items-center justify-between text-[11px] text-muted-foreground font-mono pt-1 border-t border-border/40">
                     <span className="truncate max-w-[150px]">Src: {ioc.source}</span>
-                    <span>
+                    <span className="text-[rgba(74,17,26,0.85)] dark:text-[#FFF0DC]/[0.75] tabular-nums">
                       {ioc.lastSeen ? new Date(ioc.lastSeen).toLocaleDateString() : 'Never'}
                     </span>
                   </div>
@@ -561,7 +567,9 @@ export const IocInventoryTable: React.FC<IocInventoryTableProps> = ({
         )}
 
         {/* Pagination Bar */}
-        <div className="p-3.5 border-t border-[#E4E2DC] dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground font-mono">
+        <div
+          className="p-3.5 border-0 bg-[#0B090A]/[0.025] dark:bg-[#0B090A]/[0.45] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground font-mono"
+        >
           <div className="flex items-center gap-3">
             <div>
               Showing <strong className="text-foreground">{indicatorList.length}</strong> of{' '}

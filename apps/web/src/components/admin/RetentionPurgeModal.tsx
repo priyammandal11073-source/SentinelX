@@ -80,7 +80,7 @@ export const RetentionPurgeModal: React.FC<RetentionPurgeModalProps> = ({
           )}
 
           {/* Evidence Preservation Guarantee Callout */}
-          <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs flex items-start gap-2.5">
+          <div className="p-3.5 rounded-xl bg-[#4A111A]/10 border border-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] text-xs flex items-start gap-2.5">
             <ShieldCheck className="h-5 w-5 shrink-0 mt-0.5" />
             <div>
               <span className="font-bold">Automated Forensic & Incident Preservation:</span>
@@ -120,7 +120,7 @@ export const RetentionPurgeModal: React.FC<RetentionPurgeModalProps> = ({
           </div>
 
           {/* Confirmation Warning */}
-          <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs flex items-start gap-2">
+          <div className="p-3 rounded-lg bg-[#4A111A]/10 border border-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] text-xs flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <div>
               <strong>Destructive Action:</strong> Proceeding will permanently delete {totalEligible.toLocaleString()} records

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Shield, Terminal } from 'lucide-react';
+import { ArrowRight, Shield, Terminal } from '../icons';
 import { useRouter } from '../../context/RouterContext';
 import { useAuth } from '../../context/AuthContext';
 
@@ -24,7 +24,7 @@ export const CtaSection: React.FC = () => {
               <path d="M 40 200 L 280 200" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 6" className="text-foreground" />
               <path d="M 760 200 L 520 200" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 6" className="text-foreground" />
               <circle cx="400" cy="200" r="140" stroke="currentColor" strokeWidth="0.8" strokeDasharray="3 6" className="text-foreground" />
-              <circle cx="400" cy="200" r="72" stroke="#dc2626" strokeWidth="1" strokeDasharray="4 6" />
+              <circle cx="400" cy="200" r="72" stroke="#790B13" strokeWidth="1" strokeDasharray="4 6" />
             </svg>
           </div>
 
@@ -47,7 +47,7 @@ export const CtaSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/dashboard')}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-lg text-xs font-semibold bg-[var(--red)] hover:bg-[var(--red2)] text-white border border-transparent shadow-[0_8px_24px_-6px_rgba(220,38,38,0.45)] transition-[transform,background-color] duration-150 active:scale-[0.98] w-full sm:w-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-lg text-xs font-semibold bg-[var(--red)] hover:bg-[var(--red2)] text-[#FFF0DC] border border-transparent shadow-[0_8px_24px_-6px_rgba(121,11,19,0.45)] transition-[transform,background-color] duration-150 active:scale-[0.98] w-full sm:w-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span>{isAuthenticated ? 'Enter SOC Console' : 'Access Dashboard'}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.75} />

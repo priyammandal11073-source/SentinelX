@@ -302,8 +302,8 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             title="Archived Reports"
             value={reports.length}
             icon={FileText}
-            iconColor="#06B6D4"
-            sparklineColor="#06B6D4"
+            iconColor="#2B090E"
+            sparklineColor="#2B090E"
             sparklineData={[2, 4, 3, 6, 8, 7, 10, reports.length || 1]}
             trend={{ value: 'Vault archive', isNeutral: true }}
             supportingText="Compiled dossiers in vault"
@@ -314,8 +314,8 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             value={complianceStats?.overall_coverage_pct || 0}
             valueSuffix="%"
             icon={ShieldCheck}
-            iconColor="#10B981"
-            sparklineColor="#10B981"
+            iconColor="#171416"
+            sparklineColor="#171416"
             sparklineData={[
               45,
               52,
@@ -333,8 +333,8 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             title="Implemented Controls"
             value={complianceStats?.implemented_count || 0}
             icon={CheckCircle2}
-            iconColor="#38BDF8"
-            sparklineColor="#38BDF8"
+            iconColor="#2B090E"
+            sparklineColor="#2B090E"
             sparklineData={[
               4,
               6,
@@ -352,8 +352,8 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             title="Export Formats"
             value={3}
             icon={Download}
-            iconColor="#818CF8"
-            sparklineColor="#818CF8"
+            iconColor="#2B090E"
+            sparklineColor="#2B090E"
             sparklineData={[3, 3, 3, 3, 3, 3, 3, 3]}
             trend={{ value: 'PDF, CSV, JSON', isNeutral: true }}
             supportingText="Zero-dependency local exports"

@@ -75,7 +75,7 @@ export const OfflineFirstSection: React.FC = () => {
       id="offline-first"
       data-sx-scene="respond"
       style={{ perspective: 1200 }}
-      className="py-20 md:py-28 border-t border-border/80 dark:border-white/10 bg-transparent relative overflow-hidden text-left"
+      className="py-20 md:py-28 border-t border-border/80 dark:border-[#FFF0DC]/10 bg-transparent relative overflow-hidden text-left"
     >
       {/* =========================================================================
           SECTION-SPECIFIC BACKGROUND PARALLAX: AIR-GAP PERIMETER & CONCENTRIC RADIALS
@@ -90,9 +90,9 @@ export const OfflineFirstSection: React.FC = () => {
           className="absolute -right-20 top-1/4 w-[460px] h-[460px] opacity-[0.05] dark:opacity-[0.08]"
         >
           <svg viewBox="0 0 400 400" className="w-full h-full" fill="none">
-            <circle cx="200" cy="200" r="180" stroke="currentColor" strokeWidth="1" strokeDasharray="4 8" className="text-emerald-500" />
+            <circle cx="200" cy="200" r="180" stroke="currentColor" strokeWidth="1" strokeDasharray="4 8" className="text-[#4A111A]" />
             <circle cx="200" cy="200" r="130" stroke="currentColor" strokeWidth="1.2" strokeDasharray="6 6" className="text-primary" />
-            <circle cx="200" cy="200" r="80" stroke="currentColor" strokeWidth="1" className="text-indigo-400" />
+            <circle cx="200" cy="200" r="80" stroke="currentColor" strokeWidth="1" className="text-[#4A111A]" />
             <line x1="20" y1="200" x2="380" y2="200" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 4" className="text-muted-foreground" />
             <line x1="200" y1="20" x2="200" y2="380" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 4" className="text-muted-foreground" />
           </svg>
@@ -103,7 +103,7 @@ export const OfflineFirstSection: React.FC = () => {
         {/* Section Header */}
         <motion.div style={{ y: headerY, opacity: headerOpacity }} className="max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-muted-foreground">
-            <WifiOff className="h-3.5 w-3.5 text-emerald-500 shrink-0" strokeWidth={1.75} />
+            <WifiOff className="h-3.5 w-3.5 text-[#4A111A] shrink-0" strokeWidth={1.75} />
             <span>Air-gapped operational model</span>
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight">
@@ -126,15 +126,15 @@ export const OfflineFirstSection: React.FC = () => {
           }}
           className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:p-8 text-left shadow-sm relative"
         >
-          <div className="flex items-center justify-between pb-4 border-b border-border/70 dark:border-white/10">
+          <div className="flex items-center justify-between pb-4 border-b border-border/70 dark:border-[#FFF0DC]/10">
             <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-emerald-500" />
+              <Shield className="h-4 w-4 text-[#4A111A]" />
               <span className="text-xs font-mono font-medium text-foreground">
                 Sovereign processing circuit topology
               </span>
             </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-emerald-500">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <div className="flex items-center gap-2 text-xs font-mono text-[#4A111A]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#4A111A]" />
               <span>External uplink: severed (safe)</span>
             </div>
           </div>
@@ -149,12 +149,12 @@ export const OfflineFirstSection: React.FC = () => {
                 height="228"
                 rx="12"
                 fill="none"
-                stroke="#10b981"
+                stroke="#4A111A"
                 strokeOpacity="0.25"
                 strokeWidth="1.2"
                 strokeDasharray="5 5"
               />
-              <text x="36" y="38" className="text-[10px] font-mono font-medium fill-emerald-500">
+              <text x="36" y="38" className="text-[10px] font-mono font-medium fill-[#4A111A]">
                 Protected air-gapped perimeter
               </text>
 
@@ -187,7 +187,7 @@ export const OfflineFirstSection: React.FC = () => {
 
               {/* Severed Link Mark between Local and Cloud */}
               <line x1="550" y1="130" x2="585" y2="130" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" strokeDasharray="3 3" className="text-muted-foreground" />
-              <circle cx="568" cy="130" r="9" className="fill-surface stroke-border/70 dark:fill-black/90 dark:stroke-white/20" strokeWidth="1.2" />
+              <circle cx="568" cy="130" r="9" className="fill-surface stroke-border/70 dark:fill-[#0B090A]/90 dark:stroke-[#FFF0DC]/20" strokeWidth="1.2" />
               <line x1="563" y1="125" x2="573" y2="135" stroke="currentColor" strokeWidth="1.2" className="text-muted-foreground" />
               <line x1="573" y1="125" x2="563" y2="135" stroke="currentColor" strokeWidth="1.2" className="text-muted-foreground" />
 
@@ -231,7 +231,7 @@ export const OfflineFirstSection: React.FC = () => {
               {/* 5 Local Environments */}
               {/* 1. Host Agent */}
               <g transform="translate(75, 130)">
-                <circle r="22" className="fill-surface stroke-border/70 dark:fill-black/90 dark:stroke-white/20" strokeWidth="1.2" />
+                <circle r="22" className="fill-surface stroke-border/70 dark:fill-[#0B090A]/90 dark:stroke-[#FFF0DC]/20" strokeWidth="1.2" />
                 <foreignObject x="-9" y="-9" width="18" height="18">
                   <div className="flex items-center justify-center text-primary">
                     <Laptop className="h-4 w-4" />
@@ -244,7 +244,7 @@ export const OfflineFirstSection: React.FC = () => {
 
               {/* 2. Ingestion Gateway */}
               <g transform="translate(195, 130)">
-                <circle r="22" className="fill-surface stroke-border/70 dark:fill-black/90 dark:stroke-white/20" strokeWidth="1.2" />
+                <circle r="22" className="fill-surface stroke-border/70 dark:fill-[#0B090A]/90 dark:stroke-[#FFF0DC]/20" strokeWidth="1.2" />
                 <foreignObject x="-9" y="-9" width="18" height="18">
                   <div className="flex items-center justify-center text-primary">
                     <Server className="h-4 w-4" />
@@ -257,9 +257,9 @@ export const OfflineFirstSection: React.FC = () => {
 
               {/* 3. Local Mongo Storage */}
               <g transform="translate(320, 75)">
-                <circle r="22" className="fill-surface stroke-border/70 dark:fill-black/90 dark:stroke-white/20" strokeWidth="1.2" />
+                <circle r="22" className="fill-surface stroke-border/70 dark:fill-[#0B090A]/90 dark:stroke-[#FFF0DC]/20" strokeWidth="1.2" />
                 <foreignObject x="-9" y="-9" width="18" height="18">
-                  <div className="flex items-center justify-center text-emerald-500">
+                  <div className="flex items-center justify-center text-[#4A111A]">
                     <Database className="h-4 w-4" />
                   </div>
                 </foreignObject>
@@ -270,7 +270,7 @@ export const OfflineFirstSection: React.FC = () => {
 
               {/* 4. Local Python Engine */}
               <g transform="translate(320, 185)">
-                <circle r="22" className="fill-surface stroke-border/70 dark:fill-black/90 dark:stroke-white/20" strokeWidth="1.2" />
+                <circle r="22" className="fill-surface stroke-border/70 dark:fill-[#0B090A]/90 dark:stroke-[#FFF0DC]/20" strokeWidth="1.2" />
                 <foreignObject x="-9" y="-9" width="18" height="18">
                   <div className="flex items-center justify-center text-primary">
                     <Cpu className="h-4 w-4" />
@@ -283,7 +283,7 @@ export const OfflineFirstSection: React.FC = () => {
 
               {/* 5. SOC Dashboard */}
               <g transform="translate(450, 130)">
-                <circle r="22" className="fill-surface stroke-border/70 dark:fill-black/90 dark:stroke-white/20" strokeWidth="1.2" />
+                <circle r="22" className="fill-surface stroke-border/70 dark:fill-[#0B090A]/90 dark:stroke-[#FFF0DC]/20" strokeWidth="1.2" />
                 <foreignObject x="-9" y="-9" width="18" height="18">
                   <div className="flex items-center justify-center text-primary">
                     <LayoutDashboard className="h-4 w-4" />
@@ -311,7 +311,7 @@ export const OfflineFirstSection: React.FC = () => {
             <h3 className="text-xs font-mono font-semibold text-foreground">
               Offline dependency audit matrix
             </h3>
-            <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-medium">
+            <span className="text-xs font-mono text-[#4A111A] dark:text-[#FFF0DC] font-medium">
               0 remote SaaS APIs required
             </span>
           </div>
@@ -330,7 +330,7 @@ export const OfflineFirstSection: React.FC = () => {
 
                 <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-4 text-xs font-mono">
                   <span className="text-muted-foreground">Cloud dependencies: <strong className="text-foreground font-medium">{item.externalDep}</strong></span>
-                  <span className="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-medium text-[11px] tabular-nums shrink-0">
+                  <span className="px-2 py-0.5 rounded-lg bg-[#4A111A]/10 border border-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] font-medium text-[11px] tabular-nums shrink-0">
                     {item.status}
                   </span>
                 </div>

@@ -367,8 +367,8 @@ export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
         style={{
           transform: `translate3d(0, ${-scrollY * 0.15}px, 0)`,
           background: isDark
-            ? 'radial-gradient(circle at 70% 30%, rgba(240, 68, 68, 0.22) 0%, rgba(255, 118, 46, 0.08) 35%, rgba(8, 9, 13, 0) 70%)'
-            : 'radial-gradient(circle at 70% 30%, rgba(229, 45, 32, 0.10) 0%, rgba(245, 184, 61, 0.04) 35%, rgba(247, 246, 242, 0) 70%)',
+            ? 'radial-gradient(circle at 70% 30%, rgba(121, 11, 19, 0.22) 0%, rgba(121, 11, 19, 0.08) 35%, rgba(11, 9, 10, 0) 70%)'
+            : 'radial-gradient(circle at 70% 30%, rgba(121, 11, 19, 0.10) 0%, rgba(255, 240, 220, 0.04) 35%, rgba(255, 240, 220, 0) 70%)',
         }}
       />
 
@@ -394,9 +394,9 @@ export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
           >
             <defs>
               <radialGradient id="soc-nucleus-radial" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor={isDark ? '#F04444' : '#E52D20'} stopOpacity="0.8" />
-                <stop offset="60%" stopColor={isDark ? '#FF762E' : '#E52D20'} stopOpacity="0.3" />
-                <stop offset="100%" stopColor={isDark ? '#F04444' : '#E52D20'} stopOpacity="0" />
+                <stop offset="0%" stopColor={isDark ? '#790B13' : '#790B13'} stopOpacity="0.8" />
+                <stop offset="60%" stopColor={isDark ? '#790B13' : '#790B13'} stopOpacity="0.3" />
+                <stop offset="100%" stopColor={isDark ? '#790B13' : '#790B13'} stopOpacity="0" />
               </radialGradient>
             </defs>
 
@@ -408,7 +408,7 @@ export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
               cx="250"
               cy="250"
               r="140"
-              stroke={isDark ? '#F04444' : '#E52D20'}
+              stroke={isDark ? '#790B13' : '#790B13'}
               strokeWidth="1.2"
               strokeDasharray="4 6"
               strokeOpacity={isDark ? '0.45' : '0.35'}
@@ -417,7 +417,7 @@ export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
               cx="250"
               cy="250"
               r="170"
-              stroke={isDark ? '#FF762E' : '#20232B'}
+              stroke={isDark ? '#790B13' : '#171416'}
               strokeWidth="0.9"
               strokeOpacity={isDark ? '0.35' : '0.20'}
             />
@@ -428,7 +428,7 @@ export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
               cy="250"
               rx="185"
               ry="65"
-              stroke={isDark ? '#F04444' : '#E52D20'}
+              stroke={isDark ? '#790B13' : '#790B13'}
               strokeWidth="1.4"
               strokeOpacity={isDark ? '0.55' : '0.38'}
               transform="rotate(-25 250 250)"
@@ -438,7 +438,7 @@ export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
               cy="250"
               rx="160"
               ry="55"
-              stroke={isDark ? '#FF762E' : '#E52D20'}
+              stroke={isDark ? '#790B13' : '#790B13'}
               strokeWidth="1.0"
               strokeOpacity={isDark ? '0.40' : '0.25'}
               transform="rotate(40 250 250)"
@@ -447,13 +447,13 @@ export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
             {/* Geodesic Lattice Cross-Links */}
             <path
               d="M 150 170 L 250 110 L 350 170 L 350 330 L 250 390 L 150 330 Z"
-              stroke={isDark ? '#F04444' : '#E52D20'}
+              stroke={isDark ? '#790B13' : '#790B13'}
               strokeWidth="1.1"
               strokeOpacity={isDark ? '0.40' : '0.25'}
             />
             <path
               d="M 150 170 L 350 170 M 150 330 L 350 330 M 250 110 L 250 390"
-              stroke={isDark ? '#F04444' : '#E52D20'}
+              stroke={isDark ? '#790B13' : '#790B13'}
               strokeWidth="0.8"
               strokeDasharray="2 4"
               strokeOpacity={isDark ? '0.30' : '0.18'}
@@ -474,7 +474,7 @@ export const SocAmbientBackdrop: React.FC<SocAmbientBackdropProps> = ({
                 cx={cx}
                 cy={cy}
                 r="3.5"
-                fill={isDark ? '#F04444' : '#E52D20'}
+                fill={isDark ? '#790B13' : '#790B13'}
                 fillOpacity={isDark ? '0.85' : '0.70'}
               />
             ))}

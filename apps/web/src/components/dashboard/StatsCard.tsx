@@ -71,8 +71,8 @@ export const StatsCard: React.FC<StatsCardProps> = ({
               trend.isNeutral
                 ? 'text-muted-foreground'
                 : trend.isPositive
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-rose-600 dark:text-rose-400'
+                  ? 'text-[#171416] dark:text-[#FFF0DC]'
+                  : 'text-[#790B13] dark:text-[#FFF0DC]'
             )}
           >
             {trend.isPositive ? (

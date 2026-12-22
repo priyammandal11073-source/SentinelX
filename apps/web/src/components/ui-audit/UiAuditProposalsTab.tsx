@@ -84,56 +84,56 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
     switch (state) {
       case 'AWAITING_APPROVAL':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
             <Clock className="w-3.5 h-3.5" />
             Awaiting Developer Approval
           </span>
         );
       case 'APPROVED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
             <CheckCircle2 className="w-3.5 h-3.5" />
             Approved • Ready to Apply
           </span>
         );
       case 'APPLIED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
             <Play className="w-3.5 h-3.5" />
             Applied • Pending Verification
           </span>
         );
       case 'VERIFIED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
             <ShieldCheck className="w-3.5 h-3.5" />
             Verified Clean
           </span>
         );
       case 'NEEDS_MANUAL_REVIEW':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC] border border-[#790B13]/20">
             <AlertTriangle className="w-3.5 h-3.5" />
             Manual Review Required
           </span>
         );
       case 'REJECTED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-[var(--line)]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)]">
             <XCircle className="w-3.5 h-3.5" />
             Rejected by Developer
           </span>
         );
       case 'FAILED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-[var(--line)]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)]">
             <AlertOctagon className="w-3.5 h-3.5" />
             Verification Failed
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-[#353B44]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#FFF0DC] dark:bg-[#171416] text-[#4A111A]/80 dark:text-[#FFF0DC]/70 border border-[#4A111A]/25 dark:border-[#4A111A]/50">
             {state}
           </span>
         );
@@ -154,7 +154,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
     <div className="space-y-4">
       {/* 1. Global Notice & Error Alert */}
       {actionError && (
-        <div className="p-3.5 rounded-2xl border border-[var(--line)] bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs flex items-center justify-between">
+        <div className="p-3.5 rounded-2xl border border-[var(--line)] bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC] text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertOctagon className="w-4 h-4 shrink-0" />
             <span>{actionError}</span>
@@ -163,22 +163,22 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
       )}
 
       {/* 2. Filter Bar */}
-      <div className="p-4 rounded-2xl border border-neutral-200 dark:border-[#2B3037] bg-white dark:bg-[#181B1F] shadow-sm space-y-3">
+      <div className="p-4 rounded-2xl border border-[#4A111A]/25 dark:border-[#4A111A]/50 bg-[#FFF0DC] dark:bg-[#171416] shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#4A111A]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search repair proposals by ID, title, problem statement, or target file..."
-              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-neutral-200 dark:border-[#2B3037] bg-neutral-50 dark:bg-[#1E2227] text-neutral-900 dark:text-[#E6E8EB] placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-[#4A111A]/25 dark:border-[#4A111A]/50 bg-[#FFF0DC] dark:bg-[#171416] text-[#0B090A] dark:text-[#FFF0DC] placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-[#4A111A]/25"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 active:scale-95 transition-all p-0.5 rounded inline-flex items-center justify-center focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4A111A]/60 hover:text-[#4A111A]/80 dark:hover:text-[#FFF0DC] active:scale-95 transition-all p-0.5 rounded inline-flex items-center justify-center focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                 aria-label="Clear proposal search"
               >
                 <X className="w-3.5 h-3.5 shrink-0" />
@@ -188,7 +188,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
         </div>
 
         {/* State Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-neutral-100 dark:border-[#2B3037]/60">
+        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#4A111A]/25 dark:border-[#4A111A]/50/60">
           {stateFilters.map((flt) => {
             const isSelected = selectedStateFilter === flt.value;
             return (
@@ -198,14 +198,14 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                 className={cn(
                   'relative px-3 py-1.5 rounded-xl text-xs font-medium inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.98] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 cursor-pointer',
                   isSelected
-                    ? 'text-white dark:text-neutral-900 font-semibold'
-                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
+                    ? 'text-[#FFF0DC] dark:text-[#FFF0DC]/50 font-semibold'
+                    : 'bg-[#FFF0DC] dark:bg-[#171416] text-[#4A111A]/80 dark:text-[#FFF0DC]/70 hover:text-[#0B090A] dark:hover:text-[#FFF0DC]'
                 )}
               >
                 {isSelected && (
                   <motion.div
                     layoutId="ui-audit-proposals-filter-pill"
-                    className="absolute inset-0 rounded-xl bg-neutral-900 dark:bg-neutral-100 shadow-xs z-0"
+                    className="absolute inset-0 rounded-xl bg-[#0B090A] dark:bg-[#FFF0DC] shadow-xs z-0"
                     transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                   />
                 )}
@@ -217,24 +217,24 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
       </div>
 
       {/* 3. Results Count */}
-      <div className="flex items-center justify-between text-xs text-neutral-500 px-1">
+      <div className="flex items-center justify-between text-xs text-[#4A111A]/80 px-1">
         <span>
-          Showing <strong className="text-neutral-900 dark:text-[#E6E8EB] font-mono">{filteredProposals.length}</strong>{' '}
+          Showing <strong className="text-[#0B090A] dark:text-[#FFF0DC] font-mono">{filteredProposals.length}</strong>{' '}
           of <span className="font-mono">{proposals.length}</span> repair proposals
         </span>
-        <span className="text-neutral-400 text-[11px]">
+        <span className="text-[#4A111A]/60 text-[11px]">
           Cryptographically locked • Zero silent code modification
         </span>
       </div>
 
       {/* 4. Proposals List */}
       {filteredProposals.length === 0 ? (
-        <div className="rounded-2xl border border-neutral-200 dark:border-[#2B3037] bg-white dark:bg-[#181B1F] p-12 text-center space-y-3">
-          <ShieldCheck className="w-10 h-10 text-neutral-400 mx-auto" />
-          <h3 className="text-base font-semibold text-neutral-900 dark:text-[#E6E8EB]">
+        <div className="rounded-2xl border border-[#4A111A]/25 dark:border-[#4A111A]/50 bg-[#FFF0DC] dark:bg-[#171416] p-12 text-center space-y-3">
+          <ShieldCheck className="w-10 h-10 text-[#4A111A]/60 mx-auto" />
+          <h3 className="text-base font-semibold text-[#0B090A] dark:text-[#FFF0DC]">
             No Repair Proposals Found
           </h3>
-          <p className="text-xs text-neutral-500 max-w-sm mx-auto">
+          <p className="text-xs text-[#4A111A]/80 max-w-sm mx-auto">
             {selectedStateFilter !== 'ALL' || searchQuery
               ? 'Try adjusting your state filter or search criteria.'
               : 'No repair proposals generated yet. Run the repair engine to generate targeted patches.'}
@@ -249,16 +249,16 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
             return (
               <div
                 key={prop.proposal_id}
-                className="rounded-2xl border border-neutral-200 dark:border-[#2B3037] bg-white dark:bg-[#181B1F] shadow-sm overflow-hidden divide-y divide-neutral-200 dark:divide-[#2B3037]"
+                className="rounded-2xl border border-[#4A111A]/25 dark:border-[#4A111A]/50 bg-[#FFF0DC] dark:bg-[#171416] shadow-sm overflow-hidden divide-y divide-[#4A111A]/25 dark:divide-[#4A111A]/40"
               >
                 {/* Header */}
                 <div className="p-5 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-[#353B44]">
+                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-[#FFF0DC] dark:bg-[#171416] text-[#171416] dark:text-[#FFF0DC] border border-[#4A111A]/25 dark:border-[#4A111A]/50">
                         {prop.proposal_id}
                       </span>
-                      <h3 className="text-base font-bold text-neutral-900 dark:text-[#E6E8EB]">
+                      <h3 className="text-base font-bold text-[#0B090A] dark:text-[#FFF0DC]">
                         {prop.title}
                       </h3>
                     </div>
@@ -266,22 +266,22 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                   </div>
 
                   {/* Metadata Bar */}
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-500 dark:text-neutral-400 pt-1">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-[#4A111A]/80 dark:text-[#FFF0DC]/70 pt-1">
                     {/* Hash */}
                     <div className="flex items-center gap-1.5 font-mono">
                       <span>Hash:</span>
-                      <span className="text-neutral-700 dark:text-[#A1A8B1] font-semibold">
+                      <span className="text-[#171416] dark:text-[#FFF0DC]/70 font-semibold">
                         {prop.content_hash ? prop.content_hash.slice(0, 12) : 'N/A'}
                       </span>
                       {prop.content_hash && (
                         <button
                           onClick={() => handleCopyHash(prop.proposal_id, prop.content_hash)}
-                          className="hover:text-neutral-900 dark:hover:text-neutral-100 p-0.5 rounded inline-flex items-center justify-center active:scale-90 transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                          className="hover:text-[#0B090A] dark:hover:text-[#FFF0DC] p-0.5 rounded inline-flex items-center justify-center active:scale-90 transition-all focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                           title="Copy full cryptographic SHA-256 hash"
                           aria-label="Copy hash"
                         >
                           {copiedHashId === prop.proposal_id ? (
-                            <Check className="w-3 h-3 text-emerald-500 shrink-0" />
+                            <Check className="w-3 h-3 text-[#4A111A] shrink-0" />
                           ) : (
                             <Copy className="w-3 h-3 shrink-0" />
                           )}
@@ -293,14 +293,14 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                     {prop.issue_id && (
                       <div className="flex items-center gap-1 font-mono">
                         <span>Linked Issue:</span>
-                        <span className="text-neutral-700 dark:text-[#A1A8B1]">{prop.issue_id}</span>
+                        <span className="text-[#171416] dark:text-[#FFF0DC]/70">{prop.issue_id}</span>
                       </div>
                     )}
 
                     {/* Target Files */}
                     <div className="flex items-center gap-1 font-mono">
                       <span>Files:</span>
-                      <span className="text-neutral-700 dark:text-[#A1A8B1]">
+                      <span className="text-[#171416] dark:text-[#FFF0DC]/70">
                         {prop.target_files.join(', ')}
                       </span>
                     </div>
@@ -312,10 +312,10 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Problem Statement */}
                     <div className="space-y-1.5">
-                      <h4 className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+                      <h4 className="text-[11px] font-semibold text-[#4A111A]/80 dark:text-[#FFF0DC]/70 uppercase tracking-wider">
                         Problem Statement & Root Cause
                       </h4>
-                      <div className="bg-neutral-50 dark:bg-[#1E2227]/60 p-3.5 rounded-xl border border-neutral-200 dark:border-[#2B3037] space-y-2 text-neutral-700 dark:text-[#A1A8B1] leading-relaxed">
+                      <div className="bg-[#FFF0DC] dark:bg-[#171416]/60 p-3.5 rounded-xl border border-[#4A111A]/25 dark:border-[#4A111A]/50 space-y-2 text-[#171416] dark:text-[#FFF0DC]/70 leading-relaxed">
                         <p><strong>Defect:</strong> {prop.problem_statement}</p>
                         <p><strong>Root Cause:</strong> {prop.root_cause}</p>
                       </div>
@@ -323,10 +323,10 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
 
                     {/* Proposed Solution & Risk */}
                     <div className="space-y-1.5">
-                      <h4 className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+                      <h4 className="text-[11px] font-semibold text-[#4A111A]/80 dark:text-[#FFF0DC]/70 uppercase tracking-wider">
                         Expected Behavior & Scope Assessment
                       </h4>
-                      <div className="bg-neutral-50 dark:bg-[#1E2227]/60 p-3.5 rounded-xl border border-neutral-200 dark:border-[#2B3037] space-y-2 text-neutral-700 dark:text-[#A1A8B1] leading-relaxed">
+                      <div className="bg-[#FFF0DC] dark:bg-[#171416]/60 p-3.5 rounded-xl border border-[#4A111A]/25 dark:border-[#4A111A]/50 space-y-2 text-[#171416] dark:text-[#FFF0DC]/70 leading-relaxed">
                         <p><strong>Expected:</strong> {prop.expected_behavior}</p>
                         <p><strong>Risks / Side Effects:</strong> {prop.risks_and_side_effects}</p>
                       </div>
@@ -335,7 +335,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
 
                   {/* Rejection Alert if present */}
                   {prop.rejection_reason && (
-                    <div className="p-3.5 rounded-xl border border-[var(--line)] bg-rose-500/5 text-rose-700 dark:text-rose-400 space-y-1">
+                    <div className="p-3.5 rounded-xl border border-[var(--line)] bg-[#790B13]/5 text-[#790B13] dark:text-[#FFF0DC] space-y-1">
                       <span className="font-semibold text-xs flex items-center gap-1">
                         <XCircle className="w-3.5 h-3.5" />
                         Rejection Rationale:
@@ -349,16 +349,16 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                     <div className="flex items-center justify-between">
                       <button
                         onClick={() => toggleDiff(prop.proposal_id)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-[#A1A8B1] hover:text-neutral-900 dark:hover:text-neutral-100 select-none active:scale-[0.98] transition-all rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#171416] dark:text-[#FFF0DC]/70 hover:text-[#0B090A] dark:hover:text-[#FFF0DC] select-none active:scale-[0.98] transition-all rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {isDiffExpanded ? (
-                          <ChevronDown className="w-4 h-4 text-neutral-500 shrink-0" />
+                          <ChevronDown className="w-4 h-4 text-[#4A111A]/80 shrink-0" />
                         ) : (
-                          <ChevronRight className="w-4 h-4 text-neutral-500 shrink-0" />
+                          <ChevronRight className="w-4 h-4 text-[#4A111A]/80 shrink-0" />
                         )}
                         <span>Target Code Patch (Unified Diff)</span>
                       </button>
-                      <span className="text-[11px] text-neutral-400 font-mono">
+                      <span className="text-[11px] text-[#4A111A]/60 font-mono">
                         {prop.patches ? `${prop.patches.length} patch block(s)` : 'Unified Diff'}
                       </span>
                     </div>
@@ -373,11 +373,11 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                   {/* Verification Log if available */}
                   {prop.verification_log && prop.verification_log.length > 0 && (
                     <div className="space-y-1.5 pt-2">
-                      <h4 className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <Terminal className="w-3.5 h-3.5 text-neutral-400" />
+                      <h4 className="text-[11px] font-semibold text-[#4A111A]/80 dark:text-[#FFF0DC]/70 uppercase tracking-wider flex items-center gap-1.5">
+                        <Terminal className="w-3.5 h-3.5 text-[#4A111A]/60" />
                         Automated Verification Output
                       </h4>
-                      <pre className="font-mono text-[11px] bg-neutral-950 text-neutral-300 p-3 rounded-xl overflow-x-auto max-h-36 leading-relaxed">
+                      <pre className="font-mono text-[11px] bg-[#0B090A] text-[#4A111A]/60 p-3 rounded-xl overflow-x-auto max-h-36 leading-relaxed">
                         {prop.verification_log.join('\n')}
                       </pre>
                     </div>
@@ -385,11 +385,11 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                 </div>
 
                 {/* Footer Actions */}
-                <div className="p-4 bg-neutral-50/70 dark:bg-[#1E2227]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="text-xs text-neutral-500">
+                <div className="p-4 bg-[#FFF0DC]/70 dark:bg-[#171416]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="text-xs text-[#4A111A]/80">
                     {prop.approved_by ? (
                       <span>
-                        Approved by <strong className="text-neutral-700 dark:text-[#A1A8B1]">{prop.approved_by}</strong> at{' '}
+                        Approved by <strong className="text-[#171416] dark:text-[#FFF0DC]/70">{prop.approved_by}</strong> at{' '}
                         {new Date(prop.approved_at || '').toLocaleTimeString()}
                       </span>
                     ) : (
@@ -405,14 +405,14 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                         <button
                           disabled={isLoading}
                           onClick={() => onRequestReject(prop.proposal_id, prop.title)}
-                          className="px-3 py-1.5 rounded-xl border border-[var(--line)] text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] focus-visible:ring-offset-1"
+                          className="px-3 py-1.5 rounded-xl border border-[var(--line)] text-[#790B13] dark:text-[#FFF0DC] hover:bg-[#790B13]/10 text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] focus-visible:ring-offset-1"
                         >
                           Reject Proposal
                         </button>
                         <button
                           disabled={isLoading}
                           onClick={() => onApprove(prop.proposal_id)}
-                          className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all shadow-sm flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                          className="px-4 py-1.5 rounded-xl bg-[#4A111A] hover:bg-[#4A111A] text-[#FFF0DC] text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all shadow-sm flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/25 focus-visible:ring-offset-1"
                         >
                           {isLoading ? (
                             <>
@@ -435,14 +435,14 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                         <button
                           disabled={isLoading}
                           onClick={() => onRequestReject(prop.proposal_id, prop.title)}
-                          className="px-3 py-1.5 rounded-xl border border-[var(--line)] text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] focus-visible:ring-offset-1"
+                          className="px-3 py-1.5 rounded-xl border border-[var(--line)] text-[#790B13] dark:text-[#FFF0DC] hover:bg-[#790B13]/10 text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] focus-visible:ring-offset-1"
                         >
                           Reject Proposal
                         </button>
                         <button
                           disabled={isLoading}
                           onClick={() => onApply(prop.proposal_id)}
-                          className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all shadow-sm flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1"
+                          className="px-4 py-1.5 rounded-xl bg-[#4A111A] hover:bg-[#4A111A] text-[#FFF0DC] text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all shadow-sm flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/25 focus-visible:ring-offset-1"
                         >
                           {isLoading ? (
                             <>
@@ -464,7 +464,7 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
                       <button
                         disabled={isLoading}
                         onClick={() => onRollback(prop.proposal_id)}
-                        className="px-3.5 py-1.5 rounded-xl border border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
+                        className="px-3.5 py-1.5 rounded-xl border border-[#4A111A]/30 text-[#4A111A] dark:text-[#FFF0DC] hover:bg-[#4A111A]/10 text-xs font-semibold inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/25 focus-visible:ring-offset-1"
                       >
                         {isLoading ? (
                           <>

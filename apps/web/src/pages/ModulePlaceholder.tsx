@@ -79,8 +79,8 @@ export const ModulePlaceholder: React.FC<ModulePlaceholderProps> = ({ moduleId }
           <span className="rounded-lg inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-medium border border-[var(--line)] bg-[var(--card-subtle)] text-muted-foreground">
             Module: <code className="text-foreground font-semibold">{moduleId}</code>
           </span>
-          <span className="rounded-lg inline-flex items-center gap-1.5 border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span className="rounded-lg inline-flex items-center gap-1.5 border border-[#4A111A]/25 bg-[#4A111A]/10 px-3 py-1 text-xs font-mono font-semibold text-[#4A111A] dark:text-[#FFF0DC]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#4A111A]" />
             Shell: Active
           </span>
         </div>

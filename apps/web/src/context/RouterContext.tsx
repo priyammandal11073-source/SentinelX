@@ -139,10 +139,10 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
     }
 
-    // Standard path navigation
+    // Standard path navigation (instant top reset avoids smooth-scrolling unmounting pages)
     window.history.pushState(null, '', to);
     setPath(to);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }, [scrollToTarget]);
 
   // Handle browser back/forward and hash changes

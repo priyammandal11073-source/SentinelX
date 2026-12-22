@@ -336,7 +336,7 @@ ${f.description}`
       </div>
 
       {error && (
-        <div className="p-3 text-xs bg-red-500/10 border border-[var(--line)] rounded-xl text-red-600 dark:text-red-400 flex items-center gap-2">
+        <div className="p-3 text-xs bg-[#790B13]/10 border border-[var(--line)] rounded-xl text-[#790B13] dark:text-[#FFF0DC] flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -380,10 +380,10 @@ ${f.description}`
                         className={cn(
                           'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border',
                           f.confidence === 'confirmed'
-                            ? 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30'
+                            ? 'bg-[#4A111A]/15 text-[#4A111A] border-[#4A111A]/30'
                             : f.confidence === 'high'
-                            ? 'bg-amber-500/15 text-amber-600 border-amber-500/30'
-                            : 'bg-zinc-500/15 text-zinc-600 border-zinc-500/30'
+                            ? 'bg-[#4A111A]/15 text-[#4A111A] border-[#4A111A]/30'
+                            : 'bg-[#4A111A]/15 text-[#4A111A]/80 border-[#4A111A]/30'
                         )}
                       >
                         Confidence: {f.confidence}
@@ -408,7 +408,7 @@ ${f.description}`
                     </button>
                     <button
                       onClick={() => handleDelete(f.finding_id)}
-                      className="p-1.5 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+                      className="p-1.5 rounded-lg text-muted-foreground hover:text-[#790B13] hover:bg-[#790B13]/10 inline-flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                       title="Delete Finding"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -531,8 +531,8 @@ ${f.description}`
                           className={cn(
                             'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border',
                             e.verification_status === 'verified'
-                              ? 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30'
-                              : 'bg-amber-500/15 text-amber-600 border-amber-500/30'
+                              ? 'bg-[#4A111A]/15 text-[#4A111A] border-[#4A111A]/30'
+                              : 'bg-[#4A111A]/15 text-[#4A111A] border-[#4A111A]/30'
                           )}
                         >
                           {e.verification_status}
@@ -587,7 +587,7 @@ ${f.description}`
       {/* Add / Edit Finding Modal */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B090A]/60">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}

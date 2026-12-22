@@ -8,9 +8,9 @@ import * as THREE from 'three';
 export interface ThemeColors {
   background: number;
   fog: number;
-  primary: number;      // SentinelX red (#FF334B / #D72517)
+  primary: number;      // SentinelX red (#790B13 / #790B13)
   secondary: number;    // Cool silver-slate
-  accent: number;       // Verified / calm response emerald (#2BD48D / #159B72)
+  accent: number;       // Verified / calm response emerald (#4A111A / #4A111A)
   threat: number;       // Crimson alert red
   surface: number;      // Chassis base
   gridMinor: number;    // Subtle hairline grid
@@ -97,10 +97,10 @@ export function createSoftGlowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    grad.addColorStop(0.28, 'rgba(255, 255, 255, 0.72)');
-    grad.addColorStop(0.65, 'rgba(255, 255, 255, 0.18)');
-    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    grad.addColorStop(0, 'rgba(255, 240, 220, 1)');
+    grad.addColorStop(0.28, 'rgba(255, 240, 220, 0.72)');
+    grad.addColorStop(0.65, 'rgba(255, 240, 220, 0.18)');
+    grad.addColorStop(1, 'rgba(255, 240, 220, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
   }

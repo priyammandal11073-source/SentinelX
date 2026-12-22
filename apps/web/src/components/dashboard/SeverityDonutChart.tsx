@@ -27,10 +27,10 @@ export const SeverityDonutChart: React.FC<SeverityDonutChartProps> = ({
   );
 
   const categories = [
-    { label: 'Critical', key: 'CRITICAL' as const, color: '#ef4444', count: counts.CRITICAL },
-    { label: 'High', key: 'HIGH' as const, color: '#f97316', count: counts.HIGH },
-    { label: 'Medium', key: 'MEDIUM' as const, color: '#f59e0b', count: counts.MEDIUM },
-    { label: 'Low', key: 'Low' as const, color: '#3b82f6', count: counts.LOW },
+    { label: 'Critical', key: 'CRITICAL' as const, color: '#790B13', count: counts.CRITICAL },
+    { label: 'High', key: 'HIGH' as const, color: '#4A111A', count: counts.HIGH },
+    { label: 'Medium', key: 'MEDIUM' as const, color: '#4A111A', count: counts.MEDIUM },
+    { label: 'Low', key: 'Low' as const, color: '#2B090E', count: counts.LOW },
   ];
 
   // Circle dimensions
@@ -71,7 +71,7 @@ export const SeverityDonutChart: React.FC<SeverityDonutChartProps> = ({
             r={radius}
             fill="none"
             stroke="currentColor"
-            className="text-slate-100 dark:text-[#E6E8EB]/5"
+            className="text-[#FFF0DC] dark:text-[#FFF0DC]/5"
             strokeWidth={strokeWidth}
           />
 
@@ -104,14 +104,14 @@ export const SeverityDonutChart: React.FC<SeverityDonutChartProps> = ({
           <span className="text-2xl sm:text-3xl font-bold font-mono text-foreground tracking-tight">
             <AnimatedCounter value={totalAlerts} />
           </span>
-          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-zinc-400 font-semibold mt-0.5">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#4A111A]/80 dark:text-[#FFF0DC]/70 font-semibold mt-0.5">
             Total Alerts
           </span>
         </div>
       </div>
 
       {/* 2-Column Compact Legend */}
-      <div className="grid grid-cols-2 gap-x-4 gap-y-2 w-full pt-3 border-t border-slate-100 dark:border-white/5 text-xs font-mono">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-2 w-full pt-3 border-t border-[#4A111A]/25 dark:border-[#FFF0DC]/5 text-xs font-mono">
         {segments.map((seg) => (
           <div key={seg.key} className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 min-w-0">
@@ -119,13 +119,13 @@ export const SeverityDonutChart: React.FC<SeverityDonutChartProps> = ({
                 className="w-2 h-2 rounded-full shrink-0"
                 style={{ backgroundColor: seg.color }}
               />
-              <span className="text-slate-600 dark:text-zinc-300 truncate">
+              <span className="text-[#4A111A]/80 dark:text-[#FFF0DC] truncate">
                 {seg.label}
               </span>
             </div>
             <div className="text-right flex items-center gap-1.5 shrink-0 ml-2">
               <span className="font-semibold text-foreground">{seg.count}</span>
-              <span className="text-[10px] text-slate-400 dark:text-zinc-500">
+              <span className="text-[10px] text-[#4A111A]/60 dark:text-[#FFF0DC]/70">
                 ({seg.percent}%)
               </span>
             </div>

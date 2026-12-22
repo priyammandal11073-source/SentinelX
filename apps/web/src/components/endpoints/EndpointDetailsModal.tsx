@@ -184,7 +184,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
           initial="initial"
           animate="animate"
           exit="exit"
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 dark:bg-black/75 p-4"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B090A]/40 dark:bg-[#0B090A]/75 p-4"
           onClick={onClose}
         >
           <motion.div
@@ -326,7 +326,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                   <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
                 </div>
               ) : error ? (
-                <div className="rounded border border-[var(--line)] bg-rose-500/10 p-4 text-xs text-rose-900 dark:text-rose-300">
+                <div className="rounded border border-[var(--line)] bg-[#790B13]/10 p-4 text-xs text-[#790B13] dark:text-[#FFF0DC]">
                   {error}
                 </div>
               ) : !endpoint ? (
@@ -360,7 +360,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                           <div className="mt-3 h-1.5 w-full bg-[var(--card-subtle)] rounded-md overflow-hidden">
                             <div
                               className={`h-full transition-all ${(endpoint.active_agent?.health?.cpu_usage_pct ?? 0) > 80
-                                ? 'bg-rose-500'
+                                ? 'bg-[#790B13]'
                                 : 'bg-primary'
                                 }`}
                               style={{
@@ -389,7 +389,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                         <div className="p-4">
                           <div className="flex items-center justify-between text-muted-foreground mb-1">
                             <span className="text-xs font-bold">Spool Queue</span>
-                            <Layers className="h-4 w-4 text-amber-600 dark:text-amber-400" strokeWidth={1.75} />
+                            <Layers className="h-4 w-4 text-[#4A111A] dark:text-[#FFF0DC]" strokeWidth={1.75} />
                           </div>
                           <div className="text-2xl font-bold font-mono text-foreground mt-2 tabular-nums">
                             {endpoint.active_agent?.health?.spool_queue_depth ?? 0}
@@ -404,7 +404,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                         <div className="p-4">
                           <div className="flex items-center justify-between text-muted-foreground mb-1">
                             <span className="text-xs font-bold">Events Transmitted</span>
-                            <Activity className="h-4 w-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
+                            <Activity className="h-4 w-4 text-[#4A111A] dark:text-[#FFF0DC]" strokeWidth={1.75} />
                           </div>
                           <div className="text-2xl font-bold font-mono text-foreground mt-2 tabular-nums">
                             {endpoint.active_agent?.health?.total_events_sent ?? 0}
@@ -494,9 +494,9 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                             <div className="text-muted-foreground">Ingestion State:</div>
                             <div>
                               {endpoint.is_disabled ? (
-                                <span className="text-orange-600 dark:text-orange-400 font-bold">Paused (Administrative)</span>
+                                <span className="text-[#790B13] dark:text-[#FFF0DC] font-bold">Paused (Administrative)</span>
                               ) : (
-                                <span className="text-emerald-600 dark:text-emerald-400 font-bold">Active Ingestion</span>
+                                <span className="text-[#4A111A] dark:text-[#FFF0DC] font-bold">Active Ingestion</span>
                               )}
                             </div>
                           </div>
@@ -868,7 +868,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                             <div className="text-muted-foreground">Revocation Status:</div>
                             <div>
                               {endpoint.active_agent.status === 'REVOKED' ? (
-                                <span className="text-rose-600 dark:text-rose-400 font-bold">
+                                <span className="text-[#790B13] dark:text-[#FFF0DC] font-bold">
                                   Permanently Revoked (
                                   {endpoint.active_agent.auth?.revoked_at
                                     ? new Date(endpoint.active_agent.auth.revoked_at).toLocaleDateString()
@@ -876,7 +876,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
                                   )
                                 </span>
                               ) : (
-                                <span className="text-emerald-600 dark:text-emerald-400 font-bold">Valid Active Credentials</span>
+                                <span className="text-[#4A111A] dark:text-[#FFF0DC] font-bold">Valid Active Credentials</span>
                               )}
                             </div>
                           </div>
@@ -898,7 +898,7 @@ export const EndpointDetailsModal: React.FC<EndpointDetailsModalProps> = ({
               isOpen={Boolean(selectedEvent)}
               onClose={() => setSelectedEvent(null)}
               maxWidthClassName="max-w-2xl"
-              backdropClassName="bg-black/40"
+              backdropClassName="bg-[#0B090A]/40"
               className="relative rounded-2xl glass-floating border border-glass-border-highlight p-6 shadow-glass-floating"
               ariaLabel="Common Event Schema (CES) Payload"
             >

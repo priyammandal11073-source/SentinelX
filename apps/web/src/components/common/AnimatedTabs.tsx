@@ -84,7 +84,7 @@ export function AnimatedTabs<T extends string = string>({
               'relative rounded-lg font-mono font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]',
               size === 'sm' ? 'px-3 py-1 min-h-[28px] text-xs' : 'px-3.5 py-1.5 min-h-[28px] text-xs',
               isActive
-                ? 'text-primary-foreground font-semibold'
+                ? 'text-primary-foreground dark:text-[#0B090A] font-semibold'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
@@ -92,7 +92,7 @@ export function AnimatedTabs<T extends string = string>({
               <motion.span
                 layoutId={isReduced ? undefined : layoutId}
                 transition={SPRINGS.tab}
-                className="absolute inset-0 rounded-lg bg-primary z-0"
+                className="absolute inset-0 rounded-lg bg-primary dark:bg-[#FFF0DC] z-0"
                 aria-hidden="true"
               />
             )}
@@ -104,9 +104,9 @@ export function AnimatedTabs<T extends string = string>({
                   className={cn(
                     'text-[10px] font-mono px-1.5 py-0.5 rounded-md shrink-0 leading-none',
                     isActive
-                      ? 'bg-white/15 text-primary-foreground'
+                      ? 'bg-[#FFF0DC]/15 text-primary-foreground dark:bg-[#0B090A]/15 dark:text-[#0B090A]'
                       : tab.badgeTone === 'warning'
-                        ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold'
+                        ? 'bg-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] font-bold'
                         : 'bg-[var(--card)] text-muted-foreground'
                   )}
                 >

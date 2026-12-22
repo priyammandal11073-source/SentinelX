@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Network, Server, Laptop, Activity } from 'lucide-react';
+import { Network, Server, Laptop, Activity } from '../icons';
 import { useReducedMotionPreference } from '../../lib/motion';
 
 interface HostNode {
@@ -108,7 +108,7 @@ export const NetworkVisibilitySection: React.FC = () => {
           <div className="lg:col-span-7 rounded-2xl border border-[var(--line-strong)] bg-[var(--card)]/95 backdrop-blur-md p-5 sm:p-6 shadow-[var(--glass-shadow-regular)] flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs font-mono text-muted-foreground mb-4">
               <span>TOPOLOGY MAP · 4 ACTIVE NODES</span>
-              <span className="text-emerald-500">99.98% TELEMETRY UPTIME</span>
+              <span className="text-[#4A111A]">99.98% TELEMETRY UPTIME</span>
             </div>
 
             <div className="relative w-full aspect-[16/10] rounded-xl border border-[var(--line)] bg-[var(--bg)]/70 overflow-hidden">
@@ -129,14 +129,14 @@ export const NetworkVisibilitySection: React.FC = () => {
                         y1={160}
                         x2={host.coords.x}
                         y2={host.coords.y}
-                        stroke={isAlert ? '#dc2626' : 'currentColor'}
+                        stroke={isAlert ? '#790B13' : 'currentColor'}
                         strokeOpacity={isSelected ? 0.85 : 0.3}
                         strokeWidth={isSelected ? 2 : 1.25}
                         strokeDasharray={isAlert ? undefined : '4 4'}
                         className="text-muted-foreground"
                       />
                       {!isReducedMotion && (
-                        <circle r="3" fill={isAlert ? '#ef4444' : '#10b981'}>
+                        <circle r="3" fill={isAlert ? '#790B13' : '#4A111A'}>
                           <animateMotion
                             dur={isAlert ? '1.8s' : '2.8s'}
                             repeatCount="indefinite"
@@ -153,7 +153,7 @@ export const NetworkVisibilitySection: React.FC = () => {
                   <circle
                     r="28"
                     fill="var(--card-elevated)"
-                    stroke="#dc2626"
+                    stroke="#790B13"
                     strokeWidth="1.5"
                   />
                   <text
@@ -193,8 +193,8 @@ export const NetworkVisibilitySection: React.FC = () => {
                         stroke={
                           isSelected
                             ? isAlert
-                              ? '#ef4444'
-                              : '#10b981'
+                              ? '#790B13'
+                              : '#4A111A'
                             : 'var(--line-strong)'
                         }
                         strokeWidth={isSelected ? 2 : 1}
@@ -203,7 +203,7 @@ export const NetworkVisibilitySection: React.FC = () => {
                         cx="-50"
                         cy="-6"
                         r="4"
-                        fill={isAlert ? '#ef4444' : '#10b981'}
+                        fill={isAlert ? '#790B13' : '#4A111A'}
                       />
                       <text
                         x="-40"
@@ -269,7 +269,7 @@ export const NetworkVisibilitySection: React.FC = () => {
                   className={`px-2.5 py-1 rounded text-[10px] font-mono font-semibold border ${
                     selectedHost.status === 'ALERT'
                       ? 'border-[var(--red)]/40 bg-[var(--red)]/15 text-[var(--red)]'
-                      : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-500'
+                      : 'border-[#4A111A]/40 bg-[#4A111A]/15 text-[#4A111A]'
                   }`}
                 >
                   {selectedHost.status}

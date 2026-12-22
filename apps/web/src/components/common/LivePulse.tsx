@@ -9,28 +9,28 @@ export interface LivePulseProps {
 
 const COLOR_MAP = {
   emerald: {
-    dot: 'bg-emerald-500',
-    ring: 'bg-emerald-500/30',
+    dot: 'bg-[#4A111A]',
+    ring: 'bg-[#4A111A]/30',
   },
   red: {
-    dot: 'bg-red-500',
-    ring: 'bg-red-500/30',
+    dot: 'bg-[#790B13]',
+    ring: 'bg-[#790B13]/30',
   },
   amber: {
-    dot: 'bg-amber-500',
-    ring: 'bg-amber-500/30',
+    dot: 'bg-[#4A111A]',
+    ring: 'bg-[#4A111A]/30',
   },
   blue: {
-    dot: 'bg-blue-500',
-    ring: 'bg-blue-500/30',
+    dot: 'bg-[#4A111A]',
+    ring: 'bg-[#4A111A]/30',
   },
   indigo: {
-    dot: 'bg-indigo-500',
-    ring: 'bg-indigo-500/30',
+    dot: 'bg-[#4A111A]',
+    ring: 'bg-[#4A111A]/30',
   },
   purple: {
-    dot: 'bg-violet-500',
-    ring: 'bg-violet-500/30',
+    dot: 'bg-[#4A111A]',
+    ring: 'bg-[#4A111A]/30',
   },
 };
 

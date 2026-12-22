@@ -62,11 +62,16 @@ export const UiAuditHeader: React.FC<UiAuditHeaderProps> = ({
               className={cn(
                 'h-9 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-mono font-medium select-none whitespace-nowrap',
                 hasCriticalOrHigh
-                  ? 'bg-rose-500/10 text-[var(--red)]'
-                  : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  ? 'bg-[#790B13]/10 text-[var(--red)]'
+                  : 'bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC]'
               )}
             >
-              {hasCriticalOrHigh ? (
+              {!lastTimestamp ? (
+                <>
+                  <Clock className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                  <span>Pending Audit</span>
+                </>
+              ) : hasCriticalOrHigh ? (
                 <>
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                   <span>Action Required</span>

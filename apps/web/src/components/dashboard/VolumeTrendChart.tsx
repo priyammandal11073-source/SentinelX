@@ -30,7 +30,7 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
             <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
               Security Event &amp; Alert Volume
             </h3>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-mono font-semibold bg-[#171416]/10 dark:bg-[#FFF0DC]/12 text-[#171416] dark:text-[#FFF0DC] border border-transparent">
               +12.4% vs window
             </span>
           </div>
@@ -113,20 +113,20 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
                   >
                     <div className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-2.5 shadow-md text-[10px] font-mono whitespace-nowrap space-y-1">
                       <div className="font-semibold text-foreground text-[11px]">{t.timestamp}</div>
-                      <div className="text-sky-500 font-medium">{t.total} total detections</div>
+                      <div className="text-[#4A111A] dark:text-[#FFF0DC]/85 font-medium">{t.total} total detections</div>
                       <div className="flex items-center gap-2 text-muted-foreground pt-1 border-t border-[var(--line)]">
-                        <span className="text-rose-500 font-semibold">Crit: {t.CRITICAL}</span>
+                        <span className="text-[#790B13] font-semibold">Crit: {t.CRITICAL}</span>
                         <span>&bull;</span>
-                        <span className="text-amber-500 font-semibold">High: {t.HIGH}</span>
+                        <span className="text-[#4A111A] dark:text-[#FFF0DC]/90 font-semibold">High: {t.HIGH}</span>
                         <span>&bull;</span>
                         <span>Med: {t.MEDIUM}</span>
                       </div>
                     </div>
-                    <div className="h-1.5 w-1.5 rotate-45 bg-white dark:bg-zinc-900 border-r border-b border-slate-200 dark:border-white/10 -mt-1" />
+                    <div className="h-1.5 w-1.5 rotate-45 bg-[#FFF0DC] dark:bg-[#0B090A] border-r border-b border-[#4A111A]/25 dark:border-[#FFF0DC]/10 -mt-1" />
                   </div>
 
                   {/* Soft Background Track Bar */}
-                  <div className="w-full h-full rounded-t-lg bg-slate-100/80 dark:bg-white/5 relative overflow-hidden flex items-end">
+                  <div className="w-full h-full rounded-t-lg bg-[#FFF0DC]/80 dark:bg-[#FFF0DC]/5 relative overflow-hidden flex items-end">
                     {/* Vibrant Animated Fill Bar */}
                     <motion.div
                       style={{ height: `${pct}%`, transformOrigin: 'bottom' }}
@@ -140,14 +140,14 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
                       className={cn(
                         'w-full rounded-t-lg transition-colors duration-200 cursor-pointer',
                         isPeak
-                          ? 'bg-sky-500'
-                          : 'bg-sky-500/85 hover:bg-sky-400 group-hover:bg-sky-500'
+                          ? 'bg-[#4A111A]'
+                          : 'bg-[#4A111A]/85 hover:bg-[#4A111A] group-hover:bg-[#4A111A]'
                       )}
                     />
                   </div>
 
                   {/* Axis Label */}
-                  <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 mt-2 truncate w-full text-center">
+                  <span className="text-[10px] font-mono text-[#4A111A]/80 dark:text-[#FFF0DC]/70 mt-2 truncate w-full text-center">
                     {t.timestamp.split(' ')[1] || t.timestamp}
                   </span>
                 </div>
@@ -155,8 +155,8 @@ export const VolumeTrendChart: React.FC<VolumeTrendChartProps> = ({
             })}
           </div>
         ) : (
-          <div className="h-32 flex flex-col items-center justify-center text-xs text-slate-400 dark:text-zinc-500 font-mono">
-            <BarChart3 className="h-6 w-6 text-slate-300 dark:text-zinc-600 mb-2" />
+          <div className="h-32 flex flex-col items-center justify-center text-xs text-[#4A111A]/60 dark:text-[#FFF0DC]/70 font-mono">
+            <BarChart3 className="h-6 w-6 text-[#4A111A]/60 dark:text-[#FFF0DC]/50 mb-2" />
             <span>Telemetry volume baseline accumulating...</span>
           </div>
         )}

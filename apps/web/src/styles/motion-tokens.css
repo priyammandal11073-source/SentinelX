@@ -1,0 +1,227 @@
+/* ==========================================================================
+   SentinelX Global Motion Design System Tokens & Interaction Primitives
+   Brand Palette: Deep Crimson Burgundy (#790B13) | Warm Ivory Cream (#FFF0DC)
+   GPU-composited properties only (transform, opacity).
+   Respects prefers-reduced-motion and desktop pointer media queries.
+   ========================================================================== */
+
+:root {
+  /* --- Duration Tokens --- */
+  --motion-instant: 100ms;
+  --motion-fast: 150ms;
+  --motion-normal: 200ms;
+  --motion-slow: 300ms;
+  --motion-page: 420ms;
+  --motion-scroll: 550ms;
+
+  /* --- Easing Curves --- */
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-ease-exit: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* --- Interaction Transform Values --- */
+  --interaction-hover-lift: -2px;
+  --interaction-hover-lift-sm: -1px;
+  --interaction-press-scale: 0.975;
+  --interaction-press-scale-icon: 0.94;
+  --interaction-arrow-shift: 3px;
+
+  /* --- Glow & Shadow Tokens (Restrained Crimson Burgundy) --- */
+  --interaction-glow-opacity: 0.16;
+  --interaction-crimson-glow: 0 8px 24px -6px rgba(121, 11, 19, 0.38);
+  --interaction-card-shadow: 0 10px 28px -12px rgba(11, 9, 10, 0.35);
+  --interaction-focus-ring: 0 0 0 2px var(--bg, #171416), 0 0 0 4px rgba(121, 11, 19, 0.75);
+}
+
+:root[data-theme="light"],
+:root:not(.dark):not([data-theme="dark"]) {
+  --interaction-crimson-glow: 0 8px 22px -6px rgba(121, 11, 19, 0.24);
+  --interaction-card-shadow: 0 10px 26px -12px rgba(23, 20, 22, 0.16);
+}
+
+/* ==========================================================================
+   Shared Button Micro-Interactions (.sx-btn)
+   ========================================================================== */
+.sx-btn {
+  transition:
+    transform var(--motion-fast) var(--motion-ease-enter),
+    background-color var(--motion-fast) var(--motion-ease-standard),
+    border-color var(--motion-fast) var(--motion-ease-standard),
+    color var(--motion-fast) var(--motion-ease-standard),
+    box-shadow var(--motion-normal) var(--motion-ease-standard);
+}
+
+.sx-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--interaction-focus-ring);
+}
+
+.sx-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(0) scale(var(--interaction-press-scale));
+  transition-duration: var(--motion-instant);
+}
+
+.sx-btn:disabled,
+.sx-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sx-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(var(--interaction-hover-lift-sm));
+  }
+
+  .sx-btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(var(--interaction-hover-lift));
+    box-shadow: var(--interaction-crimson-glow);
+  }
+}
+
+/* ==========================================================================
+   Interactive Card Micro-Interactions (.sx-card-interactive)
+   ========================================================================== */
+.sx-card-interactive {
+  transition:
+    transform var(--motion-normal) var(--motion-ease-emphasized),
+    border-color var(--motion-normal) var(--motion-ease-standard),
+    background-color var(--motion-normal) var(--motion-ease-standard),
+    box-shadow var(--motion-slow) var(--motion-ease-standard);
+}
+
+.sx-card-interactive:focus-visible {
+  outline: none;
+  box-shadow: var(--interaction-focus-ring);
+}
+
+.sx-card-interactive:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(0) scale(0.992);
+  transition-duration: var(--motion-instant);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sx-card-interactive:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(var(--interaction-hover-lift));
+    border-color: rgba(121, 11, 19, 0.32);
+    box-shadow: var(--interaction-card-shadow);
+  }
+}
+
+/* ==========================================================================
+   Navigation & Menu Micro-Interactions (.sx-nav-item)
+   ========================================================================== */
+.sx-nav-item {
+  position: relative;
+  transition:
+    color var(--motion-fast) var(--motion-ease-standard),
+    background-color var(--motion-fast) var(--motion-ease-standard),
+    transform var(--motion-fast) var(--motion-ease-enter);
+}
+
+.sx-nav-item:focus-visible {
+  outline: none;
+  box-shadow: var(--interaction-focus-ring);
+}
+
+.sx-nav-item::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 1.5px;
+  background-color: var(--red, #790B13);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--motion-normal) var(--motion-ease-emphasized);
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.sx-nav-item[data-active="true"]::after,
+.sx-nav-item[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sx-nav-item:hover::after {
+    transform: scaleX(0.65);
+  }
+}
+
+/* ==========================================================================
+   Input & Form Control Micro-Interactions (.sx-input)
+   ========================================================================== */
+.sx-input {
+  transition:
+    border-color var(--motion-fast) var(--motion-ease-standard),
+    background-color var(--motion-fast) var(--motion-ease-standard),
+    box-shadow var(--motion-fast) var(--motion-ease-standard);
+}
+
+.sx-input:focus-visible,
+.sx-input:focus {
+  outline: none;
+  border-color: rgba(121, 11, 19, 0.65);
+  box-shadow: 0 0 0 3px rgba(121, 11, 19, 0.14);
+}
+
+/* ==========================================================================
+   Icon Micro-Interactions
+   ========================================================================== */
+.sx-icon-arrow,
+.sx-icon-external,
+.sx-icon-chevron,
+.sx-icon-close,
+.sx-icon-search {
+  transition:
+    transform var(--motion-fast) var(--motion-ease-enter),
+    color var(--motion-fast) var(--motion-ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .sx-icon-arrow {
+    transform: translateX(var(--interaction-arrow-shift));
+  }
+
+  .group:hover .sx-icon-external {
+    transform: translate(2px, -2px);
+  }
+
+  .group:hover .sx-icon-close {
+    transform: rotate(90deg) scale(1.05);
+  }
+}
+
+.sx-icon-chevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+/* ==========================================================================
+   Reduced Motion Accessibility Override (WCAG 2.3.3)
+   Preserves essential state/color feedback while removing movement.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .sx-btn,
+  .sx-btn-primary,
+  .sx-card-interactive,
+  .sx-nav-item,
+  .sx-nav-item::after,
+  .sx-icon-arrow,
+  .sx-icon-external,
+  .sx-icon-chevron,
+  .sx-icon-close,
+  .sx-icon-search {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+
+  .sx-btn:hover,
+  .sx-btn:active,
+  .sx-card-interactive:hover,
+  .sx-card-interactive:active {
+    transform: none !important;
+  }
+}

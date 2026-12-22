@@ -41,16 +41,16 @@ export const DashboardAmbientBackdrop: React.FC = () => {
           <defs>
             {/* Dark Mode Crimson Ambient Glow */}
             <radialGradient id="socCoreGlowDark" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#F04444" stopOpacity="0.35" />
-              <stop offset="45%" stopColor="#F04444" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#F04444" stopOpacity="0" />
+              <stop offset="0%" stopColor="#790B13" stopOpacity="0.35" />
+              <stop offset="45%" stopColor="#790B13" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#790B13" stopOpacity="0" />
             </radialGradient>
 
             {/* Light Mode Delicate Vermilion Glow */}
             <radialGradient id="socCoreGlowLight" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#E52D20" stopOpacity="0.22" />
-              <stop offset="50%" stopColor="#E52D20" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#E52D20" stopOpacity="0" />
+              <stop offset="0%" stopColor="#790B13" stopOpacity="0.22" />
+              <stop offset="50%" stopColor="#790B13" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#790B13" stopOpacity="0" />
             </radialGradient>
 
             {/* Hairline Node Gradients */}
@@ -70,7 +70,7 @@ export const DashboardAmbientBackdrop: React.FC = () => {
           />
 
           {/* Geodesic Detection Core Sphere Wireframe Rings */}
-          <g className="text-[#E52D20] dark:text-[#F05A60]" stroke="currentColor">
+          <g className="text-[#790B13] dark:text-[#790B13]" stroke="currentColor">
             {/* Outer Equatorial Orbit Ring */}
             <ellipse
               cx="680"
@@ -133,7 +133,7 @@ export const DashboardAmbientBackdrop: React.FC = () => {
             fill="none"
             stroke="currentColor"
             strokeWidth="0.5"
-            className="text-[#4A5160] dark:text-[#F05A60] opacity-35"
+            className="text-[#4A111A] dark:text-[#790B13] opacity-35"
           />
           <path
             d="M 600 120 L 760 120 M 540 180 L 820 180 M 600 240 L 760 240"
@@ -141,11 +141,11 @@ export const DashboardAmbientBackdrop: React.FC = () => {
             stroke="currentColor"
             strokeWidth="0.5"
             strokeDasharray="2 2"
-            className="text-[#646C7B] dark:text-[#2B3037] opacity-50"
+            className="text-[#4A111A] dark:text-[#2B090E] opacity-50"
           />
 
           {/* Constellation Nodes & Telemetry Links */}
-          <g className="text-[#20232B] dark:text-[#E6E8EB]">
+          <g className="text-[#171416] dark:text-[#FFF0DC]">
             {/* Connecting Hairlines */}
             <line x1="680" y1="180" x2="480" y2="80" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.25" />
             <line x1="480" y1="80" x2="340" y2="140" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.2" />
@@ -155,16 +155,16 @@ export const DashboardAmbientBackdrop: React.FC = () => {
             <line x1="790" y1="60" x2="880" y2="110" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.15" />
 
             {/* Constellation Nodes with Target Coordinates */}
-            <circle cx="480" cy="80" r="3" fill="#E52D20" className="dark:fill-[#F05A60]" />
+            <circle cx="480" cy="80" r="3" fill="#790B13" className="dark:fill-[#790B13]" />
             <circle cx="340" cy="140" r="2" fill="currentColor" opacity="0.4" />
             <circle cx="520" cy="280" r="2.5" fill="currentColor" opacity="0.5" />
             <circle cx="390" cy="250" r="2" fill="currentColor" opacity="0.3" />
-            <circle cx="790" cy="60" r="2.5" fill="#E52D20" className="dark:fill-[#F05A60]" />
+            <circle cx="790" cy="60" r="2.5" fill="#790B13" className="dark:fill-[#790B13]" />
             <circle cx="880" cy="110" r="2" fill="currentColor" opacity="0.4" />
           </g>
 
           {/* Subtle Ambient Grid Annotations */}
-          <g className="font-mono text-[9px] fill-[#646C7B] dark:fill-[#A1A8B1] select-none opacity-30">
+          <g className="font-mono text-[9px] fill-[#4A111A] dark:fill-[#FFF0DC] select-none opacity-30">
             <text x="495" y="78">SENTINELX TELEMETRY</text>
             <text x="798" y="58">DETECTION MESH</text>
           </g>

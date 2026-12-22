@@ -31,7 +31,7 @@ export const LandingFooter: React.FC = () => {
             </p>
 
             <div className="inline-flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#4A111A] shrink-0" />
               <span>Offline SOC node: active</span>
             </div>
           </div>

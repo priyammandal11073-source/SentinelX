@@ -6,14 +6,14 @@ import {
   Workflow,
   Zap,
   Crosshair,
-} from 'lucide-react';
+} from '../icons';
 
 interface CapabilityItem {
   code: string;
   title: string;
   description: string;
   spec: string;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
   accent?: boolean;
 }
 
@@ -133,7 +133,7 @@ export const CapabilitiesSection: React.FC = () => {
                 <div className="mt-6 pt-4 border-t border-[var(--line)] flex items-center justify-between text-[11px] font-mono text-muted-foreground">
                   <span>{item.spec}</span>
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${item.accent ? 'bg-[var(--red)]' : 'bg-emerald-500'
+                    className={`h-1.5 w-1.5 rounded-full ${item.accent ? 'bg-[var(--red)]' : 'bg-[#4A111A]'
                       }`}
                   />
                 </div>

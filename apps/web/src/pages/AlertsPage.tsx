@@ -256,11 +256,11 @@ export const AlertsPage: React.FC = () => {
             className={cn(
               'whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[11px] font-mono font-medium select-none',
               isConnected
-                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                : 'bg-red-500/10 text-[var(--red)]'
+                ? 'bg-[#171416]/10 dark:bg-[#FFF0DC]/12 text-[#171416] dark:text-[#FFF0DC]'
+                : 'bg-[#790B13]/15 dark:bg-[#790B13]/45 text-[var(--red)]'
             )}
           >
-            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-500' : 'bg-[var(--red)]')} />
+            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-[#171416] dark:bg-[#FFF0DC]' : 'bg-[var(--red)]')} />
             <span>{isConnected ? 'Real-time sync' : 'Polling sync'}</span>
           </span>
         }
@@ -337,12 +337,19 @@ export const AlertsPage: React.FC = () => {
           </div>
 
           {/* Time Range Selector */}
-          <div className="relative flex items-center p-1 rounded-xl bg-[var(--card-subtle)] border border-[var(--line)] text-xs font-mono select-none">
+          <div
+            role="tablist"
+            aria-label="Filter alerts by time range"
+            className="relative flex items-center p-1 rounded-xl bg-[var(--card-subtle)] border border-[var(--line)] text-xs font-mono select-none"
+          >
             {(['24h', '7d', '30d', 'ALL'] as const).map((range) => {
               const isSelected = timeRange === range;
               return (
                 <button
                   key={range}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
                   onClick={() => {
                     setTimeRange(range);
                     setPage(1);
@@ -380,16 +387,23 @@ export const AlertsPage: React.FC = () => {
         {/* Row 2: Severity Tabs, Status, Assigned Analyst, MITRE Filter */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--line)]">
           {/* Severity quick filters */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-semibold text-muted-foreground mr-1 font-mono">
+          <div className="flex items-center gap-1.5 flex-wrap min-w-0 max-w-full">
+            <span className="text-xs font-semibold text-muted-foreground mr-1 font-mono shrink-0">
               Severity:
             </span>
-            <div className="relative flex items-center p-1 rounded-xl bg-[var(--card-subtle)] border border-[var(--line)] select-none">
+            <div
+              role="tablist"
+              aria-label="Filter alerts by severity"
+              className="relative flex flex-wrap items-center gap-0.5 p-1 rounded-xl bg-[var(--card-subtle)] border border-[var(--line)] select-none max-w-full"
+            >
               {(['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'] as const).map((sev) => {
                 const isSelected = selectedSeverity === sev;
                 return (
                   <button
                     key={sev}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
                     onClick={() => {
                       setSelectedSeverity(sev);
                       setPage(1);
@@ -420,7 +434,7 @@ export const AlertsPage: React.FC = () => {
           <div className="flex items-center gap-3 flex-wrap">
             {/* Status Dropdown */}
             <div className="flex items-center gap-1.5">
-              <label className="text-xs text-[#4A5160] dark:text-[#E6E8EB] font-mono font-medium">Status:</label>
+              <label className="text-xs text-[#4A111A] dark:text-[#FFF0DC] font-mono font-medium">Status:</label>
               <AnimatedSelect
                 value={selectedStatus}
                 onChange={(val) => {
@@ -443,7 +457,7 @@ export const AlertsPage: React.FC = () => {
 
             {/* Assigned Analyst Dropdown */}
             <div className="flex items-center gap-1.5">
-              <label className="text-xs text-[#4A5160] dark:text-[#E6E8EB] font-mono font-medium">Analyst:</label>
+              <label className="text-xs text-[#4A111A] dark:text-[#FFF0DC] font-mono font-medium">Analyst:</label>
               <AnimatedSelect
                 value={assignedTo}
                 onChange={(val) => {
@@ -461,7 +475,7 @@ export const AlertsPage: React.FC = () => {
 
             {/* MITRE Technique Filter */}
             <div className="flex items-center gap-1.5">
-              <label className="text-xs text-[#4A5160] dark:text-[#E6E8EB] font-mono font-medium">MITRE:</label>
+              <label className="text-xs text-[#4A111A] dark:text-[#FFF0DC] font-mono font-medium">MITRE:</label>
               <input
                 type="text"
                 placeholder="e.g. T1003.001"
@@ -478,7 +492,7 @@ export const AlertsPage: React.FC = () => {
             {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 text-xs text-[#C92115] dark:text-[#F05A60] hover:underline font-mono font-medium cursor-pointer whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                className="inline-flex items-center gap-1 text-xs text-[#790B13] dark:text-[#FFF0DC] hover:underline font-mono font-medium cursor-pointer whitespace-nowrap select-none leading-none active:scale-95 transition-all rounded p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
               >
                 <X className="h-3 w-3 shrink-0" />
                 <span>Reset</span>
@@ -498,10 +512,14 @@ export const AlertsPage: React.FC = () => {
         className="soc-card relative z-10 p-0 overflow-hidden shadow-xs"
       >
         {/* Table Toolbar / Meta */}
-        <div className="flex items-center justify-between border-b border-[var(--line)] bg-[var(--card-subtle)]/60 px-5 py-3 text-xs text-muted-foreground font-mono">
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-foreground">Total detections:</span>
-            <span className="font-mono font-medium tabular-nums">
+        <div
+          className="flex items-center justify-between border-0 bg-[#0B090A]/[0.025] dark:bg-[#0B090A]/[0.55] px-5 py-3 text-xs text-muted-foreground font-mono"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="font-semibold text-[#171416] dark:text-[#FFF0DC]/[0.85] tracking-tight">Total detections</span>
+            <span
+              className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#171416]/[0.07] dark:bg-[#FFF0DC]/[0.10] border-0 text-[#171416] dark:text-[#FFF0DC] font-mono font-semibold tabular-nums"
+            >
               <AnimatedCounter value={totalAlerts} />
             </span>
           </div>
@@ -572,7 +590,9 @@ export const AlertsPage: React.FC = () => {
           <TableScrollContainer ariaLabel="Alerts data table">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[var(--line)] bg-[var(--card-subtle)] text-xs font-mono font-semibold text-muted-foreground">
+                <tr
+                  className="border-0 bg-[rgba(74,17,26,0.045)] dark:bg-[#0B090A]/[0.40] text-[11px] uppercase tracking-[0.06em] font-mono font-semibold text-[rgba(74,17,26,0.80)] dark:text-[#FFF0DC]/[0.65]"
+                >
                   <th
                     onClick={() => handleSort('severity')}
                     className="cursor-pointer px-3 py-2.5 hover:text-[var(--fg)] select-none"
@@ -607,7 +627,7 @@ export const AlertsPage: React.FC = () => {
                   <th className="px-3 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4E2DC]/60 dark:divide-white/[0.04]">
+              <tbody className="divide-y divide-[rgba(74,17,26,0.08)] dark:divide-[#FFF0DC]/[0.05]">
                 {alerts.map((al) => {
                   const hostname = al.trigger_summary?.hostname || al.endpoint_details?.hostname || 'Unknown Host';
                   const username = al.trigger_summary?.user_name || al.endpoint_details?.user_name || null;
@@ -617,10 +637,9 @@ export const AlertsPage: React.FC = () => {
                   return (
                     <motion.tr
                       key={al.alert_id}
-                      layout="position"
                       initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                       tabIndex={0}
                       onClick={() => setSelectedAlertId(al.alert_id)}
                       onKeyDown={(e) => {
@@ -630,7 +649,7 @@ export const AlertsPage: React.FC = () => {
                         }
                       }}
                       className={cn(
-                        'cursor-pointer group hover:bg-[#E52D20]/[0.02] dark:hover:bg-white/[0.03] transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--fg)] focus-visible:outline-offset-[-2px]',
+                        'cursor-pointer group hover:bg-[#0B090A]/[0.025] dark:hover:bg-[#FFF0DC]/[0.03] transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--fg)] focus-visible:outline-offset-[-2px]',
                         al.alert_id === recentNewAlertId && 'animate-alert-highlight ring-1 ring-primary/40'
                       )}
                     >
@@ -641,11 +660,11 @@ export const AlertsPage: React.FC = () => {
 
                       {/* Title & Rule ID */}
                       <td className="px-3 py-2.5 max-w-[240px]">
-                        <div className="font-semibold text-[var(--fg)] group-hover:text-[var(--red)] transition-colors line-clamp-1">
+                        <div className="font-semibold text-[var(--fg)] group-hover:text-[#790B13] dark:group-hover:text-[#FFF0DC] transition-colors line-clamp-1">
                           {al.title}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground font-mono">
-                          <span className="text-[var(--red)] font-medium">{al.rule_id}</span>
+                          <span className="text-[rgba(74,17,26,0.85)] dark:text-[#FFF0DC]/[0.80] font-medium">{al.rule_id}</span>
                           <span>&bull;</span>
                           <span>Confidence: {al.confidence}%</span>
                         </div>
@@ -672,7 +691,7 @@ export const AlertsPage: React.FC = () => {
                             mitreTags.slice(0, 2).map((m, idx) => (
                               <span
                                 key={idx}
-                                className="inline-flex items-center rounded-md bg-[var(--card-subtle)] border border-[var(--line)] px-1.5 py-0.5 text-[11px] font-mono text-[var(--red)] font-medium"
+                                className="inline-flex items-center rounded-md bg-[rgba(74,17,26,0.07)] dark:bg-[#FFF0DC]/[0.07] border-0 px-1.5 py-0.5 text-[11px] font-mono text-[#171416] dark:text-[#FFF0DC]/[0.90] font-medium"
                                 title={m.technique_name || m.tactic}
                               >
                                 {m.technique_id}
@@ -697,8 +716,10 @@ export const AlertsPage: React.FC = () => {
                       {/* Assignee */}
                       <td className="px-3 py-2.5 whitespace-nowrap">
                         {assigneeName ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--card-subtle)] px-2.5 py-0.5 text-xs font-mono text-[var(--fg)] border border-[var(--line)] font-medium">
-                            <UserIcon className="h-3.5 w-3.5 text-[var(--red)]" strokeWidth={1.75} />
+                          <span
+                            className="inline-flex items-center gap-1.5 rounded-md bg-[rgba(74,17,26,0.05)] dark:bg-[#FFF0DC]/[0.06] px-2.5 py-0.5 text-xs font-mono text-[var(--fg)] border-0 font-medium"
+                          >
+                            <UserIcon className="h-3.5 w-3.5 text-[rgba(74,17,26,0.75)] dark:text-[#FFF0DC]/[0.65]" strokeWidth={1.75} />
                             {assigneeName}
                           </span>
                         ) : (
@@ -707,8 +728,8 @@ export const AlertsPage: React.FC = () => {
                       </td>
 
                       {/* Timestamp */}
-                      <td className="px-3 py-2.5 whitespace-nowrap text-muted-foreground font-mono text-xs">
-                        <span className="font-medium text-[var(--fg)] tabular-nums" title={formatTimestamp(al.created_at)}>
+                      <td className="px-3 py-2.5 whitespace-nowrap font-mono text-xs">
+                        <span className="font-medium text-[rgba(74,17,26,0.85)] dark:text-[#FFF0DC]/[0.75] tabular-nums" title={formatTimestamp(al.created_at)}>
                           {formatTimestamp(al.created_at)}
                         </span>
                       </td>
@@ -720,7 +741,7 @@ export const AlertsPage: React.FC = () => {
                             <button
                               onClick={(e) => handleQuickAcknowledge(e, al)}
                               disabled={quickAcknowledgingId === al.alert_id}
-                              className="h-7 px-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-medium transition-colors duration-150 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                              className="h-7 px-3 rounded-lg border border-transparent bg-[#171416]/[0.10] dark:bg-[#FFF0DC]/[0.12] hover:bg-[#171416]/[0.16] dark:hover:bg-[#FFF0DC]/[0.18] text-[#171416] dark:text-[#FFF0DC] text-xs font-mono font-medium transition-colors duration-150 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(74,17,26,0.25)]"
                               title="Acknowledge alert"
                             >
                               {quickAcknowledgingId === al.alert_id ? (
@@ -747,7 +768,9 @@ export const AlertsPage: React.FC = () => {
 
         {/* Pagination Controls */}
         {!isLoading && !error && totalAlerts > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[var(--line)] bg-[var(--card-subtle)]/40 px-5 py-3 text-xs text-muted-foreground font-mono">
+          <div
+            className="flex flex-col sm:flex-row items-center justify-between gap-3 border-0 bg-[#0B090A]/[0.025] dark:bg-[#0B090A]/[0.45] px-5 py-3 text-xs text-muted-foreground font-mono"
+          >
             <div>
               Showing <span className="font-mono text-foreground font-semibold tabular-nums">{(page - 1) * limit + 1}</span> to{' '}
               <span className="font-mono text-foreground font-semibold tabular-nums">{Math.min(page * limit, totalAlerts)}</span> of{' '}

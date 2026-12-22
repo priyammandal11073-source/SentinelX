@@ -95,7 +95,7 @@ export const ScrollProgressIndicator: React.FC = () => {
       <div
         ref={railRef}
         data-lg-adaptive="true"
-        className="relative py-2.5 px-1.5 flex flex-col items-center gap-3.5 rounded-xl glass-regular border border-slate-900/10 dark:border-white/10 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.14)] dark:shadow-none"
+        className="relative py-2.5 px-1.5 flex flex-col items-center gap-3.5 rounded-xl glass-regular border border-[#4A111A]/10 dark:border-[#FFF0DC]/10 shadow-[0_8px_24px_-6px_rgba(23,20,22,0.14)] dark:shadow-none"
       >
         <div className="absolute top-2.5 bottom-2.5 w-0.5 bg-[var(--line)] rounded-md overflow-hidden">
           <motion.div

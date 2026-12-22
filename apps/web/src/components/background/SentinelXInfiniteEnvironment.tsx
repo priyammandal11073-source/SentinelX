@@ -318,8 +318,8 @@ const SentinelXInfiniteEnvironmentComponent: React.FC<SentinelXInfiniteEnvironme
       )}
       style={{
         background: isDark
-          ? 'radial-gradient(ellipse 75% 55% at 50% 42%, rgba(168, 22, 26, 0.14) 0%, rgba(12, 9, 13, 0.85) 52%, #050609 100%), linear-gradient(180deg, #050609 0%, #07060b 55%, #0b0508 100%)'
-          : 'radial-gradient(ellipse 75% 55% at 50% 42%, rgba(215, 37, 23, 0.05) 0%, rgba(247, 246, 242, 0.96) 62%, #F7F6F2 100%), linear-gradient(180deg, #F7F6F2 0%, #F5F4EF 100%)',
+          ? 'radial-gradient(ellipse 75% 55% at 50% 42%, rgba(121, 11, 19, 0.14) 0%, rgba(11, 9, 10, 0.85) 52%, #0B090A 100%), linear-gradient(180deg, #0B090A 0%, #0B090A 55%, #0B090A 100%)'
+          : 'radial-gradient(ellipse 75% 55% at 50% 42%, rgba(121, 11, 19, 0.05) 0%, rgba(255, 240, 220, 0.96) 62%, #FFF0DC 100%), linear-gradient(180deg, #FFF0DC 0%, #FFF0DC 100%)',
       }}
     >
       {hasWebGL ? (
@@ -333,8 +333,8 @@ const SentinelXInfiniteEnvironmentComponent: React.FC<SentinelXInfiniteEnvironme
           className="absolute inset-0 pointer-events-none"
           style={{
             backgroundImage: isDark
-              ? 'linear-gradient(rgba(229, 45, 32, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(229, 45, 32, 0.08) 1px, transparent 1px)'
-              : 'linear-gradient(rgba(201, 33, 21, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(201, 33, 21, 0.06) 1px, transparent 1px)',
+              ? 'linear-gradient(rgba(121, 11, 19, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(121, 11, 19, 0.08) 1px, transparent 1px)'
+              : 'linear-gradient(rgba(121, 11, 19, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(121, 11, 19, 0.06) 1px, transparent 1px)',
             backgroundSize: '48px 48px',
             maskImage: 'radial-gradient(ellipse 75% 65% at 50% 48%, black 15%, transparent 85%)',
           }}

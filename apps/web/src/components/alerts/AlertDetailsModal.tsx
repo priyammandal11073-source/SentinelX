@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
@@ -156,13 +157,13 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
   const accessibleBackdrop = getAccessibleVariants(modalBackdropVariants, isReduced);
   const accessibleDialog = getAccessibleVariants(modalDialogVariants, isReduced);
 
-  return (
+  const modalNode = (
     <motion.div
       variants={accessibleBackdrop}
       initial="initial"
       animate="animate"
       exit="exit"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0B090A]/55 dark:bg-[#0B090A]/75 p-4 sm:p-6 overflow-y-auto"
       onClick={onClose}
     >
       <motion.div
@@ -179,20 +180,20 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
         {/* Loading state */}
         {isLoading && (
           <div className="flex flex-col items-center justify-center p-16 space-y-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-600 dark:border-blue-400 border-t-transparent" />
-            <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-semibold">Loading investigation workspace...</span>
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#4A111A]/25 dark:border-[#FFF0DC]/20 border-t-transparent" />
+            <span className="text-xs font-mono text-[#4A111A]/80 dark:text-[#FFF0DC]/70 font-semibold">Loading investigation workspace...</span>
           </div>
         )}
 
         {/* Error state */}
         {error && (
           <div className="p-8 text-center space-y-4">
-            <AlertTriangle className="h-10 w-10 text-rose-600 dark:text-rose-400 mx-auto" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-[#E6E8EB]">Failed to Load Alert</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono font-medium">{error}</p>
+            <AlertTriangle className="h-10 w-10 text-[#790B13] dark:text-[#FFF0DC] mx-auto" />
+            <h3 className="text-sm font-bold text-[#0B090A] dark:text-[#FFF0DC]">Failed to Load Alert</h3>
+            <p className="text-xs text-[#4A111A]/80 dark:text-[#FFF0DC]/70 font-mono font-medium">{error}</p>
             <button
               onClick={onClose}
-              className="rounded-lg px-4 py-1.5 text-xs font-bold border border-black/[0.1] dark:border-white/[0.1] bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] text-slate-800 dark:text-[#E6E8EB] inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded-lg px-4 py-1.5 text-xs font-bold border border-[#0B090A]/[0.1] dark:border-[#FFF0DC]/[0.1] bg-[#0B090A]/[0.04] dark:bg-[#FFF0DC]/[0.06] hover:bg-[#0B090A]/[0.08] dark:hover:bg-[#FFF0DC]/[0.1] text-[#171416] dark:text-[#FFF0DC] inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Close
             </button>
@@ -202,7 +203,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
         {alert && (
           <>
             {/* Modal Header */}
-            <div className="flex flex-col border-b border-black/[0.08] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.02] p-4 sm:p-5">
+            <div className="flex flex-col border-b border-[#0B090A]/[0.08] dark:border-[#FFF0DC]/[0.08] bg-[#0B090A]/[0.02] dark:bg-[#FFF0DC]/[0.02] p-4 sm:p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -343,10 +344,10 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                  className="overflow-hidden border-b border-glass-border bg-amber-500/10 p-4 space-y-2"
+                  className="overflow-hidden border-b border-glass-border bg-[#4A111A]/10 p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-amber-900 dark:text-amber-300">
+                    <span className="text-xs font-semibold text-[#4A111A] dark:text-[#FFF0DC]">
                       {promptAction === 'CLOSED_FALSE_POSITIVE'
                         ? 'False Positive Rationale Required'
                         : 'Resolution Rationale Required'}
@@ -381,7 +382,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                     <button
                       onClick={() => handleStatusChange(promptAction, actionNote)}
                       disabled={isSubmittingAction || !actionNote.trim()}
-                      className="rounded-lg px-3 py-1 text-xs font-bold bg-primary text-white hover:bg-primary/90 disabled:opacity-50 shadow-sm inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="rounded-lg px-3 py-1 text-xs font-bold bg-primary text-[#FFF0DC] hover:bg-primary/90 disabled:opacity-50 shadow-sm inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {isSubmittingAction ? 'Submitting...' : 'Confirm Decision'}
                     </button>
@@ -455,9 +456,9 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
 
             {/* Threat Intelligence Enrichment Banner */}
             {alert.threat_intel_matches && alert.threat_intel_matches.length > 0 && (
-              <div className="mx-4 sm:mx-5 my-3 p-3.5 rounded-xl border border-[var(--line)] bg-red-500/10 dark:bg-red-950/20 text-xs">
+              <div className="mx-4 sm:mx-5 my-3 p-3.5 rounded-xl border border-[var(--line)] bg-[#790B13]/10 dark:bg-[#2B090E]/20 text-xs">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-1.5 font-bold text-red-500 uppercase tracking-wider text-[11px]">
+                  <div className="flex items-center gap-1.5 font-bold text-[#790B13] uppercase tracking-wider text-[11px]">
                     <ShieldAlert className="h-3.5 w-3.5" />
                     <span>Threat Intelligence Match Detected ({alert.threat_intel_matches.length})</span>
                   </div>
@@ -468,7 +469,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                     <div key={idx} className="p-2.5 rounded-lg border border-border bg-[var(--card)] font-mono text-[11px] space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-foreground truncate">{m.value}</span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold text-red-400 bg-red-500/15 border border-[var(--line)]">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold text-[#790B13] bg-[#790B13]/15 border border-[var(--line)]">
                           {m.severity}
                         </span>
                       </div>
@@ -626,7 +627,7 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-foreground text-sm">{m.value}</span>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-500/15 text-red-400 border border-[var(--line)]">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#790B13]/15 text-[#790B13] border border-[var(--line)]">
                               {m.severity}
                             </span>
                             <span className="px-2 py-0.5 rounded text-[10px] uppercase font-semibold bg-primary/10 text-primary border border-[var(--line)]">
@@ -785,4 +786,6 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
       )}
     </motion.div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 };

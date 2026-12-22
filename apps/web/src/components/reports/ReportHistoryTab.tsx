@@ -177,7 +177,7 @@ export const ReportHistoryTab: React.FC<ReportHistoryTabProps> = ({
                           disabled={
                             downloadingId === report.report_id && downloadingFormat === 'pdf'
                           }
-                          className="px-2 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-500 dark:text-red-400 border border-[var(--line)] text-[10px] font-mono font-bold transition-all flex items-center gap-1"
+                          className="px-2 py-1 rounded bg-[#790B13]/10 hover:bg-[#790B13]/20 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)] text-[10px] font-mono font-bold transition-all flex items-center gap-1"
                           title="Download standalone binary PDF"
                         >
                           <Download className="w-2.5 h-2.5" />
@@ -191,7 +191,7 @@ export const ReportHistoryTab: React.FC<ReportHistoryTabProps> = ({
                           disabled={
                             downloadingId === report.report_id && downloadingFormat === 'csv'
                           }
-                          className="px-2 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold transition-all flex items-center gap-1"
+                          className="px-2 py-1 rounded bg-[#4A111A]/10 hover:bg-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 text-[10px] font-mono font-bold transition-all flex items-center gap-1"
                           title="Download RFC-4180 formula-sanitized CSV"
                         >
                           <Download className="w-2.5 h-2.5" />
@@ -205,7 +205,7 @@ export const ReportHistoryTab: React.FC<ReportHistoryTabProps> = ({
                           disabled={
                             downloadingId === report.report_id && downloadingFormat === 'json'
                           }
-                          className="px-2 py-1 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-mono font-bold transition-all flex items-center gap-1"
+                          className="px-2 py-1 rounded bg-[#4A111A]/10 hover:bg-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 text-[10px] font-mono font-bold transition-all flex items-center gap-1"
                           title="Download versioned structured JSON dossier"
                         >
                           <Download className="w-2.5 h-2.5" />
@@ -231,7 +231,7 @@ export const ReportHistoryTab: React.FC<ReportHistoryTabProps> = ({
                       <button
                         type="button"
                         onClick={() => onDelete(report.report_id)}
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                        className="p-1.5 rounded-lg text-muted-foreground hover:text-[#790B13] hover:bg-[#790B13]/10 transition-colors"
                         title="Delete report dossier and clean storage"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -247,7 +247,7 @@ export const ReportHistoryTab: React.FC<ReportHistoryTabProps> = ({
 
       {/* SHA-256 Integrity Modal */}
       {selectedReportForChecksum && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B090A]/70">
           <div className="w-full max-w-lg p-5 rounded-2xl bg-card border border-border shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">

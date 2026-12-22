@@ -99,7 +99,7 @@ export const DetectionCoreSection: React.FC = () => {
               <div className="flex items-center gap-2 text-foreground font-semibold">
                 <Cpu className="h-[18px] w-[18px] text-foreground" strokeWidth={1.75} />
                 <span>Sigmar AST Execution Kernel</span>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                <span className="text-[10px] text-[#4A111A] dark:text-[#FFF0DC] px-2 py-0.5 rounded-lg bg-[#4A111A]/10 border border-[#4A111A]/20">
                   Deterministic
                 </span>
               </div>
@@ -144,7 +144,7 @@ export const DetectionCoreSection: React.FC = () => {
                       tabIndex={0}
                       role="region"
                       aria-label="Compiled Sigmar AST Syntax Tree"
-                      className="p-3.5 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)] text-[11px] text-emerald-600 dark:text-emerald-400 overflow-x-auto leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                      className="p-3.5 rounded-lg bg-[var(--card-subtle)] border border-[var(--line)] text-[11px] text-[#4A111A] dark:text-[#FFF0DC] overflow-x-auto leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
                     >
                       {`rule SEC_RUL_002_LSASS_DUMP {
   meta:
@@ -172,7 +172,7 @@ export const DetectionCoreSection: React.FC = () => {
                       </div>
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-muted-foreground">Engine Spool Guarantee</span>
-                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Zero Memory Leak</span>
+                        <span className="text-[#4A111A] dark:text-[#FFF0DC] font-semibold">Zero Memory Leak</span>
                       </div>
                     </div>
                     <div className="pt-2 border-t border-[var(--line)] text-[10px] text-muted-foreground leading-relaxed">
@@ -235,7 +235,7 @@ export const DetectionCoreSection: React.FC = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-foreground font-semibold">Guardian Detection Module</span>
-                    <span className="text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">Active</span>
+                    <span className="text-[10px] font-mono font-semibold text-[#4A111A] dark:text-[#FFF0DC]">Active</span>
                   </div>
                   <div className="text-[10px] text-muted-foreground truncate">Real-time AST surveillance &amp; threat containment</div>
                 </div>
@@ -251,12 +251,12 @@ export const DetectionCoreSection: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-3 py-3">
-                <Layers className="h-[18px] w-[18px] text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.75} />
+                <Layers className="h-[18px] w-[18px] text-[#4A111A] dark:text-[#FFF0DC] shrink-0" strokeWidth={1.75} />
                 <div className="flex-1">
                   <div className="text-[11px] text-foreground font-semibold">Stateful Temporal Window</div>
                   <div className="text-[10px] text-muted-foreground">In-memory 300-second correlation rings</div>
                 </div>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px]">300s Window</span>
+                <span className="text-[#4A111A] dark:text-[#FFF0DC] font-semibold text-[11px]">300s Window</span>
               </div>
 
               <div className="flex items-center gap-3 pt-3">

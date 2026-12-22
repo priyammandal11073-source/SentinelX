@@ -159,7 +159,7 @@ export const SystemSettingsRetentionTab: React.FC<SystemSettingsRetentionTabProp
           <Sliders className="h-4 w-4 text-primary" />
           <span className="text-xs font-bold text-foreground">System Parameters & Configuration</span>
           {isDirty && (
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20">
               Unsaved Changes
             </span>
           )}

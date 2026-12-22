@@ -111,22 +111,28 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
       {/* Top Controls: Logic Group & Time Range & Saved Queries */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center space-x-3">
-          <div className="relative flex items-center rounded-lg bg-muted/60 p-1 border border-border">
+          <div
+            role="tablist"
+            aria-label="Query logic operator"
+            className="relative flex items-center rounded-lg bg-muted/60 p-1 border border-border"
+          >
             <motion.button
               whileTap={{ scale: 0.955 }}
               type="button"
+              role="tab"
+              aria-selected={query.group_operator === 'AND'}
               onClick={() => handleGroupOperatorChange('AND')}
               className={cn(
                 "relative z-10 px-3 py-1 rounded-sm text-xs font-mono font-bold transition-colors cursor-pointer select-none",
                 query.group_operator === 'AND'
-                  ? 'text-white'
+                  ? 'text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {query.group_operator === 'AND' && (
                 <motion.div
                   layoutId="hunt-operator-pill"
-                  className="absolute inset-0 z-[-1] rounded-sm bg-[#E52D20] dark:bg-[#F05A60] shadow-xs"
+                  className="absolute inset-0 z-[-1] rounded-sm bg-primary shadow-xs"
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 />
               )}
@@ -135,18 +141,20 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
             <motion.button
               whileTap={{ scale: 0.955 }}
               type="button"
+              role="tab"
+              aria-selected={query.group_operator === 'OR'}
               onClick={() => handleGroupOperatorChange('OR')}
               className={cn(
                 "relative z-10 px-3 py-1 rounded-sm text-xs font-mono font-bold transition-colors cursor-pointer select-none",
                 query.group_operator === 'OR'
-                  ? 'text-white'
+                  ? 'text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {query.group_operator === 'OR' && (
                 <motion.div
                   layoutId="hunt-operator-pill"
-                  className="absolute inset-0 z-[-1] rounded-sm bg-[#E52D20] dark:bg-[#F05A60] shadow-xs"
+                  className="absolute inset-0 z-[-1] rounded-sm bg-primary shadow-xs"
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 />
               )}
@@ -180,7 +188,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
             onClick={onOpenSavedQueries}
             className="relative overflow-hidden inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors shadow-xs cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Bookmark className="w-3.5 h-3.5 shrink-0 text-amber-500 relative z-10" />
+            <Bookmark className="w-3.5 h-3.5 shrink-0 text-[#4A111A] relative z-10" />
             <span className="relative z-10">Saved Hunts</span>
           </motion.button>
           <motion.button
@@ -251,7 +259,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') onExecute();
                   }}
-                  className="w-full sm:flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[#E4E2DC] dark:border-[#2B3037] text-xs text-[#20232B] dark:text-[#E6E8EB] font-mono placeholder:text-[#646C7B] dark:placeholder:text-[#A1A8B1] focus:border-foreground/50 focus:outline-none"
+                  className="w-full sm:flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[#4A111A]/20 dark:border-[#4A111A]/50 text-xs text-[#171416] dark:text-[#FFF0DC] font-mono placeholder:text-[#4A111A]/75 dark:placeholder:text-[#4A111A] focus:border-foreground/50 focus:outline-none"
                 />
               ) : (
                 <div className="w-full sm:flex-1 min-w-0 px-3 py-1.5 text-xs text-muted-foreground italic">
@@ -265,7 +273,7 @@ export const VisualQueryBuilder: React.FC<VisualQueryBuilderProps> = ({
                 type="button"
                 onClick={() => handleRemoveCondition(idx)}
                 disabled={query.conditions.length <= 1}
-                className="p-1.5 text-muted-foreground hover:text-red-500 transition disabled:opacity-30 disabled:hover:text-muted-foreground cursor-pointer"
+                className="p-1.5 text-muted-foreground hover:text-[#790B13] transition disabled:opacity-30 disabled:hover:text-muted-foreground cursor-pointer"
                 title="Remove condition"
               >
                 <Trash2 className="w-3.5 h-3.5" />

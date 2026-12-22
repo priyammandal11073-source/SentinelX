@@ -398,8 +398,8 @@ export const PersistentWorld: React.FC = () => {
       aria-hidden="true"
       style={{
         background: isDark
-          ? 'radial-gradient(ellipse 88% 62% at 50% 34%, rgba(255, 54, 78, 0.16) 0%, rgba(56, 189, 248, 0.08) 40%, rgba(12, 16, 28, 0.94) 74%, #070a12 100%)'
-          : 'radial-gradient(ellipse 85% 65% at 50% 38%, rgba(215, 37, 23, 0.045) 0%, rgba(244, 246, 250, 0.96) 54%, #e5e9f2 100%)',
+          ? 'radial-gradient(ellipse 88% 62% at 50% 34%, rgba(121, 11, 19, 0.16) 0%, rgba(74, 17, 26, 0.08) 40%, rgba(11, 9, 10, 0.94) 74%, #0B090A 100%)'
+          : 'radial-gradient(ellipse 85% 65% at 50% 38%, rgba(121, 11, 19, 0.045) 0%, rgba(255, 240, 220, 0.96) 54%, #FFF0DC 100%)',
       }}
     >
       {hasWebGL ? (
@@ -409,8 +409,8 @@ export const PersistentWorld: React.FC = () => {
           className="w-full h-full opacity-25"
           style={{
             backgroundImage: isDark
-              ? 'linear-gradient(rgba(255, 54, 78, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 54, 78, 0.16) 1px, transparent 1px)'
-              : 'linear-gradient(rgba(215, 37, 23, 0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(215, 37, 23, 0.10) 1px, transparent 1px)',
+              ? 'linear-gradient(rgba(121, 11, 19, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(121, 11, 19, 0.16) 1px, transparent 1px)'
+              : 'linear-gradient(rgba(121, 11, 19, 0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(121, 11, 19, 0.10) 1px, transparent 1px)',
             backgroundSize: '48px 48px',
           }}
         />

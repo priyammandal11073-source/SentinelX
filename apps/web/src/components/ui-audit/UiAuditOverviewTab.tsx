@@ -31,16 +31,16 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
   const isReduced = useReducedMotionPreference();
   if (!overview || !overview.available || !overview.summary) {
     return (
-      <div className="rounded-2xl border border-dashed border-neutral-300 dark:border-[#2B3037] p-12 text-center space-y-3">
-        <ShieldAlert className="w-10 h-10 text-neutral-400 mx-auto" />
-        <h3 className="text-base font-semibold text-neutral-900 dark:text-[#E6E8EB]">
+      <div className="soc-card rounded-2xl border border-dashed border-[#4A111A]/25 dark:border-[#FFF0DC]/15 p-12 text-center space-y-3">
+        <ShieldAlert className="w-10 h-10 text-[#4A111A]/60 mx-auto" />
+        <h3 className="text-base font-semibold text-[#0B090A] dark:text-[#FFF0DC]">
           No Audit Execution Data Available
         </h3>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-md mx-auto">
+        <p className="text-xs text-[#4A111A]/80 dark:text-[#FFF0DC]/70 max-w-md mx-auto">
           Execute the audit engine to generate structured accessibility, responsiveness, and interaction telemetry.
         </p>
         <div className="pt-2">
-          <code className="text-xs font-mono bg-neutral-100 dark:bg-neutral-800 px-3 py-1.5 rounded-lg text-neutral-700 dark:text-[#A1A8B1]">
+          <code className="text-xs font-mono bg-[#FFF0DC] dark:bg-[#171416] px-3 py-1.5 rounded-lg text-[#171416] dark:text-[#FFF0DC]/70">
             npm run audit:ui
           </code>
         </div>
@@ -70,7 +70,7 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
         {/* Total Checks */}
         <div className="soc-card relative flex flex-col justify-between overflow-hidden select-none p-4 sm:p-5 rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-blue-500">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-[#4A111A]">
               <Layers className="w-[18px] h-[18px]" strokeWidth={1.75} />
             </div>
             <div className="text-xs sm:text-sm font-semibold text-muted-foreground tracking-tight">
@@ -83,7 +83,7 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             </div>
           </div>
           <div className="mt-3 pt-2 border-t border-[var(--line)] text-[11px] font-mono text-muted-foreground flex items-center gap-1.5">
-            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{s.total_passed} passed</span>
+            <span className="text-[#4A111A] dark:text-[#FFF0DC] font-semibold">{s.total_passed} passed</span>
             <span>•</span>
             <span>{s.total_failed} anomalies</span>
           </div>
@@ -96,7 +96,7 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-amber-500">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-[#4A111A]">
                 <ShieldAlert className="w-[18px] h-[18px]" strokeWidth={1.75} />
               </div>
               <div className="text-xs sm:text-sm font-semibold text-muted-foreground tracking-tight">
@@ -123,11 +123,11 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
           }}
           className={cn(
             'soc-card relative flex flex-col justify-between overflow-hidden select-none p-4 sm:p-5 rounded-2xl border bg-[var(--card)] shadow-sm cursor-pointer hover:bg-[var(--card-subtle)]/40 transition-colors duration-150 group',
-            awaitingCount > 0 ? 'border-amber-500/40' : 'border-[var(--line)]'
+            awaitingCount > 0 ? 'border-[#4A111A]/40' : 'border-[var(--line)]'
           )}
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-amber-500">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-[#4A111A]">
               <Wrench className="w-[18px] h-[18px]" strokeWidth={1.75} />
             </div>
             <div className="text-xs sm:text-sm font-semibold text-muted-foreground tracking-tight">
@@ -153,7 +153,7 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
           className="soc-card relative flex flex-col justify-between overflow-hidden select-none p-4 sm:p-5 rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm cursor-pointer hover:bg-[var(--card-subtle)]/40 transition-colors duration-150 group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-emerald-500">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] shrink-0 text-[#4A111A]">
               <CheckCircle2 className="w-[18px] h-[18px]" strokeWidth={1.75} />
             </div>
             <div className="text-xs sm:text-sm font-semibold text-muted-foreground tracking-tight">
@@ -161,7 +161,7 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             </div>
           </div>
           <div className="mt-3 flex items-baseline justify-between gap-2">
-            <div className="text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
+            <div className="text-3xl font-bold tracking-tight text-[#4A111A] dark:text-[#FFF0DC] font-mono tabular-nums">
               {verifiedCount}
             </div>
           </div>
@@ -174,10 +174,10 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
       {/* 2. Severity Breakdown Cards */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-[#181A20] dark:text-[#E6E8EB] font-mono tracking-tight">
+          <h2 className="text-sm font-semibold text-[#0B090A] dark:text-[#FFF0DC] font-mono tracking-tight">
             Defect Severity Distribution
           </h2>
-          <span className="text-xs text-[#646C7B] dark:text-[#A1A8B1] font-mono">Click a severity class to filter Issue Explorer</span>
+          <span className="text-xs text-[#4A111A]/75 dark:text-[#FFF0DC]/70 font-mono">Click a severity class to filter Issue Explorer</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {/* Critical */}
@@ -192,20 +192,20 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             className={cn(
               'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               criticalCount > 0
-                ? 'border-[var(--line)] bg-rose-500/10 hover:bg-rose-500/15'
-                : 'border-[#E4E2DC] dark:border-[#2B3037] bg-white/80 dark:bg-[#181B1F]/80 opacity-70 hover:opacity-100'
+                ? 'border-[var(--line)] bg-[#790B13]/10 hover:bg-[#790B13]/15'
+                : 'border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400 font-mono">
+              <span className="text-[11px] font-medium text-[#790B13] dark:text-[#FFF0DC] font-mono">
                 Critical
               </span>
-              <AlertOctagon className="w-4 h-4 text-rose-500 shrink-0" />
+              <AlertOctagon className="w-4 h-4 text-[#790B13] shrink-0" />
             </div>
-            <div className="text-2xl font-bold text-[#181A20] dark:text-[#E6E8EB] mt-1 font-mono">
+            <div className="text-2xl font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-1 font-mono">
               {criticalCount}
             </div>
-            <div className="text-[10px] text-[#646C7B] dark:text-[#A1A8B1] font-mono mt-0.5">Fatal crashes, blank pages</div>
+            <div className="text-[10px] text-[#4A111A]/75 dark:text-[#FFF0DC]/70 font-mono mt-0.5">Fatal crashes, blank pages</div>
           </motion.button>
 
           {/* High */}
@@ -220,20 +220,20 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             className={cn(
               'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               highCount > 0
-                ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/15'
-                : 'border-[#E4E2DC] dark:border-[#2B3037] bg-white/80 dark:bg-[#181B1F]/80 opacity-70 hover:opacity-100'
+                ? 'border-[#4A111A]/40 bg-[#4A111A]/10 hover:bg-[#4A111A]/15'
+                : 'border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400 font-mono">
+              <span className="text-[11px] font-medium text-[#4A111A] dark:text-[#FFF0DC] font-mono">
                 High
               </span>
-              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-[#4A111A] shrink-0" />
             </div>
-            <div className="text-2xl font-bold text-[#181A20] dark:text-[#E6E8EB] mt-1 font-mono">
+            <div className="text-2xl font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-1 font-mono">
               {highCount}
             </div>
-            <div className="text-[10px] text-[#646C7B] dark:text-[#A1A8B1] font-mono mt-0.5">Layout overlaps, WCAG AA breaches</div>
+            <div className="text-[10px] text-[#4A111A]/75 dark:text-[#FFF0DC]/70 font-mono mt-0.5">Layout overlaps, WCAG AA breaches</div>
           </motion.button>
 
           {/* Medium */}
@@ -248,20 +248,20 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             className={cn(
               'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               mediumCount > 0
-                ? 'border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/15'
-                : 'border-[#E4E2DC] dark:border-[#2B3037] bg-white/80 dark:bg-[#181B1F]/80 opacity-70 hover:opacity-100'
+                ? 'border-[#4A111A]/40 bg-[#4A111A]/10 hover:bg-[#4A111A]/15'
+                : 'border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400 font-mono">
+              <span className="text-[11px] font-medium text-[#4A111A] dark:text-[#FFF0DC] font-mono">
                 Medium
               </span>
-              <Info className="w-4 h-4 text-blue-500 shrink-0" />
+              <Info className="w-4 h-4 text-[#4A111A] shrink-0" />
             </div>
-            <div className="text-2xl font-bold text-[#181A20] dark:text-[#E6E8EB] mt-1 font-mono">
+            <div className="text-2xl font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-1 font-mono">
               {mediumCount}
             </div>
-            <div className="text-[10px] text-[#646C7B] dark:text-[#A1A8B1] font-mono mt-0.5">Target sizes &lt;24px, contrast</div>
+            <div className="text-[10px] text-[#4A111A]/75 dark:text-[#FFF0DC]/70 font-mono mt-0.5">Target sizes &lt;24px, contrast</div>
           </motion.button>
 
           {/* Low / Usability */}
@@ -276,39 +276,39 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             className={cn(
               'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               lowCount > 0
-                ? 'border-[#E4E2DC] dark:border-[#2B3037] bg-white/80 dark:bg-[#181B1F]/80 hover:border-neutral-400'
-                : 'border-[#E4E2DC] dark:border-[#2B3037] bg-white/80 dark:bg-[#181B1F]/80 opacity-70 hover:opacity-100'
+                ? 'border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 hover:border-[#4A111A]/25'
+                : 'border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[#4A5160] dark:text-[#E6E8EB] font-mono">
+              <span className="text-[11px] font-medium text-[#4A111A] dark:text-[#FFF0DC] font-mono">
                 Low / Usability
               </span>
-              <CheckCircle2 className="w-4 h-4 text-neutral-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#4A111A]/60 shrink-0" />
             </div>
-            <div className="text-2xl font-bold text-[#181A20] dark:text-[#E6E8EB] mt-1 font-mono">
+            <div className="text-2xl font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-1 font-mono">
               {lowCount}
             </div>
-            <div className="text-[10px] text-[#646C7B] dark:text-[#A1A8B1] font-mono mt-0.5">WCAG AAA target advisories &lt;44px</div>
+            <div className="text-[10px] text-[#4A111A]/75 dark:text-[#FFF0DC]/70 font-mono mt-0.5">WCAG AAA target advisories &lt;44px</div>
           </motion.button>
         </div>
       </div>
 
       {/* 3. Self-Repair State Machine Lifecycle Status */}
-      <div className="p-5 rounded-xl border border-[#E4E2DC] dark:border-[#2B3037] bg-white/80 dark:bg-[#181B1F]/80 backdrop-blur-md shadow-xs space-y-4">
+      <div className="p-5 rounded-xl border border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 backdrop-blur-md shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-[#181A20] dark:text-[#E6E8EB] flex items-center gap-2 font-mono">
-              <Wrench className="w-4 h-4 text-[#E52D20] dark:text-[#F05A60]" />
+            <h3 className="text-sm font-semibold text-[#0B090A] dark:text-[#FFF0DC] flex items-center gap-2 font-mono">
+              <Wrench className="w-4 h-4 text-[#790B13] dark:text-[#FFF0DC]" />
               <span>Human-in-the-Loop Self-Repair Lifecycle</span>
             </h3>
-            <p className="text-xs text-[#646C7B] dark:text-[#A1A8B1] font-mono mt-0.5">
+            <p className="text-xs text-[#4A111A]/75 dark:text-[#FFF0DC]/70 font-mono mt-0.5">
               Proposals are cryptographically hashed and require explicit developer sign-off before application.
             </p>
           </div>
           <button
             onClick={() => onNavigateTab('proposals')}
-            className="text-xs font-medium font-mono text-[#C92115] dark:text-[#F05A60] hover:underline flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+            className="text-xs font-medium font-mono text-[#790B13] dark:text-[#FFF0DC] hover:underline flex items-center gap-1 self-start sm:self-auto cursor-pointer"
           >
             <span>Open Proposal Centre</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -325,14 +325,14 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             className={cn(
               'p-3 rounded-lg border text-center transition-all duration-150 active:scale-[0.98] select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               awaitingCount > 0
-                ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20'
-                : 'border-[#E4E2DC] dark:border-[#2B3037] bg-white/60 dark:bg-[#1E2227]/40'
+                ? 'border-[#4A111A]/40 bg-[#4A111A]/10 hover:bg-[#4A111A]/20'
+                : 'border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/60 dark:bg-[#171416]/40'
             )}
           >
-            <div className="text-[10px] font-medium text-amber-600 dark:text-amber-400 font-mono">
+            <div className="text-[10px] font-medium text-[#4A111A] dark:text-[#FFF0DC] font-mono">
               Awaiting approval
             </div>
-            <div className="text-lg font-bold text-[#181A20] dark:text-[#E6E8EB] mt-0.5 font-mono">
+            <div className="text-lg font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-0.5 font-mono">
               {awaitingCount}
             </div>
           </button>
@@ -342,12 +342,12 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
               onSelectProposalStateFilter('APPROVED');
               onNavigateTab('proposals');
             }}
-            className="p-3 rounded-lg border border-[#E4E2DC] dark:border-[#2B3037] bg-white/60 dark:bg-[#1E2227]/40 text-center hover:border-blue-500/40 transition-all duration-150 active:scale-[0.98] select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+            className="p-3 rounded-lg border border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/60 dark:bg-[#171416]/40 text-center hover:border-[#4A111A]/40 transition-all duration-150 active:scale-[0.98] select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
-            <div className="text-[10px] font-medium text-blue-600 dark:text-blue-400 font-mono">
+            <div className="text-[10px] font-medium text-[#4A111A] dark:text-[#FFF0DC] font-mono">
               Approved
             </div>
-            <div className="text-lg font-bold text-[#181A20] dark:text-[#E6E8EB] mt-0.5 font-mono">
+            <div className="text-lg font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-0.5 font-mono">
               {approvedCount}
             </div>
           </button>
@@ -357,12 +357,12 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
               onSelectProposalStateFilter('APPLIED');
               onNavigateTab('proposals');
             }}
-            className="p-3 rounded-lg border border-[#E4E2DC] dark:border-[#2B3037] bg-white/60 dark:bg-[#1E2227]/40 text-center hover:border-emerald-500/40 transition-all duration-150 active:scale-[0.98] select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+            className="p-3 rounded-lg border border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/60 dark:bg-[#171416]/40 text-center hover:border-[#4A111A]/40 transition-all duration-150 active:scale-[0.98] select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
-            <div className="text-[10px] font-medium text-cyan-600 dark:text-cyan-400 font-mono">
+            <div className="text-[10px] font-medium text-[#4A111A] dark:text-[#FFF0DC] font-mono">
               Applied (Backup active)
             </div>
-            <div className="text-lg font-bold text-[#181A20] dark:text-[#E6E8EB] mt-0.5 font-mono">
+            <div className="text-lg font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-0.5 font-mono">
               {appliedCount}
             </div>
           </button>
@@ -372,12 +372,12 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
               onSelectProposalStateFilter('VERIFIED');
               onNavigateTab('proposals');
             }}
-            className="p-3 rounded-lg border border-[#E4E2DC] dark:border-[#2B3037] bg-white/60 dark:bg-[#1E2227]/40 text-center hover:border-emerald-500/40 transition-all duration-150 active:scale-[0.98] select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+            className="p-3 rounded-lg border border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/60 dark:bg-[#171416]/40 text-center hover:border-[#4A111A]/40 transition-all duration-150 active:scale-[0.98] select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
           >
-            <div className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 font-mono">
+            <div className="text-[10px] font-medium text-[#4A111A] dark:text-[#FFF0DC] font-mono">
               Verified
             </div>
-            <div className="text-lg font-bold text-[#181A20] dark:text-[#E6E8EB] mt-0.5 font-mono">
+            <div className="text-lg font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-0.5 font-mono">
               {verifiedCount}
             </div>
           </button>
@@ -387,12 +387,12 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
               onSelectProposalStateFilter('NEEDS_MANUAL_REVIEW');
               onNavigateTab('proposals');
             }}
-            className="p-3 rounded-lg border border-[#E4E2DC] dark:border-[#2B3037] bg-white/60 dark:bg-[#1E2227]/40 text-center hover:border-neutral-400 transition-colors col-span-2 sm:col-span-1 shadow-xs cursor-pointer"
+            className="p-3 rounded-lg border border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/60 dark:bg-[#171416]/40 text-center hover:border-[#4A111A]/25 transition-colors col-span-2 sm:col-span-1 shadow-xs cursor-pointer"
           >
-            <div className="text-[10px] font-medium text-[#646C7B] dark:text-[#A1A8B1] font-mono">
+            <div className="text-[10px] font-medium text-[#4A111A]/75 dark:text-[#FFF0DC]/70 font-mono">
               Manual review
             </div>
-            <div className="text-lg font-bold text-[#181A20] dark:text-[#E6E8EB] mt-0.5 font-mono">
+            <div className="text-lg font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-0.5 font-mono">
               {manualReviewCount}
             </div>
           </button>
@@ -402,16 +402,16 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
       {/* 4. Routes Tested & Audit Health Table */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-[#181A20] dark:text-[#E6E8EB] font-mono">
+          <h3 className="text-sm font-semibold text-[#0B090A] dark:text-[#FFF0DC] font-mono">
             Route Verification Coverage ({routesTested.length} routes)
           </h3>
-          <span className="text-xs text-[#646C7B] dark:text-[#A1A8B1] font-mono">Inspection across Desktop, Laptop, Tablet &amp; Mobile</span>
+          <span className="text-xs text-[#4A111A]/75 dark:text-[#FFF0DC]/70 font-mono">Inspection across Desktop, Laptop, Tablet &amp; Mobile</span>
         </div>
 
-        <div className="rounded-xl border border-[#E4E2DC] dark:border-[#2B3037] bg-white/80 dark:bg-[#181B1F]/80 backdrop-blur-md overflow-hidden shadow-xs">
+        <div className="rounded-xl border border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 backdrop-blur-md overflow-hidden shadow-xs">
           <TableScrollContainer ariaLabel="Route Verification Coverage table">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAF9F5] dark:bg-[#1E2227] text-[#4A5160] dark:text-[#E6E8EB] font-mono font-semibold border-b border-[#E4E2DC] dark:border-[#2B3037]">
+              <thead className="bg-[#FFF0DC] dark:bg-[#171416] text-[#4A111A] dark:text-[#FFF0DC] font-mono font-semibold border-b border-[#4A111A]/20 dark:border-[#4A111A]/50">
                 <tr>
                   <th className="py-2.5 px-3">Route Path</th>
                   <th className="py-2.5 px-3">Title</th>
@@ -421,7 +421,7 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
                   <th className="py-2.5 px-3 text-center">Anomalies</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4E2DC] dark:divide-[#2B3037] font-mono text-[11px]">
+              <tbody className="divide-y divide-[#4A111A]/15 dark:divide-[#4A111A]/40 font-mono text-[11px]">
                 {routesTested.map((r, i) => {
                   const isPass = r.status === 'PASS';
                   const isWarn = r.status === 'WARN';
@@ -431,42 +431,42 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
                       onClick={() => {
                         onNavigateTab('issues');
                       }}
-                      className="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] cursor-pointer transition-colors"
+                      className="hover:bg-[#0B090A]/[0.02] dark:hover:bg-[#FFF0DC]/[0.02] cursor-pointer transition-colors"
                     >
-                      <td className="py-2.5 px-3 font-semibold text-[#C92115] dark:text-[#F05A60]">
+                      <td className="py-2.5 px-3 font-semibold text-[#790B13] dark:text-[#FFF0DC]">
                         {r.path}
                       </td>
-                      <td className="py-2.5 px-3 font-sans text-[#181A20] dark:text-[#E6E8EB]">
+                      <td className="py-2.5 px-3 font-sans text-[#0B090A] dark:text-[#FFF0DC]">
                         {r.title}
                       </td>
                       <td className="py-2.5 px-3 text-center">
                         {r.requires_auth ? (
-                          <span className="px-2 py-0.5 rounded-md bg-neutral-200 dark:bg-neutral-800 text-[10px] font-bold text-neutral-700 dark:text-[#A1A8B1]">
+                          <span className="px-2 py-0.5 rounded-md bg-[#4A111A]/15 dark:bg-[#171416] text-[10px] font-bold text-[#171416] dark:text-[#FFF0DC]/70">
                             AUTH
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                          <span className="px-2 py-0.5 rounded-md bg-[#4A111A]/10 text-[10px] font-bold text-[#4A111A] dark:text-[#FFF0DC]">
                             PUBLIC
                           </span>
                         )}
                       </td>
-                      <td className="py-2.5 px-3 text-center text-[#646C7B] dark:text-[#A1A8B1]">
+                      <td className="py-2.5 px-3 text-center text-[#4A111A]/75 dark:text-[#FFF0DC]/70">
                         {r.checks_performed}
                       </td>
                       <td className="py-2.5 px-3 text-center">
                         <span
                           className={cn(
                             'px-2 py-0.5 rounded-md text-[10px] font-bold',
-                            isPass && 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-                            isWarn && 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-                            !isPass && !isWarn && 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                            isPass && 'bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC]',
+                            isWarn && 'bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC]',
+                            !isPass && !isWarn && 'bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC]'
                           )}
                         >
                           {r.status}
                         </span>
                       </td>
                       <td className="py-2.5 px-3 text-center font-bold">
-                        <span className={r.issues_count > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}>
+                        <span className={r.issues_count > 0 ? 'text-[#4A111A] dark:text-[#FFF0DC]' : 'text-[#4A111A] dark:text-[#FFF0DC]'}>
                           {r.issues_count}
                         </span>
                       </td>

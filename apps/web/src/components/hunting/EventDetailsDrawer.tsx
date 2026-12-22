@@ -141,13 +141,13 @@ export const EventDetailsDrawer: React.FC<EventDetailsDrawerProps> = ({
           {event.process && (
             <div className="p-4 rounded-xl bg-card border border-border space-y-3 shadow-sm">
               <div className="flex items-center space-x-1.5 text-xs font-semibold text-foreground">
-                <Cpu className="w-4 h-4 text-emerald-500" />
+                <Cpu className="w-4 h-4 text-[#4A111A]" />
                 <span>Process Execution Details</span>
               </div>
               <div className="space-y-2 text-xs">
                 <div>
                   <span className="text-muted-foreground block mb-0.5">Command Line:</span>
-                  <div className="p-2.5 rounded-lg bg-muted/50 border border-border font-mono text-emerald-600 dark:text-emerald-400 text-xs break-all">
+                  <div className="p-2.5 rounded-lg bg-muted/50 border border-border font-mono text-[#4A111A] dark:text-[#FFF0DC] text-xs break-all">
                     {event.process.command_line || event.process.name}
                   </div>
                 </div>
@@ -175,7 +175,7 @@ export const EventDetailsDrawer: React.FC<EventDetailsDrawerProps> = ({
           {event.network && (
             <div className="p-4 rounded-xl bg-card border border-border space-y-2 shadow-sm">
               <div className="flex items-center space-x-1.5 text-xs font-semibold text-foreground">
-                <Network className="w-4 h-4 text-purple-500" />
+                <Network className="w-4 h-4 text-[#4A111A]" />
                 <span>Network Activity</span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
@@ -205,7 +205,7 @@ export const EventDetailsDrawer: React.FC<EventDetailsDrawerProps> = ({
                 onClick={handleCopyJson}
                 className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-medium transition"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-[#4A111A]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Copied' : 'Copy JSON'}</span>
               </button>
             </div>

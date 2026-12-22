@@ -113,14 +113,14 @@ export const EditControlModal: React.FC<EditControlModalProps> = ({
                   label: 'Implemented',
                   desc: 'Fully mapped to platform telemetry',
                   color:
-                    'border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+                    'border-[#4A111A]/50 bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC]',
                 },
                 {
                   id: 'PARTIAL',
                   label: 'Partial',
                   desc: 'Under development or selective logging',
                   color:
-                    'border-amber-500/50 bg-amber-500/10 text-amber-600 dark:text-amber-400',
+                    'border-[#4A111A]/50 bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC]',
                 },
                 {
                   id: 'UNSUPPORTED',

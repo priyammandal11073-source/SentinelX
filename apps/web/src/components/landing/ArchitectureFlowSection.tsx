@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Laptop, Radio, Database, Cpu, ShieldAlert, Workflow } from 'lucide-react';
+import { Laptop, Radio, Database, Cpu, ShieldAlert, Workflow } from '../icons';
 
 interface ArchitectureStage {
   id: number;
@@ -12,7 +12,7 @@ interface ArchitectureStage {
   inputs: string[];
   outputs: string[];
   guarantee: string;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
 }
 
 const STAGES: ArchitectureStage[] = [

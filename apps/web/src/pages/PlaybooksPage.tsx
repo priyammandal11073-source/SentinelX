@@ -177,8 +177,8 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
             title="Total Playbooks"
             value={totalPlaybooks}
             icon={Workflow}
-            iconColor="#06B6D4"
-            sparklineColor="#06B6D4"
+            iconColor="#2B090E"
+            sparklineColor="#2B090E"
             sparklineData={[
               Math.max(0, totalPlaybooks - 4),
               Math.max(0, totalPlaybooks - 2),
@@ -194,8 +194,8 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
             title="Active / Autonomous"
             value={enabledPlaybooks}
             icon={CheckCircle2}
-            iconColor="#10B981"
-            sparklineColor="#10B981"
+            iconColor="#171416"
+            sparklineColor="#171416"
             sparklineData={[
               Math.max(0, enabledPlaybooks - 3),
               Math.max(0, enabledPlaybooks - 1),
@@ -210,8 +210,8 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
             title="Pending SOC Approvals"
             value={pendingApprovalsCount}
             icon={ShieldAlert}
-            iconColor="#F59E0B"
-            sparklineColor="#F59E0B"
+            iconColor="#4A111A"
+            sparklineColor="#4A111A"
             sparklineData={[
               0,
               pendingApprovalsCount > 0 ? 1 : 0,
@@ -229,8 +229,8 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
             title="Total Executions"
             value={totalExecutionsCount}
             icon={History}
-            iconColor="#8B5CF6"
-            sparklineColor="#8B5CF6"
+            iconColor="#2B090E"
+            sparklineColor="#2B090E"
             sparklineData={[
               Math.max(0, totalExecutionsCount - 5),
               Math.max(0, totalExecutionsCount - 2),

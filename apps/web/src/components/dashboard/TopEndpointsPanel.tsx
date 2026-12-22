@@ -19,13 +19,12 @@ export const TopEndpointsPanel: React.FC<TopEndpointsPanelProps> = ({
   return (
     <div className={cn('soc-card flex flex-col justify-between h-full space-y-4', className)}>
       {/* Header Row */}
-      <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] pb-3.5">
+      <div className="flex items-start justify-between gap-3 pb-1">
         <div className="min-w-0">
-          <h3 className="text-sm sm:text-base font-bold text-foreground tracking-tight flex items-center gap-2">
-            <Server className="w-[18px] h-[18px] text-muted-foreground" strokeWidth={1.75} />
-            <span>Top Affected Endpoints</span>
+          <h3 className="text-[15px] sm:text-base font-semibold text-foreground tracking-tight">
+            Top Affected Endpoints
           </h3>
-          <p className="text-xs text-muted-foreground font-mono mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Ranked by alert volume and critical threat severity
           </p>
         </div>
@@ -34,16 +33,16 @@ export const TopEndpointsPanel: React.FC<TopEndpointsPanelProps> = ({
           <button
             type="button"
             onClick={() => onNavigateEndpoints()}
-            className="h-7 px-3 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-medium text-foreground flex items-center gap-1.5 transition-colors duration-150 shrink-0 cursor-pointer"
+            className="h-7 px-3 rounded-lg bg-[var(--card-subtle)] hover:bg-[var(--card-elevated)] text-xs font-medium text-foreground flex items-center gap-1.5 transition-colors duration-150 shrink-0 cursor-pointer"
           >
-            <span>Endpoints</span>
+            <span>View All</span>
             <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
           </button>
         )}
       </div>
 
-      {/* Ranked Endpoint List (Single surface separated by 1px dividers) */}
-      <div className="divide-y divide-[var(--line)] flex-1">
+      {/* Crisp Sample 1 Structured Table */}
+      <div className="flex-1 overflow-x-auto">
         {items.length === 0 ? (
           <div className="py-10 text-center space-y-1">
             <Server className="w-6 h-6 text-muted-foreground/60 mx-auto" strokeWidth={1.75} />
@@ -53,74 +52,62 @@ export const TopEndpointsPanel: React.FC<TopEndpointsPanelProps> = ({
             </p>
           </div>
         ) : (
-          items.map((ep, idx) => {
-            const hasCritical = ep.critical_count > 0;
-            const hasHigh = ep.high_count > 0;
-            const pillColor = hasCritical
-              ? 'bg-red-500/10 text-[var(--red)] border-red-500/20'
-              : hasHigh
-                ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20'
-                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
+          <table className="w-full text-left border-collapse table-fixed">
+            <thead>
+              <tr className="text-[11px] font-medium text-muted-foreground">
+                <th className="pb-2.5 pr-2 font-medium w-[44%] xl:w-[34%]">Endpoint</th>
+                <th className="pb-2.5 px-2 font-medium hidden xl:table-cell w-[32%]">Latest Alert</th>
+                <th className="pb-2.5 px-2 font-medium text-right w-[18%] xl:w-[14%]">Alerts</th>
+                <th className="pb-2.5 pl-2 font-medium text-right w-[38%] xl:w-[20%]">Severity</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.slice(0, 6).map((ep, idx) => {
+                const hasCritical = ep.critical_count > 0;
+                const hasHigh = ep.high_count > 0;
+                const badgeClass = hasCritical
+                  ? 'bg-[#790B13] text-[#FFF0DC]'
+                  : hasHigh
+                    ? 'bg-[#4A111A] text-[#FFF0DC]'
+                    : 'bg-[#2B090E] text-[#FFF0DC]/90';
+                const badgeLabel = hasCritical ? 'CRITICAL' : hasHigh ? 'HIGH' : 'MEDIUM';
 
-            const pillLabel = hasCritical
-              ? `${ep.critical_count} Critical`
-              : hasHigh
-                ? `${ep.high_count} High`
-                : `${ep.total_alerts} Alerts`;
-
-            return (
-              <button
-                type="button"
-                key={ep.hostname + idx}
-                onClick={() => onNavigateEndpoints?.(ep.hostname)}
-                className="w-full text-left py-3 px-2 -mx-2 rounded-lg hover:bg-[var(--card-subtle)]/60 transition-colors duration-150 cursor-pointer flex items-center justify-between gap-3 group"
-              >
-                {/* Host Icon + Info */}
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--card-subtle)] text-muted-foreground group-hover:text-foreground shrink-0 transition-colors">
-                    <Server className="w-4 h-4" strokeWidth={1.75} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-mono text-xs sm:text-sm font-semibold text-foreground truncate transition-colors">
-                      {ep.hostname}
-                    </div>
-                    <div className="text-[11px] font-mono text-muted-foreground truncate">
-                      {ep.latest_title || 'Monitored Agent • Sovereign Host'}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Severity / Count Pill Badge & Mini Sparkline Indicator */}
-                <div className="flex items-center gap-2.5 shrink-0">
-                  {/* Mini SVG Sparkline */}
-                  <div className="w-12 h-4 hidden sm:block opacity-70 group-hover:opacity-100 transition-opacity">
-                    <svg viewBox="0 0 48 16" className="w-full h-full">
-                      <path
-                        d={
-                          hasCritical
-                            ? 'M 2 14 L 14 10 L 26 12 L 36 4 L 46 2'
-                            : 'M 2 12 L 14 11 L 26 7 L 36 9 L 46 5'
-                        }
-                        fill="none"
-                        stroke={hasCritical ? '#FF4545' : '#FF762E'}
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </div>
-
-                  <span
-                    className={cn(
-                      'text-[10px] font-mono font-semibold px-2 py-0.5 rounded-lg border',
-                      pillColor
-                    )}
+                return (
+                  <tr
+                    key={ep.hostname + idx}
+                    onClick={() => onNavigateEndpoints?.(ep.hostname)}
+                    className="cursor-pointer group transition-colors duration-150"
                   >
-                    {pillLabel}
-                  </span>
-                </div>
-              </button>
-            );
-          })
+                    <td
+                      className="py-2.5 pr-2 font-mono text-xs font-medium text-foreground truncate"
+                      title={ep.hostname}
+                    >
+                      {ep.hostname}
+                    </td>
+                    <td
+                      className="py-2.5 px-2 text-xs text-muted-foreground truncate hidden xl:table-cell"
+                      title={ep.latest_title || 'Monitored Endpoint'}
+                    >
+                      {ep.latest_title || 'Monitored Endpoint'}
+                    </td>
+                    <td className="py-2.5 px-2 text-xs font-mono font-semibold text-foreground text-right tabular-nums">
+                      {ep.total_alerts}
+                    </td>
+                    <td className="py-2.5 pl-2 text-right whitespace-nowrap">
+                      <span
+                        className={cn(
+                          'inline-flex items-center justify-center min-w-[64px] px-2 py-0.5 rounded text-[10px] font-mono font-semibold tracking-wider uppercase',
+                          badgeClass
+                        )}
+                      >
+                        {badgeLabel}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         )}
       </div>
     </div>

@@ -148,7 +148,7 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
         {/* Header */}
         <div className="p-6 border-b border-border bg-muted/40 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+            <div className="p-2.5 rounded-xl bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20">
               <Zap className="w-5 h-5" />
             </div>
             <div>
@@ -170,7 +170,7 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
         </div>
 
         {/* Zero Side Effects Notice */}
-        <div className="px-6 py-2.5 bg-emerald-500/10 dark:bg-emerald-950/30 border-b border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs flex items-center space-x-2">
+        <div className="px-6 py-2.5 bg-[#4A111A]/10 dark:bg-[#2B090E]/30 border-b border-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC] text-xs flex items-center space-x-2">
           <ShieldCheck className="w-4 h-4 shrink-0" />
           <span>
             <strong>Isolated Sandbox:</strong> Dry-run tests are evaluated in-memory. No alerts, database records, or notification dispatches will be triggered.
@@ -226,14 +226,14 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
                 transition={{ duration: DURATION.fast, ease: EASING.enter }}
                 className={`p-5 rounded-xl border ${
                   testResult.matched
-                    ? 'bg-emerald-500/10 dark:bg-emerald-950/20 border-emerald-500/40 text-emerald-600 dark:text-emerald-300'
+                    ? 'bg-[#4A111A]/10 dark:bg-[#2B090E]/20 border-[#4A111A]/40 text-[#4A111A] dark:text-[#FFF0DC]'
                     : 'bg-muted/30 border-border text-muted-foreground'
                 } space-y-3`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2.5">
                     {testResult.matched ? (
-                      <CheckCircle2 className="w-6 h-6 text-emerald-500 shrink-0" />
+                      <CheckCircle2 className="w-6 h-6 text-[#4A111A] shrink-0" />
                     ) : (
                       <XCircle className="w-6 h-6 text-muted-foreground shrink-0" />
                     )}
@@ -256,8 +256,8 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
                 </div>
 
                 {testResult.matched_conditions && testResult.matched_conditions.length > 0 && (
-                  <div className="pt-2 border-t border-emerald-500/20 text-xs">
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400 block mb-1">Satisfied Conditions:</span>
+                  <div className="pt-2 border-t border-[#4A111A]/20 text-xs">
+                    <span className="font-semibold text-[#4A111A] dark:text-[#FFF0DC] block mb-1">Satisfied Conditions:</span>
                     <ul className="list-disc list-inside space-y-0.5 text-foreground">
                       {testResult.matched_conditions.map((cond, i) => (
                         <li key={i} className="font-mono text-[11px]">{cond}</li>
@@ -289,7 +289,7 @@ export const RuleTestModal: React.FC<RuleTestModalProps> = ({
               type="button"
               onClick={handleRunTest}
               disabled={isExecuting}
-              className="inline-flex items-center justify-center space-x-2 px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white dark:text-black text-xs font-bold whitespace-nowrap select-none leading-none transition-all shadow-sm disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="inline-flex items-center justify-center space-x-2 px-5 py-2 rounded-lg bg-[#4A111A] hover:bg-[#4A111A] text-[#FFF0DC] dark:text-[#0B090A] text-xs font-bold whitespace-nowrap select-none leading-none transition-all shadow-sm disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/25"
             >
               <Play className="w-4 h-4 fill-current shrink-0" />
               <span>{isExecuting ? 'Evaluating...' : 'Run Dry-Run Test'}</span>

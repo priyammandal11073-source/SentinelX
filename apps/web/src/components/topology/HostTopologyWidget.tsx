@@ -111,7 +111,7 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="font-semibold text-foreground">Host Topology &amp; Event Bus</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
                 Sub-4ms Ingest
               </span>
             </div>
@@ -122,8 +122,8 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
         </div>
 
         <div className="flex items-center gap-3 font-mono text-[11px]">
-          <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <div className="flex items-center gap-1.5 text-[#4A111A] dark:text-[#FFF0DC]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#4A111A]" />
             <span>Detection Core Active</span>
           </div>
           <span className="text-muted-foreground">|</span>
@@ -140,20 +140,20 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
         >
           <defs>
             <radialGradient id="widget-core-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.30" />
-              <stop offset="60%" stopColor="#1e3a8a" stopOpacity="0.10" />
-              <stop offset="100%" stopColor="#0f172a" stopOpacity="0" />
+              <stop offset="0%" stopColor="#4A111A" stopOpacity="0.30" />
+              <stop offset="60%" stopColor="#4A111A" stopOpacity="0.10" />
+              <stop offset="100%" stopColor="#171416" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="widget-threat-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#ef4444" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
+              <stop offset="0%" stopColor="#790B13" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#790B13" stopOpacity="0" />
             </radialGradient>
           </defs>
 
           {/* Concentric Ambient Radar Rings from (400, 240) */}
-          <circle cx="400" cy="240" r="210" stroke="currentColor" strokeWidth="0.8" strokeDasharray="3 6" className="text-white/10 dark:text-[#E6E8EB]/5" fill="none" />
-          <circle cx="400" cy="240" r="140" stroke="currentColor" strokeWidth="0.8" strokeDasharray="4 6" className="text-white/10 dark:text-[#E6E8EB]/5" fill="none" />
-          <circle cx="400" cy="240" r="75" stroke="currentColor" strokeWidth="1" className="text-white/15 dark:text-[#E6E8EB]/10" fill="url(#widget-core-glow)" />
+          <circle cx="400" cy="240" r="210" stroke="currentColor" strokeWidth="0.8" strokeDasharray="3 6" className="text-[#FFF0DC]/10 dark:text-[#FFF0DC]/5" fill="none" />
+          <circle cx="400" cy="240" r="140" stroke="currentColor" strokeWidth="0.8" strokeDasharray="4 6" className="text-[#FFF0DC]/10 dark:text-[#FFF0DC]/5" fill="none" />
+          <circle cx="400" cy="240" r="75" stroke="currentColor" strokeWidth="1" className="text-[#FFF0DC]/15 dark:text-[#FFF0DC]/10" fill="url(#widget-core-glow)" />
 
           {/* Connection Branches (Permanently Anchored to Detection Core at 400, 240) */}
           {TOPOLOGY_NODES.map((node) => {
@@ -166,7 +166,7 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
                 <path
                   d={node.pathD}
                   fill="none"
-                  stroke={isCritical ? 'rgba(239, 68, 68, 0.25)' : isSelected ? 'rgba(59, 130, 246, 0.4)' : 'rgba(255, 255, 255, 0.08)'}
+                  stroke={isCritical ? 'rgba(121, 11, 19, 0.25)' : isSelected ? 'rgba(74, 17, 26, 0.4)' : 'rgba(255, 240, 220, 0.08)'}
                   strokeWidth={isSelected ? '2.5' : '1.2'}
                   strokeDasharray={isSelected ? undefined : '3 5'}
                 />
@@ -176,7 +176,7 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
                   cx={node.socketX}
                   cy={node.socketY}
                   r="3.5"
-                  fill={isCritical ? '#ef4444' : isSelected ? '#3b82f6' : 'rgba(255, 255, 255, 0.3)'}
+                  fill={isCritical ? '#790B13' : isSelected ? '#4A111A' : 'rgba(255, 240, 220, 0.3)'}
                 />
               </g>
             );
@@ -184,7 +184,7 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
 
           {/* Centered Detection Core (Permanently Locked at 400, 240) */}
           <g transform="translate(400, 240)" className="pointer-events-none">
-            <circle r="26" fill="rgba(15, 23, 42, 0.85)" stroke="#3b82f6" strokeWidth="1.8" />
+            <circle r="26" fill="rgba(23, 20, 22, 0.85)" stroke="#4A111A" strokeWidth="1.8" />
             <foreignObject x="-12" y="-12" width="24" height="24">
               <div className="flex items-center justify-center text-primary h-full w-full">
                 <Shield className="h-4 w-4" />
@@ -222,9 +222,9 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
                   rx="8"
                   className={`transition-colors duration-200 ${isSelected
                     ? isCritical
-                      ? 'fill-red-950/30 stroke-red-500/70'
-                      : 'fill-blue-950/30 stroke-primary/70'
-                    : 'fill-white/[0.03] dark:fill-white/[0.025] stroke-white/15 hover:stroke-white/35 hover:fill-white/[0.06]'
+                      ? 'fill-[#790B13]/30 stroke-[#790B13]/70'
+                      : 'fill-[#4A111A]/30 stroke-primary/70'
+                    : 'fill-[#FFF0DC]/[0.03] dark:fill-[#FFF0DC]/[0.025] stroke-[#FFF0DC]/15 hover:stroke-[#FFF0DC]/35 hover:fill-[#FFF0DC]/[0.06]'
                     }`}
                   strokeWidth={isSelected ? '1.8' : '1'}
                 />
@@ -232,9 +232,9 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
                 {/* Device Icon */}
                 <foreignObject x="10" y="15" width="28" height="28">
                   <div className={`flex items-center justify-center h-full w-full rounded-md ${isCritical
-                    ? 'text-red-500 bg-red-500/10'
+                    ? 'text-[#790B13] bg-[#790B13]/10'
                     : isWarning
-                      ? 'text-amber-500 bg-amber-500/10'
+                      ? 'text-[#4A111A] bg-[#4A111A]/10'
                       : 'text-primary bg-primary/10'
                     }`}>
                     {node.role.includes('Server') || node.role.includes('Controller') ? (
@@ -258,7 +258,7 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
                   cx={node.cardWidth - 16}
                   cy="20"
                   r="3.5"
-                  fill={isCritical ? '#ef4444' : isWarning ? '#f59e0b' : '#10b981'}
+                  fill={isCritical ? '#790B13' : isWarning ? '#790B13' : '#4A111A'}
                 />
                 </g>
               </g>
@@ -273,7 +273,7 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
               <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.75} />
               Critical detection
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-red-500/10 text-[var(--red)] text-[9px] font-medium">
+            <span className="px-1.5 py-0.5 rounded bg-[#790B13]/10 text-[var(--red)] text-[9px] font-medium">
               T1003.001
             </span>
           </div>
@@ -300,12 +300,12 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
 
         <div className="flex items-center gap-3">
           <span className="text-muted-foreground text-[11px]">Heartbeat: <strong className="text-foreground">1s ago</strong></span>
-          <span className="text-muted-foreground text-[11px]">Queue lag: <strong className="text-emerald-500">0 events</strong></span>
+          <span className="text-muted-foreground text-[11px]">Queue lag: <strong className="text-[#4A111A]">0 events</strong></span>
           <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${selectedNode.status === 'critical'
-            ? 'bg-red-500/10 text-red-400 border border-[var(--line)]'
+            ? 'bg-[#790B13]/10 text-[#790B13] border border-[var(--line)]'
             : selectedNode.status === 'warning'
-              ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-              : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+              ? 'bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20'
+              : 'bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20'
             }`}>
             {selectedNode.status === 'critical' ? 'Threat Active' : selectedNode.status === 'warning' ? 'Degraded Sync' : 'Operational'}
           </span>

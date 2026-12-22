@@ -30,7 +30,7 @@ export const ScrollProgressController: React.FC<ScrollProgressControllerProps> =
       {/* Top Hairline Progress Bar */}
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 z-[60] h-[2px] bg-[#FFF0DC]/10 pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-[60] h-[2px] bg-[var(--sx-landing-border)] pointer-events-none"
       >
         <motion.div
           className="h-full origin-left bg-[var(--sx-landing-burgundy)]"
@@ -41,7 +41,7 @@ export const ScrollProgressController: React.FC<ScrollProgressControllerProps> =
       {/* Desktop Right-Edge Chapter Rail */}
       <nav
         aria-label="Story chapters"
-        className="hidden xl:flex fixed right-4 2xl:right-6 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-3"
+        className="hidden lg:flex fixed right-3 xl:right-4 2xl:right-6 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-3"
       >
         <div
           aria-live="polite"
@@ -59,12 +59,12 @@ export const ScrollProgressController: React.FC<ScrollProgressControllerProps> =
               onClick={() => onJumpToScene(scene.id)}
               aria-current={isActive ? 'step' : undefined}
               aria-label={`Jump to Scene ${scene.index}: ${scene.navLabel}`}
-              className="group flex items-center gap-3 py-0.5 text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sx-landing-ivory)] rounded-sm cursor-pointer"
+              className="group flex items-center gap-3 py-0.5 text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sx-landing-ring)] rounded-sm cursor-pointer"
             >
               <span
                 className={`text-[11px] font-mono tabular-nums tracking-[0.02em] transition-[opacity,transform] duration-200 ${
                   isActive
-                    ? 'hidden 2xl:inline text-[var(--sx-landing-ivory)] opacity-100 translate-x-0'
+                    ? 'hidden xl:inline text-[var(--sx-landing-ivory)] opacity-100 translate-x-0'
                     : 'text-[var(--sx-landing-ivory-soft)]/80 opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0'
                 }`}
               >
@@ -74,7 +74,7 @@ export const ScrollProgressController: React.FC<ScrollProgressControllerProps> =
                 className={`block rounded-full transition-[width,background-color] duration-200 ${
                   isActive
                     ? 'h-[2px] w-6 bg-[var(--sx-landing-ivory)]'
-                    : 'h-[2px] w-2.5 bg-[#FFF0DC]/28 group-hover:w-5 group-hover:bg-[var(--sx-landing-rose)]'
+                    : 'h-[2px] w-2.5 bg-[var(--sx-landing-border-strong)] group-hover:w-5 group-hover:bg-[var(--sx-landing-rose)]'
                 }`}
               />
             </button>

@@ -140,9 +140,9 @@ export const HeroVisual: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#4A111A]" />
           <span>Local engine online</span>
-          <span className="text-white/20">|</span>
+          <span className="text-[#FFF0DC]/20">|</span>
           <span className="tabular-nums text-foreground">{epsRate.toLocaleString()} EPS</span>
         </div>
       </div>
@@ -171,7 +171,7 @@ export const HeroVisual: React.FC = () => {
                 <path
                   d={node.pathD}
                   fill="none"
-                  stroke={isAlert ? '#ef4444' : '#3b82f6'}
+                  stroke={isAlert ? '#790B13' : '#4A111A'}
                   strokeOpacity={isSelected ? 0.85 : isHovered ? 0.45 : 0.22}
                   strokeWidth={isSelected ? 1.75 : 1}
                   strokeDasharray={isSelected ? undefined : '4 4'}
@@ -183,7 +183,7 @@ export const HeroVisual: React.FC = () => {
                   cx={node.corePortX}
                   cy={node.corePortY}
                   r={isSelected ? 3.5 : 2.5}
-                  fill={isAlert ? '#ef4444' : '#3b82f6'}
+                  fill={isAlert ? '#790B13' : '#4A111A'}
                   fillOpacity={isSelected ? 1 : 0.6}
                   className="transition-all duration-150"
                 />
@@ -193,8 +193,8 @@ export const HeroVisual: React.FC = () => {
                   cx={node.socketX}
                   cy={node.socketY}
                   r={isSelected ? 4 : 3}
-                  fill={isAlert ? '#ef4444' : '#3b82f6'}
-                  stroke="rgba(0,0,0,0.5)"
+                  fill={isAlert ? '#790B13' : '#4A111A'}
+                  stroke="rgba(11, 9, 10, 0.5)"
                   strokeWidth="1"
                   className="transition-all duration-150"
                 />
@@ -209,7 +209,7 @@ export const HeroVisual: React.FC = () => {
               cx="400"
               cy="220"
               r="38"
-              fill="#3b82f6"
+              fill="#4A111A"
               fillOpacity="0.06"
             />
 
@@ -219,7 +219,7 @@ export const HeroVisual: React.FC = () => {
               cy="220"
               r="34"
               fill="none"
-              stroke="#3b82f6"
+              stroke="#4A111A"
               strokeWidth="1"
               strokeDasharray="4 6"
               opacity="0.35"
@@ -230,8 +230,8 @@ export const HeroVisual: React.FC = () => {
               cx="400"
               cy="220"
               r="24"
-              fill="rgba(15, 23, 42, 0.85)"
-              stroke="rgba(59, 130, 246, 0.45)"
+              fill="rgba(23, 20, 22, 0.85)"
+              stroke="rgba(74, 17, 26, 0.45)"
               strokeWidth="1.5"
             />
 
@@ -284,7 +284,7 @@ export const HeroVisual: React.FC = () => {
                     height={node.cardHeight + 6}
                     rx="14"
                     fill="none"
-                    stroke={isAlert ? '#ef4444' : '#3b82f6'}
+                    stroke={isAlert ? '#790B13' : '#4A111A'}
                     strokeOpacity="0.4"
                     strokeWidth="1.5"
                   />
@@ -299,21 +299,21 @@ export const HeroVisual: React.FC = () => {
                   rx="12"
                   fill={
                     isAlert
-                      ? 'rgba(239, 68, 68, 0.08)'
+                      ? 'rgba(121, 11, 19, 0.08)'
                       : isSelected
-                        ? 'rgba(59, 130, 246, 0.08)'
+                        ? 'rgba(74, 17, 26, 0.08)'
                         : isHovered
-                          ? 'rgba(255, 255, 255, 0.06)'
-                          : 'rgba(255, 255, 255, 0.03)'
+                          ? 'rgba(255, 240, 220, 0.06)'
+                          : 'rgba(255, 240, 220, 0.03)'
                   }
                   stroke={
                     isAlert
-                      ? '#ef4444'
+                      ? '#790B13'
                       : isSelected
-                        ? '#3b82f6'
+                        ? '#4A111A'
                         : isHovered
-                          ? 'rgba(255, 255, 255, 0.25)'
-                          : 'rgba(255, 255, 255, 0.10)'
+                          ? 'rgba(255, 240, 220, 0.25)'
+                          : 'rgba(255, 240, 220, 0.10)'
                   }
                   strokeWidth={isSelected ? 1.5 : 1}
                   className="transition-[fill,stroke,stroke-width] duration-150"
@@ -326,8 +326,8 @@ export const HeroVisual: React.FC = () => {
                   width="36"
                   height="36"
                   rx="8"
-                  fill={isAlert ? 'rgba(239, 68, 68, 0.15)' : 'rgba(255, 255, 255, 0.04)'}
-                  stroke={isAlert ? 'rgba(239, 68, 68, 0.3)' : 'rgba(255, 255, 255, 0.08)'}
+                  fill={isAlert ? 'rgba(121, 11, 19, 0.15)' : 'rgba(255, 240, 220, 0.04)'}
+                  stroke={isAlert ? 'rgba(121, 11, 19, 0.3)' : 'rgba(255, 240, 220, 0.08)'}
                   strokeWidth="1"
                 />
                 <foreignObject
@@ -337,7 +337,7 @@ export const HeroVisual: React.FC = () => {
                   height="36"
                   className="pointer-events-none"
                 >
-                  <div className={`flex h-full w-full items-center justify-center ${isAlert ? 'text-red-500' : 'text-primary'}`}>
+                  <div className={`flex h-full w-full items-center justify-center ${isAlert ? 'text-[#790B13]' : 'text-primary'}`}>
                     {node.role.includes('Controller') || node.role.includes('Server') ? (
                       <Server className="h-4 w-4" />
                     ) : (
@@ -360,7 +360,7 @@ export const HeroVisual: React.FC = () => {
                   cx={node.cardX + node.cardWidth - 16}
                   cy={node.cardY + 20}
                   r="3.5"
-                  fill={isAlert ? '#ef4444' : node.status === 'ingesting' ? '#f59e0b' : '#10b981'}
+                  fill={isAlert ? '#790B13' : node.status === 'ingesting' ? '#790B13' : '#4A111A'}
                   className="pointer-events-none"
                 />
 
@@ -384,21 +384,21 @@ export const HeroVisual: React.FC = () => {
               width="255"
               height="76"
               rx="12"
-              fill="rgba(239, 68, 68, 0.06)"
-              stroke="rgba(239, 68, 68, 0.3)"
+              fill="rgba(121, 11, 19, 0.06)"
+              stroke="rgba(121, 11, 19, 0.3)"
               strokeWidth="1"
             />
             <foreignObject x="510" y="14" width="255" height="76">
               <div className="p-3 text-left h-full flex items-start gap-2.5 select-none">
-                <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-red-500/15 text-red-500 mt-0.5">
+                <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#790B13]/15 text-[#790B13] mt-0.5">
                   <ShieldAlert className="h-3.5 w-3.5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] font-mono font-medium text-red-500 truncate">
+                    <span className="text-[10px] font-mono font-medium text-[#790B13] truncate">
                       Detection trigger
                     </span>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-[var(--line)] bg-red-500/10 text-red-500 font-semibold shrink-0">
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-[var(--line)] bg-[#790B13]/10 text-[#790B13] font-semibold shrink-0">
                       Critical
                     </span>
                   </div>
@@ -438,7 +438,7 @@ export const HeroVisual: React.FC = () => {
             <div>
               <span className="text-[10px] text-muted-foreground">Status: </span>
               <span
-                className={`font-medium ${selectedNode.status === 'alert' ? 'text-red-500' : 'text-emerald-500'
+                className={`font-medium ${selectedNode.status === 'alert' ? 'text-[#790B13]' : 'text-[#4A111A]'
                   }`}
               >
                 {selectedNode.status === 'alert' ? 'Threat flagged' : 'Normal'}

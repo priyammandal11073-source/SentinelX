@@ -101,10 +101,10 @@ export const ReportPreviewTab: React.FC<ReportPreviewTabProps> = ({
         </div>
 
         {/* Disclaimer Callout Banner */}
-        <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-lg flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+        <div className="p-3.5 bg-[#4A111A]/10 border border-[#4A111A]/30 rounded-lg flex items-start gap-2.5 text-xs text-[#4A111A] dark:text-[#FFF0DC] leading-relaxed">
+          <AlertTriangle className="w-4 h-4 text-[#4A111A] dark:text-[#FFF0DC] shrink-0 mt-0.5" />
           <div>
-            <strong className="text-amber-900 dark:text-amber-300 block font-bold mb-0.5">
+            <strong className="text-[#4A111A] dark:text-[#FFF0DC] block font-bold mb-0.5">
               Technical Reference Aid Disclaimer
             </strong>
             {preview.disclaimer}

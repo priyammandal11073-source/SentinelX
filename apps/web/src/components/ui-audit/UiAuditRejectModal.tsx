@@ -62,14 +62,14 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
         <>
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-rose-500/10 text-rose-500 border border-[var(--line)]">
+              <div className="p-2 rounded-xl bg-[#790B13]/10 text-[#790B13] border border-[var(--line)]">
                 <AlertCircle className="w-5 h-5" />
               </div>
               <div>
-                <h3 id="reject-modal-title" className="text-sm font-semibold text-neutral-900 dark:text-[#E6E8EB]">
+                <h3 id="reject-modal-title" className="text-sm font-semibold text-[#0B090A] dark:text-[#FFF0DC]">
                   Reject Repair Proposal
                 </h3>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 font-mono">
+                <p className="text-xs text-[#4A111A]/80 dark:text-[#FFF0DC]/70 font-mono">
                   {proposalId}
                 </p>
               </div>
@@ -77,7 +77,7 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
             <button
               onClick={onClose}
               disabled={isSubmitting}
-              className="p-1 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 active:scale-95 transition-all inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="p-1 rounded-lg text-[#4A111A]/60 hover:text-[#4A111A]/80 dark:hover:text-[#FFF0DC] active:scale-95 transition-all inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
               aria-label="Close reject modal"
             >
               <X className="w-4 h-4 shrink-0" />
@@ -85,7 +85,7 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
           </div>
 
           {proposalTitle && (
-            <p className="text-xs text-neutral-700 dark:text-[#A1A8B1] bg-neutral-50 dark:bg-[#1E2227]/60 p-3 rounded-xl border border-neutral-200 dark:border-[#2B3037]">
+            <p className="text-xs text-[#171416] dark:text-[#FFF0DC]/70 bg-[#FFF0DC] dark:bg-[#171416]/60 p-3 rounded-xl border border-[#4A111A]/25 dark:border-[#4A111A]/50">
               {proposalTitle}
             </p>
           )}
@@ -94,9 +94,9 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
             <div>
               <label
                 htmlFor="reject-reason"
-                className="block text-xs font-medium text-neutral-700 dark:text-[#A1A8B1] mb-1"
+                className="block text-xs font-medium text-[#171416] dark:text-[#FFF0DC]/70 mb-1"
               >
-                Rejection Rationale <span className="text-rose-500">*</span>
+                Rejection Rationale <span className="text-[#790B13]">*</span>
               </label>
               <textarea
                 id="reject-reason"
@@ -106,11 +106,11 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
                 placeholder="Explain why this proposal is unsuitable (e.g., design team prefers dropdown, architectural refactoring in progress, false positive)..."
                 maxLength={500}
                 required
-                className="w-full rounded-xl border border-neutral-300 dark:border-[#353B44] bg-neutral-50 dark:bg-[#1E2227]/80 p-3 text-xs text-neutral-900 dark:text-[#E6E8EB] focus:outline-none focus:ring-2 focus:ring-foreground/30 transition-all font-mono"
+                className="w-full rounded-xl border border-[#4A111A]/25 dark:border-[#4A111A]/50 bg-[#FFF0DC] dark:bg-[#171416]/80 p-3 text-xs text-[#0B090A] dark:text-[#FFF0DC] focus:outline-none focus:ring-2 focus:ring-foreground/30 transition-all font-mono"
               />
-              <div className="flex justify-between items-center text-[10px] text-neutral-400 mt-1">
+              <div className="flex justify-between items-center text-[10px] text-[#4A111A]/60 mt-1">
                 <span>{reason.length}/500 characters</span>
-                {error && <span className="text-rose-500">{error}</span>}
+                {error && <span className="text-[#790B13]">{error}</span>}
               </div>
             </div>
 
@@ -119,14 +119,14 @@ export const UiAuditRejectModal: React.FC<UiAuditRejectModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-xl text-xs font-medium border border-neutral-300 dark:border-[#353B44] text-neutral-700 dark:text-[#A1A8B1] hover:bg-neutral-100 dark:hover:bg-neutral-800 inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                className="px-4 py-2 rounded-xl text-xs font-medium border border-[#4A111A]/25 dark:border-[#4A111A]/50 text-[#171416] dark:text-[#FFF0DC]/70 hover:bg-[#FFF0DC] dark:hover:bg-[#171416] inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting || !reason.trim()}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all flex items-center gap-1.5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] focus-visible:ring-offset-1"
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#790B13] hover:bg-[#790B13] disabled:opacity-50 text-[#FFF0DC] inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.975] disabled:pointer-events-none disabled:cursor-not-allowed transition-all flex items-center gap-1.5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] focus-visible:ring-offset-1"
               >
                 {isSubmitting ? (
                   <>

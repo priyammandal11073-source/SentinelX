@@ -89,7 +89,7 @@ export const SavedQueriesDrawer: React.FC<SavedQueriesDrawerProps> = ({
       {/* Drawer Header */}
       <div className="p-6 border-b border-border bg-muted/40 flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <div className="p-2 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
+          <div className="p-2 rounded-xl bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20">
             <Bookmark className="w-5 h-5" />
           </div>
           <div>
@@ -131,7 +131,7 @@ export const SavedQueriesDrawer: React.FC<SavedQueriesDrawerProps> = ({
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-12 text-xs text-muted-foreground">
-            <Bookmark className="w-8 h-8 mx-auto mb-2 opacity-30 text-amber-500" />
+            <Bookmark className="w-8 h-8 mx-auto mb-2 opacity-30 text-[#4A111A]" />
             No saved hunt queries found.
           </div>
         ) : (
@@ -158,7 +158,7 @@ export const SavedQueriesDrawer: React.FC<SavedQueriesDrawerProps> = ({
                 <div className="flex items-center space-x-1.5" onClick={(e) => e.stopPropagation()}>
                   <button
                     onClick={(e) => handleDelete(item._id, item.name, e)}
-                    className="p-1.5 text-muted-foreground hover:text-red-500 transition"
+                    className="p-1.5 text-muted-foreground hover:text-[#790B13] transition"
                     title="Delete query"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -174,7 +174,7 @@ export const SavedQueriesDrawer: React.FC<SavedQueriesDrawerProps> = ({
               <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
                 <div className="flex items-center space-x-2">
                   {item.is_shared ? (
-                    <span className="inline-flex items-center space-x-1 text-emerald-600 dark:text-emerald-400">
+                    <span className="inline-flex items-center space-x-1 text-[#4A111A] dark:text-[#FFF0DC]">
                       <Share2 className="w-3 h-3" />
                       <span>Shared</span>
                     </span>
