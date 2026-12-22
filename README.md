@@ -476,6 +476,86 @@ Every screenshot below is a **fresh full-page long capture** taken **December 23
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-attack.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-attack.svg" /><img src="docs/assets/headers/dark/sec-attack.svg" alt="Attack Walkthrough — Failed Login Trace" width="100%" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/attack-flow-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/attack-flow-light.svg" /><img src="docs/assets/attack-flow-dark.svg" alt="Animated Event ID 4625 Attack Walkthrough" width="100%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-agent.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-agent.svg" /><img src="docs/assets/headers/dark/sec-agent.svg" alt="Inside the Endpoint Agent" width="100%" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/agent-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/agent-light.svg" /><img src="docs/assets/agent-dark.svg" alt="Windows 11 Python Endpoint Agent Showcase" width="100%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-rbac.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-rbac.svg" /><img src="docs/assets/headers/dark/sec-rbac.svg" alt="Roles & Permission Matrix" width="100%" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/rbac-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/rbac-light.svg" /><img src="docs/assets/rbac-dark.svg" alt="SentinelX Role and Permission Matrix" width="100%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-security.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-security.svg" /><img src="docs/assets/headers/dark/sec-security.svg" alt="Security & Hardening" width="100%" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/security-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/security-light.svg" /><img src="docs/assets/security-dark.svg" alt="SentinelX Built-In Security Defenses" width="100%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-roadmap.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-roadmap.svg" /><img src="docs/assets/headers/dark/sec-roadmap.svg" alt="Project Roadmap" width="100%" /></picture>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/roadmap-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/roadmap-light.svg" /><img src="docs/assets/roadmap-dark.svg" alt="SentinelX 3-Phase Roadmap" width="100%" /></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-faq.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-faq.svg" /><img src="docs/assets/headers/dark/sec-faq.svg" alt="Frequently Asked Questions" width="100%" /></picture>
+
+<details open>
+<summary><strong>Does SentinelX need an internet connection to work?</strong></summary>
+<br />
+No. Everything runs locally on your own computer or private network using Docker or native Node.js, Python, and MongoDB. Zero telemetry is sent to external cloud servers.
+</details>
+
+<details>
+<summary><strong>Can I run it on a regular laptop?</strong></summary>
+<br />
+Yes. It is designed to be lightweight and run cleanly on a single workstation — no multi-node enterprise clusters required.
+</details>
+
+<details>
+<summary><strong>What happens if a monitored PC goes offline?</strong></summary>
+<br />
+The Windows 11 Python agent saves events safely into a local SQLite WAL buffer (<code>agent_buffer.db</code>) and replays them automatically once the connection returns, with deduplication on the server.
+</details>
+
+<details>
+<summary><strong>Is it free to test and inspect?</strong></summary>
+<br />
+Yes — you can clone the repository and run the entire stack locally for learning, evaluation, or portfolio review. Formal open-source license selection is planned next.
+</details>
+
+<details>
+<summary><strong>Deep Technical Details (for engineers &amp; recruiters)</strong></summary>
+<br />
+
+- **Core API Route Groups (`apps/api`):** `/api/v1/auth`, `/api/v1/events/ingest`, `/api/v1/alerts`, `/api/v1/incidents`, `/api/v1/agents`, `/api/v1/log-sources`, `/api/v1/threat-intel`, `/api/v1/detection-rules`, `/api/v1/mitre-attack`, `/api/v1/playbooks`, `/api/v1/reports`, `/api/v1/admin`, `/api/v1/ui-audit`, `/api/v1/settings`.
+- **Internal Detection Endpoints (`services/detection`):** `/internal/detect/batch`, `/internal/rules/active`, `/health` *(authenticated via `INTERNAL_SERVICE_KEY`)*.
+- **Key `.env` Groups:** `MONGO_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECRET`, `SETTINGS_ENCRYPTION_KEY`, `INTERNAL_SERVICE_KEY`, `DEFAULT_SUPPRESSION_WINDOW_SEC`, optional `GOOGLE_CLIENT_ID` / `GITHUB_CLIENT_ID`.
+- **Verification Commands:**
+  ```bash
+  npm run typecheck         # TypeScript checks for web & api
+  npm run test:api          # Backend API test suite
+  cd agents/windows && pytest   # Windows agent unit tests
+  ```
+
+</details>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
+
+
 <a id="quick-start"></a>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/headers/dark/sec-quickstart.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/headers/light/sec-quickstart.svg" /><img src="docs/assets/headers/dark/sec-quickstart.svg" alt="Quick Start" width="100%" /></picture>
