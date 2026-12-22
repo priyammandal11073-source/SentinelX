@@ -19,9 +19,16 @@
 </p>
 
 <!-- LIVE TELEMETRY HUD WAVEFORM -->
-<a href="#chapter-02">
+<a href="https://priyammandal11073-source.github.io/SentinelX/">
   <img src="docs/assets/readme-telemetry-hud.svg" alt="SentinelX Live Telemetry Bus" width="100%" />
 </a>
+
+<p>
+  <a href="https://priyammandal11073-source.github.io/SentinelX/">
+    <img src="https://img.shields.io/badge/LAUNCH_INTERACTIVE_BROCHURE-LIVE_HTML_%2F_CSS_%2F_JS-790B13?style=for-the-badge&labelColor=171416&logo=googlechrome&logoColor=FFF0DC" alt="Launch Interactive Brochure" />
+  </a>
+</p>
+<sub><strong>100% Selectable · Real Live Theme &amp; Motion Switches · Hover Physics · Auto-Tracing Event 4625 · Copy-Paste Launcher · Searchable Glossary</strong></sub>
 
 <br />
 
