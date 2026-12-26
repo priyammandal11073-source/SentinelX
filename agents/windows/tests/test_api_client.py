@@ -168,6 +168,7 @@ def test_https_with_custom_ca_cert(tmp_path: Path):
             "https://sentinelx.internal:3000/api/v1/health",
             timeout=15.0,
             verify=str(dummy_ca),
+            allow_redirects=False,
         )
 
 

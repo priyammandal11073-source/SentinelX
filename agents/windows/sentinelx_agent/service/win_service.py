@@ -51,16 +51,46 @@ if _HAS_WIN32SERVICE:
                 (self._svc_name_, ""),
             )
 
-            config = AgentConfig.load()
-            self.runtime = AgentRuntime(config)
-            runtime_thread = threading.Thread(target=self.runtime.start, daemon=True)
-            runtime_thread.start()
+            runtime_error: list[BaseException] = []
 
-            # Wait for stop event
-            win32event.WaitForSingleObject(self.stop_event, win32event.INFINITE)
-            if self.runtime:
-                self.runtime.stop()
-            runtime_thread.join(timeout=5.0)
+            def _run_runtime() -> None:
+                try:
+                    assert self.runtime is not None
+                    self.runtime.start()
+                except BaseException as exc:
+                    runtime_error.append(exc)
+                    logger.critical("Windows Service runtime exited with exception: %s", exc, exc_info=True)
+
+            try:
+                config = AgentConfig.load()
+                self.runtime = AgentRuntime(config)
+                runtime_thread = threading.Thread(target=_run_runtime, daemon=True, name="ServiceRuntime")
+                runtime_thread.start()
+
+                exited_early = False
+                while True:
+                    rc = win32event.WaitForSingleObject(self.stop_event, 1000)
+                    if rc == win32event.WAIT_OBJECT_0:
+                        break
+                    if not runtime_thread.is_alive():
+                        exited_early = True
+                        break
+
+                if self.runtime:
+                    self.runtime.stop()
+                runtime_thread.join(timeout=5.0)
+
+                if exited_early or runtime_error:
+                    err_detail = str(runtime_error[0]) if runtime_error else "Runtime thread exited unexpectedly"
+                    servicemanager.LogErrorMsg(
+                        f"{self._svc_name_} stopped abnormally: {err_detail}"
+                    )
+                    self.ReportServiceStatus(win32service.SERVICE_STOPPED, win32ExitCode=1)
+                    return
+            except Exception as exc:
+                servicemanager.LogErrorMsg(f"{self._svc_name_} startup failure: {exc}")
+                self.ReportServiceStatus(win32service.SERVICE_STOPPED, win32ExitCode=1)
+                return
 
             servicemanager.LogMsg(
                 servicemanager.EVENTLOG_INFORMATION_TYPE,
@@ -78,3 +108,7 @@ else:
 
     def handle_service_command(args: list[str]) -> None:
         print("[ERROR] pywin32 is required to manage Windows Services.", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    handle_service_command(sys.argv)

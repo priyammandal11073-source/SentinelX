@@ -8,15 +8,41 @@ from __future__ import annotations
 
 import logging
 import random
+import re
+import threading
 import time
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional, Union
 
 import requests
 
+from .. import __version__
+from ..config import validate_gateway_url, validate_tls_policy
+
 logger = logging.getLogger("sentinelx.client")
+
+_CONTROL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]+")
+
+
+def _sanitize_response_text(text: str | None, max_len: int = 200) -> str:
+    """Strips control/newline characters and truncates response body snippets for safe logging."""
+    if not text:
+        return ""
+    cleaned = _CONTROL_CHARS_RE.sub(" ", str(text)).strip()
+    if len(cleaned) > max_len:
+        return cleaned[:max_len] + "...[truncated]"
+    return cleaned
+
+
+def _safe_parse_json(resp: requests.Response) -> dict[str, Any]:
+    """Safely parses JSON response body, returning an empty dict on malformed/non-JSON payloads."""
+    try:
+        parsed = resp.json()
+        return parsed if isinstance(parsed, dict) else {}
+    except ValueError:
+        return {}
 
 
 class AgentRevokedError(Exception):
@@ -44,6 +70,7 @@ class IngestResponse:
     duplicate_count: int
     rejected_count: int
     processing_time_ms: int
+    rejected_event_uuids: list[str] = field(default_factory=list)
 
     @property
     def total_acknowledged(self) -> int:
@@ -52,7 +79,7 @@ class IngestResponse:
 
 
 class SentinelXClient:
-    """HTTP client communicating with SentinelX Ingestion Gateway."""
+    """Thread-safe HTTP client communicating with SentinelX Ingestion Gateway."""
 
     def __init__(
         self,
@@ -64,29 +91,49 @@ class SentinelXClient:
         allow_insecure_http: bool = False,
         timeout_sec: float = 15.0,
     ) -> None:
-        self.gateway_url = gateway_url.rstrip("/")
         self.agent_id = agent_id
         self.api_key = api_key
         self.verify_tls = verify_tls
         self.ca_cert_path = Path(ca_cert_path) if ca_cert_path else None
         self.allow_insecure_http = allow_insecure_http
         self.timeout_sec = timeout_sec
-        self.session = requests.Session()
+
+        # Thread-local requests.Session so SenderWorker and HeartbeatWorker never share an unlocked Session
+        self._thread_local = threading.local()
+        self._sessions_lock = threading.Lock()
+        self._sessions: list[requests.Session] = []
 
         # Validate CA cert path if configured
         if self.ca_cert_path and not self.ca_cert_path.is_file():
             raise ValueError(f"Configured CA certificate bundle does not exist: {self.ca_cert_path}")
 
-        # Enforce TLS policy
-        if self.gateway_url.startswith("http://"):
-            parsed_host = self.gateway_url.split("://")[1].split(":")[0].lower()
-            is_loopback = parsed_host in ("127.0.0.1", "localhost", "::1")
-            if not is_loopback and not self.allow_insecure_http:
-                raise ValueError(
-                    f"Plaintext HTTP is only permitted for local development. "
-                    f"Remote endpoint '{self.gateway_url}' requires HTTPS (TLS 1.2+), or explicit opt-in "
-                    f"via 'allow_insecure_http' on isolated private networks."
-                )
+        # Enforce URL & TLS policy via centralized validators
+        self.gateway_url = validate_gateway_url(gateway_url, allow_insecure_http=self.allow_insecure_http)
+        validate_tls_policy(self.gateway_url, self.verify_tls, allow_insecure_http=self.allow_insecure_http)
+
+    @property
+    def session(self) -> requests.Session:
+        """Returns the current thread's dedicated requests.Session instance."""
+        sess: Optional[requests.Session] = getattr(self._thread_local, "session", None)
+        if sess is None:
+            sess = requests.Session()
+            self._thread_local.session = sess
+            with self._sessions_lock:
+                self._sessions.append(sess)
+        return sess
+
+    def close(self) -> None:
+        """Closes all thread-local HTTP sessions created by this client."""
+        with self._sessions_lock:
+            sessions = list(self._sessions)
+            self._sessions.clear()
+        for sess in sessions:
+            try:
+                sess.close()
+            except Exception:
+                pass
+        if hasattr(self._thread_local, "session"):
+            delattr(self._thread_local, "session")
 
     @property
     def tls_verification(self) -> Union[bool, str]:
@@ -103,6 +150,12 @@ class SentinelXClient:
         self.agent_id = agent_id
         self.api_key = api_key
 
+    def set_gateway_url(self, gateway_url: str) -> None:
+        """Updates gateway URL after validating against the active TLS policy."""
+        validated = validate_gateway_url(gateway_url, allow_insecure_http=self.allow_insecure_http)
+        validate_tls_policy(validated, self.verify_tls, allow_insecure_http=self.allow_insecure_http)
+        self.gateway_url = validated
+
     def _get_auth_headers(self) -> dict[str, str]:
         """Returns standard SentinelX Agent authentication headers."""
         if not self.agent_id or not self.api_key:
@@ -111,15 +164,29 @@ class SentinelXClient:
             "X-SentinelX-Agent-ID": self.agent_id,
             "X-SentinelX-Agent-Key": self.api_key,
             "Content-Type": "application/json",
-            "User-Agent": "SentinelX-Windows-Agent/1.0.0",
+            "User-Agent": f"SentinelX-Windows-Agent/{__version__}",
         }
 
     def check_health(self) -> dict[str, Any]:
         """Queries /api/v1/health to verify connectivity to gateway."""
         url = f"{self.gateway_url}/api/v1/health"
-        resp = self.session.get(url, timeout=self.timeout_sec, verify=self.tls_verification)
+        resp = self.session.get(
+            url,
+            timeout=self.timeout_sec,
+            verify=self.tls_verification,
+            allow_redirects=False,
+        )
+        if 300 <= resp.status_code < 400:
+            raise RuntimeError(f"Unexpected redirect (HTTP {resp.status_code}) from gateway health endpoint.")
         resp.raise_for_status()
-        return resp.json()
+        try:
+            body = resp.json()
+            if not isinstance(body, dict):
+                raise RuntimeError("Gateway health endpoint returned non-object JSON payload.")
+            return body
+        except ValueError as exc:
+            snippet = _sanitize_response_text(getattr(resp, "text", ""))
+            raise RuntimeError(f"Gateway health endpoint returned invalid JSON: {snippet}") from exc
 
     def send_heartbeat(self, health_metrics: dict[str, Any]) -> bool:
         """
@@ -139,21 +206,30 @@ class SentinelXClient:
 
         try:
             resp = self.session.post(
-                url, json=payload, headers=headers, timeout=self.timeout_sec, verify=self.tls_verification
+                url,
+                json=payload,
+                headers=headers,
+                timeout=self.timeout_sec,
+                verify=self.tls_verification,
+                allow_redirects=False,
             )
+            if 300 <= resp.status_code < 400:
+                logger.warning("Heartbeat rejected due to unexpected redirect (HTTP %d).", resp.status_code)
+                return False
             if resp.status_code == 200:
                 return True
             elif resp.status_code == 401:
-                data = resp.json() if resp.content else {}
+                data = _safe_parse_json(resp) if resp.content else {}
                 code = data.get("error", {}).get("code", "")
                 if code == "AGENT_REVOKED":
                     raise AgentRevokedError("Agent has been permanently revoked by administrator.")
                 raise AgentAuthenticationError(f"Heartbeat rejected: {code}")
             else:
-                logger.warning(f"Heartbeat returned HTTP {resp.status_code}: {resp.text}")
+                snippet = _sanitize_response_text(getattr(resp, "text", ""))
+                logger.warning("Heartbeat returned HTTP %d: %s", resp.status_code, snippet)
                 return False
         except (requests.ConnectionError, requests.Timeout) as e:
-            logger.debug(f"Heartbeat transmission failed: {e}")
+            logger.debug("Heartbeat transmission failed: %s", e)
             return False
 
     def send_batch(self, events: list[dict[str, Any]], batch_id: Optional[str] = None) -> IngestResponse:
@@ -186,12 +262,24 @@ class SentinelXClient:
         }
 
         resp = self.session.post(
-            url, json=payload, headers=headers, timeout=self.timeout_sec, verify=self.tls_verification
+            url,
+            json=payload,
+            headers=headers,
+            timeout=self.timeout_sec,
+            verify=self.tls_verification,
+            allow_redirects=False,
         )
 
+        if 300 <= resp.status_code < 400:
+            raise RuntimeError(f"Unexpected redirect (HTTP {resp.status_code}) from ingestion gateway.")
+
         if resp.status_code == 202:
-            body = resp.json()
-            data = body.get("data", {})
+            try:
+                body = resp.json()
+            except ValueError as exc:
+                snippet = _sanitize_response_text(getattr(resp, "text", ""))
+                raise RuntimeError(f"Ingestion gateway returned malformed JSON on HTTP 202: {snippet}") from exc
+            data = body.get("data", {}) if isinstance(body, dict) else {}
             return IngestResponse(
                 batch_id=data.get("batch_id", b_id),
                 status=data.get("status", "ACCEPTED"),
@@ -199,6 +287,7 @@ class SentinelXClient:
                 duplicate_count=data.get("duplicate_count", 0),
                 rejected_count=data.get("rejected_count", 0),
                 processing_time_ms=data.get("processing_time_ms", 0),
+                rejected_event_uuids=list(data.get("rejected_event_uuids", []) or []),
             )
 
         # Handle Gateway Errors
@@ -211,13 +300,13 @@ class SentinelXClient:
             raise RateLimitError("Agent rate limit exceeded by gateway.", retry_after_sec=retry_sec)
 
         if resp.status_code == 401:
-            err_data = resp.json() if resp.content else {}
+            err_data = _safe_parse_json(resp) if resp.content else {}
             code = err_data.get("error", {}).get("code", "")
             if code == "AGENT_REVOKED":
                 raise AgentRevokedError("Agent credentials have been permanently revoked.")
             raise AgentAuthenticationError(f"Authentication failed: {code}")
 
-        # Other HTTP errors (400, 500, 503)
+        # Other HTTP errors (400, 403, 500, 503)
         resp.raise_for_status()
         raise RuntimeError(f"Unexpected response code {resp.status_code} from ingestion gateway.")
 
@@ -225,7 +314,5 @@ class SentinelXClient:
 def compute_backoff(attempt: int, base_delay: float = 1.0, max_delay: float = 60.0) -> float:
     """Computes exponential backoff with full jitter to avoid herd problems."""
     raw_delay = min(max_delay, base_delay * (2 ** attempt))
-    # Full jitter: random uniform value between raw_delay * 0.5 and raw_delay * 1.5
     jittered = random.uniform(raw_delay * 0.5, raw_delay * 1.5)
     return min(max_delay, max(base_delay, jittered))
-

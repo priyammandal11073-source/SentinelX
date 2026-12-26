@@ -7,34 +7,64 @@ status reporting, and connectivity testing.
 from __future__ import annotations
 
 import argparse
+import getpass
 import logging
+import os
 import sys
+import time
 from pathlib import Path
 
 from .client.api_client import SentinelXClient
 from .client.enrollment import enroll_agent, EnrollmentError
 from .config import AgentConfig
 from .runtime import AgentRuntime
-from .security.credentials import load_credentials, has_credentials, clear_credentials
+from .security.credentials import load_credentials, has_credentials
 from .spool.sqlite_spool import SQLiteSpool
 
 
 def setup_logging(level_name: str = "INFO") -> None:
     """Configures structured console logging with ISO-8601 UTC timestamps."""
     numeric_level = getattr(logging, level_name.upper(), logging.INFO)
+    logging.Formatter.converter = time.gmtime
     logging.basicConfig(
         level=numeric_level,
-        format="%(asctime)s.%(msecs)03d [%(levelname)s] [%(name)s] %(message)s",
+        format="%(asctime)s.%(msecs)03dZ [%(levelname)s] [%(name)s] %(message)s",
         datefmt="%Y-%m-%dT%H:%M:%S",
     )
+
+
+def _resolve_enrollment_token(args: argparse.Namespace) -> str:
+    """Resolves enrollment token securely via file, stdin, env var, interactive prompt, or legacy --token."""
+    token_file = getattr(args, "token_file", None)
+    if token_file:
+        return Path(token_file).read_text(encoding="utf-8").strip()
+    if getattr(args, "token_stdin", False):
+        return sys.stdin.read().strip()
+    env_token = os.environ.get("SENTINELX_ENROLLMENT_TOKEN", "").strip()
+    if env_token:
+        return env_token
+    cli_token = getattr(args, "token", None)
+    if cli_token:
+        print(
+            "[WARN] Passing --token on the command line exposes secrets in process listings. "
+            "Prefer SENTINELX_ENROLLMENT_TOKEN, --token-file, or --token-stdin.",
+            file=sys.stderr,
+        )
+        return str(cli_token).strip()
+    if sys.stdin.isatty():
+        return getpass.getpass("Enter SentinelX enrollment token: ").strip()
+    return ""
 
 
 def cmd_enroll(args: argparse.Namespace) -> int:
     """Handles 'sentinelx-agent enroll'."""
     setup_logging()
-    logger = logging.getLogger("sentinelx.cli")
 
-    token: str = args.token
+    try:
+        token: str = _resolve_enrollment_token(args)
+    except OSError as e:
+        print(f"[ERROR] Failed to read enrollment token: {e}", file=sys.stderr)
+        return 1
     if not token or not token.startswith("set_"):
         print("[ERROR] A valid enrollment token starting with 'set_' is required.", file=sys.stderr)
         return 1
@@ -78,7 +108,8 @@ def cmd_run(args: argparse.Namespace) -> int:
     if not has_credentials(config.credentials_path):
         print(
             f"[-] No valid credentials found at {config.credentials_path}.\n"
-            f"    Please enroll the agent first: sentinelx-agent enroll --token <token>",
+            "    Please enroll the agent first using SENTINELX_ENROLLMENT_TOKEN, "
+            "--token-file, or --token-stdin: sentinelx-agent enroll --token-file <path>",
             file=sys.stderr,
         )
         return 1
@@ -118,11 +149,12 @@ def cmd_status(args: argparse.Namespace) -> int:
     # Inspect SQLite spool
     if config.spool_db_path.exists():
         try:
-            spool = SQLiteSpool(config.spool_db_path)
+            spool = SQLiteSpool(config.spool_db_path, read_only=True)
             stats = spool.get_spool_stats()
             print(f"Spool DB:          ONLINE ({stats['db_size_mb']} MB)")
             print(f"Buffered Pending:  {stats['pending_events']} events")
             print(f"In-Flight Events:  {stats['in_flight_events']} events")
+            print(f"Dead-Lettered:     {stats.get('dead_letter_events', 0)} events")
             print(f"Total History:     {stats['total_events']} events")
             print("Channel Checkpoints:")
             for ch, rid in stats["checkpoints"].items():
@@ -163,9 +195,11 @@ def cmd_test_connection(args: argparse.Namespace) -> int:
     except Exception as e:
         print(f"[-] Gateway connection failed: {e}", file=sys.stderr)
         return 1
+    finally:
+        client.close()
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sentinelx-agent",
         description="SentinelX Native Windows Endpoint Security Telemetry Agent",
@@ -175,6 +209,7 @@ def main() -> None:
     parser.add_argument(
         "--allow-insecure-http",
         action="store_true",
+        default=None,
         help="Explicitly allow plaintext HTTP on isolated private networks (disabled by default)",
     )
 
@@ -182,12 +217,15 @@ def main() -> None:
 
     # Subcommand: enroll
     enroll_parser = subparsers.add_parser("enroll", help="Enroll this endpoint using an administrator token")
-    enroll_parser.add_argument("--token", "-t", required=True, help="Single-use enrollment token ('set_*')")
+    enroll_parser.add_argument("--token", "-t", required=False, help="Single-use enrollment token ('set_*') [deprecated: prefer SENTINELX_ENROLLMENT_TOKEN, --token-file, or --token-stdin]")
+    enroll_parser.add_argument("--token-file", type=str, help="Path to a file containing the enrollment token")
+    enroll_parser.add_argument("--token-stdin", action="store_true", help="Read the enrollment token from standard input")
     enroll_parser.add_argument("--gateway", "-g", help="Override SentinelX Gateway URL")
     enroll_parser.add_argument("--ca-cert", type=str, help="Path to custom CA certificate bundle for HTTPS")
     enroll_parser.add_argument(
         "--allow-insecure-http",
         action="store_true",
+        default=None,
         help="Explicitly allow plaintext HTTP on isolated private networks (disabled by default)",
     )
 
@@ -204,9 +242,15 @@ def main() -> None:
     test_parser.add_argument(
         "--allow-insecure-http",
         action="store_true",
+        default=None,
         help="Explicitly allow plaintext HTTP on isolated private networks (disabled by default)",
     )
 
+    return parser
+
+
+def main() -> None:
+    parser = build_parser()
     args = parser.parse_args()
 
     dispatch = {

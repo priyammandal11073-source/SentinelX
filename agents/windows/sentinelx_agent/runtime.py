@@ -14,6 +14,7 @@ import time
 from typing import Any, Optional
 
 import psutil  # type: ignore[import-untyped]
+import requests
 
 from .client.api_client import (
     AgentAuthenticationError,
@@ -77,7 +78,8 @@ class AgentRuntime:
         if not creds:
             logger.error(
                 f"No credentials found at {self.config.credentials_path}. "
-                f"Run 'sentinelx-agent enroll --token <token>' before starting the agent."
+                "Enroll first using SENTINELX_ENROLLMENT_TOKEN, --token-file, or --token-stdin "
+                "with 'sentinelx-agent enroll'."
             )
             return False
 
@@ -85,7 +87,11 @@ class AgentRuntime:
         api_key = creds["agent_api_key"]
         gateway_url = creds.get("gateway_url", self.config.gateway_url)
 
-        self.client.gateway_url = gateway_url
+        try:
+            self.client.set_gateway_url(gateway_url)
+        except ValueError as e:
+            logger.error(f"Rejected gateway URL from stored credentials: {e}")
+            return False
         self.client.set_credentials(agent_id, api_key)
         logger.info(f"Loaded credentials for Agent ID: {agent_id}")
         return True
@@ -129,10 +135,12 @@ class AgentRuntime:
                 time.sleep(0.5)
         except KeyboardInterrupt:
             self.stop()
-
-        collector_thread.join(timeout=3.0)
-        sender_thread.join(timeout=3.0)
-        heartbeat_thread.join(timeout=3.0)
+        finally:
+            collector_thread.join(timeout=3.0)
+            sender_thread.join(timeout=3.0)
+            heartbeat_thread.join(timeout=3.0)
+            if hasattr(self.client, "close"):
+                self.client.close()
         logger.info("SentinelX Windows Endpoint Agent cleanly terminated.")
 
     def stop(self) -> None:
@@ -162,7 +170,7 @@ class AgentRuntime:
                         included_event_ids=self.config.included_event_ids,
                     )
 
-                    if events or new_last_id > last_record_id:
+                    if events or new_last_id != last_record_id:
                         self.spool.enqueue_events(
                             events=events,
                             channel=channel,
@@ -195,42 +203,87 @@ class AgentRuntime:
                 try:
                     resp = self.client.send_batch(batch)
 
-                    # Gateway returns HTTP 202 with accepted_count and duplicate_count
-                    # Both accepted and duplicate records are safely in gateway -> acknowledge them!
-                    self.spool.acknowledge_batch(batch_uuids)
-                    self.total_events_sent += resp.accepted_count
-                    self.backoff_attempt = 0
-
-                    logger.info(
-                        f"Batch {resp.batch_id} confirmed (Accepted: {resp.accepted_count}, "
-                        f"Duplicates: {resp.duplicate_count}, Rejected: {resp.rejected_count}) "
-                        f"in {resp.processing_time_ms}ms."
-                    )
+                    # Gateway returns HTTP 202 with accepted_count, duplicate_count, and rejected_count.
+                    # Never silently acknowledge rejected events.
+                    if resp.rejected_count == 0:
+                        self.spool.acknowledge_batch(batch_uuids)
+                        self.total_events_sent += resp.accepted_count
+                        self.backoff_attempt = 0
+                        logger.info(
+                            f"Batch {resp.batch_id} confirmed (Accepted: {resp.accepted_count}, "
+                            f"Duplicates: {resp.duplicate_count}, Rejected: 0) "
+                            f"in {resp.processing_time_ms}ms."
+                        )
+                    elif resp.rejected_event_uuids:
+                        rejected_set = set(resp.rejected_event_uuids)
+                        ack_uuids = [u for u in batch_uuids if u not in rejected_set]
+                        rej_uuids = [u for u in batch_uuids if u in rejected_set]
+                        if ack_uuids:
+                            self.spool.acknowledge_batch(ack_uuids)
+                        if rej_uuids:
+                            self.spool.dead_letter_batch(
+                                rej_uuids,
+                                f"Rejected by gateway in batch {resp.batch_id}",
+                            )
+                        self.total_events_sent += resp.accepted_count
+                        self.backoff_attempt = 0
+                        logger.warning(
+                            f"Batch {resp.batch_id} partially rejected (Accepted: {resp.accepted_count}, "
+                            f"Duplicates: {resp.duplicate_count}, Dead-lettered: {len(rej_uuids)}) "
+                            f"in {resp.processing_time_ms}ms."
+                        )
+                    else:
+                        # Gateway rejected events without identifying individual UUIDs (poison-pill retry budget applies).
+                        self.spool.requeue_batch(
+                            batch_uuids,
+                            f"Gateway rejected {resp.rejected_count} event(s) in batch {resp.batch_id}",
+                            count_retry=True,
+                        )
+                        self.total_events_sent += resp.accepted_count
+                        logger.error(
+                            f"Batch {resp.batch_id} had {resp.rejected_count} rejected event(s) without "
+                            f"per-event IDs (Accepted: {resp.accepted_count}, Duplicates: {resp.duplicate_count}). "
+                            "Requeuing batch instead of silently discarding."
+                        )
 
                 except RateLimitError as rle:
                     logger.warning(f"Gateway rate limit reached: {rle}. Requeuing batch and waiting {rle.retry_after_sec}s.")
-                    self.spool.requeue_batch(batch_uuids, str(rle))
+                    self.spool.requeue_batch(batch_uuids, str(rle), count_retry=False)
                     self._shutdown_event.wait(rle.retry_after_sec)
 
                 except AgentRevokedError as are:
                     logger.critical(f"HALTING TRANSMISSION: {are}")
-                    self.spool.requeue_batch(batch_uuids, "Agent Revoked")
+                    self.spool.requeue_batch(batch_uuids, "Agent Revoked", count_retry=False)
                     self.stop()
                     break
 
                 except AgentAuthenticationError as aae:
                     logger.error(f"Authentication failure: {aae}. Requeuing batch.")
-                    self.spool.requeue_batch(batch_uuids, str(aae))
+                    self.spool.requeue_batch(batch_uuids, str(aae), count_retry=False)
                     self._shutdown_event.wait(10.0)
+
+                except requests.HTTPError as http_err:
+                    status_code = http_err.response.status_code if http_err.response is not None else 0
+                    # Only burn retry budget on client payload / poison-pill rejections (400/413/422);
+                    # preserve retry_count across transient outages (5xx, 403 disabled, 408 timeout).
+                    is_poison_pill = status_code in (400, 413, 422)
+                    self.backoff_attempt += 1
+                    delay = compute_backoff(self.backoff_attempt)
+                    logger.warning(
+                        f"Batch HTTP error {status_code} (attempt {self.backoff_attempt}): {http_err}. "
+                        f"Requeuing batch (count_retry={is_poison_pill}) and backing off for {delay:.2f}s."
+                    )
+                    self.spool.requeue_batch(batch_uuids, str(http_err), count_retry=is_poison_pill)
+                    self._shutdown_event.wait(delay)
 
                 except Exception as net_err:
                     self.backoff_attempt += 1
                     delay = compute_backoff(self.backoff_attempt)
                     logger.warning(
                         f"Batch transmission failure (attempt {self.backoff_attempt}): {net_err}. "
-                        f"Requeuing batch and backing off for {delay:.2f}s."
+                        f"Requeuing batch without burning retries and backing off for {delay:.2f}s."
                     )
-                    self.spool.requeue_batch(batch_uuids, str(net_err))
+                    self.spool.requeue_batch(batch_uuids, str(net_err), count_retry=False)
                     self._shutdown_event.wait(delay)
 
             except Exception as e:

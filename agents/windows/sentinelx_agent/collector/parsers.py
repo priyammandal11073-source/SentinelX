@@ -1,7 +1,7 @@
 """
 SentinelX Windows Event Log Parsers
-Extracts and normalizes Windows Event XML (Events 4624, 4625, 4688, 7045) into
-the SentinelX ingestion payload schema.
+Extracts and normalizes Windows Event XML (Events 1102, 4624, 4625, 4672, 4688, 7045)
+into the SentinelX ingestion payload schema.
 """
 
 from __future__ import annotations
@@ -11,6 +11,9 @@ import uuid
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from typing import Any, Optional
+
+MAX_EVENT_XML_BYTES = 1_048_576  # 1 MB ceiling to prevent XML memory exhaustion
+_FORBIDDEN_XML_DECL_RE = re.compile(r"<!\s*(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
 
 
 def _strip_xml_namespace(tag: str) -> str:
@@ -59,14 +62,14 @@ def _extract_system_fields(root: ET.Element) -> dict[str, Any]:
         elif tag_name == "TimeCreated":
             sys_time = elem.attrib.get("SystemTime")
             if sys_time:
-                # Windows SystemTime is ISO-8601 UTC with up to 7 fractional second digits
-                # Normalize to standard ISO format
                 try:
                     # Strip excessive nanosecond precision down to microseconds
-                    clean_time = re.sub(r"(\.\d{6})\d+", r"\1", sys_time)
+                    clean_time = re.sub(r"(\.\d{6})\d+", r"\1", sys_time.strip())
                     if clean_time.endswith("Z"):
                         clean_time = clean_time[:-1] + "+00:00"
                     dt = datetime.fromisoformat(clean_time)
+                    if dt.tzinfo is None:
+                        dt = dt.replace(tzinfo=timezone.utc)
                     system_fields["timestamp"] = dt.astimezone(timezone.utc).isoformat()
                 except Exception:
                     system_fields["timestamp"] = datetime.now(timezone.utc).isoformat()
@@ -74,26 +77,34 @@ def _extract_system_fields(root: ET.Element) -> dict[str, Any]:
     return system_fields
 
 
+def _extract_nested_elements(elem: ET.Element, target: dict[str, Any], depth: int = 0) -> None:
+    """Recursively extracts key-value pairs from EventData and nested UserData structures (e.g. Event 1102)."""
+    if depth > 10:
+        return
+    for item in elem:
+        item_tag = _strip_xml_namespace(item.tag)
+        if item_tag == "Data":
+            name = item.attrib.get("Name")
+            val = item.text.strip() if item.text else ""
+            if name:
+                target[name] = val
+            else:
+                target[f"Data_{len(target)}"] = val
+        elif len(item) > 0:
+            _extract_nested_elements(item, target, depth + 1)
+        else:
+            val = item.text.strip() if item.text else ""
+            target[item_tag] = val
+
+
 def _extract_event_data(root: ET.Element) -> dict[str, Any]:
-    """Extracts EventData or UserData key-value pairs from Windows Event XML."""
+    """Extracts EventData or nested UserData key-value pairs from Windows Event XML."""
     data_dict: dict[str, Any] = {}
 
     for container in root:
         tag = _strip_xml_namespace(container.tag)
         if tag in ("EventData", "UserData"):
-            for item in container:
-                item_tag = _strip_xml_namespace(item.tag)
-                if item_tag == "Data":
-                    name = item.attrib.get("Name")
-                    val = item.text.strip() if item.text else ""
-                    if name:
-                        data_dict[name] = val
-                    else:
-                        # Unnamed data item
-                        data_dict[f"Data_{len(data_dict)}"] = val
-                else:
-                    # Nested element like UserData child tags
-                    data_dict[item_tag] = item.text.strip() if item.text else ""
+            _extract_nested_elements(container, data_dict, depth=0)
 
     return data_dict
 
@@ -105,9 +116,16 @@ def parse_event_xml(
 ) -> Optional[dict[str, Any]]:
     """
     Parses a Windows Event Log XML string into a normalized SentinelX event dictionary.
-    Returns None if XML parsing fails.
+    Rejects oversized XML (>1 MB) and DTD/ENTITY declarations before parsing.
+    Returns None if XML parsing fails or is rejected.
     """
     if not xml_content or not xml_content.strip():
+        return None
+
+    if len(xml_content.encode("utf-8", errors="ignore")) > MAX_EVENT_XML_BYTES:
+        return None
+
+    if _FORBIDDEN_XML_DECL_RE.search(xml_content):
         return None
 
     try:
@@ -148,6 +166,13 @@ def parse_event_xml(
         raw_data.setdefault("IpPort", event_data.get("IpPort", ""))
         raw_data.setdefault("ProcessName", event_data.get("ProcessName", ""))
 
+    elif event_id == 4672:
+        # Special Privileges Assigned to New Logon
+        raw_data.setdefault("SubjectUserName", event_data.get("SubjectUserName", ""))
+        raw_data.setdefault("SubjectDomainName", event_data.get("SubjectDomainName", ""))
+        raw_data.setdefault("SubjectUserSid", event_data.get("SubjectUserSid", ""))
+        raw_data.setdefault("PrivilegeList", event_data.get("PrivilegeList", ""))
+
     elif event_id == 4688:
         # Process Creation
         raw_data.setdefault("NewProcessName", event_data.get("NewProcessName", ""))
@@ -164,6 +189,13 @@ def parse_event_xml(
         raw_data.setdefault("StartType", event_data.get("StartType", ""))
         raw_data.setdefault("AccountName", event_data.get("AccountName", ""))
 
+    elif event_id == 1102:
+        # Audit Log Cleared (UserData/LogFileCleared)
+        raw_data.setdefault("SubjectUserName", event_data.get("SubjectUserName", ""))
+        raw_data.setdefault("SubjectDomainName", event_data.get("SubjectDomainName", ""))
+        raw_data.setdefault("SubjectUserSid", event_data.get("SubjectUserSid", ""))
+        raw_data.setdefault("SubjectLogonId", event_data.get("SubjectLogonId", ""))
+
     return {
         "event_uuid": str(uuid.uuid4()),
         "source_record_id": record_id,
@@ -173,4 +205,3 @@ def parse_event_xml(
         "timestamp": timestamp,
         "raw_data": raw_data,
     }
-
