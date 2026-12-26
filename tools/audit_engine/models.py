@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field, asdict
 from enum import Enum
 import hashlib
+import hmac
 import json
 from typing import Optional, Any, Dict, List
 
@@ -341,7 +342,7 @@ class RepairProposal:
         """Verifies that the stored content hash matches the computed hash of the current patches."""
         if not self.content_hash:
             return False
-        return self.compute_content_hash() == self.content_hash
+        return hmac.compare_digest(self.compute_content_hash(), self.content_hash)
 
     def to_dict(self) -> Dict[str, Any]:
         state_val = self.state.value if isinstance(self.state, Enum) else self.state

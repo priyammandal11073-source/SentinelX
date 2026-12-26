@@ -26,20 +26,13 @@ class AccessibilityAndContrastRule(BaseRule):
         )
 
     async def _inject_axe(self, page: Page) -> bool:
-        """Injects axe-core into the page from local vendor file or CDN fallback."""
+        """Injects vendored axe-core into the page (fails closed without remote CDN fallback)."""
         if os.path.exists(self.local_axe_path):
             with open(self.local_axe_path, "r", encoding="utf-8") as f:
                 axe_source = f.read()
             await page.evaluate(axe_source)
             return True
-        else:
-            try:
-                await page.add_script_tag(
-                    url="https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.8.2/axe.min.js"
-                )
-                return True
-            except Exception:
-                return False
+        return False
 
     async def evaluate(self, page: Page, context: AuditContext) -> List[AuditCheckResult]:
         results: List[AuditCheckResult] = []

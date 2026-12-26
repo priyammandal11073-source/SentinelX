@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import asyncio
 from typing import Optional, List, Dict, Any, Tuple
@@ -28,13 +29,14 @@ class RepairVerifier:
     def run_typecheck(self) -> Tuple[bool, str]:
         """Runs the frontend TypeScript type check to confirm zero compiler errors or interface breaks."""
         try:
-            cmd = ["npm", "run", "typecheck:web"]
+            npm_bin = shutil.which("npm") or ("npm.cmd" if os.name == "nt" else "npm")
+            cmd = [npm_bin, "run", "typecheck:web"]
             result = subprocess.run(
                 cmd,
                 cwd=self.project_root,
                 capture_output=True,
                 text=True,
-                shell=True,
+                shell=False,
                 timeout=60,
             )
             success = result.returncode == 0

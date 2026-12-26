@@ -4,21 +4,16 @@ import time
 import shutil
 import argparse
 import subprocess
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE_URL = os.environ.get("SENTINELX_WEB_URL", "http://localhost:5174")
+BASE_URL = os.environ.get("SENTINELX_WEB_URL", "http://localhost:5173")
 ADMIN_USER = os.environ.get("SENTINELX_ADMIN_USER", "admin")
-ADMIN_PASS = os.environ.get("SENTINELX_ADMIN_PASS", "AdminP@ssw0rd2026!")
+ADMIN_PASS = os.environ.get("SENTINELX_ADMIN_PASS", os.environ.get("SENTINELX_ADMIN_PASSWORD", ""))
 
-FFMPEG_BIN = (
-    r"C:\Users\priya\AppData\Local\Microsoft\WinGet\Packages"
-    r"\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe"
-    r"\ffmpeg-9.1-full_build\bin\ffmpeg.exe"
-)
-if not os.path.exists(FFMPEG_BIN):
-    FFMPEG_BIN = shutil.which("ffmpeg") or "ffmpeg"
+FFMPEG_BIN = os.environ.get("FFMPEG_BIN") or shutil.which("ffmpeg") or "ffmpeg"
 
-ROOT_DIR = r"e:\Projects\SentinelX"
+ROOT_DIR = str(Path(__file__).resolve().parents[1])
 RAW_DIR = os.path.join(ROOT_DIR, "scratch", "raw_walkthrough_video")
 os.makedirs(RAW_DIR, exist_ok=True)
 
@@ -164,17 +159,21 @@ def wait_for_page_ready(page, timeout_sec=6.0):
 
 def enforce_theme(page, mode: str):
     page.evaluate(
-        f"""() => {{
-            try {{ localStorage.setItem('sentinelx_theme', '{mode}'); }} catch (e) {{}}
-            document.documentElement.classList.toggle('dark', '{mode}' === 'dark');
-            document.documentElement.setAttribute('data-theme', '{mode}');
-            document.documentElement.style.colorScheme = '{mode}';
-        }}"""
+        """(m) => {
+            try { localStorage.setItem('sentinelx_theme', m); } catch (e) {}
+            document.documentElement.classList.toggle('dark', m === 'dark');
+            document.documentElement.setAttribute('data-theme', m);
+            document.documentElement.style.colorScheme = m;
+        }""",
+        mode,
     )
 
 
 def record_mode(mode: str, output_path: str):
     assert mode in ("dark", "light")
+    if not ADMIN_PASS:
+        print("Error: SENTINELX_ADMIN_PASSWORD environment variable is required.", file=sys.stderr)
+        sys.exit(1)
     mode_raw_dir = os.path.join(RAW_DIR, mode)
     if os.path.exists(mode_raw_dir):
         shutil.rmtree(mode_raw_dir, ignore_errors=True)
@@ -187,7 +186,6 @@ def record_mode(mode: str, output_path: str):
             args=[
                 "--enable-webgl",
                 "--enable-accelerated-2d-canvas",
-                "--no-sandbox",
                 "--disable-dev-shm-usage",
             ],
         )

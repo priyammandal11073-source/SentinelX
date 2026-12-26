@@ -23,7 +23,7 @@ async def verify_topbar():
         pwd_input = page.locator('#login-password')
         if await user_input.count() > 0 and await pwd_input.count() > 0:
             await user_input.fill("admin")
-            await pwd_input.fill("AdminP@ssw0rd2026!")
+            await pwd_input.fill(os.environ.get("SENTINELX_ADMIN_PASSWORD", ""))
             submit_btn = page.locator('button[type="submit"]')
             if await submit_btn.count() > 0:
                 await submit_btn.click()

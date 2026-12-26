@@ -13,7 +13,7 @@ DEFAULT_OUTPUT_DIR = os.path.abspath(
 # Standard administrative credentials for authenticated routes
 DEFAULT_ADMIN_CREDENTIALS = {
     "email": "admin@sentinelx.local",
-    "password": "AdminP@ssw0rd2026!",
+    "password": os.environ.get("SENTINELX_ADMIN_PASSWORD", ""),
 }
 
 # The 4 Required Viewports

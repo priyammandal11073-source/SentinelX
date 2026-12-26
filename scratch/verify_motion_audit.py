@@ -97,7 +97,7 @@ def main():
         pwd_input = page.query_selector('#login-password, input[name="password"]')
         if user_input and pwd_input:
             user_input.fill("admin")
-            pwd_input.fill("AdminP@ssw0rd2026!")
+            pwd_input.fill(os.environ.get("SENTINELX_ADMIN_PASSWORD", ""))
             submit_btn = page.query_selector('button[type="submit"]')
             if submit_btn:
                 submit_btn.hover()
@@ -256,7 +256,7 @@ def main():
         p_in = tab_page.query_selector('#login-password, input[name="password"]')
         if u_in and p_in:
             u_in.fill("admin")
-            p_in.fill("AdminP@ssw0rd2026!")
+            p_in.fill(os.environ.get("SENTINELX_ADMIN_PASSWORD", ""))
             s_btn = tab_page.query_selector('button[type="submit"]')
             if s_btn:
                 s_btn.click()
@@ -296,7 +296,7 @@ def main():
         p_in = mob_page.query_selector('#login-password, input[name="password"]')
         if u_in and p_in:
             u_in.fill("admin")
-            p_in.fill("AdminP@ssw0rd2026!")
+            p_in.fill(os.environ.get("SENTINELX_ADMIN_PASSWORD", ""))
             s_btn = mob_page.query_selector('button[type="submit"]')
             if s_btn:
                 s_btn.click()
@@ -338,7 +338,7 @@ def main():
         p_in = red_page.query_selector('#login-password, input[name="password"]')
         if u_in and p_in:
             u_in.fill("admin")
-            p_in.fill("AdminP@ssw0rd2026!")
+            p_in.fill(os.environ.get("SENTINELX_ADMIN_PASSWORD", ""))
             s_btn = red_page.query_selector('button[type="submit"]')
             if s_btn:
                 s_btn.click()

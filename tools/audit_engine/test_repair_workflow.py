@@ -504,6 +504,90 @@ export const Sidebar: React.FC = () => {
             print("    ❌ FAILED: Cross-process lock or atomic write check failed.")
             all_passed = False
 
+        # TEST 15: Security Regression — Block proposal_id traversal, backup_manifest escape, auth denylist, & SSRF base_url
+        test_count += 1
+        print("  Test 15: Security regression (proposal_id traversal, backup_manifest escape, auth denylist, SSRF URL)...")
+        from tools.audit_engine.server_manager import validate_audit_base_url
+        sec_ok = True
+
+        # 15a: auth/login denylist + planner traversal guard
+        for blocked_ui in (
+            "apps/web/src/context/AuthContext.tsx",
+            "apps/web/src/pages/LoginPage.tsx",
+            "apps/web/src/../../../evil.ts",
+        ):
+            if RepairPlanner.is_file_allowed(blocked_ui):
+                sec_ok = False
+            try:
+                RepairExecutor.validate_file_allowlist(blocked_ui)
+                sec_ok = False
+            except SecurityBoundaryError:
+                pass
+
+        # 15b: proposal_id path traversal blocked
+        bad_id_prop = RepairProposal(
+            proposal_id="../escape",
+            issue_id="issue-sec",
+            state=RepairApprovalState.APPROVED,
+            target_files=[mock_file_rel],
+            patches=[FilePatch(target_file=mock_file_rel, search_block="Toggle", replace_block="Toggle2")],
+        )
+        try:
+            executor.apply_repair(bad_id_prop)
+            sec_ok = False
+        except SecurityBoundaryError:
+            pass
+
+        # 15c: rollback backup_manifest pointing outside backup_base_dir blocked
+        outside_secret = os.path.join(temp_dir, "outside_secret.txt")
+        with open(outside_secret, "w", encoding="utf-8") as sf:
+            sf.write("SECRET_VALUE")
+        evil_rb = RepairProposal(
+            proposal_id="prop-evil-rb",
+            issue_id="issue-rb",
+            state=RepairApprovalState.APPLIED,
+            target_files=[mock_file_rel],
+            patches=[FilePatch(target_file=mock_file_rel, search_block="Toggle", replace_block="Toggle2")],
+            backup_manifest={mock_file_rel: outside_secret},
+        )
+        try:
+            executor.rollback(evil_rb)
+            sec_ok = False
+        except SecurityBoundaryError:
+            pass
+
+        # 15d: rollback on AWAITING_APPROVAL blocked
+        unapplied_rb = RepairProposal(
+            proposal_id="prop-unapplied-rb",
+            issue_id="issue-rb2",
+            state=RepairApprovalState.AWAITING_APPROVAL,
+            target_files=[mock_file_rel],
+            patches=[],
+            backup_manifest={mock_file_rel: outside_secret},
+        )
+        try:
+            executor.rollback(unapplied_rb)
+            sec_ok = False
+        except RepairExecutionError:
+            pass
+
+        # 15e: SSRF / file:// URL validation
+        for bad_url in ("file:///etc/passwd", "http://169.254.169.254/latest/meta-data", "ftp://localhost:21"):
+            try:
+                validate_audit_base_url(bad_url)
+                sec_ok = False
+            except ValueError:
+                pass
+        if validate_audit_base_url("http://127.0.0.1:5173/") != "http://127.0.0.1:5173":
+            sec_ok = False
+
+        if sec_ok:
+            print("    ✅ PASSED: All security boundary, rollback containment, and URL validation checks passed.")
+            pass_count += 1
+        else:
+            print("    ❌ FAILED: One or more security regression checks failed.")
+            all_passed = False
+
     finally:
         # Clean up temporary test directory
         shutil.rmtree(temp_dir, ignore_errors=True)

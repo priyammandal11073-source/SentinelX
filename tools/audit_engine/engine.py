@@ -54,6 +54,7 @@ class UIAuditEngine:
         rules: Optional[List[BaseRule]] = None,
         admin_credentials: Optional[Dict[str, str]] = None,
         headless: bool = True,
+        allow_remote: bool = False,
     ):
         self.base_url = base_url.rstrip("/")
         self.output_dir = os.path.abspath(output_dir)
@@ -65,7 +66,7 @@ class UIAuditEngine:
 
         self.collector = EvidenceCollector(output_dir=self.output_dir)
         self.reporter = ReportGenerator(output_dir=self.output_dir)
-        self.server_manager = ServerManager(base_url=self.base_url)
+        self.server_manager = ServerManager(base_url=self.base_url, allow_remote=allow_remote)
 
         self.rules: List[BaseRule] = rules if rules is not None else [
             AccessibilityAndContrastRule(),
@@ -106,6 +107,25 @@ class UIAuditEngine:
             print(f"[Engine] Authentication failed: {e}. Authenticated checks will run with session fallback.")
             await page.close()
             return context
+
+    async def run_audit(
+        self,
+        routes: Optional[List[AuditRouteConfig]] = None,
+        viewports: Optional[List[AuditViewport]] = None,
+        themes: Optional[List[ThemeMode]] = None,
+    ) -> AuditReport:
+        """Executes a scoped audit with optional route/viewport/theme overrides."""
+        orig_routes, orig_viewports, orig_themes = self.routes, self.viewports, self.themes
+        try:
+            if routes is not None:
+                self.routes = list(routes)
+            if viewports is not None:
+                self.viewports = list(viewports)
+            if themes is not None:
+                self.themes = list(themes)
+            return await self.run()
+        finally:
+            self.routes, self.viewports, self.themes = orig_routes, orig_viewports, orig_themes
 
     async def run(self) -> AuditReport:
         """Executes full or scoped audit suite and generates structured outputs."""
@@ -263,7 +283,7 @@ class UIAuditEngine:
         routes_tested_status: List[AuditRouteStatus] = []
         for route in self.routes:
             stats = route_stats.get(route.path, {"checks": 0, "issues": 0, "failed": False})
-            status = "FAIL" if stats["issues"] > 0 and stats["failed"] else ("WARN" if stats["issues"] > 0 else "PASS")
+            status = "FAIL" if stats["failed"] else ("WARN" if stats["issues"] > 0 else "PASS")
             routes_tested_status.append(
                 AuditRouteStatus(
                     path=route.path,

@@ -47,6 +47,8 @@ ALLOWED_EXTENSIONS = {".tsx", ".ts", ".css"}
 FORBIDDEN_PATTERNS = [
     re.compile(r"apps[\\/]api", re.IGNORECASE),
     re.compile(r"\.env", re.IGNORECASE),
+    re.compile(r"(?:^|[\\/._-])auth", re.IGNORECASE),
+    re.compile(r"(?:^|[\\/._-])login", re.IGNORECASE),
     re.compile(r"token", re.IGNORECASE),
     re.compile(r"secret", re.IGNORECASE),
     re.compile(r"password", re.IGNORECASE),
@@ -71,6 +73,8 @@ class RepairPlanner:
     def is_file_allowed(cls, relative_path: str) -> bool:
         """Enforces that a target file is strictly inside the approved frontend UI allowlist."""
         norm = relative_path.replace("\\", "/")
+        if ".." in norm or os.path.isabs(norm):
+            return False
         if not norm.startswith(ALLOWED_PREFIX):
             return False
         ext = os.path.splitext(norm)[1].lower()
@@ -123,10 +127,11 @@ class RepairPlanner:
         """Evaluates an individual issue and synthesizes a structured RepairProposal."""
         rel_file = self.resolve_component_path(issue.component)
 
-        # Generate a deterministic proposal ID
+        # Generate a deterministic proposal ID using SHA-256 (independent of PYTHONHASHSEED)
         id_slug = re.sub(r"[^a-zA-Z0-9]+", "-", issue.title.lower()).strip("-")[:32]
         comp_slug = (issue.component or "unknown").replace(".tsx", "").replace(".ts", "").lower()
-        proposal_id = f"prop-{comp_slug}-{id_slug}-{abs(hash(issue.id)) % 1000000:06d}"
+        stable_hash = hashlib.sha256((issue.id or "").encode("utf-8")).hexdigest()[:6]
+        proposal_id = f"prop-{comp_slug}-{id_slug}-{stable_hash}"
 
         # If file is unknown or outside allowlist, propose as manual review
         if not rel_file or not self.is_file_allowed(rel_file):
@@ -340,8 +345,11 @@ class RepairPlanner:
         return None
 
     def _find_table_scroll_patch(self, content: str, rel_file: str) -> Optional[FilePatch]:
-        """Wraps an unwrapped table in TableScrollContainer."""
+        """Wraps an unwrapped table in TableScrollContainer when already imported."""
         if "<TableScrollContainer" in content:
+            return None
+        if "TableScrollContainer" not in content:
+            # Avoid generating a patch that fails TypeScript compilation due to missing import
             return None
         table_pattern = re.compile(r"(\s*)(<table\b[^>]*>[\s\S]*?</table>)", re.MULTILINE)
         match = table_pattern.search(content)

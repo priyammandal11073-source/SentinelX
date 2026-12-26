@@ -1,9 +1,12 @@
 import os
+import sys
 import time
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE_URL = "http://localhost:5173"
-OUTPUT_DIR = r"E:\Projects\SentinelX\artifacts\ui-unslop\before-after\before"
+ROOT_DIR = Path(__file__).resolve().parents[1]
+BASE_URL = os.environ.get("SENTINELX_WEB_URL", "http://localhost:5173")
+OUTPUT_DIR = str(ROOT_DIR / "artifacts" / "ui-unslop" / "before-after" / "before")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 ROUTES = [
@@ -36,10 +39,15 @@ def run():
         page.goto(f"{BASE_URL}/login")
         page.wait_for_timeout(1000)
         
+        admin_password = os.environ.get("SENTINELX_ADMIN_PASSWORD", "")
+        if not admin_password:
+            print("Error: SENTINELX_ADMIN_PASSWORD environment variable is required.", file=sys.stderr)
+            sys.exit(1)
+
         # Fill credentials
         try:
             page.fill('input[type="text"], input[name="username"], input[placeholder*="username" i], input[placeholder*="email" i]', "admin")
-            page.fill('input[type="password"]', "AdminP@ssw0rd2026!")
+            page.fill('input[type="password"]', admin_password)
             page.click('button[type="submit"]')
             page.wait_for_timeout(2000)
             print("Login submitted.")

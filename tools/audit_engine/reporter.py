@@ -46,18 +46,14 @@ class ReportGenerator:
         return filepath
 
     def _load_baseline_report(self) -> Optional[Dict[str, Any]]:
-        """Attempts to load Phase 2 baseline report for comparative analysis."""
-        baseline_candidates = [
-            os.path.join(self.output_dir, "baseline-phase2.json"),
-            os.path.join(self.output_dir, "audit-report-2026-11-20T17-57-36-803273.json"),
-        ]
-        for path in baseline_candidates:
-            if os.path.exists(path):
-                try:
-                    with open(path, "r", encoding="utf-8") as f:
-                        return json.load(f)
-                except Exception:
-                    pass
+        """Attempts to load baseline report for comparative analysis."""
+        baseline_path = os.path.join(self.output_dir, "baseline-phase2.json")
+        if os.path.exists(baseline_path):
+            try:
+                with open(baseline_path, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                pass
         return None
 
     def _render_markdown(self, report: AuditReport) -> str:
@@ -142,22 +138,23 @@ class ReportGenerator:
         baseline = self._load_baseline_report()
         if baseline:
             base_s = baseline.get("summary", {})
-            base_issues = base_s.get("deduplicated_issues", 73)
-            base_failed = base_s.get("total_failed", 380)
+            base_issues = int(base_s.get("deduplicated_issues", 0) or 0)
+            base_failed = int(base_s.get("total_failed", 0) or 0)
+            issue_delta = base_issues - dedup_count
+            issue_pct = ((issue_delta / base_issues) * 100) if base_issues > 0 else 0.0
+            failed_delta = base_failed - s.total_failed
+            failed_pct = ((failed_delta / base_failed) * 100) if base_failed > 0 else 0.0
 
             lines.extend([
                 "",
                 "---",
                 "",
-                "## 2. Comparative Baseline Analysis (Phase 2 vs Phase 3)",
+                "## 2. Comparative Baseline Analysis",
                 "",
-                "| Metric | Phase 2 Baseline | Phase 3 Reliability Engine | Variance / Improvement |",
+                "| Metric | Baseline | Current Run | Delta |",
                 "| :--- | :--- | :--- | :--- |",
-                f"| **Deduplicated Finding Count** | `{base_issues}` | `{dedup_count}` | **-{base_issues - dedup_count}** ({((base_issues - dedup_count)/base_issues)*100:.1f}% reduction via component-awareness) |",
-                f"| **Empty-State Landmark False Positives** | `6 routes flagged` | `0 routes flagged` | **-100%** (empty-state containers recognized) |",
-                f"| **Cross-Route Shared Component Collapsing** | `45 fragmented findings` | `4 unified findings` | **-91.1%** (grouped across all 15 routes) |",
-                f"| **WCAG AA (24px) vs AAA (44px) Differentiation** | `All classified as Medium` | `Calibrated AA vs AAA` | Accurate compliance reporting |",
-                f"| **Duplicate A11Y vs Interaction Reports** | `Duplicated on button-name` | `Suppressed & merged` | Zero duplicate accessibility alerts |",
+                f"| **Deduplicated Finding Count** | `{base_issues}` | `{dedup_count}` | `{issue_delta:+d}` ({issue_pct:.1f}%) |",
+                f"| **Total Failed Checks** | `{base_failed}` | `{s.total_failed}` | `{failed_delta:+d}` ({failed_pct:.1f}%) |",
             ])
 
         lines.extend([

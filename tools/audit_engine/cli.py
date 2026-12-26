@@ -71,6 +71,12 @@ def parse_args():
         help=f"Base URL of running SentinelX web frontend (default: {DEFAULT_BASE_URL})",
     )
     parser.add_argument(
+        "--allow-remote-target",
+        action="store_true",
+        default=False,
+        help="Allow non-loopback --base-url targets (disabled by default to prevent SSRF)",
+    )
+    parser.add_argument(
         "--output-dir",
         type=str,
         default=DEFAULT_OUTPUT_DIR,
@@ -440,7 +446,12 @@ async def handle_repair_cli(args) -> bool:
         planner = RepairPlanner(project_root=project_root)
         proposals = planner.plan_repairs(issues)
 
-        save_proposals(proposals, output_dir)
+        try:
+            with RepairProposalsLock(output_dir):
+                save_proposals(proposals, output_dir)
+        except TimeoutError as e:
+            print(f"[Repair] Error: {e}", file=sys.stderr)
+            return False
         print_proposals_table(proposals)
         print(f"\n[Repair] Generated {len(proposals)} proposal(s). Human approval required before application.")
         return True
@@ -550,12 +561,17 @@ async def handle_repair_cli(args) -> bool:
                 if args.auto_verify:
                     print("\n[Repair] --auto-verify requested. Running post-repair verification...")
                     verifier = RepairVerifier(project_root=project_root)
-                    verified = await verifier.verify_proposal(target, skip_audit=True)
+                    verified = await verifier.verify_proposal(
+                        target,
+                        executor=executor,
+                        auto_rollback_on_failure=True,
+                        skip_audit=True,
+                    )
                     save_proposals(proposals, output_dir)
                     if verified:
                         print(f"[Repair] 🎉 Post-repair verification PASSED. State: VERIFIED.")
                     else:
-                        print(f"[Repair] ❌ Post-repair verification FAILED. State: FAILED.")
+                        print(f"[Repair] ❌ Post-repair verification FAILED. Auto-rolled back. State: FAILED.")
                         return False
 
                 return True
@@ -565,26 +581,31 @@ async def handle_repair_cli(args) -> bool:
 
     # 7. VERIFY
     if args.repair_verify:
-        proposals = load_proposals(output_dir)
-        target = next((p for p in proposals if p.proposal_id == args.repair_verify), None)
-        if not target:
-            print(f"[Repair] Error: Proposal '{args.repair_verify}' not found.")
-            return False
+        try:
+            with RepairProposalsLock(output_dir):
+                proposals = load_proposals(output_dir)
+                target = next((p for p in proposals if p.proposal_id == args.repair_verify), None)
+                if not target:
+                    print(f"[Repair] Error: Proposal '{args.repair_verify}' not found.", file=sys.stderr)
+                    return False
 
-        verifier = RepairVerifier(project_root=project_root)
-        executor = RepairExecutor(project_root=project_root)
-        verified = await verifier.verify_proposal(
-            target,
-            executor=executor,
-            auto_rollback_on_failure=True,
-            skip_audit=True,
-        )
-        save_proposals(proposals, output_dir)
-        if verified:
-            print(f"[Repair] 🎉 Post-repair verification PASSED. State: VERIFIED.")
-            return True
-        else:
-            print(f"[Repair] ❌ Post-repair verification FAILED. State: FAILED.")
+                verifier = RepairVerifier(project_root=project_root)
+                executor = RepairExecutor(project_root=project_root)
+                verified = await verifier.verify_proposal(
+                    target,
+                    executor=executor,
+                    auto_rollback_on_failure=True,
+                    skip_audit=True,
+                )
+                save_proposals(proposals, output_dir)
+                if verified:
+                    print(f"[Repair] 🎉 Post-repair verification PASSED. State: VERIFIED.")
+                    return True
+                else:
+                    print(f"[Repair] ❌ Post-repair verification FAILED. State: FAILED.")
+                    return False
+        except TimeoutError as e:
+            print(f"[Repair] Error: {e}", file=sys.stderr)
             return False
 
     # 8. ROLLBACK
@@ -660,12 +681,17 @@ async def main():
         vp_arg = args.viewport.lower()
         if "x" in vp_arg:
             try:
-                w, h = map(int, vp_arg.split("x"))
+                parts = vp_arg.split("x")
+                if len(parts) != 2:
+                    raise ValueError("invalid format")
+                w, h = map(int, parts)
+                if not (200 <= w <= 7680 and 200 <= h <= 4320):
+                    raise ValueError("out of bounds")
                 selected_viewports = [
                     AuditViewport(name=f"custom_{w}x{h}", width=w, height=h, is_mobile=(w <= 768))
                 ]
             except Exception:
-                print(f"Error: Invalid custom viewport format '{vp_arg}'. Expected WxH (e.g. 390x844).")
+                print(f"Error: Invalid custom viewport '{vp_arg}'. Expected WxH within 200..7680 x 200..4320 (e.g. 390x844).")
                 sys.exit(1)
         else:
             selected_viewports = [v for v in VIEWPORTS if v.name == vp_arg]
@@ -690,6 +716,7 @@ async def main():
         viewports=selected_viewports,
         themes=selected_themes,
         headless=args.headless,
+        allow_remote=args.allow_remote_target,
     )
 
     try:

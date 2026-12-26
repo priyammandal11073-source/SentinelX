@@ -142,7 +142,7 @@ def run_browser_audit():
         pwd_input = page.query_selector('input[type="password"]')
         if user_input and pwd_input:
             user_input.fill("admin")
-            pwd_input.fill("AdminP@ssw0rd2026!")
+            pwd_input.fill(os.environ.get("SENTINELX_ADMIN_PASSWORD", ""))
             submit_btn = page.query_selector('button[type="submit"]')
             if submit_btn:
                 submit_btn.click()

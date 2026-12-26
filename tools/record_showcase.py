@@ -3,12 +3,14 @@ import sys
 import time
 import subprocess
 import shutil
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE_URL = "http://localhost:5173"
-RAW_VIDEO_DIR = r"E:\Projects\SentinelX\artifacts\ui-unslop\.raw_video"
-FINAL_VIDEO_PATH = r"E:\Projects\SentinelX\artifacts\ui-unslop\SentinelX-UI-Showcase.mp4"
-FFMPEG_BIN = r"C:\Users\priya\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build\bin\ffmpeg.exe"
+ROOT_DIR = Path(__file__).resolve().parents[1]
+BASE_URL = os.environ.get("SENTINELX_WEB_URL", "http://localhost:5173")
+RAW_VIDEO_DIR = str(ROOT_DIR / "artifacts" / "ui-unslop" / ".raw_video")
+FINAL_VIDEO_PATH = str(ROOT_DIR / "artifacts" / "ui-unslop" / "SentinelX-UI-Showcase.mp4")
+FFMPEG_BIN = os.environ.get("FFMPEG_BIN") or shutil.which("ffmpeg") or "ffmpeg"
 
 os.makedirs(RAW_VIDEO_DIR, exist_ok=True)
 os.makedirs(os.path.dirname(FINAL_VIDEO_PATH), exist_ok=True)
@@ -99,7 +101,10 @@ def inject_hud(page):
 
 def set_hud(page, title, subtitle):
     try:
-        page.evaluate(f"window.__updateHud && window.__updateHud('{title}', '{subtitle}');")
+        page.evaluate(
+            "([t, s]) => { if (window.__updateHud) window.__updateHud(t, s); }",
+            [title, subtitle],
+        )
     except Exception:
         pass
 
@@ -163,7 +168,7 @@ def record():
     with sync_playwright() as p:
         browser = p.chromium.launch(
             headless=True,
-            args=["--enable-webgl", "--enable-accelerated-2d-canvas", "--no-sandbox"]
+            args=["--enable-webgl", "--enable-accelerated-2d-canvas"]
         )
         context = browser.new_context(
             viewport={"width": 1920, "height": 1080},
@@ -202,11 +207,16 @@ def record():
         set_hud(page, "IDENTITY & ACCESS", "Enterprise SOC Authentication")
         time.sleep(1.5)
 
+        admin_password = os.environ.get("SENTINELX_ADMIN_PASSWORD", "")
+        if not admin_password:
+            print("Error: SENTINELX_ADMIN_PASSWORD environment variable is required.", file=sys.stderr)
+            sys.exit(1)
+
         # Fill credentials
         try:
             page.fill('input[type="text"], #login-username', "admin")
             time.sleep(0.5)
-            page.fill('input[type="password"], #login-password', "AdminP@ssw0rd2026!")
+            page.fill('input[type="password"], #login-password', admin_password)
             time.sleep(0.5)
         except Exception as e:
             print(f"Error filling login inputs: {e}", flush=True)

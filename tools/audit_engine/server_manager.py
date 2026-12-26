@@ -1,17 +1,43 @@
 import os
+import shutil
+import signal
 import sys
 import time
 import subprocess
 import atexit
+import urllib.parse
 import urllib.request
 from typing import Optional
+
+LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+def validate_audit_base_url(base_url: str, allow_remote: bool = False) -> str:
+    """Validates audit target URL to block file://, SSRF, and non-HTTP schemes."""
+    parsed = urllib.parse.urlparse((base_url or "").strip())
+    if parsed.scheme not in ("http", "https"):
+        raise ValueError(f"Unsupported URL scheme '{parsed.scheme}'. Only http and https are allowed.")
+    if not parsed.hostname:
+        raise ValueError(f"Invalid base URL (missing hostname): '{base_url}'")
+    if parsed.username or parsed.password:
+        raise ValueError("Credentials in base URL are disallowed.")
+    if not allow_remote and parsed.hostname.lower() not in LOOPBACK_HOSTS:
+        raise ValueError(
+            f"Refusing non-loopback target '{parsed.hostname}'. Pass --allow-remote-target to override."
+        )
+    return base_url.rstrip("/")
 
 
 class ServerManager:
     """Ensures SentinelX web server is available, safely reusing existing processes or launching on-demand."""
 
-    def __init__(self, base_url: str = "http://localhost:5173", root_dir: Optional[str] = None):
-        self.base_url = base_url.rstrip("/")
+    def __init__(
+        self,
+        base_url: str = "http://localhost:5173",
+        root_dir: Optional[str] = None,
+        allow_remote: bool = False,
+    ):
+        self.base_url = validate_audit_base_url(base_url, allow_remote=allow_remote)
         self.root_dir = os.path.abspath(root_dir or os.path.join(os.path.dirname(__file__), "..", ".."))
         self._spawned_process: Optional[subprocess.Popen] = None
         atexit.register(self.shutdown)
@@ -36,15 +62,17 @@ class ServerManager:
 
         print(f"[ServerManager] SentinelX server not responding at {self.base_url}. Starting Vite development server...")
         try:
-            # Launch npm run dev:web in SentinelX workspace root
-            cmd = "npm.cmd run dev:web" if sys.platform == "win32" else "npm run dev:web"
-            self._spawned_process = subprocess.Popen(
-                cmd,
-                shell=True,
-                cwd=self.root_dir,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
+            # Launch npm run dev:web in SentinelX workspace root without shell wrapper
+            npm_bin = shutil.which("npm") or ("npm.cmd" if sys.platform == "win32" else "npm")
+            popen_kwargs = {
+                "shell": False,
+                "cwd": self.root_dir,
+                "stdout": subprocess.DEVNULL,
+                "stderr": subprocess.DEVNULL,
+            }
+            if sys.platform != "win32":
+                popen_kwargs["start_new_session"] = True
+            self._spawned_process = subprocess.Popen([npm_bin, "run", "dev:web"], **popen_kwargs)
 
             start_time = time.time()
             while time.time() - start_time < max_wait_seconds:
@@ -68,7 +96,11 @@ class ServerManager:
                 if sys.platform == "win32":
                     subprocess.call(["taskkill", "/F", "/T", "/PID", str(self._spawned_process.pid)])
                 else:
-                    self._spawned_process.terminate()
+                    os.killpg(os.getpgid(self._spawned_process.pid), signal.SIGTERM)
+                    try:
+                        self._spawned_process.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        os.killpg(os.getpgid(self._spawned_process.pid), signal.SIGKILL)
             except Exception:
                 pass
             self._spawned_process = None
