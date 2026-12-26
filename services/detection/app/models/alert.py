@@ -56,6 +56,7 @@ class AlertModel(BaseModel):
     trigger_event_ids: List[str] = Field(default_factory=list)
     trigger_summary: TriggerSummary
     evidence: List[EvidenceItem] = Field(default_factory=list)
+    matched_event_count: int = Field(default=0, ge=0)
     mitre_mappings: List[Dict[str, str]] = Field(default_factory=list)
     assigned_to: Optional[str] = None
     incident_id: Optional[str] = None

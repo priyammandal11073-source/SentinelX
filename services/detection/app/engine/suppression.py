@@ -52,9 +52,22 @@ class SuppressionManager:
     Maintains an in-memory TTL cache and provides database-backed verification.
     """
 
+    MAX_CACHE_SIZE = 50_000
+    PRUNE_INTERVAL_SEC = 10.0
+
     def __init__(self):
         # Maps fingerprint -> expiration epoch float
         self._memory_cache: Dict[str, float] = {}
+        self._last_prune_ts: float = 0.0
+
+    def _prune_expired(self, now: float) -> None:
+        expired = [fp for fp, exp in self._memory_cache.items() if exp <= now]
+        for fp in expired:
+            del self._memory_cache[fp]
+        while len(self._memory_cache) >= self.MAX_CACHE_SIZE:
+            oldest = next(iter(self._memory_cache))
+            del self._memory_cache[oldest]
+        self._last_prune_ts = now
 
     def is_suppressed_memory(self, fingerprint: str) -> bool:
         """
@@ -76,7 +89,13 @@ class SuppressionManager:
         """
         if suppression_window_sec <= 0:
             return
-        expire_time = datetime.now(timezone.utc).timestamp() + suppression_window_sec
+        now = datetime.now(timezone.utc).timestamp()
+        near_capacity = len(self._memory_cache) >= int(self.MAX_CACHE_SIZE * 0.9)
+        if near_capacity or (
+            len(self._memory_cache) >= 1000 and (now - self._last_prune_ts) >= self.PRUNE_INTERVAL_SEC
+        ):
+            self._prune_expired(now)
+        expire_time = now + suppression_window_sec
         self._memory_cache[fingerprint] = expire_time
 
     async def is_suppressed(

@@ -1,10 +1,9 @@
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Header, HTTPException, Query, status
+from fastapi import APIRouter, Header, Query
 from pydantic import BaseModel, Field
 
 from app.engine import get_engine
 from app.core.config import verify_internal_service_key
-from app.core.logging import logger
 
 router = APIRouter(tags=["Detection"])
 
@@ -12,7 +11,7 @@ router = APIRouter(tags=["Detection"])
 class BatchDetectionRequest(BaseModel):
     batch_id: str = Field(..., description="Unique batch identifier")
     event_count: Optional[int] = Field(default=None, description="Reported event count")
-    events: List[Dict[str, Any]] = Field(..., description="List of normalized CES events")
+    events: List[Dict[str, Any]] = Field(..., max_length=1000, description="List of normalized CES events")
 
 
 class BatchDetectionResponse(BaseModel):

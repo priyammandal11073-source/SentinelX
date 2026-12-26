@@ -35,7 +35,3 @@ async def close_mongo_connection() -> None:
 def get_db() -> Optional[AsyncIOMotorDatabase]:
     return _db
 
-
-def get_client() -> Optional[AsyncIOMotorClient]:
-    return _mongo_client
-

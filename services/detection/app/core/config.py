@@ -28,7 +28,11 @@ class Settings(BaseSettings):
     WATERMARK_POLL_INTERVAL_SEC: int = 10
 
     model_config = SettingsConfigDict(
-        env_file=str(Path(__file__).resolve().parent.parent.parent / ".env"),
+        env_file=(
+            str(Path(__file__).resolve().parent.parent.parent / ".env")
+            if os.access(Path(__file__).resolve().parent.parent.parent / ".env", os.R_OK)
+            else None
+        ),
         env_file_encoding="utf-8",
         extra="ignore"
     )
@@ -40,6 +44,32 @@ class Settings(BaseSettings):
             if not key or key == DEFAULT_DEV_INTERNAL_SERVICE_KEY:
                 raise ValueError(
                     "INTERNAL_SERVICE_KEY must be explicitly set to a non-default secret in production"
+                )
+            if len(key) < 32:
+                raise ValueError(
+                    "INTERNAL_SERVICE_KEY must be at least 32 characters in production"
+                )
+            uri_raw = (self.MONGO_URI or "").strip()
+            uri = uri_raw.lower()
+            if uri.startswith("mongodb://") or uri.startswith("mongodb+srv://"):
+                without_scheme = uri.split("://", 1)[1]
+                authority = without_scheme.split("/", 1)[0]
+                has_credentials = "@" in authority or "authmechanism=mongodb-x509" in uri
+                if not has_credentials:
+                    if (
+                        authority.startswith("127.0.0.1")
+                        or authority.startswith("localhost")
+                        or authority.startswith("[::1]")
+                    ):
+                        raise ValueError(
+                            "MONGO_URI cannot use an unauthenticated localhost connection in production"
+                        )
+                    raise ValueError(
+                        "MONGO_URI must include authentication credentials (user:pass@ or authMechanism=MONGODB-X509) in production"
+                    )
+            if "*" in self.cors_origins:
+                raise ValueError(
+                    "ALLOWED_ORIGINS cannot contain '*' when credentials are enabled in production"
                 )
         return self
 

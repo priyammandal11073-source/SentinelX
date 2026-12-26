@@ -1,5 +1,5 @@
 from typing import Any, Dict, List
-from app.models.rule import DetectionRuleModel, DetectionLogic, MitreTechnique
+from app.models.rule import DetectionRuleModel
 from app.core.logging import logger
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
@@ -40,6 +40,7 @@ BASELINE_RULES: List[Dict[str, Any]] = [
         "detection_logic": {
             "query_conditions": {
                 "event.code": 4688,
+                "process.name": {"$in": ["powershell.exe", "pwsh.exe"]},
                 "process.command_line": {
                     "$regex": "-(?:enc|encodedcommand|e)\\s+[A-Za-z0-9+/=]{10,}|downloadstring|iex\\s*\\(|-executionpolicy\\s+bypass"
                 }
@@ -199,7 +200,11 @@ async def seed_baseline_rules(db: AsyncIOMotorDatabase) -> int:
     for rule_dict in BASELINE_RULES:
         existing = await collection.find_one({"rule_id": rule_dict["rule_id"]})
         if not existing:
-            await collection.insert_one(rule_dict.copy())
+            model = DetectionRuleModel(**rule_dict)
+            doc = model.model_dump(by_alias=True)
+            doc.pop("_id", None)
+            doc.pop("id", None)
+            await collection.insert_one(doc)
             inserted_count += 1
             logger.info("Seeded detection rule: %s", rule_dict["rule_id"])
 

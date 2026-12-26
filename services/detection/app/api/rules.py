@@ -1,14 +1,12 @@
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Header, HTTPException, Query, status
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 
 from app.engine import get_engine
 from app.engine.evaluator import SafeEvaluator
 from app.models.rule import (
     DetectionRuleModel,
     RuleCreateRequest,
-    RuleUpdateRequest,
     RuleToggleRequest,
     RuleTestRequest,
     RuleTestResponse,
@@ -20,11 +18,12 @@ from app.core.database import get_db
 from app.core.config import verify_internal_service_key
 from app.core.logging import logger
 
-router = APIRouter(tags=["Rules"])
-
 
 def verify_internal_key(x_internal_service_key: Optional[str] = Header(None)) -> None:
     verify_internal_service_key(x_internal_service_key)
+
+
+router = APIRouter(tags=["Rules"], dependencies=[Depends(verify_internal_key)])
 
 
 @router.get(
@@ -32,8 +31,7 @@ def verify_internal_key(x_internal_service_key: Optional[str] = Header(None)) ->
     response_model=List[DetectionRuleModel],
     summary="Get all currently active detection rules"
 )
-async def get_active_rules(x_internal_service_key: Optional[str] = Header(None)):
-    verify_internal_key(x_internal_service_key)
+async def get_active_rules():
     engine = get_engine()
     return [r for r in engine.rules.values() if r.status in ("ENABLED", "TESTING")]
 
@@ -42,8 +40,7 @@ async def get_active_rules(x_internal_service_key: Optional[str] = Header(None))
     "/internal/rules/reload",
     summary="Reload detection rules from MongoDB catalog"
 )
-async def reload_rules(x_internal_service_key: Optional[str] = Header(None)):
-    verify_internal_key(x_internal_service_key)
+async def reload_rules():
     engine = get_engine()
     loaded_count = await engine.sync_rules_from_db()
     return {
@@ -67,21 +64,26 @@ async def list_rules(
 ):
     db = get_db()
     if db is not None:
-        query: Dict[str, Any] = {}
-        if status_filter:
-            query["status"] = status_filter
-        if severity_filter:
-            query["severity"] = severity_filter
-        if rule_type_filter:
-            query["rule_type"] = rule_type_filter
+        try:
+            query: Dict[str, Any] = {}
+            if status_filter:
+                query["status"] = status_filter
+            if severity_filter:
+                query["severity"] = severity_filter
+            if rule_type_filter:
+                query["rule_type"] = rule_type_filter
 
-        rules = []
-        cursor = db["detection_rules"].find(query).skip(skip).limit(limit)
-        async for doc in cursor:
-            doc["_id"] = str(doc["_id"])
-            rules.append(DetectionRuleModel(**doc))
-        if rules:
+            rules: List[DetectionRuleModel] = []
+            cursor = db["detection_rules"].find(query).skip(skip).limit(limit)
+            async for doc in cursor:
+                doc["_id"] = str(doc["_id"])
+                try:
+                    rules.append(DetectionRuleModel(**doc))
+                except Exception as exc:
+                    logger.warning("Skipping malformed rule %s: %s", doc.get("rule_id"), str(exc))
             return rules
+        except Exception as exc:
+            logger.warning("Failed to list rules from MongoDB, falling back to in-memory cache: %s", str(exc))
 
     # Fallback to in-memory rules
     engine = get_engine()
@@ -102,8 +104,8 @@ async def list_rules(
     summary="Create a new detection rule"
 )
 async def create_rule(rule_in: RuleCreateRequest):
-    # Safe validation of condition syntax - strict zero-eval
-    is_valid, error_msg = SafeEvaluator.validate_syntax(rule_in.detection_logic.query_conditions)
+    # Safe validation of query_conditions, exceptions, and sequence_steps - strict zero-eval
+    is_valid, error_msg = SafeEvaluator.validate_detection_logic(rule_in.detection_logic)
     if not is_valid:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

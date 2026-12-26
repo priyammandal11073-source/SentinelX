@@ -65,7 +65,7 @@ async def test_detector_suspicious_rdp_logon(sample_successful_logon_factory):
 
 @pytest.mark.asyncio
 async def test_detector_brute_force_threshold_and_suppression(sample_failed_logon_factory):
-    engine = DetectionEngine(db=None)
+    engine = DetectionEngine(db=None, backend_api_url="")
 
     # Send 4 failed logons (below threshold of 5)
     batch1 = [sample_failed_logon_factory(seconds_offset=i * 2) for i in range(4)]

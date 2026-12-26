@@ -85,18 +85,6 @@ class RuleCreateRequest(BaseModel):
     author: Optional[str] = "SentinelX Detection Engineering"
 
 
-class RuleUpdateRequest(BaseModel):
-    name: Optional[str] = None
-    description: Optional[str] = None
-    severity: Optional[RuleSeverity] = None
-    status: Optional[RuleStatus] = None
-    rule_type: Optional[RuleType] = None
-    confidence: Optional[int] = Field(default=None, ge=0, le=100)
-    detection_logic: Optional[DetectionLogic] = None
-    mitre_techniques: Optional[List[MitreTechnique]] = None
-    suppression_window_sec: Optional[int] = Field(default=None, ge=0, le=86400)
-
-
 class RuleToggleRequest(BaseModel):
     status: RuleStatus
 

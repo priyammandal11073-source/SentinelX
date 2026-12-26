@@ -155,7 +155,12 @@ def test_safe_rule_test_endpoint():
         }
     }
 
-    res = client.post("/api/v1/rules/test", json=payload)
+    from app.core.config import settings
+    res = client.post(
+        "/api/v1/rules/test",
+        json=payload,
+        headers={"X-Internal-Service-Key": settings.INTERNAL_SERVICE_KEY}
+    )
     assert res.status_code == 200
     data = res.json()
     assert data["matched"] is True
