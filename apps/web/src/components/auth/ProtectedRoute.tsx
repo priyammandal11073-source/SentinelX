@@ -21,10 +21,6 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const { isAuthenticated, isInitializing, user, role, permissions } = useAuth();
   const { path } = useRouter();
 
-  if (typeof window !== 'undefined') {
-    (window as any).__AUTH_DEBUG__ = { isAuthenticated, isInitializing, user, role };
-  }
-
   // 1. Initial silent session resolution: do not flash login or protected content
   if (isInitializing) {
     return <SentinelLoadingEmblem label="Resolving security session…" />;
@@ -38,7 +34,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   // 3. Role-based check (if specified)
   if (requiredRole && role !== 'ADMIN' && role !== requiredRole) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-background p-6">
+      <div className="flex min-h-[calc(100vh-8rem)] w-full items-center justify-center bg-background p-6">
         <div className="max-w-md rounded-lg border border-[var(--line)] bg-surface p-6 text-center shadow-lg">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-severity-critical/15 text-severity-critical mb-4">
             <ShieldAlert className="h-6 w-6" />
@@ -64,7 +60,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
     if (!hasPerm) {
       return (
-        <div className="flex h-screen w-screen items-center justify-center bg-background p-6">
+        <div className="flex min-h-[calc(100vh-8rem)] w-full items-center justify-center bg-background p-6">
           <div className="max-w-md rounded-lg border border-[var(--line)] bg-surface p-6 text-center shadow-lg">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-severity-critical/15 text-severity-critical mb-4">
               <ShieldAlert className="h-6 w-6" />

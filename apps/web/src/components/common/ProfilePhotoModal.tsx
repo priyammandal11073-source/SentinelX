@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Camera, Upload, Trash2, X, Check } from '../icons';
 import { useAuth } from '../../context/AuthContext';
@@ -11,6 +11,8 @@ interface ProfilePhotoModalProps {
   onClose: () => void;
 }
 
+const ALLOWED_AVATAR_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
 export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({ isOpen, onClose }) => {
   const { user, updateAvatar } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -18,12 +20,22 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({ isOpen, on
   const [previewUrl, setPreviewUrl] = useState<string | null>(user?.profile?.avatar_url || null);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (isOpen) {
+      setPreviewUrl(user?.profile?.avatar_url || null);
+      setError(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  }, [isOpen, user?.profile?.avatar_url]);
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setError('Please select a valid image file (PNG, JPG, WEBP, or SVG).');
+    if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
+      setError('Please select a valid PNG, JPEG, or WebP image.');
       return;
     }
 
@@ -112,7 +124,7 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({ isOpen, on
                   {previewUrl ? 'Custom Analyst Picture' : 'Default SOC Headshot Active'}
                 </p>
                 <p className="text-[11px] text-[#4A111A]/75 dark:text-[#FFF0DC]/70 font-mono mt-0.5">
-                  Supports PNG, JPG, GIF or SVG up to 2MB
+                  Supports PNG, JPG, or WebP up to 2MB
                 </p>
               </div>
 
@@ -126,7 +138,7 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({ isOpen, on
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/webp"
                 className="hidden"
                 onChange={handleFileChange}
               />

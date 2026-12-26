@@ -435,18 +435,28 @@ export const AlertDetailsModal: React.FC<AlertDetailsModalProps> = ({
                 </span>
                 {alert.mitre_mappings?.length > 0 ? (
                   <div className="flex flex-wrap gap-1">
-                    {alert.mitre_mappings.map((m, idx) => (
-                      <a
-                        key={idx}
-                        href={`https://attack.mitre.org/techniques/${m.technique_id.replace('.', '/')}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-0.5 text-primary hover:underline"
-                      >
-                        <span>{m.technique_id}</span>
-                        <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    ))}
+                    {alert.mitre_mappings.map((m, idx) => {
+                      const isValidTechnique = /^T\d{4}(\.\d{3})?$/i.test(m.technique_id || '');
+                      return isValidTechnique ? (
+                        <a
+                          key={idx}
+                          href={`https://attack.mitre.org/techniques/${m.technique_id.toUpperCase().replace('.', '/')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-0.5 text-primary hover:underline"
+                        >
+                          <span>{m.technique_id}</span>
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      ) : (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center text-muted-foreground font-mono"
+                        >
+                          {m.technique_id}
+                        </span>
+                      );
+                    })}
                   </div>
                 ) : (
                   <span className="text-muted-foreground">N/A</span>

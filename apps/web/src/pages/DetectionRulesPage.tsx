@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'motion/react';
 import { SocTableSkeleton } from '../components/common/SocLoadingMotion';
 import {
@@ -34,9 +34,10 @@ interface DetectionRulesPageProps {
 }
 
 export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
-  const { authFetch } = useAuth();
+  const { authFetch, user } = useAuth();
   const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
+  const canManageRules = user?.role === 'ADMIN' || user?.role === 'SOC_MANAGER';
 
   // Data state
   const [rules, setRules] = useState<IDetectionRule[]>([]);
@@ -45,6 +46,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
 
   // Filters
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedSeverity, setSelectedSeverity] = useState<string>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
   const [selectedType, setSelectedType] = useState<string>('ALL');
@@ -56,26 +58,49 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
   const [ruleToTest, setRuleToTest] = useState<IDetectionRule | null>(null);
 
+  const fetchAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    return () => {
+      fetchAbortRef.current?.abort();
+    };
+  }, []);
+
   const fetchRules = useCallback(async () => {
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+
     setIsLoading(true);
     try {
       const params: RuleFilterParams = {
         limit: 100,
       };
-      if (search.trim()) params.search = search.trim();
+      if (debouncedSearch) params.search = debouncedSearch;
       if (selectedSeverity !== 'ALL') params.severity = selectedSeverity;
       if (selectedStatus !== 'ALL') params.status = selectedStatus;
       if (selectedType !== 'ALL') params.rule_type = selectedType;
 
-      const res = await getDetectionRules(authFetch, params);
+      const res = await getDetectionRules(authFetch, params, controller.signal);
+      if (controller.signal.aborted) return;
       setRules(res.rules);
       setTotalRules(res.total);
     } catch (err: any) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) return;
       toast.error(err.message || 'Failed to load detection rules', 'Error Fetching Rules');
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
-  }, [authFetch, search, selectedSeverity, selectedStatus, selectedType, toast]);
+  }, [authFetch, debouncedSearch, selectedSeverity, selectedStatus, selectedType, toast]);
 
   useEffect(() => {
     fetchRules();
@@ -84,6 +109,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
   // Quick Status Toggle
   const handleToggleStatus = async (rule: IDetectionRule, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!canManageRules) return;
     const newStatus: RuleStatus = rule.status === 'ENABLED' ? 'DISABLED' : 'ENABLED';
     try {
       const updated = await updateDetectionRule(authFetch, rule._id, {
@@ -153,17 +179,19 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                 />
                 <span className="hidden sm:inline">Refresh</span>
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setRuleToEdit(null);
-                  setIsEditorOpen(true);
-                }}
-                className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-              >
-                <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                <span>Create Rule</span>
-              </button>
+              {canManageRules && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRuleToEdit(null);
+                    setIsEditorOpen(true);
+                  }}
+                  className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                >
+                  <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                  <span>Create Rule</span>
+                </button>
+              )}
             </>
           }
         />
@@ -358,8 +386,9 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                       <td className="py-3.5 px-4">
                         <button
                           type="button"
+                          disabled={!canManageRules}
                           onClick={(e) => handleToggleStatus(rule, e)}
-                          className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border transition-colors duration-150 cursor-pointer inline-flex items-center justify-center whitespace-nowrap select-none leading-none active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${rule.status === 'ENABLED'
+                          className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border transition-colors duration-150 inline-flex items-center justify-center whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${canManageRules ? 'cursor-pointer active:scale-[0.98]' : 'cursor-default opacity-80'} ${rule.status === 'ENABLED'
                               ? 'bg-[#171416]/10 dark:bg-[#FFF0DC]/12 text-[#171416] dark:text-[#FFF0DC] border-transparent hover:bg-[#171416] dark:bg-[#FFF0DC]/25'
                               : rule.status === 'TESTING'
                                 ? 'bg-[#4A111A]/15 dark:bg-[#4A111A]/55 text-[#4A111A] dark:text-[#FFF0DC]/90 border-transparent hover:bg-[#4A111A]/25'
@@ -411,17 +440,19 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                           >
                             <Play className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                           </button>
-                          <button
-                            onClick={() => {
-                              setRuleToEdit(rule);
-                              setIsEditorOpen(true);
-                            }}
-                            className="p-1.5 rounded-lg bg-[#2B090E]/10 dark:bg-[#2B090E]/80 hover:bg-[#2B090E]/10 dark:bg-[#2B090E]/80 text-[#4A111A] dark:text-[#FFF0DC]/85 transition-colors cursor-pointer inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/25"
-                            title="Edit Rule"
-                            aria-label="Edit Rule"
-                          >
-                            <Edit className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                          </button>
+                          {canManageRules && (
+                            <button
+                              onClick={() => {
+                                setRuleToEdit(rule);
+                                setIsEditorOpen(true);
+                              }}
+                              className="p-1.5 rounded-lg bg-[#2B090E]/10 dark:bg-[#2B090E]/80 hover:bg-[#2B090E]/10 dark:bg-[#2B090E]/80 text-[#4A111A] dark:text-[#FFF0DC]/85 transition-colors cursor-pointer inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/25"
+                              title="Edit Rule"
+                              aria-label="Edit Rule"
+                            >
+                              <Edit className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                            </button>
+                          )}
                           <button
                             onClick={() => setSelectedRule(rule)}
                             className="p-1.5 rounded-lg bg-[var(--card-subtle)] hover:bg-[var(--card)] border border-[var(--line)] text-muted-foreground hover:text-foreground transition-colors cursor-pointer inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
@@ -444,6 +475,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
       {/* Slide-over Drawer */}
       <RuleDetailsDrawer
         rule={selectedRule}
+        canManage={canManageRules}
         onClose={() => setSelectedRule(null)}
         onRuleUpdated={(updated) => {
           setSelectedRule(updated);

@@ -170,18 +170,27 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
       return;
     }
 
+    let intervalId: number | null = null;
     const updateRemaining = () => {
       const left = Math.max(0, Math.ceil((mfaChallenge.expiresAt - Date.now()) / 1000));
       setMfaRemainingSec(left);
       if (left === 0) {
+        if (intervalId !== null) {
+          window.clearInterval(intervalId);
+          intervalId = null;
+        }
         setHandshakeStage('error');
         setSignInValidation('OTP verification window expired. Return to Sign In to restart.');
       }
     };
 
     updateRemaining();
-    const id = window.setInterval(updateRemaining, 1000);
-    return () => window.clearInterval(id);
+    intervalId = window.setInterval(updateRemaining, 1000);
+    return () => {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+      }
+    };
   }, [mfaChallenge]);
 
   // Auto-focus first visible OTP box when entering MFA verification view
@@ -213,8 +222,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
       const trySafeCandidate = (raw?: string | null): string | null => {
         if (!raw) return null;
         const trimmed = raw.trim();
-        // Prevent open redirects (must start with single '/')
-        if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return null;
+        // Prevent open redirects (must start with single '/', no backslashes, same-origin URL)
+        if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) return null;
+        if (typeof window !== 'undefined') {
+          try {
+            const parsed = new URL(trimmed, window.location.origin);
+            if (parsed.origin !== window.location.origin) return null;
+          } catch {
+            return null;
+          }
+        }
         if (trimmed === '/' || trimmed === '/login') return null;
         if (!isRouteAuthorized(trimmed, targetRole, targetPerms)) return null;
         return trimmed;
@@ -258,13 +275,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
     config.system_platform_title,
   ]);
 
-  // Handle OAuth callback redirect parameters (including OAuth -> MFA challenge)
+  // Handle OAuth callback redirect parameters (including OAuth -> MFA challenge delivered via URL fragment)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const oauthStatus = params.get('oauth');
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const oauthStatus = hashParams.get('oauth') || params.get('oauth');
     const oauthError = params.get('oauth_error');
-    const oauthMfaToken = params.get('mfa_token');
-    const oauthUserHint = params.get('user_hint') || undefined;
+    const oauthMfaToken = hashParams.get('mfa_token');
+    const oauthUserHint = hashParams.get('user_hint') || params.get('user_hint') || undefined;
 
     if (oauthStatus === 'mfa' && oauthMfaToken) {
       window.history.replaceState({}, document.title, window.location.pathname);
@@ -308,7 +326,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
         });
     } else if (oauthError) {
       setHandshakeStage('error');
-      setSignInValidation(`OAuth authentication error: ${decodeURIComponent(oauthError)}`);
+      setSignInValidation(`OAuth authentication error: ${oauthError}`);
       window.history.replaceState({}, document.title, window.location.pathname);
     }
   }, [navigate, refreshSession, getDestination, isReduced]);

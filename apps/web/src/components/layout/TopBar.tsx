@@ -116,16 +116,12 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   // Display user information
   const initials = getUserInitials(user);
-  const userRole = user?.role || 'ADMIN';
-  const shortName =
-    user?.profile?.first_name ||
-    (user?.username === 'admin' ? 'SentinelX' : user?.username || 'SentinelX');
+  const userRole = user?.role || '';
+  const shortName = user?.profile?.first_name || user?.username || 'Operator';
   const fullName = user?.profile?.first_name
     ? `${user.profile.first_name} ${user.profile.last_name || ''}`.trim()
-    : user?.username === 'admin'
-      ? 'SentinelX Admin'
-      : user?.username || 'SentinelX Admin';
-  const userEmail = user?.email || 'admin@sentinelx.local';
+    : user?.username || 'Operator';
+  const userEmail = user?.email || '';
 
   // Keyboard navigation & outside-click dismissal for account menu
   useEffect(() => {

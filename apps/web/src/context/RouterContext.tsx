@@ -1,11 +1,45 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 
 interface RouterContextType {
   path: string;
+  search: string;
   navigate: (to: string) => void;
 }
 
 const RouterContext = createContext<RouterContextType | undefined>(undefined);
+
+function escapeCssSelectorValue(value: string): string {
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+    return CSS.escape(value);
+  }
+  return value.replace(/[^a-zA-Z0-9_-]/g, '');
+}
+
+function extractPathname(to: string): string {
+  if (typeof window === 'undefined') {
+    return to.split('?')[0].split('#')[0] || '/';
+  }
+  try {
+    return new URL(to, window.location.origin).pathname || '/';
+  } catch {
+    return to.split('?')[0].split('#')[0] || '/';
+  }
+}
+
+function extractSearch(to: string): string {
+  if (typeof window === 'undefined') {
+    const withoutHash = to.split('#')[0];
+    const qIdx = withoutHash.indexOf('?');
+    return qIdx >= 0 ? withoutHash.slice(qIdx) : '';
+  }
+  try {
+    return new URL(to, window.location.origin).search || '';
+  } catch {
+    const withoutHash = to.split('#')[0];
+    const qIdx = withoutHash.indexOf('?');
+    return qIdx >= 0 ? withoutHash.slice(qIdx) : '';
+  }
+}
 
 export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [path, setPath] = useState<string>(() => {
@@ -14,6 +48,29 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
     return '/';
   });
+  const [search, setSearch] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return window.location.search || '';
+    }
+    return '';
+  });
+  const pendingTimersRef = useRef<number[]>([]);
+
+  const scheduleTimer = useCallback((fn: () => void, delayMs: number) => {
+    if (typeof window === 'undefined') return;
+    const id = window.setTimeout(() => {
+      pendingTimersRef.current = pendingTimersRef.current.filter((t) => t !== id);
+      fn();
+    }, delayMs);
+    pendingTimersRef.current.push(id);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      pendingTimersRef.current.forEach((id) => window.clearTimeout(id));
+      pendingTimersRef.current = [];
+    };
+  }, []);
 
   // Helper to scroll to target element with offset and fallback alias resolution
   const scrollToTarget = useCallback((targetId: string): boolean => {
@@ -60,7 +117,10 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
 
     if (!el) {
-      el = document.querySelector(`section[id*="${cleanId}"]`) || document.querySelector(`[id*="${cleanId}"]`);
+      const safeId = escapeCssSelectorValue(cleanId);
+      if (safeId) {
+        el = document.querySelector(`section[id*="${safeId}"]`) || document.querySelector(`[id*="${safeId}"]`);
+      }
     }
 
     if (el) {
@@ -82,7 +142,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       // Safety fallback: only intervene if browser smooth scrolling completely failed to start
       const targetEl = el;
-      setTimeout(() => {
+      scheduleTimer(() => {
         const currentY = window.scrollY;
         // If scroll position hasn't moved at all from the start, fall back to scrollIntoView
         if (Math.abs(currentY - initialY) < 10 && Math.abs(currentY - targetY) > 40) {
@@ -97,7 +157,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return true;
     }
     return false;
-  }, []);
+  }, [scheduleTimer]);
 
   const navigate = useCallback((to: string) => {
     if (typeof window === 'undefined') return;
@@ -108,7 +168,8 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (window.location.pathname !== '/' && window.location.pathname !== '') {
         window.history.pushState(null, '', `/${to}`);
         setPath('/');
-        setTimeout(() => {
+        setSearch('');
+        scheduleTimer(() => {
           scrollToTarget(targetId);
         }, 120);
       } else {
@@ -124,31 +185,36 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (to.includes('#')) {
       const [targetPath, hash] = to.split('#');
       const currentPath = window.location.pathname;
-      if (targetPath === currentPath || (targetPath === '' && (currentPath === '/' || currentPath === '')) || targetPath === '/') {
+      const normalizedTargetPath = extractPathname(targetPath || '/');
+      if (normalizedTargetPath === currentPath || (targetPath === '' && (currentPath === '/' || currentPath === ''))) {
         if (scrollToTarget(hash)) {
-          window.history.pushState(null, '', `#${hash}`);
+          window.history.pushState(null, '', to.startsWith('/') ? to : `#${hash}`);
+          setSearch(extractSearch(to));
           return;
         }
       } else {
         window.history.pushState(null, '', to);
-        setPath(targetPath || '/');
-        setTimeout(() => {
+        setPath(normalizedTargetPath);
+        setSearch(extractSearch(to));
+        scheduleTimer(() => {
           scrollToTarget(hash);
         }, 120);
         return;
       }
     }
 
-    // Standard path navigation (instant top reset avoids smooth-scrolling unmounting pages)
+    // Standard path navigation: preserve query string in URL while storing pathname & search in route state
     window.history.pushState(null, '', to);
-    setPath(to);
+    setPath(extractPathname(to));
+    setSearch(extractSearch(to));
     window.scrollTo(0, 0);
-  }, [scrollToTarget]);
+  }, [scheduleTimer, scrollToTarget]);
 
   // Handle browser back/forward and hash changes
   useEffect(() => {
     const handlePopState = () => {
       setPath(window.location.pathname || '/');
+      setSearch(window.location.search || '');
       if (window.location.hash) {
         scrollToTarget(window.location.hash.substring(1));
       }
@@ -172,7 +238,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [scrollToTarget]);
 
   return (
-    <RouterContext.Provider value={{ path, navigate }}>
+    <RouterContext.Provider value={{ path, search, navigate }}>
       {children}
     </RouterContext.Provider>
   );

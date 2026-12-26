@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { SocTableSkeleton } from '../components/common/SocLoadingMotion';
@@ -22,6 +22,7 @@ import {
 } from '../types/endpoint';
 import { getEndpoints } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useRouter } from '../context/RouterContext';
 import { usePlatformSettings } from '../context/PlatformSettingsContext';
 import { useSocket } from '../context/SocketContext';
 import { EndpointStatusBadge } from '../components/endpoints/EndpointStatusBadge';
@@ -39,6 +40,7 @@ import { TableScrollContainer } from '../components/common/TableScrollContainer'
 
 export const EndpointsPage: React.FC = () => {
   const { authFetch, user } = useAuth();
+  const { search: routerSearch } = useRouter();
   const { formatTimestamp } = usePlatformSettings();
   const { onEndpointStatus, onEndpointTelemetry, isConnected } = useSocket();
   const { toast } = useToast();
@@ -89,6 +91,23 @@ export const EndpointsPage: React.FC = () => {
 
   const canManageEndpoints = user?.role === 'ADMIN' || user?.role === 'SOC_MANAGER';
   const isReduced = useReducedMotionPreference();
+  const fetchAbortRef = useRef<AbortController | null>(null);
+
+  // Sync URL ?search= changes from deep links (e.g. Dashboard or Command Palette pivots)
+  useEffect(() => {
+    const queryVal = new URLSearchParams(routerSearch).get('search');
+    if (queryVal !== null) {
+      setSearchInput(queryVal);
+      setDebouncedSearch(queryVal.trim());
+      setPage(1);
+    }
+  }, [routerSearch]);
+
+  useEffect(() => {
+    return () => {
+      fetchAbortRef.current?.abort();
+    };
+  }, []);
 
   const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
@@ -141,27 +160,39 @@ export const EndpointsPage: React.FC = () => {
 
   // Data fetching
   const fetchInventory = useCallback(async () => {
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+
     setIsLoading(true);
     setError(null);
     try {
-      const data = await getEndpoints(authFetch, {
-        page,
-        limit,
-        search: debouncedSearch || undefined,
-        os_family: selectedOS !== 'ALL' ? selectedOS : undefined,
-        status: selectedStatus !== 'ALL' ? selectedStatus : undefined,
-        sort_by: sortBy,
-        sort_order: sortOrder,
-      });
+      const data = await getEndpoints(
+        authFetch,
+        {
+          page,
+          limit,
+          search: debouncedSearch || undefined,
+          os_family: selectedOS !== 'ALL' ? selectedOS : undefined,
+          status: selectedStatus !== 'ALL' ? selectedStatus : undefined,
+          sort_by: sortBy,
+          sort_order: sortOrder,
+        },
+        controller.signal
+      );
 
+      if (controller.signal.aborted) return;
       setEndpoints(data.endpoints);
       setTotalEndpoints(data.total);
       setTotalPages(data.total_pages);
       setMetrics(data.metrics);
     } catch (err: any) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) return;
       setError(err.message || 'Failed to fetch endpoint inventory');
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [authFetch, page, limit, debouncedSearch, selectedOS, selectedStatus, sortBy, sortOrder]);
 
@@ -192,12 +223,6 @@ export const EndpointsPage: React.FC = () => {
           return ep;
         })
       );
-
-      if (data.status === 'OFFLINE') {
-        toast.warning(`Endpoint ${data.endpoint_id} went offline`);
-      } else if (data.status === 'ONLINE') {
-        toast.success(`Endpoint ${data.endpoint_id} reconnected`);
-      }
     });
 
     const unsubscribeTelemetry = onEndpointTelemetry((payload) => {
@@ -231,12 +256,6 @@ export const EndpointsPage: React.FC = () => {
           return ep;
         })
       );
-
-      if (data.status === 'OFFLINE') {
-        toast.warning(`Endpoint ${data.endpoint_id} went offline`);
-      } else if (data.status === 'ONLINE') {
-        toast.success(`Endpoint ${data.endpoint_id} reconnected`);
-      }
     });
 
     return () => {

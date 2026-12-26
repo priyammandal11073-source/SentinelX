@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'motion/react';
 import {
   Users,
@@ -89,24 +89,40 @@ export const SystemAdminPage: React.FC = () => {
 
   const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLogEntry | null>(null);
 
+  const usersAbortRef = useRef<AbortController | null>(null);
+  const auditAbortRef = useRef<AbortController | null>(null);
+  const usersFilterMountedRef = useRef(false);
+  const auditFilterMountedRef = useRef(false);
+
   // 1. Fetch Users
   const fetchUsers = useCallback(
     async (page = 1) => {
+      usersAbortRef.current?.abort();
+      const controller = new AbortController();
+      usersAbortRef.current = controller;
       try {
         setIsLoadingUsers(true);
-        const res = await listAdminUsers(authFetch, {
-          page,
-          limit: 15,
-          search: userSearch || undefined,
-          status: userStatusFilter !== 'ALL' ? userStatusFilter : undefined,
-          role_id: userRoleFilter || undefined,
-        });
+        const res = await listAdminUsers(
+          authFetch,
+          {
+            page,
+            limit: 15,
+            search: userSearch || undefined,
+            status: userStatusFilter !== 'ALL' ? userStatusFilter : undefined,
+            role_id: userRoleFilter || undefined,
+          },
+          controller.signal
+        );
+        if (controller.signal.aborted) return;
         setUsers(res.users);
         setUserPagination(res.pagination);
       } catch (err: any) {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return;
         toast.error(err.message || 'Failed to load user directory', 'User Management Error');
       } finally {
-        setIsLoadingUsers(false);
+        if (!controller.signal.aborted) {
+          setIsLoadingUsers(false);
+        }
       }
     },
     [authFetch, userSearch, userStatusFilter, userRoleFilter, toast]
@@ -145,33 +161,72 @@ export const SystemAdminPage: React.FC = () => {
   // 4. Fetch Audit Logs
   const fetchAuditLogs = useCallback(
     async (page = 1) => {
+      auditAbortRef.current?.abort();
+      const controller = new AbortController();
+      auditAbortRef.current = controller;
       try {
         setIsLoadingAudit(true);
-        const res = await listAuditLogs(authFetch, {
-          page,
-          limit: 20,
-          search: auditSearch || undefined,
-          status: auditStatusFilter || undefined,
-          action: auditActionFilter || undefined,
-        });
+        const res = await listAuditLogs(
+          authFetch,
+          {
+            page,
+            limit: 20,
+            search: auditSearch || undefined,
+            status: auditStatusFilter || undefined,
+            action: auditActionFilter || undefined,
+          },
+          controller.signal
+        );
+        if (controller.signal.aborted) return;
         setAuditLogs(res.logs);
         setAuditPagination(res.pagination);
       } catch (err: any) {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return;
         toast.error(err.message || 'Failed to load audit logs', 'Audit Explorer Error');
       } finally {
-        setIsLoadingAudit(false);
+        if (!controller.signal.aborted) {
+          setIsLoadingAudit(false);
+        }
       }
     },
     [authFetch, auditSearch, auditStatusFilter, auditActionFilter, toast]
   );
 
-  // Initial load
+  // Initial load for static admin metadata
   useEffect(() => {
-    fetchUsers(1);
     fetchRolesAndCatalog();
     fetchHealth();
-    fetchAuditLogs(1);
-  }, []);
+    return () => {
+      usersAbortRef.current?.abort();
+      auditAbortRef.current?.abort();
+    };
+  }, [fetchRolesAndCatalog, fetchHealth]);
+
+  // Initial + debounced filter/search fetch for User Directory
+  useEffect(() => {
+    if (!usersFilterMountedRef.current) {
+      usersFilterMountedRef.current = true;
+      fetchUsers(1);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      fetchUsers(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [fetchUsers]);
+
+  // Initial + debounced filter/search fetch for Audit Logs
+  useEffect(() => {
+    if (!auditFilterMountedRef.current) {
+      auditFilterMountedRef.current = true;
+      fetchAuditLogs(1);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      fetchAuditLogs(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [fetchAuditLogs]);
 
   // Handlers for User Management
   const handleSaveUser = async (data: any) => {

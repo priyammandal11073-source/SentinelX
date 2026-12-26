@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
@@ -15,6 +15,7 @@ import {
 import { IAlert, AlertSeverity, AlertStatus, IAnalyst, AlertFilterParams } from '../types/alert';
 import { getAlerts, getAnalysts, updateAlertStatus } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useRouter } from '../context/RouterContext';
 import { usePlatformSettings } from '../context/PlatformSettingsContext';
 import { useSocket } from '../context/SocketContext';
 import { SeverityBadge } from '../components/alerts/SeverityBadge';
@@ -30,6 +31,7 @@ import { cn } from '../lib/utils';
 
 export const AlertsPage: React.FC = () => {
   const { authFetch } = useAuth();
+  const { search: routerSearch } = useRouter();
   const { formatTimestamp } = usePlatformSettings();
   const { onAlertNew, onAlertStatus, isConnected } = useSocket();
   const { toast } = useToast();
@@ -69,6 +71,27 @@ export const AlertsPage: React.FC = () => {
   const [newAlertNotificationCount, setNewAlertNotificationCount] = useState<number>(0);
   const [quickAcknowledgingId, setQuickAcknowledgingId] = useState<string | null>(null);
   const [recentNewAlertId, setRecentNewAlertId] = useState<string | null>(null);
+  const fetchAbortRef = useRef<AbortController | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+
+  // Sync URL ?search= changes from deep links (e.g. Command Palette / Dashboard pivots)
+  useEffect(() => {
+    const queryVal = new URLSearchParams(routerSearch).get('search');
+    if (queryVal !== null) {
+      setSearchInput(queryVal);
+      setDebouncedSearch(queryVal.trim());
+      setPage(1);
+    }
+  }, [routerSearch]);
+
+  useEffect(() => {
+    return () => {
+      fetchAbortRef.current?.abort();
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
 
   // Debounce search input
   useEffect(() => {
@@ -112,6 +135,10 @@ export const AlertsPage: React.FC = () => {
 
   // Fetch alerts from backend API
   const fetchAlerts = useCallback(async () => {
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+
     setIsLoading(true);
     setError(null);
     try {
@@ -131,14 +158,18 @@ export const AlertsPage: React.FC = () => {
       if (dates.startDate) params.from = dates.startDate;
       if (dates.endDate) params.to = dates.endDate;
 
-      const res = await getAlerts(authFetch, params);
+      const res = await getAlerts(authFetch, params, controller.signal);
+      if (controller.signal.aborted) return;
       setAlerts(res.alerts);
       setTotalAlerts(res.total);
       setTotalPages(res.total_pages);
     } catch (err: any) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) return;
       setError(err.message || 'Failed to fetch detection alerts from server');
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [
     authFetch,
@@ -167,15 +198,15 @@ export const AlertsPage: React.FC = () => {
         setAlerts((prev) => [newAlert, ...prev.slice(0, limit - 1)]);
         setTotalAlerts((prev) => prev + 1);
         setRecentNewAlertId(newAlert.alert_id);
-        setTimeout(() => {
+        if (highlightTimerRef.current !== null) {
+          window.clearTimeout(highlightTimerRef.current);
+        }
+        highlightTimerRef.current = window.setTimeout(() => {
+          highlightTimerRef.current = null;
           setRecentNewAlertId((curr) => (curr === newAlert.alert_id ? null : curr));
         }, 1400);
       } else {
         setNewAlertNotificationCount((prev) => prev + 1);
-      }
-
-      if (newAlert.severity === 'CRITICAL') {
-        toast.error(`Critical Alert Detected: ${newAlert.title}`);
       }
     });
 

@@ -47,10 +47,13 @@ function applyDomTheme(nextTheme: Theme): void {
   root.classList.toggle('dark', nextTheme === 'dark');
   root.setAttribute('data-theme', nextTheme);
   root.style.colorScheme = nextTheme;
-  const themeMeta = document.querySelector('meta[name="theme-color"]:not([media])') as HTMLMetaElement | null;
-  if (themeMeta) {
-    themeMeta.content = nextTheme === 'dark' ? '#171416' : '#FFF0DC';
+  let themeMeta = document.querySelector('meta[name="theme-color"]:not([media])') as HTMLMetaElement | null;
+  if (!themeMeta) {
+    themeMeta = document.createElement('meta');
+    themeMeta.name = 'theme-color';
+    document.head.appendChild(themeMeta);
   }
+  themeMeta.content = nextTheme === 'dark' ? '#171416' : '#FFF0DC';
 }
 
 function runGsapThemeWave(nextTheme: Theme, onMidpoint: () => void): void {

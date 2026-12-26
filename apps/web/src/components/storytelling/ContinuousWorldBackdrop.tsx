@@ -325,6 +325,18 @@ export const ContinuousWorldBackdrop: React.FC<ContinuousWorldBackdropProps> = R
     renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setWebglFailed(true);
+    };
+    const onContextRestored = () => {
+      if (disposed) return;
+      setWebglFailed(false);
+      needsRender = true;
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored, false);
+
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
@@ -801,7 +813,10 @@ export const ContinuousWorldBackdrop: React.FC<ContinuousWorldBackdropProps> = R
       posterTextures.clear();
       quad.geometry.dispose();
       material.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       renderer.dispose();
+      renderer.forceContextLoss();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }

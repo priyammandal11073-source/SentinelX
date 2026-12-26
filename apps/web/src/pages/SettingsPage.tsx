@@ -52,6 +52,23 @@ type SettingsSection =
   | 'retention'
   | 'notifications';
 
+const NUMERIC_SETTING_BOUNDS: Record<string, { min: number; max: number }> = {
+  session_timeout_minutes: { min: 15, max: 480 },
+  password_min_length: { min: 8, max: 32 },
+  max_failed_logins: { min: 3, max: 10 },
+  lockout_duration_minutes: { min: 5, max: 1440 },
+  agent_heartbeat_timeout_sec: { min: 30, max: 600 },
+  agent_heartbeat_interval_sec: { min: 10, max: 300 },
+  ingestion_max_batch_size: { min: 50, max: 2000 },
+  rate_limit_per_agent: { min: 10, max: 1000 },
+  detection_batch_interval_ms: { min: 500, max: 30000 },
+  detection_max_workers: { min: 1, max: 16 },
+  retention_days: { min: 1, max: 365 },
+  retention_days_audit: { min: 30, max: 3650 },
+  retention_days_playbooks: { min: 7, max: 365 },
+  retention_days_reports: { min: 7, max: 365 },
+};
+
 export const SettingsPage: React.FC = () => {
   const { authFetch, user } = useAuth();
   const { toast } = useToast();
@@ -60,7 +77,7 @@ export const SettingsPage: React.FC = () => {
   const { tint, setTint, refraction, setRefraction, isChromium } = useLiquidGlass();
   const liquidPreviewRef = useLiquidGlassRef<HTMLDivElement>('ios');
   const { applyPlatformConfigPatch, refreshPlatformConfig } = usePlatformSettings();
-  const { path } = useRouter();
+  const { path, search } = useRouter();
   const isReduced = useReducedMotionPreference();
 
   const isAdmin = user?.role === 'ADMIN';
@@ -87,7 +104,7 @@ export const SettingsPage: React.FC = () => {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const sec = new URLSearchParams(window.location.search).get('section');
+    const sec = new URLSearchParams(search || window.location.search).get('section');
     if (
       sec === 'general' ||
       sec === 'appearance' ||
@@ -100,7 +117,7 @@ export const SettingsPage: React.FC = () => {
     ) {
       setActiveSection(sec);
     }
-  }, [path]);
+  }, [path, search]);
 
   // Backend System Settings
   const [, setSettings] = useState<AdminSystemSetting[]>([]);
@@ -118,8 +135,9 @@ export const SettingsPage: React.FC = () => {
   const [retentionSummary, setRetentionSummary] = useState<RetentionSummaryData | null>(null);
   const [isRetentionLoading, setIsRetentionLoading] = useState(false);
 
-  // Fetch Global System Settings from Backend
+  // Fetch Global System Settings from Backend (admin-only endpoint)
   const fetchSettings = useCallback(async () => {
+    if (!isAdmin) return;
     try {
       setIsLoading(true);
       const data = await getAdminSettings(authFetch);
@@ -136,25 +154,71 @@ export const SettingsPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [authFetch, toast]);
+  }, [authFetch, isAdmin, toast]);
 
   useEffect(() => {
+    if (!isAdmin) return;
     fetchSettings();
-  }, [fetchSettings]);
+  }, [fetchSettings, isAdmin]);
 
   // Track Unsaved Changes
   const hasUnsavedChanges = useMemo(() => {
     return Object.keys(formValues).some((key) => formValues[key] !== initialFormValues[key]);
   }, [formValues, initialFormValues]);
 
+  const invalidNumericKeys = useMemo(() => {
+    const invalid = new Set<string>();
+    for (const [key, bounds] of Object.entries(NUMERIC_SETTING_BOUNDS)) {
+      if (!(key in formValues)) continue;
+      const val = formValues[key];
+      if (val === '' || val === null || val === undefined) {
+        invalid.add(key);
+        continue;
+      }
+      const num = typeof val === 'number' ? val : Number(val);
+      if (!Number.isFinite(num) || !Number.isInteger(num) || num < bounds.min || num > bounds.max) {
+        invalid.add(key);
+      }
+    }
+    return invalid;
+  }, [formValues]);
+
+  const hasInvalidNumericSettings = invalidNumericKeys.size > 0;
+
   // Update a single setting in formValues
   const handleSettingChange = (key: string, value: any) => {
     setFormValues((prev) => ({ ...prev, [key]: value }));
   };
 
+  const handleNumericSettingChange = (key: string, rawValue: string) => {
+    if (rawValue.trim() === '') {
+      setFormValues((prev) => ({ ...prev, [key]: '' }));
+      return;
+    }
+    const parsed = Number.parseInt(rawValue, 10);
+    if (Number.isNaN(parsed)) {
+      return;
+    }
+    setFormValues((prev) => ({ ...prev, [key]: parsed }));
+  };
+
+  const handleNumericSettingBlur = (key: string) => {
+    const bounds = NUMERIC_SETTING_BOUNDS[key];
+    if (!bounds) return;
+    const current = formValues[key];
+    if (current === '' || current === null || current === undefined) return;
+    const parsed = typeof current === 'number' ? current : Number.parseInt(String(current), 10);
+    if (!Number.isFinite(parsed)) return;
+    const clamped = Math.min(bounds.max, Math.max(bounds.min, parsed));
+    if (clamped !== current) {
+      setFormValues((prev) => ({ ...prev, [key]: clamped }));
+    }
+  };
+
   // Discard Unsaved Changes
   const handleDiscardChanges = () => {
     setFormValues({ ...initialFormValues });
+    setNewSecretKey('');
     toast.info('Reverted uncommitted configuration changes', 'Changes Discarded');
   };
 
@@ -165,11 +229,24 @@ export const SettingsPage: React.FC = () => {
       return;
     }
 
+    if (hasInvalidNumericSettings) {
+      toast.error('Please enter valid numeric values within the allowed ranges before saving.', 'Validation Error');
+      return;
+    }
+
     try {
       setIsSaving(true);
       const updates = Object.keys(formValues)
         .filter((key) => formValues[key] !== initialFormValues[key])
-        .map((key) => ({ key, value: formValues[key] }));
+        .map((key) => {
+          const bounds = NUMERIC_SETTING_BOUNDS[key];
+          if (bounds) {
+            const parsed = Number.parseInt(String(formValues[key]), 10);
+            const clamped = Math.min(bounds.max, Math.max(bounds.min, parsed));
+            return { key, value: clamped };
+          }
+          return { key, value: formValues[key] };
+        });
 
       if (updates.length === 0) return;
 
@@ -182,6 +259,7 @@ export const SettingsPage: React.FC = () => {
       });
       setFormValues(valMap);
       setInitialFormValues(valMap);
+      setNewSecretKey('');
 
       applyPlatformConfigPatch(valMap);
       refreshPlatformConfig().catch(() => { });
@@ -293,10 +371,10 @@ export const SettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSaveSettings}
-                disabled={!hasUnsavedChanges || isSaving || !isAdmin}
+                disabled={!hasUnsavedChanges || hasInvalidNumericSettings || isSaving || !isAdmin}
                 className={cn(
                   "h-9 px-4 rounded-lg text-xs font-semibold font-mono inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]",
-                  hasUnsavedChanges && isAdmin
+                  hasUnsavedChanges && !hasInvalidNumericSettings && isAdmin
                     ? 'bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer shadow-xs'
                     : 'bg-[var(--card-subtle)] text-muted-foreground cursor-not-allowed'
                 )}
@@ -763,6 +841,7 @@ export const SettingsPage: React.FC = () => {
                         <div
                           ref={liquidPreviewRef}
                           data-lg-adaptive="true"
+                          data-lg-preview="true"
                           className="lg lg-pressable px-5 py-2.5 rounded-full text-xs font-medium text-foreground cursor-pointer select-none"
                         >
                           Press or hover to test Liquid Glass lensing
@@ -820,7 +899,9 @@ export const SettingsPage: React.FC = () => {
                           max={480}
                           disabled={!isAdmin || isLoading}
                           value={formValues.session_timeout_minutes ?? 60}
-                          onChange={(e) => handleSettingChange('session_timeout_minutes', parseInt(e.target.value, 10))}
+                          onChange={(e) => handleNumericSettingChange('session_timeout_minutes', e.target.value)}
+                          onBlur={() => handleNumericSettingBlur('session_timeout_minutes')}
+                          aria-invalid={invalidNumericKeys.has('session_timeout_minutes')}
                           className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                         />
                         <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -838,7 +919,9 @@ export const SettingsPage: React.FC = () => {
                           max={32}
                           disabled={!isAdmin || isLoading}
                           value={formValues.password_min_length ?? 8}
-                          onChange={(e) => handleSettingChange('password_min_length', parseInt(e.target.value, 10))}
+                          onChange={(e) => handleNumericSettingChange('password_min_length', e.target.value)}
+                          onBlur={() => handleNumericSettingBlur('password_min_length')}
+                          aria-invalid={invalidNumericKeys.has('password_min_length')}
                           className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                         />
                         <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -858,7 +941,9 @@ export const SettingsPage: React.FC = () => {
                           max={10}
                           disabled={!isAdmin || isLoading}
                           value={formValues.max_failed_logins ?? 5}
-                          onChange={(e) => handleSettingChange('max_failed_logins', parseInt(e.target.value, 10))}
+                          onChange={(e) => handleNumericSettingChange('max_failed_logins', e.target.value)}
+                          onBlur={() => handleNumericSettingBlur('max_failed_logins')}
+                          aria-invalid={invalidNumericKeys.has('max_failed_logins')}
                           className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                         />
                         <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -876,7 +961,9 @@ export const SettingsPage: React.FC = () => {
                           max={1440}
                           disabled={!isAdmin || isLoading}
                           value={formValues.lockout_duration_minutes ?? 30}
-                          onChange={(e) => handleSettingChange('lockout_duration_minutes', parseInt(e.target.value, 10))}
+                          onChange={(e) => handleNumericSettingChange('lockout_duration_minutes', e.target.value)}
+                          onBlur={() => handleNumericSettingBlur('lockout_duration_minutes')}
+                          aria-invalid={invalidNumericKeys.has('lockout_duration_minutes')}
                           className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                         />
                         <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -941,7 +1028,9 @@ export const SettingsPage: React.FC = () => {
                           max={600}
                           disabled={!isAdmin || isLoading}
                           value={formValues.agent_heartbeat_timeout_sec ?? 90}
-                          onChange={(e) => handleSettingChange('agent_heartbeat_timeout_sec', parseInt(e.target.value, 10))}
+                          onChange={(e) => handleNumericSettingChange('agent_heartbeat_timeout_sec', e.target.value)}
+                          onBlur={() => handleNumericSettingBlur('agent_heartbeat_timeout_sec')}
+                          aria-invalid={invalidNumericKeys.has('agent_heartbeat_timeout_sec')}
                           className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                         />
                         <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -959,7 +1048,9 @@ export const SettingsPage: React.FC = () => {
                           max={300}
                           disabled={!isAdmin || isLoading}
                           value={formValues.agent_heartbeat_interval_sec ?? 30}
-                          onChange={(e) => handleSettingChange('agent_heartbeat_interval_sec', parseInt(e.target.value, 10))}
+                          onChange={(e) => handleNumericSettingChange('agent_heartbeat_interval_sec', e.target.value)}
+                          onBlur={() => handleNumericSettingBlur('agent_heartbeat_interval_sec')}
+                          aria-invalid={invalidNumericKeys.has('agent_heartbeat_interval_sec')}
                           className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                         />
                         <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -979,7 +1070,9 @@ export const SettingsPage: React.FC = () => {
                           max={2000}
                           disabled={!isAdmin || isLoading}
                           value={formValues.ingestion_max_batch_size ?? 500}
-                          onChange={(e) => handleSettingChange('ingestion_max_batch_size', parseInt(e.target.value, 10))}
+                          onChange={(e) => handleNumericSettingChange('ingestion_max_batch_size', e.target.value)}
+                          onBlur={() => handleNumericSettingBlur('ingestion_max_batch_size')}
+                          aria-invalid={invalidNumericKeys.has('ingestion_max_batch_size')}
                           className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                         />
                         <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -997,7 +1090,9 @@ export const SettingsPage: React.FC = () => {
                           max={1000}
                           disabled={!isAdmin || isLoading}
                           value={formValues.rate_limit_per_agent ?? 100}
-                          onChange={(e) => handleSettingChange('rate_limit_per_agent', parseInt(e.target.value, 10))}
+                          onChange={(e) => handleNumericSettingChange('rate_limit_per_agent', e.target.value)}
+                          onBlur={() => handleNumericSettingBlur('rate_limit_per_agent')}
+                          aria-invalid={invalidNumericKeys.has('rate_limit_per_agent')}
                           className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                         />
                         <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -1061,7 +1156,9 @@ export const SettingsPage: React.FC = () => {
                           max={30000}
                           disabled={!isAdmin || isLoading}
                           value={formValues.detection_batch_interval_ms ?? 2000}
-                          onChange={(e) => handleSettingChange('detection_batch_interval_ms', parseInt(e.target.value, 10))}
+                          onChange={(e) => handleNumericSettingChange('detection_batch_interval_ms', e.target.value)}
+                          onBlur={() => handleNumericSettingBlur('detection_batch_interval_ms')}
+                          aria-invalid={invalidNumericKeys.has('detection_batch_interval_ms')}
                           className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                         />
                         <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -1079,7 +1176,9 @@ export const SettingsPage: React.FC = () => {
                           max={16}
                           disabled={!isAdmin || isLoading}
                           value={formValues.detection_max_workers ?? 4}
-                          onChange={(e) => handleSettingChange('detection_max_workers', parseInt(e.target.value, 10))}
+                          onChange={(e) => handleNumericSettingChange('detection_max_workers', e.target.value)}
+                          onBlur={() => handleNumericSettingBlur('detection_max_workers')}
+                          aria-invalid={invalidNumericKeys.has('detection_max_workers')}
                           className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                         />
                         <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -1119,7 +1218,11 @@ export const SettingsPage: React.FC = () => {
                             type="text"
                             readOnly
                             disabled
-                            value={formValues.detection_api_key ?? '••••••••••••'}
+                            value={
+                              formValues.detection_api_key !== initialFormValues.detection_api_key
+                                ? '•••••••••••• (staged — unsaved)'
+                                : '••••••••••••'
+                            }
                             className="w-full h-9 px-3 rounded-lg border border-border bg-muted/60 text-xs font-mono text-muted-foreground tracking-widest"
                           />
                           <span className="absolute right-2.5 top-2 text-[10px] text-[#171416] dark:text-[#FFF0DC] font-semibold flex items-center gap-1">
@@ -1200,7 +1303,9 @@ export const SettingsPage: React.FC = () => {
                         max={365}
                         disabled={!isAdmin || isLoading}
                         value={formValues.retention_days ?? 14}
-                        onChange={(e) => handleSettingChange('retention_days', parseInt(e.target.value, 10))}
+                        onChange={(e) => handleNumericSettingChange('retention_days', e.target.value)}
+                        onBlur={() => handleNumericSettingBlur('retention_days')}
+                        aria-invalid={invalidNumericKeys.has('retention_days')}
                         className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                       />
                       <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -1218,7 +1323,9 @@ export const SettingsPage: React.FC = () => {
                         max={3650}
                         disabled={!isAdmin || isLoading}
                         value={formValues.retention_days_audit ?? 90}
-                        onChange={(e) => handleSettingChange('retention_days_audit', parseInt(e.target.value, 10))}
+                        onChange={(e) => handleNumericSettingChange('retention_days_audit', e.target.value)}
+                        onBlur={() => handleNumericSettingBlur('retention_days_audit')}
+                        aria-invalid={invalidNumericKeys.has('retention_days_audit')}
                         className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                       />
                       <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -1236,7 +1343,9 @@ export const SettingsPage: React.FC = () => {
                         max={365}
                         disabled={!isAdmin || isLoading}
                         value={formValues.retention_days_playbooks ?? 60}
-                        onChange={(e) => handleSettingChange('retention_days_playbooks', parseInt(e.target.value, 10))}
+                        onChange={(e) => handleNumericSettingChange('retention_days_playbooks', e.target.value)}
+                        onBlur={() => handleNumericSettingBlur('retention_days_playbooks')}
+                        aria-invalid={invalidNumericKeys.has('retention_days_playbooks')}
                         className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                       />
                       <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -1254,7 +1363,9 @@ export const SettingsPage: React.FC = () => {
                         max={365}
                         disabled={!isAdmin || isLoading}
                         value={formValues.retention_days_reports ?? 30}
-                        onChange={(e) => handleSettingChange('retention_days_reports', parseInt(e.target.value, 10))}
+                        onChange={(e) => handleNumericSettingChange('retention_days_reports', e.target.value)}
+                        onBlur={() => handleNumericSettingBlur('retention_days_reports')}
+                        aria-invalid={invalidNumericKeys.has('retention_days_reports')}
                         className="w-full h-9 px-3 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60"
                       />
                       <span className="text-[11px] text-muted-foreground mt-1 block">
@@ -1385,7 +1496,10 @@ export const SettingsPage: React.FC = () => {
       {/* Change Sensitive Key Modal */}
       <MotionModal
         isOpen={isSecretKeyModalOpen}
-        onClose={() => setIsSecretKeyModalOpen(false)}
+        onClose={() => {
+          setNewSecretKey('');
+          setIsSecretKeyModalOpen(false);
+        }}
         maxWidthClassName="max-w-md"
         ariaLabel="Rotate Detection Shared Key"
         className="p-6 space-y-4"
@@ -1414,7 +1528,10 @@ export const SettingsPage: React.FC = () => {
         <div className="flex items-center justify-end gap-2 pt-2">
           <button
             type="button"
-            onClick={() => setIsSecretKeyModalOpen(false)}
+            onClick={() => {
+              setNewSecretKey('');
+              setIsSecretKeyModalOpen(false);
+            }}
             className="h-9 px-4 rounded-lg glass-pill text-xs font-semibold text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
           >
             <span>Cancel</span>
@@ -1427,6 +1544,7 @@ export const SettingsPage: React.FC = () => {
                 return;
               }
               handleSettingChange('detection_api_key', newSecretKey.trim());
+              setNewSecretKey('');
               setIsSecretKeyModalOpen(false);
               toast.success('Updated detection API key staged. Click Save Changes to commit.', 'Key Staged');
             }}

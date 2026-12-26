@@ -304,7 +304,7 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             icon={FileText}
             iconColor="#2B090E"
             sparklineColor="#2B090E"
-            sparklineData={[2, 4, 3, 6, 8, 7, 10, reports.length || 1]}
+            sparklineData={[reports.length, reports.length]}
             trend={{ value: 'Vault archive', isNeutral: true }}
             supportingText="Compiled dossiers in vault"
             onClick={() => setActiveTab('HISTORY')}
@@ -317,13 +317,8 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             iconColor="#171416"
             sparklineColor="#171416"
             sparklineData={[
-              45,
-              52,
-              58,
-              64,
-              70,
-              75,
-              complianceStats?.overall_coverage_pct || 80,
+              complianceStats?.overall_coverage_pct || 0,
+              complianceStats?.overall_coverage_pct || 0,
             ]}
             trend={{ value: 'NIST / CIS / ISO', isPositive: true }}
             supportingText="Weighted framework coverage"
@@ -336,13 +331,8 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             iconColor="#2B090E"
             sparklineColor="#2B090E"
             sparklineData={[
-              4,
-              6,
-              7,
-              8,
-              9,
-              10,
-              complianceStats?.implemented_count || 9,
+              complianceStats?.implemented_count || 0,
+              complianceStats?.implemented_count || 0,
             ]}
             trend={{ value: 'Operational', isPositive: true }}
             supportingText="Live telemetry verified"

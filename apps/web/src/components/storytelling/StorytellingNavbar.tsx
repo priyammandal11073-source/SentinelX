@@ -1,6 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, MenuSquircleIcon, MoonSquircleIcon, SunSquircleIcon, X } from '../icons';
+import {
+  ArchitectureSquircleIcon,
+  ArrowRight,
+  DashboardSquircleIcon,
+  HomeSquircleIcon,
+  InfoSquircleIcon,
+  MenuSquircleIcon,
+  MoonSquircleIcon,
+  PlatformSquircleIcon,
+  SunSquircleIcon,
+  X,
+  type SentinelIcon,
+} from '../icons';
 import { BrandLogo } from '../common/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
 
@@ -12,12 +24,12 @@ interface StorytellingNavbarProps {
   onScrollTo: (id: string) => void;
 }
 
-const NAV_LINKS = [
-  { label: 'Home', target: 'hero' },
-  { label: 'Platform', target: 'platform-intro' },
-  { label: 'SOC Modules', target: 'scene-dashboard' },
-  { label: 'Architecture', target: 'scene-log-sources' },
-  { label: 'About', target: 'final-cta' },
+const NAV_LINKS: Array<{ label: string; target: string; icon: SentinelIcon }> = [
+  { label: 'Home', target: 'hero', icon: HomeSquircleIcon },
+  { label: 'Platform', target: 'platform-intro', icon: PlatformSquircleIcon },
+  { label: 'SOC Modules', target: 'scene-dashboard', icon: DashboardSquircleIcon },
+  { label: 'Architecture', target: 'scene-log-sources', icon: ArchitectureSquircleIcon },
+  { label: 'About', target: 'final-cta', icon: InfoSquircleIcon },
 ];
 
 const ARCH_SCENES = new Set([
@@ -95,9 +107,9 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
 
   const openTextShadow = !scrolled ? 'sx-open-text-shadow' : '';
   const linkMuted = isDark
-    ? 'text-[#FFF0DC] hover:text-[#FFF0DC]/80'
-    : 'text-[#790B13] hover:text-[#4A111A]';
-  const linkActive = isDark ? 'text-[#FFF0DC]' : 'text-[#790B13]';
+    ? 'text-[#FFF0DC]/85 hover:text-[#FFF0DC] hover:bg-[#FFF0DC]/[0.06]'
+    : 'text-[#790B13]/85 hover:text-[#4A111A] hover:bg-[#790B13]/[0.06]';
+  const linkActive = isDark ? 'text-[#FFF0DC] font-semibold' : 'text-[#790B13] font-semibold';
   const iconButtonTone = isDark
     ? 'bg-[#FFF0DC]/[0.10] text-[#FFF0DC] hover:bg-[#FFF0DC]/[0.18]'
     : 'bg-[#FFF0DC]/95 text-[#790B13] hover:bg-[#FFF0DC] hover:text-[#4A111A]';
@@ -145,20 +157,21 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
             />
           </button>
 
-          {/* Center Navigation Links with borderless spring indicator */}
+          {/* Center Navigation Links with segmented theme icons and borderless spring indicator */}
           <nav
             className="hidden items-center gap-1 text-sm font-medium lg:flex"
             aria-label="Primary"
           >
             {NAV_LINKS.map((item) => {
               const active = isNavActive(item.target);
+              const Icon = item.icon;
               return (
                 <button
                   key={item.label}
                   type="button"
                   onClick={() => handleLinkClick(item.target)}
                   aria-current={active ? 'page' : undefined}
-                  className={`sx-pressable relative rounded-[8px] px-3.5 py-1.5 transition-colors ${
+                  className={`group sx-pressable relative rounded-[8px] px-3 py-1.5 whitespace-nowrap transition-colors ${
                     active ? linkActive : linkMuted
                   } ${openTextShadow}`}
                 >
@@ -170,14 +183,13 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
                       className={`absolute inset-0 rounded-[8px] ${activePillTone}`}
                     />
                   )}
-                  <span className="relative z-10 flex items-center gap-1.5">
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-[#790B13]"
-                      />
-                    )}
-                    {item.label}
+                  <span className="relative z-10 flex items-center gap-2">
+                    <Icon
+                      className={`h-[16px] w-[16px] shrink-0 transition-transform duration-150 group-hover:scale-[1.06] ${
+                        active ? 'opacity-100' : 'opacity-85 group-hover:opacity-100'
+                      }`}
+                    />
+                    <span>{item.label}</span>
                   </span>
                 </button>
               );
@@ -275,23 +287,23 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
               <div className="flex flex-col gap-1">
                 {NAV_LINKS.map((item) => {
                   const active = isNavActive(item.target);
+                  const Icon = item.icon;
                   return (
                     <button
                       key={item.label}
                       type="button"
                       onClick={() => handleLinkClick(item.target)}
                       aria-current={active ? 'page' : undefined}
-                      className={`sx-pressable flex items-center gap-2 rounded-[8px] px-3 py-2.5 text-left text-sm font-medium ${
-                        active ? drawerLinkActive : drawerLinkMuted
+                      className={`group sx-pressable flex items-center gap-2.5 rounded-[8px] px-3 py-2.5 text-left text-sm ${
+                        active ? `${drawerLinkActive} font-semibold` : `${drawerLinkMuted} font-medium`
                       }`}
                     >
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="h-1.5 w-1.5 rounded-full bg-[#790B13]"
-                        />
-                      )}
-                      {item.label}
+                      <Icon
+                        className={`h-[18px] w-[18px] shrink-0 transition-transform duration-150 group-hover:scale-[1.06] ${
+                          active ? 'opacity-100' : 'opacity-85 group-hover:opacity-100'
+                        }`}
+                      />
+                      <span>{item.label}</span>
                     </button>
                   );
                 })}

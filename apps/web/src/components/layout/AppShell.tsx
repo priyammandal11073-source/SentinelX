@@ -99,12 +99,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
     [navigate]
   );
 
-  // Synchronize activeModule when initialModule changes (e.g., direct route navigation)
+  // Synchronize activeModule only when initialModule prop changes (prevents 1-frame revert flicker)
   useEffect(() => {
-    if (initialModule && initialModule !== activeModule) {
+    if (initialModule) {
       setActiveModule(initialModule);
     }
-  }, [initialModule, activeModule]);
+  }, [initialModule]);
 
   // Reset main content scroll position on route / module transition
   useEffect(() => {
@@ -316,7 +316,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
     };
   }, [onMetricsUpdate, onAlertStatus, onIncidentNew, onIncidentStatus, onEndpointStatus, onSecurityNotification, toast]);
 
-  // Global keyboard shortcuts: Ctrl+K, Ctrl+B, Ctrl+T, ?, and G + <key> chords
+  // Global keyboard shortcuts: Ctrl+K, Ctrl+B, Alt+T, ?, and G + <key> chords
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
@@ -335,7 +335,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
         });
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && key === 't') {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && key === 't') {
         e.preventDefault();
         toggleTheme();
         return;
@@ -490,7 +490,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children, initialModule = 'd
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      document.documentElement.classList.remove('tab-inactive');
+    };
   }, []);
 
   const engineStatus: EngineStatus =

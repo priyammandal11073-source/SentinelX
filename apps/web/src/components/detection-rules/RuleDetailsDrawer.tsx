@@ -25,6 +25,7 @@ import {
 
 interface RuleDetailsDrawerProps {
   rule: IDetectionRule | null;
+  canManage?: boolean;
   onClose: () => void;
   onRuleUpdated: (updatedRule: IDetectionRule) => void;
   onRuleDeleted: (ruleId: string) => void;
@@ -34,6 +35,7 @@ interface RuleDetailsDrawerProps {
 
 export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
   rule,
+  canManage = false,
   onClose,
   onRuleUpdated,
   onRuleDeleted,
@@ -171,22 +173,26 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
               <Play className="w-3.5 h-3.5 shrink-0" />
               <span>Dry-Run Test</span>
             </button>
-            <button
-              onClick={() => onOpenEditModal(rule)}
-              className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-            >
-              <Edit className="w-3.5 h-3.5 shrink-0" />
-              <span>Edit Rule</span>
-            </button>
+            {canManage && (
+              <button
+                onClick={() => onOpenEditModal(rule)}
+                className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              >
+                <Edit className="w-3.5 h-3.5 shrink-0" />
+                <span>Edit Rule</span>
+              </button>
+            )}
           </div>
-          <button
-            onClick={handleDeleteRule}
-            disabled={isDeleting}
-            className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#790B13]/10 hover:bg-[#790B13]/20 text-[#790B13] border border-[var(--line)] text-xs font-semibold whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
-          >
-            <Trash2 className="w-3.5 h-3.5 shrink-0" />
-            <span>Delete</span>
-          </button>
+          {canManage && (
+            <button
+              onClick={handleDeleteRule}
+              disabled={isDeleting}
+              className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#790B13]/10 hover:bg-[#790B13]/20 text-[#790B13] border border-[var(--line)] text-xs font-semibold whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            >
+              <Trash2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Delete</span>
+            </button>
+          )}
         </div>
 
         {/* Navigation Tabs */}
@@ -387,15 +393,17 @@ export const RuleDetailsDrawer: React.FC<RuleDetailsDrawerProps> = ({
                             by <span className="text-foreground font-medium">{snap.updated_by || 'admin'}</span>
                           </span>
                         </div>
-                        <button
-                          onClick={() => handleRestoreVersion(snap)}
-                          disabled={isRestoring}
-                          className="inline-flex items-center justify-center space-x-1 px-2.5 py-1 rounded-md bg-muted hover:bg-primary/20 hover:text-primary text-foreground text-xs font-semibold border border-border whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                          title="Restore this version"
-                        >
-                          <RotateCcw className="w-3 h-3 shrink-0" />
-                          <span>Restore v{snap.version}</span>
-                        </button>
+                        {canManage && (
+                          <button
+                            onClick={() => handleRestoreVersion(snap)}
+                            disabled={isRestoring}
+                            className="inline-flex items-center justify-center space-x-1 px-2.5 py-1 rounded-md bg-muted hover:bg-primary/20 hover:text-primary text-foreground text-xs font-semibold border border-border whitespace-nowrap select-none leading-none active:scale-[0.975] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            title="Restore this version"
+                          >
+                            <RotateCcw className="w-3 h-3 shrink-0" />
+                            <span>Restore v{snap.version}</span>
+                          </button>
+                        )}
                       </div>
 
                       <div className="text-xs text-foreground">

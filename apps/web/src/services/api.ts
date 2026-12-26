@@ -84,11 +84,59 @@ import {
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 
+export class ApiJsonParseError extends Error {
+  public readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiJsonParseError';
+    this.status = status;
+  }
+}
+
+/**
+ * Safely parses a Fetch Response body as JSON.
+ * - Handles 204 No Content and empty bodies without fabricating data.
+ * - Rejects malformed JSON or HTML/non-JSON responses with a predictable, non-sensitive error.
+ */
+export async function safeParseJson<T = any>(
+  res: Response,
+  options: { allowEmpty?: boolean } = {}
+): Promise<T> {
+  if (res.status === 204) {
+    if (options.allowEmpty) {
+      return undefined as T;
+    }
+    throw new ApiJsonParseError('Unexpected empty response (HTTP 204)', res.status);
+  }
+
+  let rawText: string;
+  try {
+    rawText = await res.text();
+  } catch {
+    throw new ApiJsonParseError(`Failed to read response body (HTTP ${res.status})`, res.status);
+  }
+
+  if (!rawText || !rawText.trim()) {
+    if (options.allowEmpty) {
+      return undefined as T;
+    }
+    throw new ApiJsonParseError(`Empty JSON response from server (HTTP ${res.status})`, res.status);
+  }
+
+  try {
+    return JSON.parse(rawText) as T;
+  } catch {
+    throw new ApiJsonParseError(`Invalid JSON response from server (HTTP ${res.status})`, res.status);
+  }
+}
+
+
 type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
 export async function getAlerts(
   authFetch: Fetcher,
-  params: AlertFilterParams = {}
+  params: AlertFilterParams = {},
+  signal?: AbortSignal
 ): Promise<{
   alerts: IAlert[];
   total: number;
@@ -96,52 +144,48 @@ export async function getAlerts(
   limit: number;
   total_pages: number;
 }> {
-  try {
-    const query = new URLSearchParams();
-    if (params.search) query.set('search', params.search);
-    if (params.status) query.set('status', params.status);
-    if (params.severity) query.set('severity', params.severity);
-    if (params.mitre_technique) query.set('mitre_technique', params.mitre_technique);
-    if (params.hostname) query.set('hostname', params.hostname);
-    if (params.user_name) query.set('user_name', params.user_name);
-    if (params.source_ip) query.set('source_ip', params.source_ip);
-    if (params.assigned_to) query.set('assigned_to', params.assigned_to);
-    if (params.from) query.set('from', params.from);
-    if (params.to) query.set('to', params.to);
-    if (params.sort_by) query.set('sort_by', params.sort_by);
-    if (params.sort_order) query.set('sort_order', params.sort_order);
-    if (params.page) query.set('page', params.page.toString());
-    if (params.limit) query.set('limit', params.limit.toString());
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.status) query.set('status', params.status);
+  if (params.severity) query.set('severity', params.severity);
+  if (params.mitre_technique) query.set('mitre_technique', params.mitre_technique);
+  if (params.hostname) query.set('hostname', params.hostname);
+  if (params.user_name) query.set('user_name', params.user_name);
+  if (params.source_ip) query.set('source_ip', params.source_ip);
+  if (params.assigned_to) query.set('assigned_to', params.assigned_to);
+  if (params.from) query.set('from', params.from);
+  if (params.to) query.set('to', params.to);
+  if (params.sort_by) query.set('sort_by', params.sort_by);
+  if (params.sort_order) query.set('sort_order', params.sort_order);
+  if (params.page) query.set('page', params.page.toString());
+  if (params.limit) query.set('limit', params.limit.toString());
 
-    const res = await authFetch(`${API_BASE}/api/v1/alerts?${query.toString()}`);
-    if (!res.ok) {
-      const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData.error?.message || `Failed to load alerts (${res.status})`);
-    }
-    const body = await res.json();
-    const list = Array.isArray(body.data) ? body.data : [];
-    return {
-      alerts: list,
-      total: body.pagination?.total ?? list.length,
-      page: body.pagination?.page ?? (params.page || 1),
-      limit: body.pagination?.limit ?? (params.limit || 50),
-      total_pages: body.pagination?.total_pages ?? 1,
-    };
-  } catch (err: any) {
-    throw new Error(err?.message || 'Unable to reach SentinelX alerts API');
+  const res = await authFetch(`${API_BASE}/api/v1/alerts?${query.toString()}`, { signal });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || `Failed to load alerts (${res.status})`);
   }
+  const body = await safeParseJson(res);
+  const list = Array.isArray(body.data) ? body.data : [];
+  return {
+    alerts: list,
+    total: body.pagination?.total ?? list.length,
+    page: body.pagination?.page ?? (params.page || 1),
+    limit: body.pagination?.limit ?? (params.limit || 50),
+    total_pages: body.pagination?.total_pages ?? 1,
+  };
 }
 
 export async function getAlertDetails(
   authFetch: Fetcher,
   alertId: string
 ): Promise<{ alert: IAlert; related_alerts: Partial<IAlert>[] }> {
-  const res = await authFetch(`${API_BASE}/api/v1/alerts/${alertId}`);
+  const res = await authFetch(`${API_BASE}/api/v1/alerts/${encodeURIComponent(alertId)}`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch alert details');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return {
     alert: body.data,
     related_alerts: body.related_alerts || [],
@@ -154,7 +198,7 @@ export async function updateAlertStatus(
   status: string,
   note?: string
 ): Promise<IAlert> {
-  const res = await authFetch(`${API_BASE}/api/v1/alerts/${alertId}/status`, {
+  const res = await authFetch(`${API_BASE}/api/v1/alerts/${encodeURIComponent(alertId)}/status`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status, note }),
@@ -163,7 +207,7 @@ export async function updateAlertStatus(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update alert status');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -173,7 +217,7 @@ export async function assignAlert(
   analystId?: string | null,
   note?: string
 ): Promise<IAlert> {
-  const res = await authFetch(`${API_BASE}/api/v1/alerts/${alertId}/assign`, {
+  const res = await authFetch(`${API_BASE}/api/v1/alerts/${encodeURIComponent(alertId)}/assign`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ analyst_id: analystId, note }),
@@ -182,7 +226,7 @@ export async function assignAlert(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to assign analyst');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -191,59 +235,63 @@ export async function getAnalysts(authFetch: Fetcher): Promise<IAnalyst[]> {
   if (!res.ok) {
     return [];
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data || [];
 }
 
 export async function getDashboardMetrics(
   authFetch: Fetcher,
-  timeWindow: string = '24h'
+  timeWindow: string = '24h',
+  signal?: AbortSignal
 ): Promise<DashboardMetrics> {
-  const res = await authFetch(`${API_BASE}/api/v1/dashboard/metrics?time_window=${timeWindow}`);
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/metrics?time_window=${encodeURIComponent(timeWindow)}`, { signal });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || `Failed to load dashboard metrics (${res.status})`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
 export async function getAlertTrends(
   authFetch: Fetcher,
-  timeWindow: string = '24h'
+  timeWindow: string = '24h',
+  signal?: AbortSignal
 ): Promise<AlertTrendPoint[]> {
-  const res = await authFetch(`${API_BASE}/api/v1/dashboard/trends?time_window=${timeWindow}`);
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/trends?time_window=${encodeURIComponent(timeWindow)}`, { signal });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || `Failed to load alert trends (${res.status})`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return Array.isArray(body.data) ? body.data : [];
 }
 
 export async function getTopEndpoints(
   authFetch: Fetcher,
-  limit: number = 5
+  limit: number = 5,
+  signal?: AbortSignal
 ): Promise<AffectedEndpointStat[]> {
-  const res = await authFetch(`${API_BASE}/api/v1/dashboard/top-endpoints?limit=${limit}`);
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/top-endpoints?limit=${encodeURIComponent(String(limit))}`, { signal });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || `Failed to load top endpoints (${res.status})`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return Array.isArray(body.data) ? body.data : [];
 }
 
 export async function getRecentActivity(
   authFetch: Fetcher,
-  limit: number = 10
+  limit: number = 10,
+  signal?: AbortSignal
 ): Promise<SecurityActivityItem[]> {
-  const res = await authFetch(`${API_BASE}/api/v1/dashboard/recent-activity?limit=${limit}`);
+  const res = await authFetch(`${API_BASE}/api/v1/dashboard/recent-activity?limit=${encodeURIComponent(String(limit))}`, { signal });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || `Failed to load recent activity (${res.status})`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return Array.isArray(body.data) ? body.data : [];
 }
 
@@ -253,57 +301,54 @@ export async function getRecentActivity(
 
 export async function getIncidents(
   authFetch: Fetcher,
-  params: IncidentFilterParams = {}
+  params: IncidentFilterParams = {},
+  signal?: AbortSignal
 ): Promise<{
   incidents: IIncident[];
   pagination: { total: number; page: number; limit: number; total_pages: number };
 }> {
-  try {
-    const query = new URLSearchParams();
-    if (params.search) query.set('search', params.search);
-    if (params.severity) query.set('severity', params.severity);
-    if (params.priority) query.set('priority', params.priority);
-    if (params.status) query.set('status', params.status);
-    if (params.classification) query.set('classification', params.classification);
-    if (params.assigned_to) query.set('assigned_to', params.assigned_to);
-    if (params.from) query.set('from', params.from);
-    if (params.to) query.set('to', params.to);
-    if (params.sort_by) query.set('sort_by', params.sort_by);
-    if (params.sort_order) query.set('sort_order', params.sort_order);
-    if (params.page) query.set('page', params.page.toString());
-    if (params.limit) query.set('limit', params.limit.toString());
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.severity) query.set('severity', params.severity);
+  if (params.priority) query.set('priority', params.priority);
+  if (params.status) query.set('status', params.status);
+  if (params.classification) query.set('classification', params.classification);
+  if (params.assigned_to) query.set('assigned_to', params.assigned_to);
+  if (params.from) query.set('from', params.from);
+  if (params.to) query.set('to', params.to);
+  if (params.sort_by) query.set('sort_by', params.sort_by);
+  if (params.sort_order) query.set('sort_order', params.sort_order);
+  if (params.page) query.set('page', params.page.toString());
+  if (params.limit) query.set('limit', params.limit.toString());
 
-    const res = await authFetch(`${API_BASE}/api/v1/incidents?${query.toString()}`);
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || `Failed to load incidents (${res.status})`);
-    }
-    const body = await res.json();
-    const list = Array.isArray(body.data) ? body.data : [];
-    return {
-      incidents: list,
-      pagination: body.pagination || {
-        total: list.length,
-        page: params.page || 1,
-        limit: params.limit || 25,
-        total_pages: 1,
-      },
-    };
-  } catch (err: any) {
-    throw new Error(err?.message || 'Unable to reach SentinelX incidents API');
+  const res = await authFetch(`${API_BASE}/api/v1/incidents?${query.toString()}`, { signal });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to load incidents (${res.status})`);
   }
+  const body = await safeParseJson(res);
+  const list = Array.isArray(body.data) ? body.data : [];
+  return {
+    incidents: list,
+    pagination: body.pagination || {
+      total: list.length,
+      page: params.page || 1,
+      limit: params.limit || 25,
+      total_pages: 1,
+    },
+  };
 }
 
 export async function getIncidentDetails(
   authFetch: Fetcher,
   id: string
 ): Promise<{ incident: IIncident; alerts: IAlert[] }> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}`);
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(id)}`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch incident details');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return {
     incident: body.data,
     alerts: body.alerts || [],
@@ -331,7 +376,7 @@ export async function createIncident(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to create incident');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -341,7 +386,7 @@ export async function updateIncidentStatus(
   status: string,
   note?: string
 ): Promise<IIncident> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/status`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(id)}/status`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status, note }),
@@ -350,7 +395,7 @@ export async function updateIncidentStatus(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update incident status');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -360,7 +405,7 @@ export async function assignIncident(
   analystId?: string | null,
   note?: string
 ): Promise<IIncident> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/assign`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(id)}/assign`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ analyst_id: analystId, note }),
@@ -369,7 +414,7 @@ export async function assignIncident(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to assign incident');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -378,7 +423,7 @@ export async function addAlertsToIncident(
   id: string,
   alertIds: string[]
 ): Promise<IIncident> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/alerts`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(id)}/alerts`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ alert_ids: alertIds }),
@@ -387,7 +432,7 @@ export async function addAlertsToIncident(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to associate alerts with incident');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -396,14 +441,14 @@ export async function removeAlertFromIncident(
   id: string,
   alertId: string
 ): Promise<IIncident> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/alerts/${alertId}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(id)}/alerts/${encodeURIComponent(alertId)}`, {
     method: 'DELETE',
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to remove alert from incident');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -412,7 +457,7 @@ export async function addIncidentComment(
   id: string,
   content: string
 ): Promise<IIncident> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/comments`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(id)}/comments`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ content }),
@@ -421,7 +466,7 @@ export async function addIncidentComment(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to add comment');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -434,7 +479,7 @@ export async function updateIncidentDetails(
     containment_notes?: string;
   }
 ): Promise<IIncident> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${id}/details`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(id)}/details`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(updates),
@@ -443,7 +488,7 @@ export async function updateIncidentDetails(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update incident details');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -453,7 +498,8 @@ export async function updateIncidentDetails(
 
 export async function getEndpoints(
   authFetch: Fetcher,
-  params: EndpointFilterParams = {}
+  params: EndpointFilterParams = {},
+  signal?: AbortSignal
 ): Promise<{
   endpoints: IEndpoint[];
   total: number;
@@ -462,54 +508,50 @@ export async function getEndpoints(
   total_pages: number;
   metrics: EndpointMetrics;
 }> {
-  try {
-    const query = new URLSearchParams();
-    if (params.search) query.set('search', params.search);
-    if (params.os_family) query.set('os_family', params.os_family);
-    if (params.status) query.set('status', params.status);
-    if (params.health) query.set('health', params.health);
-    if (params.sort_by) query.set('sort_by', params.sort_by);
-    if (params.sort_order) query.set('sort_order', params.sort_order);
-    if (params.page) query.set('page', params.page.toString());
-    if (params.limit) query.set('limit', params.limit.toString());
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.os_family) query.set('os_family', params.os_family);
+  if (params.status) query.set('status', params.status);
+  if (params.health) query.set('health', params.health);
+  if (params.sort_by) query.set('sort_by', params.sort_by);
+  if (params.sort_order) query.set('sort_order', params.sort_order);
+  if (params.page) query.set('page', params.page.toString());
+  if (params.limit) query.set('limit', params.limit.toString());
 
-    const res = await authFetch(`${API_BASE}/api/v1/endpoints?${query.toString()}`);
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || `Failed to load endpoints (${res.status})`);
-    }
-    const body = await res.json();
-    const list = Array.isArray(body.data) ? body.data : [];
-    return {
-      endpoints: list,
-      total: body.pagination?.total ?? list.length,
-      page: body.pagination?.page ?? (params.page || 1),
-      limit: body.pagination?.limit ?? (params.limit || 25),
-      total_pages: body.pagination?.total_pages ?? 1,
-      metrics: body.metrics || {
-        total: list.length,
-        online: list.filter((e: any) => e.status === 'ONLINE').length,
-        offline: list.filter((e: any) => e.status === 'OFFLINE').length,
-        degraded: list.filter((e: any) => e.status === 'DEGRADED').length,
-        disabled: list.filter((e: any) => e.status === 'DISABLED').length,
-        revoked: list.filter((e: any) => e.status === 'REVOKED').length,
-      },
-    };
-  } catch (err: any) {
-    throw new Error(err?.message || 'Unable to reach SentinelX endpoints API');
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints?${query.toString()}`, { signal });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to load endpoints (${res.status})`);
   }
+  const body = await safeParseJson(res);
+  const list = Array.isArray(body.data) ? body.data : [];
+  return {
+    endpoints: list,
+    total: body.pagination?.total ?? list.length,
+    page: body.pagination?.page ?? (params.page || 1),
+    limit: body.pagination?.limit ?? (params.limit || 25),
+    total_pages: body.pagination?.total_pages ?? 1,
+    metrics: body.metrics || {
+      total: list.length,
+      online: list.filter((e: any) => e.status === 'ONLINE').length,
+      offline: list.filter((e: any) => e.status === 'OFFLINE').length,
+      degraded: list.filter((e: any) => e.status === 'DEGRADED').length,
+      disabled: list.filter((e: any) => e.status === 'DISABLED').length,
+      revoked: list.filter((e: any) => e.status === 'REVOKED').length,
+    },
+  };
 }
 
 export async function getEndpoint(
   authFetch: Fetcher,
   endpointId: string
 ): Promise<IEndpoint> {
-  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}`);
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${encodeURIComponent(endpointId)}`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch endpoint details');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -541,12 +583,12 @@ export async function getEndpointEvents(
   if (params.end_date) query.set('end_date', params.end_date);
   if (params.event_code) query.set('event_code', params.event_code.toString());
 
-  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}/events?${query.toString()}`);
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${encodeURIComponent(endpointId)}/events?${query.toString()}`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch endpoint events');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return {
     events: body.data || [],
     total: body.pagination?.total || 0,
@@ -578,12 +620,12 @@ export async function getEndpointAlerts(
   if (params.status) query.set('status', params.status);
   if (params.severity) query.set('severity', params.severity);
 
-  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}/alerts?${query.toString()}`);
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${encodeURIComponent(endpointId)}/alerts?${query.toString()}`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch endpoint alerts');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return {
     alerts: body.data || [],
     total: body.pagination?.total || 0,
@@ -598,7 +640,7 @@ export async function toggleEndpointStatus(
   endpointId: string,
   isDisabled: boolean
 ): Promise<IEndpoint> {
-  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}/status`, {
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${encodeURIComponent(endpointId)}/status`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ is_disabled: isDisabled }),
@@ -607,7 +649,7 @@ export async function toggleEndpointStatus(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update endpoint status');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -615,14 +657,14 @@ export async function rotateEndpointKey(
   authFetch: Fetcher,
   endpointId: string
 ): Promise<{ agent_id: string; agent_api_key: string; rotated_at: string }> {
-  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}/rotate-key`, {
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${encodeURIComponent(endpointId)}/rotate-key`, {
     method: 'POST',
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to rotate agent API key');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -630,14 +672,14 @@ export async function revokeEndpointAgent(
   authFetch: Fetcher,
   endpointId: string
 ): Promise<{ agent_id: string; status: string }> {
-  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${endpointId}/revoke`, {
+  const res = await authFetch(`${API_BASE}/api/v1/endpoints/${encodeURIComponent(endpointId)}/revoke`, {
     method: 'POST',
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to revoke agent credentials');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -653,7 +695,7 @@ export async function getThreatIntelOverview(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch threat intel overview');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -667,7 +709,7 @@ export async function lookupIndicator(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to lookup indicator');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -698,7 +740,7 @@ export async function getIndicators(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch threat indicators');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   const data = body.data;
   const indicatorsList: IThreatIndicator[] = Array.isArray(data)
     ? data
@@ -725,12 +767,12 @@ export async function getIndicatorDetails(
   correlatedIncidents: IIncident[];
   correlatedEventsCount: number;
 }> {
-  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${id}`);
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${encodeURIComponent(id)}`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch indicator details');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -747,7 +789,7 @@ export async function createIndicator(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to create threat indicator');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -756,7 +798,7 @@ export async function updateIndicator(
   id: string,
   payload: Partial<IThreatIndicator>
 ): Promise<IThreatIndicator> {
-  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${id}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -765,7 +807,7 @@ export async function updateIndicator(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update indicator');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -774,7 +816,7 @@ export async function addIndicatorNote(
   id: string,
   content: string
 ): Promise<IThreatIndicator> {
-  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${id}/notes`, {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${encodeURIComponent(id)}/notes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ content }),
@@ -783,7 +825,7 @@ export async function addIndicatorNote(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to add note');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -791,14 +833,14 @@ export async function deleteIndicator(
   authFetch: Fetcher,
   id: string
 ): Promise<{ deletedId: string; message: string }> {
-  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${id}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/threat-intel/indicators/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to delete indicator');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -808,7 +850,7 @@ export async function getThreatFeeds(authFetch: Fetcher): Promise<IThreatFeed[]>
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch threat feeds');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data || [];
 }
 
@@ -834,7 +876,7 @@ export async function importThreatFeed(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to import threat feed');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -871,7 +913,7 @@ export async function bulkDeleteIndicators(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to bulk delete indicators');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -889,7 +931,7 @@ export async function bulkUpdateIndicatorsStatus(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update indicators status');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -916,7 +958,7 @@ export async function getEnrichmentHistory(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch enrichment history');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -924,7 +966,8 @@ export async function getEnrichmentHistory(
 
 export async function getDetectionRules(
   authFetch: Fetcher,
-  params: RuleFilterParams = {}
+  params: RuleFilterParams = {},
+  signal?: AbortSignal
 ): Promise<{
   rules: IDetectionRule[];
   total: number;
@@ -932,45 +975,41 @@ export async function getDetectionRules(
   limit: number;
   total_pages: number;
 }> {
-  try {
-    const query = new URLSearchParams();
-    if (params.search) query.set('search', params.search);
-    if (params.severity) query.set('severity', params.severity);
-    if (params.status) query.set('status', params.status);
-    if (params.rule_type) query.set('rule_type', params.rule_type);
-    if (params.tactic) query.set('tactic', params.tactic);
-    if (params.page) query.set('page', params.page.toString());
-    if (params.limit) query.set('limit', params.limit.toString());
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.severity) query.set('severity', params.severity);
+  if (params.status) query.set('status', params.status);
+  if (params.rule_type) query.set('rule_type', params.rule_type);
+  if (params.tactic) query.set('tactic', params.tactic);
+  if (params.page) query.set('page', params.page.toString());
+  if (params.limit) query.set('limit', params.limit.toString());
 
-    const res = await authFetch(`${API_BASE}/api/v1/rules?${query.toString()}`);
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || `Failed to load detection rules (${res.status})`);
-    }
-    const body = await res.json();
-    const list = Array.isArray(body.data) ? body.data : [];
-    return {
-      rules: list,
-      total: body.pagination?.total ?? list.length,
-      page: body.pagination?.page ?? (params.page || 1),
-      limit: body.pagination?.limit ?? (params.limit || 20),
-      total_pages: body.pagination?.total_pages ?? 1,
-    };
-  } catch (err: any) {
-    throw new Error(err?.message || 'Unable to reach SentinelX detection rules API');
+  const res = await authFetch(`${API_BASE}/api/v1/rules?${query.toString()}`, { signal });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to load detection rules (${res.status})`);
   }
+  const body = await safeParseJson(res);
+  const list = Array.isArray(body.data) ? body.data : [];
+  return {
+    rules: list,
+    total: body.pagination?.total ?? list.length,
+    page: body.pagination?.page ?? (params.page || 1),
+    limit: body.pagination?.limit ?? (params.limit || 20),
+    total_pages: body.pagination?.total_pages ?? 1,
+  };
 }
 
 export async function getDetectionRuleById(
   authFetch: Fetcher,
   id: string
 ): Promise<IDetectionRule> {
-  const res = await authFetch(`${API_BASE}/api/v1/rules/${id}`);
+  const res = await authFetch(`${API_BASE}/api/v1/rules/${encodeURIComponent(id)}`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch detection rule');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -987,7 +1026,7 @@ export async function createDetectionRule(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to create detection rule');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -996,7 +1035,7 @@ export async function updateDetectionRule(
   id: string,
   payload: Partial<IDetectionRule> & { change_summary?: string }
 ): Promise<IDetectionRule> {
-  const res = await authFetch(`${API_BASE}/api/v1/rules/${id}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/rules/${encodeURIComponent(id)}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -1005,7 +1044,7 @@ export async function updateDetectionRule(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update detection rule');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1014,7 +1053,7 @@ export async function restoreRuleVersion(
   id: string,
   version: number
 ): Promise<IDetectionRule> {
-  const res = await authFetch(`${API_BASE}/api/v1/rules/${id}/restore-version`, {
+  const res = await authFetch(`${API_BASE}/api/v1/rules/${encodeURIComponent(id)}/restore-version`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ version }),
@@ -1023,7 +1062,7 @@ export async function restoreRuleVersion(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to restore rule version');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1031,14 +1070,14 @@ export async function deleteDetectionRule(
   authFetch: Fetcher,
   id: string
 ): Promise<{ message: string }> {
-  const res = await authFetch(`${API_BASE}/api/v1/rules/${id}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/rules/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to delete detection rule');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1055,7 +1094,7 @@ export async function testDetectionRule(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to test detection rule');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1091,7 +1130,7 @@ export async function executeThreatHunt(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to execute threat hunt');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return {
     events: body.data || [],
     total: body.pagination?.total || 0,
@@ -1105,19 +1144,16 @@ export async function getSavedHuntQueries(
   authFetch: Fetcher,
   tags?: string[]
 ): Promise<IThreatHuntQuery[]> {
-  try {
-    const url = tags && tags.length > 0
-      ? `${API_BASE}/api/v1/hunting/saved?tags=${encodeURIComponent(tags.join(','))}`
-      : `${API_BASE}/api/v1/hunting/saved`;
-    const res = await authFetch(url);
-    if (res.ok) {
-      const body = await res.json();
-      return body.data || [];
-    }
-  } catch (_e) {
-    // Fallback
+  const url = tags && tags.length > 0
+    ? `${API_BASE}/api/v1/hunting/saved?tags=${encodeURIComponent(tags.join(','))}`
+    : `${API_BASE}/api/v1/hunting/saved`;
+  const res = await authFetch(url);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || `Failed to load saved hunt queries (${res.status})`);
   }
-  return [];
+  const body = await safeParseJson(res);
+  return body.data || [];
 }
 
 export async function createSavedHuntQuery(
@@ -1133,7 +1169,7 @@ export async function createSavedHuntQuery(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to save hunt query');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1142,7 +1178,7 @@ export async function updateSavedHuntQuery(
   id: string,
   payload: Partial<{ name: string; description?: string; query: IStructuredHuntQuery; is_shared?: boolean; tags?: string[] }>
 ): Promise<IThreatHuntQuery> {
-  const res = await authFetch(`${API_BASE}/api/v1/hunting/saved/${id}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/hunting/saved/${encodeURIComponent(id)}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -1151,7 +1187,7 @@ export async function updateSavedHuntQuery(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update hunt query');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1159,26 +1195,29 @@ export async function deleteSavedHuntQuery(
   authFetch: Fetcher,
   id: string
 ): Promise<{ message: string }> {
-  const res = await authFetch(`${API_BASE}/api/v1/hunting/saved/${id}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/hunting/saved/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to delete hunt query');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
 // ==================== STAGE 14: MITRE ATT&CK ====================
 
-export async function getMitreOverview(authFetch: Fetcher): Promise<MitreCoverageOverview> {
-  const res = await authFetch(`${API_BASE}/api/v1/mitre/overview`);
+export async function getMitreOverview(
+  authFetch: Fetcher,
+  signal?: AbortSignal
+): Promise<MitreCoverageOverview> {
+  const res = await authFetch(`${API_BASE}/api/v1/mitre/overview`, { signal });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch MITRE ATT&CK overview');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1205,13 +1244,13 @@ export async function getUnifiedTimeline(
   if (params.user) query.set('user', params.user);
 
   const qs = query.toString();
-  const url = `${API_BASE}/api/v1/incidents/${incidentId}/forensics/timeline${qs ? `?${qs}` : ''}`;
+  const url = `${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/forensics/timeline${qs ? `?${qs}` : ''}`;
   const res = await authFetch(url);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch unified investigation timeline');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return {
     entries: body.data || [],
     pagination: body.pagination || { total: 0, page: 1, limit: 50, total_pages: 1 },
@@ -1222,12 +1261,12 @@ export async function getIncidentEvidence(
   authFetch: Fetcher,
   incidentId: string
 ): Promise<IInvestigationEvidence[]> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/evidence`);
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/evidence`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch incident evidence');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data || [];
 }
 
@@ -1236,7 +1275,7 @@ export async function createIncidentEvidence(
   incidentId: string,
   payload: CreateEvidencePayload
 ): Promise<IInvestigationEvidence> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/evidence`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/evidence`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -1245,7 +1284,7 @@ export async function createIncidentEvidence(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to preserve evidence');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1259,14 +1298,14 @@ export async function verifyEvidenceIntegrity(
   computed_hash: string;
   expected_hash: string;
 }> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/evidence/${evidenceId}/verify`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/evidence/${encodeURIComponent(evidenceId)}/verify`, {
     method: 'POST',
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to verify evidence cryptographic integrity');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1275,14 +1314,14 @@ export async function deleteIncidentEvidence(
   incidentId: string,
   evidenceId: string
 ): Promise<{ message: string }> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/evidence/${evidenceId}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/evidence/${encodeURIComponent(evidenceId)}`, {
     method: 'DELETE',
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to delete evidence');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body;
 }
 
@@ -1290,12 +1329,12 @@ export async function getProcessTree(
   authFetch: Fetcher,
   incidentId: string
 ): Promise<IProcessTreeResponse> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/forensics/processes`);
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/forensics/processes`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to generate process execution trees');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1303,12 +1342,12 @@ export async function getRelationshipGraph(
   authFetch: Fetcher,
   incidentId: string
 ): Promise<IRelationshipGraph> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/forensics/graph`);
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/forensics/graph`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to compute relationship graph');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1316,12 +1355,12 @@ export async function getIncidentFindings(
   authFetch: Fetcher,
   incidentId: string
 ): Promise<IInvestigationFinding[]> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/findings`);
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/findings`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch investigation findings');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data || [];
 }
 
@@ -1330,7 +1369,7 @@ export async function createIncidentFinding(
   incidentId: string,
   payload: CreateFindingPayload
 ): Promise<IInvestigationFinding> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/findings`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/findings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -1339,7 +1378,7 @@ export async function createIncidentFinding(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to create finding');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1349,7 +1388,7 @@ export async function updateIncidentFinding(
   findingId: string,
   payload: Partial<CreateFindingPayload>
 ): Promise<IInvestigationFinding> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/findings/${findingId}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/findings/${encodeURIComponent(findingId)}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -1358,7 +1397,7 @@ export async function updateIncidentFinding(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update finding');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1367,14 +1406,14 @@ export async function deleteIncidentFinding(
   incidentId: string,
   findingId: string
 ): Promise<{ message: string }> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/findings/${findingId}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/findings/${encodeURIComponent(findingId)}`, {
     method: 'DELETE',
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to delete finding');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body;
 }
 
@@ -1382,12 +1421,12 @@ export async function getForensicReport(
   authFetch: Fetcher,
   incidentId: string
 ): Promise<IForensicReport> {
-  const res = await authFetch(`${API_BASE}/api/v1/incidents/${incidentId}/forensics/report`);
+  const res = await authFetch(`${API_BASE}/api/v1/incidents/${encodeURIComponent(incidentId)}/forensics/report`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to generate forensic investigation dossier report');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1405,36 +1444,26 @@ export async function getPlaybooks(
   limit: number;
   total_pages: number;
 }> {
-  try {
-    const query = new URLSearchParams();
-    if (params.search) query.set('search', params.search);
-    if (params.category) query.set('category', params.category);
-    if (params.severity) query.set('severity', params.severity);
-    if (params.enabled !== undefined) query.set('enabled', String(params.enabled));
-    if (params.page) query.set('page', String(params.page));
-    if (params.limit) query.set('limit', String(params.limit));
+  const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
+  if (params.category) query.set('category', params.category);
+  if (params.severity) query.set('severity', params.severity);
+  if (params.enabled !== undefined) query.set('enabled', String(params.enabled));
+  if (params.page) query.set('page', String(params.page));
+  if (params.limit) query.set('limit', String(params.limit));
 
-    const res = await authFetch(`${API_BASE}/api/v1/playbooks?${query.toString()}`);
-    if (res.ok) {
-      const body = await res.json();
-      return {
-        playbooks: body.data || [],
-        total: body.pagination?.total || 0,
-        page: body.pagination?.page || 1,
-        limit: body.pagination?.limit || 20,
-        total_pages: body.pagination?.total_pages || 1,
-      };
-    }
-  } catch (_e) {
-    // Fall through to offline demo fallback
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || `Failed to load playbooks (${res.status})`);
   }
-
+  const body = await safeParseJson(res);
   return {
-    playbooks: [],
-    total: 0,
-    page: 1,
-    limit: 20,
-    total_pages: 1,
+    playbooks: body.data || [],
+    total: body.pagination?.total || 0,
+    page: body.pagination?.page || 1,
+    limit: body.pagination?.limit || 20,
+    total_pages: body.pagination?.total_pages || 1,
   };
 }
 
@@ -1442,12 +1471,12 @@ export async function getPlaybook(
   authFetch: Fetcher,
   id: string
 ): Promise<IResponsePlaybook> {
-  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${id}`);
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${encodeURIComponent(id)}`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch playbook');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1464,7 +1493,7 @@ export async function createPlaybook(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to create playbook');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1473,8 +1502,8 @@ export async function updatePlaybook(
   id: string,
   payload: Partial<CreatePlaybookPayload> & { change_summary?: string }
 ): Promise<IResponsePlaybook> {
-  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${id}`, {
-    method: 'PUT',
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
@@ -1482,7 +1511,7 @@ export async function updatePlaybook(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update playbook');
   }
-  const body = await res.json();
+  const body = await res.json().catch(() => ({}));
   return body.data;
 }
 
@@ -1491,7 +1520,7 @@ export async function togglePlaybookEnabled(
   id: string,
   enabled: boolean
 ): Promise<IResponsePlaybook> {
-  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${id}/status`, {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${encodeURIComponent(id)}/toggle`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ enabled }),
@@ -1500,7 +1529,7 @@ export async function togglePlaybookEnabled(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update playbook status');
   }
-  const body = await res.json();
+  const body = await res.json().catch(() => ({}));
   return body.data;
 }
 
@@ -1508,14 +1537,14 @@ export async function deletePlaybook(
   authFetch: Fetcher,
   id: string
 ): Promise<{ message: string }> {
-  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${id}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to delete playbook');
   }
-  const body = await res.json();
+  const body = await res.json().catch(() => ({}));
   return body;
 }
 
@@ -1524,7 +1553,7 @@ export async function requestPlaybookExecution(
   playbookId: string,
   payload: RequestExecutionPayload
 ): Promise<IPlaybookExecution> {
-  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${playbookId}/execute`, {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/${encodeURIComponent(playbookId)}/execute`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -1533,7 +1562,7 @@ export async function requestPlaybookExecution(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to trigger playbook execution');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1547,36 +1576,26 @@ export async function getPlaybookExecutions(
   limit: number;
   total_pages: number;
 }> {
-  try {
-    const query = new URLSearchParams();
-    if (params.status) query.set('status', params.status);
-    if (params.playbook_id) query.set('playbook_id', params.playbook_id);
-    if (params.target_id) query.set('target_id', params.target_id);
-    if (params.target_type) query.set('target_type', params.target_type);
-    if (params.page) query.set('page', String(params.page));
-    if (params.limit) query.set('limit', String(params.limit));
+  const query = new URLSearchParams();
+  if (params.status) query.set('status', params.status);
+  if (params.playbook_id) query.set('playbook_id', params.playbook_id);
+  if (params.target_id) query.set('target_id', params.target_id);
+  if (params.target_type) query.set('target_type', params.target_type);
+  if (params.page) query.set('page', String(params.page));
+  if (params.limit) query.set('limit', String(params.limit));
 
-    const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions?${query.toString()}`);
-    if (res.ok) {
-      const body = await res.json();
-      return {
-        executions: body.data || [],
-        total: body.pagination?.total || 0,
-        page: body.pagination?.page || 1,
-        limit: body.pagination?.limit || 20,
-        total_pages: body.pagination?.total_pages || 1,
-      };
-    }
-  } catch (_e) {
-    // Fall through
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions?${query.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error?.message || `Failed to load playbook executions (${res.status})`);
   }
-
+  const body = await safeParseJson(res);
   return {
-    executions: [],
-    total: 0,
-    page: 1,
-    limit: 20,
-    total_pages: 1,
+    executions: body.data || [],
+    total: body.pagination?.total || 0,
+    page: body.pagination?.page || 1,
+    limit: body.pagination?.limit || 20,
+    total_pages: body.pagination?.total_pages || 1,
   };
 }
 
@@ -1588,7 +1607,7 @@ export async function getPendingApprovals(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch pending approvals');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data || [];
 }
 
@@ -1596,12 +1615,12 @@ export async function getPlaybookExecution(
   authFetch: Fetcher,
   executionId: string
 ): Promise<IPlaybookExecution> {
-  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${executionId}`);
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${encodeURIComponent(executionId)}`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch execution details');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1610,7 +1629,7 @@ export async function approvePlaybookExecution(
   executionId: string,
   rationale: string
 ): Promise<IPlaybookExecution> {
-  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${executionId}/approve`, {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${encodeURIComponent(executionId)}/approve`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ rationale }),
@@ -1619,7 +1638,7 @@ export async function approvePlaybookExecution(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to approve playbook execution');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1628,7 +1647,7 @@ export async function rejectPlaybookExecution(
   executionId: string,
   rationale: string
 ): Promise<IPlaybookExecution> {
-  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${executionId}/reject`, {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${encodeURIComponent(executionId)}/reject`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ rationale }),
@@ -1637,7 +1656,7 @@ export async function rejectPlaybookExecution(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to reject playbook execution');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1646,7 +1665,7 @@ export async function cancelPlaybookExecution(
   executionId: string,
   reason: string
 ): Promise<IPlaybookExecution> {
-  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${executionId}/cancel`, {
+  const res = await authFetch(`${API_BASE}/api/v1/playbooks/executions/${encodeURIComponent(executionId)}/cancel`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ reason }),
@@ -1655,7 +1674,7 @@ export async function cancelPlaybookExecution(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to cancel playbook execution');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1682,7 +1701,7 @@ export async function previewReport(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to preview report');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1705,7 +1724,7 @@ export async function generateReport(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to generate report');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1723,7 +1742,7 @@ export async function getReports(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch reports');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return {
     reports: body.data || [],
     total: body.meta?.total || 0,
@@ -1731,12 +1750,12 @@ export async function getReports(
 }
 
 export async function getReportById(authFetch: Fetcher, id: string): Promise<IGeneratedReport> {
-  const res = await authFetch(`${API_BASE}/api/v1/reports/${id}`);
+  const res = await authFetch(`${API_BASE}/api/v1/reports/${encodeURIComponent(id)}`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to retrieve report');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1745,7 +1764,7 @@ export async function downloadReportFile(
   id: string,
   format: 'pdf' | 'csv' | 'json'
 ): Promise<{ blob: Blob; fileName: string; sha256: string }> {
-  const res = await authFetch(`${API_BASE}/api/v1/reports/${id}/download/${format}`);
+  const res = await authFetch(`${API_BASE}/api/v1/reports/${encodeURIComponent(id)}/download/${encodeURIComponent(format)}`);
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || `Failed to download ${format.toUpperCase()} report`);
@@ -1764,7 +1783,7 @@ export async function downloadReportFile(
 }
 
 export async function deleteReport(authFetch: Fetcher, id: string): Promise<void> {
-  const res = await authFetch(`${API_BASE}/api/v1/reports/${id}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/reports/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
   if (!res.ok) {
@@ -1786,7 +1805,7 @@ export async function getComplianceMatrix(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to fetch compliance matrix');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1800,7 +1819,7 @@ export async function updateComplianceControl(
     linked_rule_ids?: string[];
   }
 ): Promise<IComplianceControl> {
-  const res = await authFetch(`${API_BASE}/api/v1/compliance/controls/${controlId}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/compliance/controls/${encodeURIComponent(controlId)}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -1809,7 +1828,7 @@ export async function updateComplianceControl(
     const errorData = await res.json().catch(() => ({}));
     throw new Error(errorData.error?.message || 'Failed to update compliance control');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1819,7 +1838,8 @@ export async function updateComplianceControl(
 
 export async function listAdminUsers(
   authFetch: Fetcher,
-  params: { page?: number; limit?: number; search?: string; role_id?: string; status?: string } = {}
+  params: { page?: number; limit?: number; search?: string; role_id?: string; status?: string } = {},
+  signal?: AbortSignal
 ): Promise<{ users: AdminUser[]; pagination: PaginationMeta }> {
   const query = new URLSearchParams();
   if (params.page) query.set('page', String(params.page));
@@ -1828,12 +1848,12 @@ export async function listAdminUsers(
   if (params.role_id) query.set('role_id', params.role_id);
   if (params.status) query.set('status', params.status);
 
-  const res = await authFetch(`${API_BASE}/api/v1/admin/users?${query.toString()}`);
+  const res = await authFetch(`${API_BASE}/api/v1/admin/users?${query.toString()}`, { signal });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to list users');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return { users: body.data, pagination: body.pagination };
 }
 
@@ -1860,7 +1880,7 @@ export async function createAdminUser(
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to create user');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1876,7 +1896,7 @@ export async function updateAdminUser(
     status?: string;
   }
 ): Promise<AdminUser> {
-  const res = await authFetch(`${API_BASE}/api/v1/admin/users/${userId}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/users/${encodeURIComponent(userId)}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -1885,7 +1905,7 @@ export async function updateAdminUser(
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to update user');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1894,7 +1914,7 @@ export async function resetAdminUserPassword(
   userId: string,
   password: string
 ): Promise<{ success: boolean; message: string }> {
-  const res = await authFetch(`${API_BASE}/api/v1/admin/users/${userId}/reset-password`, {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/users/${encodeURIComponent(userId)}/reset-password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password }),
@@ -1903,7 +1923,7 @@ export async function resetAdminUserPassword(
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to reset password');
   }
-  return res.json();
+  return safeParseJson(res);
 }
 
 export async function listAdminRoles(authFetch: Fetcher): Promise<AdminRole[]> {
@@ -1912,7 +1932,7 @@ export async function listAdminRoles(authFetch: Fetcher): Promise<AdminRole[]> {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to list roles');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1922,7 +1942,7 @@ export async function getPermissionCatalog(authFetch: Fetcher): Promise<Permissi
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to retrieve permissions');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1944,7 +1964,7 @@ export async function createAdminRole(
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to create role');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1957,7 +1977,7 @@ export async function updateAdminRole(
     permissions?: Array<{ module: string; actions: string[] }>;
   }
 ): Promise<AdminRole> {
-  const res = await authFetch(`${API_BASE}/api/v1/admin/roles/${roleId}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/roles/${encodeURIComponent(roleId)}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -1966,7 +1986,7 @@ export async function updateAdminRole(
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to update role');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -1974,14 +1994,14 @@ export async function deleteAdminRole(
   authFetch: Fetcher,
   roleId: string
 ): Promise<{ success: boolean; message: string }> {
-  const res = await authFetch(`${API_BASE}/api/v1/admin/roles/${roleId}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/admin/roles/${encodeURIComponent(roleId)}`, {
     method: 'DELETE',
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to delete role');
   }
-  return res.json();
+  return safeParseJson(res);
 }
 
 export async function getAdminSettings(authFetch: Fetcher): Promise<AdminSystemSetting[]> {
@@ -1990,7 +2010,7 @@ export async function getAdminSettings(authFetch: Fetcher): Promise<AdminSystemS
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to get system settings');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2007,7 +2027,7 @@ export async function updateAdminSettings(
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to update system settings');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2024,7 +2044,7 @@ export async function executeRetentionCleanup(
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to execute retention cleanup');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2034,7 +2054,7 @@ export async function getSystemHealth(authFetch: Fetcher): Promise<SystemHealthD
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to get system health');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2050,7 +2070,8 @@ export async function listAuditLogs(
     status?: string;
     start_date?: string;
     end_date?: string;
-  } = {}
+  } = {},
+  signal?: AbortSignal
 ): Promise<{ logs: AuditLogEntry[]; pagination: PaginationMeta }> {
   const query = new URLSearchParams();
   if (params.page) query.set('page', String(params.page));
@@ -2063,183 +2084,18 @@ export async function listAuditLogs(
   if (params.start_date) query.set('start_date', params.start_date);
   if (params.end_date) query.set('end_date', params.end_date);
 
-  const res = await authFetch(`${API_BASE}/api/v1/admin/audit-logs?${query.toString()}`);
+  const res = await authFetch(`${API_BASE}/api/v1/admin/audit-logs?${query.toString()}`, { signal });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to list audit logs');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return { logs: body.data, pagination: body.pagination };
 }
 
 // ==========================================
 // LOG SOURCES WORKSPACE API
 // ==========================================
-
-const DEMO_LOG_SOURCES: ILogSource[] = [
-  {
-    id: 'src-001',
-    source_id: 'lsrc_win_sec_dc01',
-    name: 'Active Directory Security Auditing',
-    description: 'Primary security event stream for domain controller logon, Kerberos auth, and privilege operations.',
-    provider: 'Microsoft-Windows-Security-Auditing',
-    channel: 'Security',
-    os_type: 'windows',
-    is_enabled: true,
-    status: 'ACTIVE',
-    endpoint_id: 'ep-dc01',
-    hostname: 'WIN-SRV-DC01',
-    agent_id: 'agt_win_srv_dc01',
-    agent_status: 'ACTIVE',
-    last_heartbeat_at: new Date(Date.now() - 35 * 1000).toISOString(),
-    last_event_at: new Date(Date.now() - 8 * 1000).toISOString(),
-    event_count_24h: 342190,
-    event_count_total: 1250000,
-    filter_rules: {
-      included_event_ids: [4624, 4625, 4672, 4720, 4726, 4738, 4776, 7045],
-      excluded_event_ids: [],
-      max_batch_size: 100,
-      flush_interval_sec: 5,
-    },
-    created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
-    updated_at: new Date(Date.now() - 8000).toISOString(),
-  },
-  {
-    id: 'src-002',
-    source_id: 'lsrc_win_sys_dc01',
-    name: 'Domain Controller Core Services',
-    description: 'Kernel driver installations, system services lifecycle, and hardware events.',
-    provider: 'Service Control Manager',
-    channel: 'System',
-    os_type: 'windows',
-    is_enabled: true,
-    status: 'ACTIVE',
-    endpoint_id: 'ep-dc01',
-    hostname: 'WIN-SRV-DC01',
-    agent_id: 'agt_win_srv_dc01',
-    agent_status: 'ACTIVE',
-    last_heartbeat_at: new Date(Date.now() - 35 * 1000).toISOString(),
-    last_event_at: new Date(Date.now() - 24 * 1000).toISOString(),
-    event_count_24h: 89450,
-    event_count_total: 450000,
-    filter_rules: {
-      included_event_ids: [7036, 7040, 7045, 1074, 6005, 6006],
-      excluded_event_ids: [],
-      max_batch_size: 50,
-      flush_interval_sec: 10,
-    },
-    created_at: new Date(Date.now() - 28 * 86400000).toISOString(),
-    updated_at: new Date(Date.now() - 24000).toISOString(),
-  },
-  {
-    id: 'src-003',
-    source_id: 'lsrc_sysmon_seceng',
-    name: 'Sysmon Endpoint Telemetry',
-    description: 'Process creation (EID 1), network connections (EID 3), and driver loads (EID 6).',
-    provider: 'Microsoft-Windows-Sysmon',
-    channel: 'Microsoft-Windows-Sysmon/Operational',
-    os_type: 'windows',
-    is_enabled: true,
-    status: 'ACTIVE',
-    endpoint_id: 'ep-seceng',
-    hostname: 'SECENG-WS01',
-    agent_id: 'agt_seceng_ws01',
-    agent_status: 'ACTIVE',
-    last_heartbeat_at: new Date(Date.now() - 20 * 1000).toISOString(),
-    last_event_at: new Date(Date.now() - 3 * 1000).toISOString(),
-    event_count_24h: 512800,
-    event_count_total: 2100000,
-    filter_rules: {
-      included_event_ids: [1, 3, 5, 7, 8, 10, 11, 12, 13, 22, 25],
-      excluded_event_ids: [],
-      max_batch_size: 200,
-      flush_interval_sec: 2,
-    },
-    created_at: new Date(Date.now() - 14 * 86400000).toISOString(),
-    updated_at: new Date(Date.now() - 3000).toISOString(),
-  },
-  {
-    id: 'src-004',
-    source_id: 'lsrc_ps_seceng',
-    name: 'PowerShell Script Block Logging',
-    description: 'EID 4104 script execution tracking with AST decompilation and deobfuscation.',
-    provider: 'PowerShell Core',
-    channel: 'Microsoft-Windows-PowerShell/Operational',
-    os_type: 'windows',
-    is_enabled: true,
-    status: 'ACTIVE',
-    endpoint_id: 'ep-seceng',
-    hostname: 'SECENG-WS01',
-    agent_id: 'agt_seceng_ws01',
-    agent_status: 'ACTIVE',
-    last_heartbeat_at: new Date(Date.now() - 20 * 1000).toISOString(),
-    last_event_at: new Date(Date.now() - 42 * 1000).toISOString(),
-    event_count_24h: 42100,
-    event_count_total: 195000,
-    filter_rules: {
-      included_event_ids: [4103, 4104],
-      excluded_event_ids: [],
-      max_batch_size: 50,
-      flush_interval_sec: 5,
-    },
-    created_at: new Date(Date.now() - 14 * 86400000).toISOString(),
-    updated_at: new Date(Date.now() - 42000).toISOString(),
-  },
-  {
-    id: 'src-005',
-    source_id: 'lsrc_app_fin',
-    name: 'ERP Application Logs',
-    description: 'Accounting software audit transactions and financial database access logs.',
-    provider: 'Finance Client Daemon',
-    channel: 'Application',
-    os_type: 'windows',
-    is_enabled: true,
-    status: 'WARNING',
-    endpoint_id: 'ep-fin',
-    hostname: 'FIN-WORKSTN',
-    agent_id: 'agt_fin_workstn',
-    agent_status: 'ACTIVE',
-    last_heartbeat_at: new Date(Date.now() - 480 * 1000).toISOString(),
-    last_event_at: new Date(Date.now() - 480 * 1000).toISOString(),
-    event_count_24h: 1240,
-    event_count_total: 15400,
-    filter_rules: {
-      included_event_ids: [1000, 1001, 1002],
-      excluded_event_ids: [],
-      max_batch_size: 20,
-      flush_interval_sec: 30,
-    },
-    created_at: new Date(Date.now() - 7 * 86400000).toISOString(),
-    updated_at: new Date(Date.now() - 480000).toISOString(),
-  },
-  {
-    id: 'src-006',
-    source_id: 'lsrc_auditd_ubu01',
-    name: 'Linux Production Kernel Audit',
-    description: 'Kernel system call monitoring (execve, connect, ptrace) via audit daemon.',
-    provider: 'auditd',
-    channel: '/var/log/audit/audit.log',
-    os_type: 'linux',
-    is_enabled: false,
-    status: 'INACTIVE',
-    endpoint_id: 'ep-ubu01',
-    hostname: 'UBUNTU-PROD-01',
-    agent_id: 'agt_ubuntu_prod01',
-    agent_status: 'OFFLINE',
-    last_heartbeat_at: new Date(Date.now() - 86400000).toISOString(),
-    last_event_at: new Date(Date.now() - 86400000).toISOString(),
-    event_count_24h: 0,
-    event_count_total: 62000,
-    filter_rules: {
-      included_event_ids: [],
-      excluded_event_ids: [],
-      max_batch_size: 100,
-      flush_interval_sec: 5,
-    },
-    created_at: new Date(Date.now() - 45 * 86400000).toISOString(),
-    updated_at: new Date(Date.now() - 86400000).toISOString(),
-  },
-];
 
 export async function getLogSources(
   authFetch: Fetcher,
@@ -2249,253 +2105,49 @@ export async function getLogSources(
   pagination: { page: number; limit: number; total: number; total_pages: number };
   metrics: LogSourceMetrics;
 }> {
-  try {
-    const query = new URLSearchParams();
-    if (params.page) query.set('page', String(params.page));
-    if (params.limit) query.set('limit', String(params.limit));
-    if (params.search) query.set('search', params.search);
-    if (params.os_type && params.os_type !== 'ALL') query.set('os_type', params.os_type);
-    if (params.status && params.status !== 'ALL') query.set('status', params.status);
-    if (params.provider && params.provider !== 'ALL') query.set('provider', params.provider);
-    if (params.channel && params.channel !== 'ALL') query.set('channel', params.channel);
-    if (params.activity && params.activity !== 'ALL') query.set('activity', params.activity);
-    if (params.sort_by) query.set('sort_by', params.sort_by);
-    if (params.sort_order) query.set('sort_order', params.sort_order);
+  const query = new URLSearchParams();
+  if (params.page) query.set('page', String(params.page));
+  if (params.limit) query.set('limit', String(params.limit));
+  if (params.search) query.set('search', params.search);
+  if (params.os_type && params.os_type !== 'ALL') query.set('os_type', params.os_type);
+  if (params.status && params.status !== 'ALL') query.set('status', params.status);
+  if (params.provider && params.provider !== 'ALL') query.set('provider', params.provider);
+  if (params.channel && params.channel !== 'ALL') query.set('channel', params.channel);
+  if (params.activity && params.activity !== 'ALL') query.set('activity', params.activity);
+  if (params.sort_by) query.set('sort_by', params.sort_by);
+  if (params.sort_order) query.set('sort_order', params.sort_order);
 
-    const res = await authFetch(`${API_BASE}/api/v1/log-sources?${query.toString()}`);
-    if (res.ok) {
-      const body = await res.json();
-      return {
-        sources: body.data,
-        pagination: body.pagination,
-        metrics: body.metrics,
-      };
-    }
-  } catch (_e) {
-    // Offline / fallback mode
+  const res = await authFetch(`${API_BASE}/api/v1/log-sources?${query.toString()}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to load log sources (${res.status})`);
   }
-
-  // Filter fallback demo sources
-  let filtered = [...DEMO_LOG_SOURCES];
-  if (params.search) {
-    const s = params.search.toLowerCase();
-    filtered = filtered.filter(
-      (src) =>
-        src.name?.toLowerCase().includes(s) ||
-        src.channel.toLowerCase().includes(s) ||
-        src.provider.toLowerCase().includes(s) ||
-        src.hostname.toLowerCase().includes(s) ||
-        src.agent_id.toLowerCase().includes(s)
-    );
-  }
-  if (params.status && params.status !== 'ALL') {
-    filtered = filtered.filter((src) => src.status === params.status);
-  }
-  if (params.os_type && params.os_type !== 'ALL') {
-    filtered = filtered.filter((src) => {
-      const os = (src.os_type || '').toLowerCase();
-      if (params.os_type === 'WINDOWS' || params.os_type === 'windows') return os === 'windows';
-      if (params.os_type === 'LINUX' || params.os_type === 'linux') return os === 'linux';
-      return true;
-    });
-  }
-
-  const active = DEMO_LOG_SOURCES.filter((s) => s.status === 'ACTIVE').length;
-  const warning = DEMO_LOG_SOURCES.filter((s) => s.status === 'WARNING').length;
-  const inactive = DEMO_LOG_SOURCES.filter((s) => s.status === 'INACTIVE').length;
-  const error = DEMO_LOG_SOURCES.filter((s) => s.status === 'ERROR').length;
-  const totalVolume = DEMO_LOG_SOURCES.reduce((acc, s) => acc + (s.event_count_24h || 0), 0);
-  const avgEps = Number((totalVolume / 86400).toFixed(1));
-
+  const body = await safeParseJson(res);
   return {
-    sources: filtered,
-    pagination: {
-      page: params.page || 1,
-      limit: params.limit || 20,
-      total: filtered.length,
-      total_pages: Math.ceil(filtered.length / (params.limit || 20)) || 1,
-    },
-    metrics: {
-      total_sources: DEMO_LOG_SOURCES.length,
-      active_sources: active,
-      warning_sources: warning,
-      inactive_sources: inactive,
-      error_sources: error,
-      events_ingested_24h: totalVolume,
-      avg_eps: avgEps,
-    },
+    sources: body.data || [],
+    pagination: body.pagination,
+    metrics: body.metrics,
   };
 }
 
 export async function getLogSourceMetrics(authFetch: Fetcher): Promise<LogSourceMetrics> {
-  try {
-    const res = await authFetch(`${API_BASE}/api/v1/log-sources/metrics`);
-    if (res.ok) {
-      const body = await res.json();
-      return body.data;
-    }
-  } catch (_e) {
-    // Offline fallback
+  const res = await authFetch(`${API_BASE}/api/v1/log-sources/metrics`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to load log source metrics (${res.status})`);
   }
-
-  const active = DEMO_LOG_SOURCES.filter((s) => s.status === 'ACTIVE').length;
-  const warning = DEMO_LOG_SOURCES.filter((s) => s.status === 'WARNING').length;
-  const inactive = DEMO_LOG_SOURCES.filter((s) => s.status === 'INACTIVE').length;
-  const error = DEMO_LOG_SOURCES.filter((s) => s.status === 'ERROR').length;
-  const totalVolume = DEMO_LOG_SOURCES.reduce((acc, s) => acc + (s.event_count_24h || 0), 0);
-  const avgEps = Number((totalVolume / 86400).toFixed(1));
-
-  return {
-    total_sources: DEMO_LOG_SOURCES.length,
-    active_sources: active,
-    warning_sources: warning,
-    inactive_sources: inactive,
-    error_sources: error,
-    events_ingested_24h: totalVolume,
-    avg_eps: avgEps,
-  };
+  const body = await safeParseJson(res);
+  return body.data;
 }
 
 export async function getLogSource(authFetch: Fetcher, id: string): Promise<LogSourceDetails> {
-  try {
-    const res = await authFetch(`${API_BASE}/api/v1/log-sources/${id}`);
-    if (res.ok) {
-      const body = await res.json();
-      return body.data;
-    }
-  } catch (_e) {
-    // Offline fallback
+  const res = await authFetch(`${API_BASE}/api/v1/log-sources/${encodeURIComponent(id)}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to load log source details (${res.status})`);
   }
-
-  const found = DEMO_LOG_SOURCES.find((s) => s.id === id || s.source_id === id) || DEMO_LOG_SOURCES[0];
-  return {
-    ...found,
-    endpoint: {
-      id: found.endpoint_id,
-      endpoint_id: found.endpoint_id,
-      hostname: found.hostname,
-      os_family: found.os_type === 'windows' ? 'Windows' : 'Linux',
-      os_details: {
-        platform: found.os_type === 'windows' ? 'Windows Server 2022' : 'Ubuntu 22.04 LTS',
-        release: '10.0.20348',
-        arch: 'x64',
-      },
-      environment: 'PRODUCTION',
-      criticality: 'TIER_1',
-      is_isolated: false,
-      last_seen_at: found.last_heartbeat_at || new Date().toISOString(),
-    },
-    agent: {
-      id: 'agt-db-id',
-      agent_id: found.agent_id,
-      version: '1.4.0',
-      status: found.agent_status,
-      health: {
-        cpu_usage_pct: 1.2,
-        ram_usage_mb: 48,
-        spool_queue_depth: 0,
-        total_events_sent: found.event_count_total,
-        total_batches_sent: Math.round(found.event_count_total / 50),
-      },
-      last_heartbeat_at: found.last_heartbeat_at || new Date().toISOString(),
-    },
-    telemetry: {
-      event_count_total: found.event_count_total,
-      event_count_24h: found.event_count_24h,
-      last_event_at: found.last_event_at,
-      avg_eps: Number((found.event_count_24h / 86400).toFixed(1)),
-      hourly_volume: [
-        { timestamp: new Date(Date.now() - 3600000 * 5).toISOString(), count: Math.round(found.event_count_24h * 0.15) },
-        { timestamp: new Date(Date.now() - 3600000 * 4).toISOString(), count: Math.round(found.event_count_24h * 0.18) },
-        { timestamp: new Date(Date.now() - 3600000 * 3).toISOString(), count: Math.round(found.event_count_24h * 0.22) },
-        { timestamp: new Date(Date.now() - 3600000 * 2).toISOString(), count: Math.round(found.event_count_24h * 0.19) },
-        { timestamp: new Date(Date.now() - 3600000 * 1).toISOString(), count: Math.round(found.event_count_24h * 0.16) },
-        { timestamp: new Date().toISOString(), count: Math.round(found.event_count_24h * 0.1) },
-      ],
-    },
-    recent_events: [
-      {
-        _id: 'ev-001',
-        event_uuid: 'evt-4624-9182',
-        '@timestamp': new Date(Date.now() - 8 * 1000).toISOString(),
-        ingested_at: new Date(Date.now() - 7 * 1000).toISOString(),
-        event: {
-          code: 4624,
-          action: 'logon',
-          category: 'authentication',
-          severity: 'INFO',
-        },
-        host: {
-          hostname: found.hostname,
-        },
-        message: 'An account was successfully logged on. TargetUserName: Administrator, LogonType: 3',
-      },
-      {
-        _id: 'ev-002',
-        event_uuid: 'evt-4672-9181',
-        '@timestamp': new Date(Date.now() - 18 * 1000).toISOString(),
-        ingested_at: new Date(Date.now() - 17 * 1000).toISOString(),
-        event: {
-          code: 4672,
-          action: 'special_privilege',
-          category: 'privilege',
-          severity: 'LOW',
-        },
-        host: {
-          hostname: found.hostname,
-        },
-        message: 'Special privileges assigned to new logon. Privileges: SeSecurityPrivilege, SeBackupPrivilege',
-      },
-      {
-        _id: 'ev-003',
-        event_uuid: 'evt-7045-8910',
-        '@timestamp': new Date(Date.now() - 95 * 1000).toISOString(),
-        ingested_at: new Date(Date.now() - 94 * 1000).toISOString(),
-        event: {
-          code: 7045,
-          action: 'service_install',
-          category: 'configuration',
-          severity: 'HIGH',
-        },
-        host: {
-          hostname: found.hostname,
-        },
-        message: 'A new service was installed in the system. ServiceName: PSSvcProxy',
-      },
-    ],
-    audit_history: [
-      {
-        _id: 'aud-01',
-        action: 'LOG_SOURCE_CREATED',
-        timestamp: found.created_at,
-        actor: {
-          username: 'admin',
-          role: 'ADMIN',
-          ip_address: '10.0.0.1',
-        },
-        status: 'SUCCESS',
-        metadata: {
-          channel: found.channel,
-          provider: found.provider,
-        },
-      },
-      {
-        _id: 'aud-02',
-        action: 'LOG_SOURCE_UPDATED',
-        timestamp: found.updated_at,
-        actor: {
-          username: 'admin',
-          role: 'ADMIN',
-          ip_address: '10.0.0.1',
-        },
-        status: 'SUCCESS',
-        change_delta: {
-          before: { is_enabled: false },
-          after: { is_enabled: true },
-        },
-      },
-    ],
-  };
+  const body = await safeParseJson(res);
+  return body.data;
 }
 
 export async function createLogSource(
@@ -2511,7 +2163,7 @@ export async function createLogSource(
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to register log source');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2520,7 +2172,7 @@ export async function updateLogSource(
   id: string,
   payload: UpdateLogSourcePayload
 ): Promise<LogSourceDetails> {
-  const res = await authFetch(`${API_BASE}/api/v1/log-sources/${id}`, {
+  const res = await authFetch(`${API_BASE}/api/v1/log-sources/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -2529,7 +2181,7 @@ export async function updateLogSource(
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || 'Failed to update log source');
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2538,43 +2190,28 @@ export async function toggleLogSourceStatus(
   id: string,
   isEnabled: boolean
 ): Promise<LogSourceDetails> {
-  try {
-    const res = await authFetch(`${API_BASE}/api/v1/log-sources/${id}/status`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ is_enabled: isEnabled }),
-    });
-    if (res.ok) {
-      const body = await res.json();
-      return body.data;
-    }
-  } catch (_e) {
-    // Offline fallback
+  const res = await authFetch(`${API_BASE}/api/v1/log-sources/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ is_enabled: isEnabled }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to update log source status (${res.status})`);
   }
-
-  const existing = DEMO_LOG_SOURCES.find((s) => s.id === id || s.source_id === id) || DEMO_LOG_SOURCES[0];
-  existing.is_enabled = isEnabled;
-  existing.status = isEnabled ? 'ACTIVE' : 'INACTIVE';
-  return getLogSource(authFetch, id);
+  const body = await safeParseJson(res);
+  return body.data;
 }
 
 export async function deleteLogSource(authFetch: Fetcher, id: string): Promise<{ success: boolean; message: string }> {
-  try {
-    const res = await authFetch(`${API_BASE}/api/v1/log-sources/${id}`, {
-      method: 'DELETE',
-    });
-    if (res.ok) {
-      return res.json();
-    }
-  } catch (_e) {
-    // Offline fallback
+  const res = await authFetch(`${API_BASE}/api/v1/log-sources/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to delete log source (${res.status})`);
   }
-
-  const idx = DEMO_LOG_SOURCES.findIndex((s) => s.id === id || s.source_id === id);
-  if (idx !== -1) {
-    DEMO_LOG_SOURCES.splice(idx, 1);
-  }
-  return { success: true, message: 'Log source deleted successfully' };
+  return safeParseJson(res);
 }
 
 export async function getLogSourceEvents(
@@ -2582,100 +2219,36 @@ export async function getLogSourceEvents(
   id: string,
   params: { page?: number; limit?: number; severity?: string; search?: string } = {}
 ) {
-  try {
-    const query = new URLSearchParams();
-    if (params.page) query.set('page', String(params.page));
-    if (params.limit) query.set('limit', String(params.limit));
-    if (params.severity && params.severity !== 'ALL') query.set('severity', params.severity);
-    if (params.search) query.set('search', params.search);
+  const query = new URLSearchParams();
+  if (params.page) query.set('page', String(params.page));
+  if (params.limit) query.set('limit', String(params.limit));
+  if (params.severity && params.severity !== 'ALL') query.set('severity', params.severity);
+  if (params.search) query.set('search', params.search);
 
-    const res = await authFetch(`${API_BASE}/api/v1/log-sources/${id}/events?${query.toString()}`);
-    if (res.ok) {
-      const body = await res.json();
-      return { events: body.data, pagination: body.pagination };
-    }
-  } catch (_e) {
-    // Offline fallback
+  const res = await authFetch(`${API_BASE}/api/v1/log-sources/${encodeURIComponent(id)}/events?${query.toString()}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to load log source events (${res.status})`);
   }
-
-  const mockEvents = [
-    {
-      _id: 'ev-001',
-      event_id: 'EID-4624-9182',
-      timestamp: new Date(Date.now() - 8 * 1000).toISOString(),
-      severity: 'INFO',
-      mitre_technique: 'T1078.002',
-      raw_message: 'An account was successfully logged on. TargetUserName: Administrator, LogonType: 3',
-      source_ip: '10.0.1.10',
-      destination_ip: '10.0.1.5',
-    },
-    {
-      _id: 'ev-002',
-      event_id: 'EID-4672-9181',
-      timestamp: new Date(Date.now() - 18 * 1000).toISOString(),
-      severity: 'LOW',
-      mitre_technique: 'T1078',
-      raw_message: 'Special privileges assigned to new logon. Privileges: SeSecurityPrivilege, SeBackupPrivilege',
-      source_ip: '10.0.1.10',
-    },
-    {
-      _id: 'ev-003',
-      event_id: 'EID-7045-8910',
-      timestamp: new Date(Date.now() - 95 * 1000).toISOString(),
-      severity: 'HIGH',
-      mitre_technique: 'T1543.003',
-      raw_message: 'A new service was installed in the system. ServiceName: PSSvcProxy, ImagePath: C:\\Windows\\Temp\\proxy.exe',
-      source_ip: '10.0.1.10',
-    },
-    {
-      _id: 'ev-004',
-      event_id: 'EID-4104-7712',
-      timestamp: new Date(Date.now() - 140 * 1000).toISOString(),
-      severity: 'MEDIUM',
-      mitre_technique: 'T1059.001',
-      raw_message: 'Execute a Remote Command: IEX (New-Object Net.WebClient).DownloadString(...)',
-      source_ip: '10.0.1.10',
-    },
-  ];
-
-  return {
-    events: mockEvents,
-    pagination: {
-      page: params.page || 1,
-      limit: params.limit || 25,
-      total: mockEvents.length,
-      total_pages: 1,
-    },
-  };
+  const body = await safeParseJson(res);
+  return { events: body.data || [], pagination: body.pagination };
 }
 
 export async function createAgentEnrollmentToken(
   authFetch: Fetcher,
   payload: { description?: string; expires_in_hours?: number } = {}
 ): Promise<{ token: string; token_prefix: string; expires_at: string; description?: string }> {
-  try {
-    const res = await authFetch(`${API_BASE}/api/v1/agents/tokens`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) {
-      const body = await res.json();
-      return body.data;
-    }
-  } catch (_e) {
-    // Offline fallback
+  const res = await authFetch(`${API_BASE}/api/v1/agents/tokens`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Failed to generate agent enrollment token (${res.status})`);
   }
-
-  const randomHex = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-  const token = `set_live_${randomHex}`;
-  const expiresAt = new Date(Date.now() + (payload.expires_in_hours || 24) * 3600000).toISOString();
-  return {
-    token,
-    token_prefix: token.slice(0, 12),
-    expires_at: expiresAt,
-    description: payload.description || 'Quick Enrollment Token',
-  };
+  const body = await safeParseJson(res);
+  return body.data;
 }
 
 // --------------------------------------------------------------------------
@@ -2688,7 +2261,7 @@ export async function getUiAuditOverview(authFetch: Fetcher): Promise<AuditOverv
     const errorBody = await res.json().catch(() => ({}));
     throw new Error(errorBody?.error?.message || `Failed to fetch UI audit overview: ${res.status}`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2727,7 +2300,7 @@ export async function getUiAuditIssues(
     const errorBody = await res.json().catch(() => ({}));
     throw new Error(errorBody?.error?.message || `Failed to fetch UI audit issues: ${res.status}`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return {
     issues: body.data || [],
     total: body.pagination?.total || 0,
@@ -2767,7 +2340,7 @@ export async function getUiAuditProposals(
     const errorBody = await res.json().catch(() => ({}));
     throw new Error(errorBody?.error?.message || `Failed to fetch repair proposals: ${res.status}`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return {
     proposals: body.data || [],
     total: body.pagination?.total || 0,
@@ -2787,7 +2360,7 @@ export async function getUiAuditProposalById(
     const errorBody = await res.json().catch(() => ({}));
     throw new Error(errorBody?.error?.message || `Failed to fetch repair proposal: ${res.status}`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2806,7 +2379,7 @@ export async function approveUiAuditProposal(
     const errorBody = await res.json().catch(() => ({}));
     throw new Error(errorBody?.error?.message || `Failed to approve repair proposal: ${res.status}`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2827,7 +2400,7 @@ export async function rejectUiAuditProposal(
     const errorBody = await res.json().catch(() => ({}));
     throw new Error(errorBody?.error?.message || `Failed to reject repair proposal: ${res.status}`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2846,7 +2419,7 @@ export async function applyUiAuditProposal(
     const errorBody = await res.json().catch(() => ({}));
     throw new Error(errorBody?.error?.message || `Failed to apply repair proposal: ${res.status}`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2865,7 +2438,7 @@ export async function rollbackUiAuditProposal(
     const errorBody = await res.json().catch(() => ({}));
     throw new Error(errorBody?.error?.message || `Failed to rollback repair proposal: ${res.status}`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data;
 }
 
@@ -2875,7 +2448,7 @@ export async function getUiAuditHistory(authFetch: Fetcher): Promise<AuditHistor
     const errorBody = await res.json().catch(() => ({}));
     throw new Error(errorBody?.error?.message || `Failed to fetch UI audit history: ${res.status}`);
   }
-  const body = await res.json();
+  const body = await safeParseJson(res);
   return body.data || [];
 }
 
@@ -3086,7 +2659,7 @@ export async function getLoginActivity(
   authFetch: Fetcher,
   limit = 30
 ): Promise<LoginActivityItem[]> {
-  const res = await authFetch(`${API_BASE}/api/v1/auth/login-activity?limit=${limit}`);
+  const res = await authFetch(`${API_BASE}/api/v1/auth/login-activity?limit=${encodeURIComponent(String(limit))}`);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body?.error?.message || 'Failed to load login activity');
   return body.data?.activity || [];
@@ -3096,7 +2669,7 @@ export async function getSecurityAlerts(
   authFetch: Fetcher,
   limit = 30
 ): Promise<{ alerts: AccountSecurityAlertItem[]; unread_count: number }> {
-  const res = await authFetch(`${API_BASE}/api/v1/auth/security-alerts?limit=${limit}`);
+  const res = await authFetch(`${API_BASE}/api/v1/auth/security-alerts?limit=${encodeURIComponent(String(limit))}`);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body?.error?.message || 'Failed to load security alerts');
   return body.data || { alerts: [], unread_count: 0 };

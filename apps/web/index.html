@@ -15,19 +15,9 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/branding/favicon-48x48.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" as="image" type="image/webp" href="/scenes/scene-01-hero.webp" />
 
-    <!-- Synchronous initial theme setup (apply instantly on first load) -->
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem('sentinelx_theme') === 'light' ? 'light' : 'dark';
-          var r = document.documentElement;
-          r.classList.toggle('dark', t === 'dark');
-          r.setAttribute('data-theme', t);
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Synchronous initial theme setup (externalized to allow strict CSP without unsafe-inline) -->
+    <script src="/theme-init.js"></script>
 
     <!-- Open Graph / Social Metadata -->
     <meta property="og:type" content="website" />

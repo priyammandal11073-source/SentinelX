@@ -10,7 +10,7 @@ interface HelpShortcutsModalProps {
 const SHORTCUTS = [
   { keys: 'Ctrl + K', label: 'Open Command Palette (jump to pages or search)' },
   { keys: 'Ctrl + B', label: 'Collapse or expand Kill-Chain Spine sidebar' },
-  { keys: 'Ctrl + T', label: 'Toggle Dark / Light theme' },
+  { keys: 'Alt + T', label: 'Toggle Dark / Light theme' },
   { keys: 'G then D', label: 'Go to Dashboard' },
   { keys: 'G then A', label: 'Go to Alerts queue' },
   { keys: 'G then I', label: 'Go to Incidents workspace' },

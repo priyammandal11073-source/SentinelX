@@ -287,6 +287,7 @@ export const AccountSecuritySection: React.FC = () => {
     try {
       setIsPasswordBusy(true);
       await changeOwnPassword(authFetch, currentPassword, newPassword);
+      await refreshSession();
       setIsPasswordModalOpen(false);
       setCurrentPassword('');
       setNewPassword('');

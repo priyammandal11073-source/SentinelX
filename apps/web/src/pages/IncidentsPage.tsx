@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { SocTableSkeleton } from '../components/common/SocLoadingMotion';
 import {
@@ -79,6 +79,13 @@ export const IncidentsPage: React.FC = () => {
   const [forensicsIncidentId, setForensicsIncidentId] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
   const [analysts, setAnalysts] = useState<IAnalyst[]>([]);
+  const fetchAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      fetchAbortRef.current?.abort();
+    };
+  }, []);
 
   // Debounce search input
   useEffect(() => {
@@ -98,6 +105,10 @@ export const IncidentsPage: React.FC = () => {
 
   // Fetch incidents
   const fetchIncidents = useCallback(async () => {
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+
     setIsLoading(true);
     setError(null);
     try {
@@ -114,14 +125,18 @@ export const IncidentsPage: React.FC = () => {
       if (selectedStatus !== 'ALL') params.status = selectedStatus;
       if (assignedTo !== 'ALL') params.assigned_to = assignedTo;
 
-      const res = await getIncidents(authFetch, params);
+      const res = await getIncidents(authFetch, params, controller.signal);
+      if (controller.signal.aborted) return;
       setIncidents(res.incidents);
       setTotalIncidents(res.pagination.total);
       setTotalPages(res.pagination.total_pages);
     } catch (err: any) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) return;
       setError(err.message || 'Failed to load security incidents');
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [authFetch, page, limit, sortBy, sortOrder, debouncedSearch, selectedSeverity, selectedPriority, selectedStatus, assignedTo]);
 

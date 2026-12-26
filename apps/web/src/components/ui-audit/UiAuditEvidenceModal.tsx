@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Maximize2,
@@ -14,6 +14,7 @@ import {
 } from '../icons';
 import { AuditEvidence } from '../../types/audit';
 import { getUiAuditScreenshotUrl } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { MotionModal } from '../common';
 import { cn } from '../../lib/utils';
 
@@ -32,8 +33,12 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
   issueTitle,
   issueSeverity,
 }) => {
+  const { authFetch } = useAuth();
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isZoomed, setIsZoomed] = useState<boolean>(false);
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const [isLoadingScreenshot, setIsLoadingScreenshot] = useState<boolean>(false);
+  const [screenshotError, setScreenshotError] = useState<boolean>(false);
 
   const copyToClipboard = (text: string, fieldName: string) => {
     navigator.clipboard.writeText(text);
@@ -44,6 +49,53 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
   const screenshotUrl = evidence?.screenshot_path
     ? getUiAuditScreenshotUrl(evidence.screenshot_path)
     : null;
+
+  useEffect(() => {
+    if (!isOpen || !screenshotUrl) {
+      setBlobUrl(null);
+      setScreenshotError(false);
+      setIsLoadingScreenshot(false);
+      return;
+    }
+
+    let active = true;
+    let createdObjectUrl: string | null = null;
+    const controller = new AbortController();
+
+    setIsLoadingScreenshot(true);
+    setScreenshotError(false);
+    setBlobUrl(null);
+
+    authFetch(screenshotUrl, { signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`Screenshot request failed (${res.status})`);
+        }
+        return res.blob();
+      })
+      .then((blob) => {
+        if (!active) return;
+        createdObjectUrl = URL.createObjectURL(blob);
+        setBlobUrl(createdObjectUrl);
+      })
+      .catch((err) => {
+        if (!active || err?.name === 'AbortError') return;
+        setScreenshotError(true);
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoadingScreenshot(false);
+        }
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+      if (createdObjectUrl) {
+        URL.revokeObjectURL(createdObjectUrl);
+      }
+    };
+  }, [isOpen, screenshotUrl, authFetch]);
 
   const isMobileViewport =
     evidence?.viewport?.toLowerCase().includes('mobile') ||
@@ -155,21 +207,28 @@ export const UiAuditEvidenceModal: React.FC<UiAuditEvidenceModalProps> = ({
                 </div>
                 <div
                   className={cn(
-                    'rounded-xl border border-[#4A111A]/25 dark:border-[#4A111A]/50 bg-[#0B090A]/60 overflow-hidden flex items-center justify-center p-2',
+                    'rounded-xl border border-[#4A111A]/25 dark:border-[#4A111A]/50 bg-[#0B090A]/60 overflow-hidden flex items-center justify-center p-2 min-h-[140px]',
                     isZoomed ? 'overflow-auto max-h-[600px]' : 'max-h-[360px]'
                   )}
                 >
-                  <img
-                    src={screenshotUrl}
-                    alt={`Screenshot evidence for ${issueTitle}`}
-                    className={cn(
-                      'rounded shadow-md object-contain transition-all duration-200',
-                      isZoomed ? 'w-auto max-w-none' : 'max-h-[340px] w-auto'
-                    )}
-                    onError={(e) => {
-                      (e.target as HTMLElement).style.display = 'none';
-                    }}
-                  />
+                  {isLoadingScreenshot ? (
+                    <span className="text-xs font-mono text-[#FFF0DC]/75">Loading authenticated screenshot evidence...</span>
+                  ) : screenshotError || !blobUrl ? (
+                    <div className="flex flex-col items-center gap-1.5 py-6 text-center text-xs text-[#FFF0DC]/75">
+                      <AlertTriangle className="w-4 h-4 text-[#790B13] dark:text-[#FFF0DC]" />
+                      <span>Unable to load screenshot evidence artifact.</span>
+                    </div>
+                  ) : (
+                    <img
+                      src={blobUrl}
+                      alt={`Screenshot evidence for ${issueTitle || 'UI Audit finding'}`}
+                      className={cn(
+                        'rounded shadow-md object-contain transition-all duration-200',
+                        isZoomed ? 'w-auto max-w-none' : 'max-h-[340px] w-auto'
+                      )}
+                      onError={() => setScreenshotError(true)}
+                    />
+                  )}
                 </div>
               </div>
             ) : (

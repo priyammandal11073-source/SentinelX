@@ -84,6 +84,51 @@ const RouteFallback: React.FC = () => (
   </div>
 );
 
+interface ErrorBoundaryState {
+  hasError: boolean;
+  errorMessage: string;
+}
+
+class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, ErrorBoundaryState> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, errorMessage: '' };
+  }
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return {
+      hasError: true,
+      errorMessage: error?.message || 'An unexpected rendering error occurred.',
+    };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    console.error('[AppErrorBoundary] Uncaught render error:', error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-[320px] w-full flex-col items-center justify-center gap-4 p-8 text-center">
+          <h2 className="text-lg font-semibold text-foreground">Something went wrong</h2>
+          <p className="max-w-md text-sm text-muted-foreground">{this.state.errorMessage}</p>
+          <button
+            type="button"
+            onClick={() => {
+              this.setState({ hasError: false, errorMessage: '' });
+              window.location.reload();
+            }}
+            className="rounded-md bg-[#790B13] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+          >
+            Reload View
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export const AppContent: React.FC = () => {
   const { path } = useRouter();
   const topLevelKey =
@@ -208,7 +253,9 @@ export const App: React.FC = () => {
                   <RouterProvider>
                     <GsapMicroInteractions />
                     <SentinelXHudHost />
-                    <AppContent />
+                    <AppErrorBoundary>
+                      <AppContent />
+                    </AppErrorBoundary>
                   </RouterProvider>
                 </MotionConfiguredApp>
               </PreferencesProvider>

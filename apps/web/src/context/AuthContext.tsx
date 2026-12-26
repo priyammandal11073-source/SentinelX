@@ -62,12 +62,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Clear any legacy dev session bypass tokens from previous sessions
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem('sentinelx_dev_session');
-    localStorage.removeItem('sentinelx_oauth_provider');
-  }
-
   const [user, setUser] = useState<User | null>(null);
   const [permissions, setPermissions] = useState<Permission[]>([]);
   // Memory-only access token: never stored in localStorage or sessionStorage
@@ -76,16 +70,69 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // In-flight refresh promise mutex to prevent concurrent refresh storms
+  // Clear any legacy dev session bypass tokens once on mount (never during render)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem('sentinelx_dev_session');
+        localStorage.removeItem('sentinelx_oauth_provider');
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+  }, []);
+
+  // In-flight refresh promise mutex + generation epoch to prevent logout/refresh race conditions
   const refreshPromiseRef = useRef<Promise<string | null> | null>(null);
+  const refreshAbortRef = useRef<AbortController | null>(null);
+  const sessionEpochRef = useRef<number>(0);
+  const accessTokenRef = useRef<string | null>(null);
+  const userRef = useRef<User | null>(null);
+
+  accessTokenRef.current = accessToken;
+  userRef.current = user;
+
+  const getAvatarStorageKey = (userId?: string | null) =>
+    userId ? `sentinelx_user_avatar_${userId}` : null;
+
+  const applySavedAvatar = (targetUser: User | null): User | null => {
+    if (!targetUser || typeof window === 'undefined') return targetUser;
+    if (targetUser.profile?.avatar_url) return targetUser;
+    const key = getAvatarStorageKey(targetUser.id);
+    if (!key) return targetUser;
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved && /^data:image\/(png|jpeg|webp);base64,/i.test(saved)) {
+        return {
+          ...targetUser,
+          profile: {
+            ...targetUser.profile,
+            avatar_url: saved,
+          },
+        };
+      }
+    } catch {
+      // Ignore storage read errors in restricted contexts
+    }
+    return targetUser;
+  };
 
   const clearError = useCallback(() => setError(null), []);
 
   const hydrateAuthenticatedSession = useCallback(
-    async (newAccessToken: string, fallbackUser?: User): Promise<{ user: User | null; permissions: Permission[] }> => {
+    async (
+      newAccessToken: string,
+      fallbackUser?: User,
+      expectedEpoch?: number
+    ): Promise<{ user: User | null; permissions: Permission[] }> => {
+      const epoch = expectedEpoch ?? sessionEpochRef.current;
+      if (epoch !== sessionEpochRef.current) {
+        return { user: null, permissions: [] };
+      }
+      accessTokenRef.current = newAccessToken;
       setAccessToken(newAccessToken);
       if (fallbackUser) {
-        setUser(fallbackUser);
+        setUser(applySavedAvatar(fallbackUser));
       }
 
       try {
@@ -96,7 +143,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         if (meRes.ok) {
           const meData = await meRes.json();
-          const resolvedUser = meData.data?.user || fallbackUser || null;
+          if (epoch !== sessionEpochRef.current) {
+            return { user: null, permissions: [] };
+          }
+          const resolvedUser = applySavedAvatar(meData.data?.user || fallbackUser || null);
           const resolvedPermissions = meData.data?.permissions || [];
           setUser(resolvedUser);
           setPermissions(resolvedPermissions);
@@ -106,8 +156,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Fallback to user payload returned at login if /me briefly fails
       }
 
+      if (epoch !== sessionEpochRef.current) {
+        return { user: null, permissions: [] };
+      }
+
       if (fallbackUser) {
-        return { user: fallbackUser, permissions: [] };
+        return { user: applySavedAvatar(fallbackUser), permissions: [] };
       }
 
       setUser(null);
@@ -123,9 +177,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return refreshPromiseRef.current;
     }
 
+    const refreshEpoch = sessionEpochRef.current;
     const refreshPromise = (async (): Promise<string | null> => {
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 2500);
+      refreshAbortRef.current = controller;
+      const timeoutId = window.setTimeout(() => controller.abort(), 10000);
       try {
         const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
           method: 'POST',
@@ -134,16 +190,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           signal: controller.signal,
         });
 
-        // 401 is the expected response for an unauthenticated visitor or expired session
-        if (!res.ok) {
-          setAccessToken(null);
-          setUser(null);
-          setPermissions([]);
+        if (refreshEpoch !== sessionEpochRef.current) {
           return null;
         }
 
-        const data = await res.json();
-        const newAccessToken = data.data?.access_token;
+        // Only 401/403 confirm an expired, invalid, or revoked session.
+        // Transient 5xx, 429 rate-limits, or other non-auth HTTP errors must NOT wipe a valid local session.
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            setAccessToken(null);
+            setUser(null);
+            setPermissions([]);
+          }
+          return null;
+        }
+
+        let data: { data?: { access_token?: string } } | null = null;
+        try {
+          data = await res.json();
+        } catch {
+          return null;
+        }
+        if (refreshEpoch !== sessionEpochRef.current) {
+          return null;
+        }
+
+        const newAccessToken = data?.data?.access_token;
         if (!newAccessToken) {
           setAccessToken(null);
           setUser(null);
@@ -151,15 +223,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return null;
         }
 
-        await hydrateAuthenticatedSession(newAccessToken);
-        return newAccessToken;
+        await hydrateAuthenticatedSession(newAccessToken, undefined, refreshEpoch);
+        return refreshEpoch === sessionEpochRef.current ? newAccessToken : null;
       } catch {
-        setAccessToken(null);
-        setUser(null);
-        setPermissions([]);
+        // Network failures / request timeouts are transient; preserve existing session state.
         return null;
       } finally {
         window.clearTimeout(timeoutId);
+        if (refreshAbortRef.current === controller) {
+          refreshAbortRef.current = null;
+        }
         refreshPromiseRef.current = null;
       }
     })();
@@ -391,31 +464,64 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Logout handler
-  const logout = async (): Promise<void> => {
+  // Logout handler (memoized so consumers like AppShell inactivity timer don't reset on every render)
+  const logout = useCallback(async (): Promise<void> => {
+    sessionEpochRef.current += 1;
+    refreshAbortRef.current?.abort();
+    refreshAbortRef.current = null;
+    refreshPromiseRef.current = null;
+    const tokenSnapshot = accessTokenRef.current;
+    const currentUserId = userRef.current?.id;
+    accessTokenRef.current = null;
+    setAccessToken(null);
+    setUser(null);
+    setPermissions([]);
+    try {
+      if (typeof window !== 'undefined') {
+        if (currentUserId) {
+          localStorage.removeItem(`sentinelx_user_avatar_${currentUserId}`);
+        }
+        localStorage.removeItem('sentinelx_user_avatar');
+      }
+    } catch {
+      // Ignore storage cleanup errors
+    }
     setIsLoading(true);
     try {
       await fetch(`${API_BASE}/api/v1/auth/logout`, {
         method: 'POST',
-        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+        headers: tokenSnapshot ? { Authorization: `Bearer ${tokenSnapshot}` } : {},
         credentials: 'include',
       });
     } catch (err) {
       console.warn('Logout network error:', err);
     } finally {
-      setAccessToken(null);
-      setUser(null);
-      setPermissions([]);
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  // Authenticated fetch wrapper with automatic token refresh on 401
+  // Authenticated fetch wrapper with strict origin validation and automatic token refresh on 401
   const authFetch = useCallback(
     async (url: string, init?: RequestInit): Promise<Response> => {
+      if (typeof window !== 'undefined') {
+        const resolvedUrl = new URL(url, window.location.origin);
+        const allowedOrigins = new Set<string>([window.location.origin]);
+        if (API_BASE) {
+          try {
+            allowedOrigins.add(new URL(API_BASE, window.location.origin).origin);
+          } catch {
+            // Ignore malformed API_BASE
+          }
+        }
+        if (!allowedOrigins.has(resolvedUrl.origin)) {
+          throw new Error('Blocked authenticated request to untrusted origin');
+        }
+      }
+
       const headers = new Headers(init?.headers || {});
-      if (accessToken) {
-        headers.set('Authorization', `Bearer ${accessToken}`);
+      const token = accessTokenRef.current || accessToken;
+      if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
       }
 
       let response = await fetch(url, { ...init, headers, credentials: 'include' });
@@ -435,10 +541,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const updateAvatar = useCallback((avatarUrl: string | null) => {
-    if (avatarUrl) {
-      localStorage.setItem('sentinelx_user_avatar', avatarUrl);
-    } else {
+    const userId = userRef.current?.id;
+    const key = userId ? `sentinelx_user_avatar_${userId}` : null;
+    try {
+      if (key) {
+        if (avatarUrl) {
+          localStorage.setItem(key, avatarUrl);
+        } else {
+          localStorage.removeItem(key);
+        }
+      }
       localStorage.removeItem('sentinelx_user_avatar');
+    } catch {
+      // Ignore storage quota or security errors
     }
     setUser((prev) => {
       if (!prev) return prev;
@@ -452,9 +567,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   }, []);
 
-  // Synchronize global debug state for verification scripts
+  // Expose auth debug state only in local development builds (never in production)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (import.meta.env.DEV && typeof window !== 'undefined') {
       (window as any).__AUTH_DEBUG__ = {
         isAuthenticated: !isInitializing && !!user && !!accessToken,
         isInitializing,

@@ -32,6 +32,8 @@ interface LiquidGlassContextType {
 }
 
 const LiquidGlassContext = createContext<LiquidGlassContextType | undefined>(undefined);
+type RegisterLensFn = (el: HTMLElement, variant: LiquidGlassVariant) => () => void;
+const LiquidGlassRegistryContext = createContext<RegisterLensFn | undefined>(undefined);
 
 function clamp(val: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, val));
@@ -97,7 +99,9 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const registerLens = useCallback(
     (el: HTMLElement, variant: LiquidGlassVariant) => {
-      if (!isChromium || !defsRef.current || el.closest('.sentinelx-3d-shell')) {
+      const inSocShell = Boolean(el.closest('.sentinelx-3d-shell'));
+      const isPreview = Boolean(el.closest('[data-lg-preview="true"]'));
+      if (!isChromium || !defsRef.current || (inSocShell && !isPreview)) {
         return () => { };
       }
       if (handlesRef.current.has(el)) {
@@ -193,7 +197,11 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     const onSurfaceEngage = (e: PointerEvent) => {
       if (!isChromium || !defsRef.current) return;
-      if (e.target instanceof Element && e.target.closest('.sentinelx-3d-shell')) {
+      if (
+        e.target instanceof Element &&
+        e.target.closest('.sentinelx-3d-shell') &&
+        !e.target.closest('[data-lg-preview="true"]')
+      ) {
         if (dynamicEl) releaseDynamic();
         return;
       }
@@ -257,18 +265,20 @@ export const LiquidGlassProvider: React.FC<{ children: React.ReactNode }> = ({ c
   );
 
   return (
-    <LiquidGlassContext.Provider value={contextValue}>
-      <svg
-        width="0"
-        height="0"
-        style={{ position: 'fixed', inset: 0, pointerEvents: 'none' }}
-        aria-hidden="true"
-        focusable="false"
-      >
-        <defs ref={defsRef} id="sx-lg-defs" />
-      </svg>
-      {children}
-    </LiquidGlassContext.Provider>
+    <LiquidGlassRegistryContext.Provider value={registerLens}>
+      <LiquidGlassContext.Provider value={contextValue}>
+        <svg
+          width="0"
+          height="0"
+          style={{ position: 'fixed', inset: 0, pointerEvents: 'none' }}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs ref={defsRef} id="sx-lg-defs" />
+        </svg>
+        {children}
+      </LiquidGlassContext.Provider>
+    </LiquidGlassRegistryContext.Provider>
   );
 };
 
@@ -289,7 +299,7 @@ export function useLiquidGlassRef<T extends HTMLElement>(
   variant: LiquidGlassVariant = 'ios',
   enabled: boolean = true
 ): React.RefCallback<T> {
-  const ctx = useContext(LiquidGlassContext);
+  const registerLens = useContext(LiquidGlassRegistryContext);
   const cleanupRef = useRef<(() => void) | null>(null);
   const nodeRef = useRef<T | null>(null);
 
@@ -300,15 +310,15 @@ export function useLiquidGlassRef<T extends HTMLElement>(
         cleanupRef.current();
         cleanupRef.current = null;
       }
-      if (enabled && ctx && node) {
-        cleanupRef.current = ctx.registerLens(node, variant);
+      if (enabled && registerLens && node) {
+        cleanupRef.current = registerLens(node, variant);
       }
     },
-    [ctx, variant, enabled]
+    [registerLens, variant, enabled]
   );
 
   useEffect(() => {
-    if (!enabled || !ctx || !nodeRef.current) {
+    if (!enabled || !registerLens || !nodeRef.current) {
       if (cleanupRef.current) {
         cleanupRef.current();
         cleanupRef.current = null;
@@ -316,7 +326,7 @@ export function useLiquidGlassRef<T extends HTMLElement>(
       return;
     }
     if (!cleanupRef.current) {
-      cleanupRef.current = ctx.registerLens(nodeRef.current, variant);
+      cleanupRef.current = registerLens(nodeRef.current, variant);
     }
     return () => {
       if (cleanupRef.current) {
@@ -324,7 +334,7 @@ export function useLiquidGlassRef<T extends HTMLElement>(
         cleanupRef.current = null;
       }
     };
-  }, [ctx, variant, enabled]);
+  }, [registerLens, variant, enabled]);
 
   return attach;
 }

@@ -325,18 +325,28 @@ export const IocDetailsDrawer: React.FC<IocDetailsDrawerProps> = ({
                 </span>
                 {indicator.mitreTechniques && indicator.mitreTechniques.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
-                    {indicator.mitreTechniques.map((tech, idx) => (
-                      <a
-                        key={idx}
-                        href={`https://attack.mitre.org/techniques/${tech.replace('.', '/')}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[var(--line)] bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold transition-colors"
-                      >
-                        <span>{tech}</span>
-                        <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    ))}
+                    {indicator.mitreTechniques.map((tech, idx) => {
+                      const isValidTechnique = /^T\d{4}(\.\d{3})?$/i.test(tech || '');
+                      return isValidTechnique ? (
+                        <a
+                          key={idx}
+                          href={`https://attack.mitre.org/techniques/${tech.toUpperCase().replace('.', '/')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[var(--line)] bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold transition-colors"
+                        >
+                          <span>{tech}</span>
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      ) : (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center px-2.5 py-1 rounded border border-border bg-muted/60 text-muted-foreground text-xs font-mono"
+                        >
+                          {tech}
+                        </span>
+                      );
+                    })}
                   </div>
                 ) : (
                   <span className="text-muted-foreground text-[11px]">No MITRE techniques mapped</span>

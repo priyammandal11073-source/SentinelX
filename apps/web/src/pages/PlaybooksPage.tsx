@@ -91,7 +91,6 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
     if (!socket) return;
 
     const handleExecutionUpdate = (payload: any) => {
-      fetchOverviewMetrics();
       setRefreshKey((k) => k + 1);
       if (payload?.execution_id) {
         toast.info(`Playbook execution ${payload.execution_id} status updated.`);
@@ -109,7 +108,7 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
       socket.off('playbook:execution_approved', handleExecutionUpdate);
       socket.off('playbook:execution_rejected', handleExecutionUpdate);
     };
-  }, [socket, fetchOverviewMetrics, toast]);
+  }, [socket, toast]);
 
   const sectionVariants = getAccessibleVariants(socSectionVariants, isReduced);
 
@@ -132,7 +131,6 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
               <button
                 type="button"
                 onClick={() => {
-                  fetchOverviewMetrics();
                   setRefreshKey((k) => k + 1);
                 }}
                 disabled={isLoadingMetrics}
@@ -293,7 +291,6 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
               <ApprovalQueueTab
                 onSelectExecution={(exec) => setViewingExecution(exec)}
                 onRefreshHistory={() => {
-                  fetchOverviewMetrics();
                   setRefreshKey((k) => k + 1);
                 }}
               />
@@ -315,7 +312,6 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
         onClose={() => setTriggeringPlaybook(null)}
         playbook={triggeringPlaybook}
         onExecutionTriggered={(exec) => {
-          fetchOverviewMetrics();
           setRefreshKey((k) => k + 1);
           if (exec.status === 'PENDING_APPROVAL') {
             setActiveTab('approvals');
@@ -334,7 +330,6 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
         }}
         playbookToEdit={editingPlaybook}
         onPlaybookSaved={() => {
-          fetchOverviewMetrics();
           setRefreshKey((k) => k + 1);
         }}
       />

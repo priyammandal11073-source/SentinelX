@@ -23,6 +23,7 @@ import {
 } from '../types/dashboard';
 import { IAlert } from '../types/alert';
 import { IIncident } from '../types/incident';
+import { IEndpoint } from '../types/endpoint';
 import {
   getDashboardMetrics,
   getAlertTrends,
@@ -30,6 +31,7 @@ import {
   getRecentActivity,
   getAlerts,
   getIncidents,
+  getEndpoints,
   getMitreOverview,
 } from '../services/api';
 import { MitreCoverageOverview } from '../types/detection';
@@ -37,7 +39,6 @@ import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import { AlertDetailsModal } from '../components/alerts/AlertDetailsModal';
 import { CreateIncidentModal } from '../components/incidents/CreateIncidentModal';
-import { useToast } from '../components/toast/ToastContext';
 import { HostTopologyWidget } from '../components/topology';
 import { DashboardHeader, TimeRange } from '../components/dashboard/DashboardHeader';
 import { KpiSparklineCard } from '../components/dashboard/KpiSparklineCard';
@@ -55,7 +56,6 @@ interface DashboardPageProps {
 export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const { authFetch } = useAuth();
   const { onMetricsUpdate, onAlertNew, onAlertStatus, onEndpointStatus } = useSocket();
-  const { toast } = useToast();
   const isReduced = useReducedMotionPreference();
   const sectionVars = getAccessibleVariants(socSectionVariants, isReduced);
   const staggerVars = getAccessibleVariants(staggerContainerVariants, isReduced);
@@ -68,6 +68,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [trends, setTrends] = useState<AlertTrendPoint[]>([]);
   const [topEndpoints, setTopEndpoints] = useState<AffectedEndpointStat[]>([]);
+  const [topologyEndpoints, setTopologyEndpoints] = useState<IEndpoint[]>([]);
   const [recentActivity, setRecentActivity] = useState<SecurityActivityItem[]>([]);
   const [priorityAlerts, setPriorityAlerts] = useState<IAlert[]>([]);
   const [incidents, setIncidents] = useState<IIncident[]>([]);
@@ -81,40 +82,66 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const [isCreateIncidentOpen, setIsCreateIncidentOpen] = useState<boolean>(false);
   const [isTopologyExpanded, setIsTopologyExpanded] = useState<boolean>(false);
 
+  const loadAbortRef = useRef<AbortController | null>(null);
+
   // Prevent re-playing entrance animations on quick refetch
   const hasMountedRef = useRef(false);
   useEffect(() => {
     hasMountedRef.current = true;
+    return () => {
+      loadAbortRef.current?.abort();
+    };
   }, []);
 
   // Fetch all dashboard data from SentinelX APIs
   const loadDashboardData = useCallback(async () => {
+    loadAbortRef.current?.abort();
+    const controller = new AbortController();
+    loadAbortRef.current = controller;
+
     setIsLoading(true);
     setError(null);
     try {
-      const [metricsRes, trendsRes, endpointsRes, activityRes, alertsRes, incidentsRes, mitreRes] =
-        await Promise.all([
-          getDashboardMetrics(authFetch, timeRange),
-          getAlertTrends(authFetch, timeRange),
-          getTopEndpoints(authFetch, 5),
-          getRecentActivity(authFetch, 10),
-          getAlerts(authFetch, { limit: 10, sort_by: 'created_at', sort_order: 'desc' }),
-          getIncidents(authFetch, { limit: 10, sort_by: 'created_at', sort_order: 'desc' }),
-          getMitreOverview(authFetch).catch(() => null),
-        ]);
+      const [
+        metricsRes,
+        trendsRes,
+        endpointsRes,
+        activityRes,
+        alertsRes,
+        incidentsRes,
+        mitreRes,
+        liveEndpointsRes,
+      ] = await Promise.all([
+        getDashboardMetrics(authFetch, timeRange, controller.signal),
+        getAlertTrends(authFetch, timeRange, controller.signal),
+        getTopEndpoints(authFetch, 5, controller.signal),
+        getRecentActivity(authFetch, 10, controller.signal),
+        getAlerts(authFetch, { limit: 10, sort_by: 'created_at', sort_order: 'desc' }, controller.signal),
+        getIncidents(authFetch, { limit: 10, sort_by: 'created_at', sort_order: 'desc' }, controller.signal),
+        getMitreOverview(authFetch, controller.signal).catch(() => null),
+        getEndpoints(authFetch, { limit: 4, sort_by: 'last_seen_at', sort_order: 'desc' }, controller.signal).catch(
+          () => null
+        ),
+      ]);
+
+      if (controller.signal.aborted) return;
 
       setMetrics(metricsRes);
       setTrends(trendsRes || []);
       setTopEndpoints(endpointsRes || []);
+      setTopologyEndpoints(liveEndpointsRes?.endpoints || []);
       setRecentActivity(activityRes || []);
       setPriorityAlerts(alertsRes?.alerts || []);
       setIncidents(incidentsRes?.incidents || []);
       setMitreOverview(mitreRes);
     } catch (err: any) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) return;
       console.error('Failed to load dashboard data:', err);
       setError(err.message || 'Failed to communicate with SentinelX analytics APIs');
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [authFetch, timeRange]);
 
@@ -130,10 +157,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
     const unsubAlertNew = onAlertNew((newAlert: IAlert) => {
       setPriorityAlerts((prev) => [newAlert, ...prev.slice(0, 9)]);
-
-      if (newAlert.severity === 'CRITICAL') {
-        toast.error(`Critical Alert Detected: ${newAlert.title}`);
-      }
 
       setMetrics((prev: DashboardMetrics | null) => {
         if (!prev) return prev;
@@ -183,7 +206,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       unsubAlertStatus();
       unsubEndpointStatus();
     };
-  }, [onMetricsUpdate, onAlertNew, onAlertStatus, onEndpointStatus, toast]);
+  }, [onMetricsUpdate, onAlertNew, onAlertStatus, onEndpointStatus]);
 
   // Derived metrics from real backend telemetry (no synthetic fallbacks)
   const totalAlertsCount = metrics?.total_alerts ?? 0;
@@ -524,6 +547,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 }`}
               >
                 <HostTopologyWidget
+                  endpoints={topologyEndpoints}
+                  pipelineEps={metrics?.ingestion_velocity_eps ?? null}
                   onSelectHost={(hostId) => {
                     if (onNavigate) {
                       onNavigate(hostId ? `endpoints?search=${encodeURIComponent(hostId)}` : 'endpoints');

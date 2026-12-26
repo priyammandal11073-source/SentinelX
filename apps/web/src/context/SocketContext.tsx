@@ -21,23 +21,65 @@ const SocketContext = createContext<SocketContextType | undefined>(undefined);
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 
+const DIRECT_EVENTS = [
+  'alert:new',
+  'alert:status',
+  'metrics:update',
+  'endpoint:status',
+  'endpoint:telemetry',
+] as const;
+
+const UNWRAPPED_EVENTS = [
+  'incident:new',
+  'incident:status',
+  'incident:assignment',
+  'incident:updated',
+  'security:notification',
+] as const;
+
 export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { accessToken, isAuthenticated } = useAuth();
+  const { accessToken, isAuthenticated, refreshSession } = useAuth();
   const [isConnected, setIsConnected] = useState<boolean>(false);
+  const [activeSocket, setActiveSocket] = useState<Socket | null>(null);
   const socketRef = useRef<Socket | null>(null);
+  const tokenRef = useRef<string | null>(accessToken);
+  const isRefreshingAuthRef = useRef<boolean>(false);
+  tokenRef.current = accessToken;
+  // Registry persists across early mounts, token refreshes, and socket reconnections
+  const subscribersRef = useRef<Map<string, Set<(data: any) => void>>>(new Map());
+
+  const subscribe = useCallback((eventName: string, handler: (data: any) => void) => {
+    let set = subscribersRef.current.get(eventName);
+    if (!set) {
+      set = new Set();
+      subscribersRef.current.set(eventName, set);
+    }
+    set.add(handler);
+    return () => {
+      const current = subscribersRef.current.get(eventName);
+      if (current) {
+        current.delete(handler);
+        if (current.size === 0) {
+          subscribersRef.current.delete(eventName);
+        }
+      }
+    };
+  }, []);
 
   useEffect(() => {
-    if (!isAuthenticated || !accessToken) {
+    if (!isAuthenticated) {
       if (socketRef.current) {
+        socketRef.current.removeAllListeners();
         socketRef.current.disconnect();
         socketRef.current = null;
       }
+      setActiveSocket(null);
       setIsConnected(false);
       return;
     }
 
     const socket = io(API_BASE || undefined, {
-      auth: { token: accessToken },
+      auth: (cb) => cb({ token: tokenRef.current }),
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: 10,
@@ -46,120 +88,97 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
 
     socketRef.current = socket;
+    setActiveSocket(socket);
 
-    socket.on('connect', () => {
-      setIsConnected(true);
-    });
+    const dispatch = (eventName: string, data: any) => {
+      const handlers = subscribersRef.current.get(eventName);
+      if (!handlers || handlers.size === 0) return;
+      handlers.forEach((fn) => {
+        try {
+          fn(data);
+        } catch (err) {
+          console.error(`[SocketContext] Listener error on '${eventName}':`, err);
+        }
+      });
+    };
 
-    socket.on('disconnect', (_reason) => {
+    const handleConnect = () => setIsConnected(true);
+    const handleDisconnect = () => setIsConnected(false);
+    const handleConnectError = (err: any) => {
       setIsConnected(false);
-    });
+      const msg = String(err?.message || '').toLowerCase();
+      const isAuthErr =
+        msg.includes('auth') ||
+        msg.includes('token') ||
+        msg.includes('jwt') ||
+        msg.includes('expired') ||
+        msg.includes('unauthorized');
+      if (isAuthErr && !isRefreshingAuthRef.current) {
+        isRefreshingAuthRef.current = true;
+        refreshSession()
+          .then((newToken) => {
+            if (newToken) {
+              tokenRef.current = newToken;
+              if (socketRef.current === socket && !socket.connected) {
+                socket.connect();
+              }
+            }
+          })
+          .finally(() => {
+            isRefreshingAuthRef.current = false;
+          });
+      }
+    };
 
-    socket.on('connect_error', (_err) => {
-      setIsConnected(false);
-    });
+    socket.on('connect', handleConnect);
+    socket.on('disconnect', handleDisconnect);
+    socket.on('connect_error', handleConnectError);
+
+    const boundListeners: Array<[string, (...args: any[]) => void]> = [];
+
+    for (const ev of DIRECT_EVENTS) {
+      const listener = (payload: any) => dispatch(ev, payload);
+      socket.on(ev, listener);
+      boundListeners.push([ev, listener]);
+    }
+
+    for (const ev of UNWRAPPED_EVENTS) {
+      const listener = (payload: any) => dispatch(ev, payload?.data ?? payload);
+      socket.on(ev, listener);
+      boundListeners.push([ev, listener]);
+    }
 
     return () => {
+      socket.off('connect', handleConnect);
+      socket.off('disconnect', handleDisconnect);
+      socket.off('connect_error', handleConnectError);
+      for (const [ev, listener] of boundListeners) {
+        socket.off(ev, listener);
+      }
       socket.disconnect();
-      socketRef.current = null;
+      if (socketRef.current === socket) {
+        socketRef.current = null;
+      }
+      setActiveSocket(null);
       setIsConnected(false);
     };
-  }, [isAuthenticated, accessToken]);
+  }, [isAuthenticated, refreshSession]);
 
-  const onAlertNew = useCallback((handler: (data: any) => void) => {
-    const s = socketRef.current;
-    if (!s) return () => {};
-    s.on('alert:new', handler);
-    return () => {
-      s.off('alert:new', handler);
-    };
-  }, []);
-
-  const onAlertStatus = useCallback((handler: (data: any) => void) => {
-    const s = socketRef.current;
-    if (!s) return () => {};
-    s.on('alert:status', handler);
-    return () => {
-      s.off('alert:status', handler);
-    };
-  }, []);
-
-  const onMetricsUpdate = useCallback((handler: (data: any) => void) => {
-    const s = socketRef.current;
-    if (!s) return () => {};
-    s.on('metrics:update', handler);
-    return () => {
-      s.off('metrics:update', handler);
-    };
-  }, []);
-
-  const onEndpointStatus = useCallback((handler: (data: any) => void) => {
-    const s = socketRef.current;
-    if (!s) return () => {};
-    s.on('endpoint:status', handler);
-    return () => {
-      s.off('endpoint:status', handler);
-    };
-  }, []);
-
-  const onEndpointTelemetry = useCallback((handler: (data: any) => void) => {
-    const s = socketRef.current;
-    if (!s) return () => {};
-    s.on('endpoint:telemetry', handler);
-    return () => {
-      s.off('endpoint:telemetry', handler);
-    };
-  }, []);
-
-  const onIncidentNew = useCallback((handler: (data: any) => void) => {
-    const s = socketRef.current;
-    if (!s) return () => {};
-    s.on('incident:new', (payload) => handler(payload.data || payload));
-    return () => {
-      s.off('incident:new');
-    };
-  }, []);
-
-  const onIncidentStatus = useCallback((handler: (data: any) => void) => {
-    const s = socketRef.current;
-    if (!s) return () => {};
-    s.on('incident:status', (payload) => handler(payload.data || payload));
-    return () => {
-      s.off('incident:status');
-    };
-  }, []);
-
-  const onIncidentAssignment = useCallback((handler: (data: any) => void) => {
-    const s = socketRef.current;
-    if (!s) return () => {};
-    s.on('incident:assignment', (payload) => handler(payload.data || payload));
-    return () => {
-      s.off('incident:assignment');
-    };
-  }, []);
-
-  const onIncidentUpdated = useCallback((handler: (data: any) => void) => {
-    const s = socketRef.current;
-    if (!s) return () => {};
-    s.on('incident:updated', (payload) => handler(payload.data || payload));
-    return () => {
-      s.off('incident:updated');
-    };
-  }, []);
-
-  const onSecurityNotification = useCallback((handler: (data: any) => void) => {
-    const s = socketRef.current;
-    if (!s) return () => {};
-    s.on('security:notification', (payload) => handler(payload.data || payload));
-    return () => {
-      s.off('security:notification');
-    };
-  }, []);
+  const onAlertNew = useCallback((handler: (data: any) => void) => subscribe('alert:new', handler), [subscribe]);
+  const onAlertStatus = useCallback((handler: (data: any) => void) => subscribe('alert:status', handler), [subscribe]);
+  const onMetricsUpdate = useCallback((handler: (data: any) => void) => subscribe('metrics:update', handler), [subscribe]);
+  const onEndpointStatus = useCallback((handler: (data: any) => void) => subscribe('endpoint:status', handler), [subscribe]);
+  const onEndpointTelemetry = useCallback((handler: (data: any) => void) => subscribe('endpoint:telemetry', handler), [subscribe]);
+  const onIncidentNew = useCallback((handler: (data: any) => void) => subscribe('incident:new', handler), [subscribe]);
+  const onIncidentStatus = useCallback((handler: (data: any) => void) => subscribe('incident:status', handler), [subscribe]);
+  const onIncidentAssignment = useCallback((handler: (data: any) => void) => subscribe('incident:assignment', handler), [subscribe]);
+  const onIncidentUpdated = useCallback((handler: (data: any) => void) => subscribe('incident:updated', handler), [subscribe]);
+  const onSecurityNotification = useCallback((handler: (data: any) => void) => subscribe('security:notification', handler), [subscribe]);
 
   return (
     <SocketContext.Provider
       value={{
-        socket: socketRef.current,
+        socket: activeSocket,
         isConnected,
         onAlertNew,
         onAlertStatus,
@@ -185,4 +204,3 @@ export const useSocket = (): SocketContextType => {
   }
   return context;
 };
-

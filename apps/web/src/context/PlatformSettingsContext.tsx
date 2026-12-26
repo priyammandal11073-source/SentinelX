@@ -36,6 +36,7 @@ export const DEFAULT_PLATFORM_CONFIG: PublicPlatformConfig = {
 };
 
 const STORAGE_CACHE_KEY = 'sentinelx_platform_config_cache';
+const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 
 function readCachedConfig(): PublicPlatformConfig {
   if (typeof window === 'undefined') return DEFAULT_PLATFORM_CONFIG;
@@ -82,9 +83,10 @@ export const PlatformSettingsProvider: React.FC<{ children: React.ReactNode }> =
       return;
     }
     try {
-      const res = await fetch('/api/v1/auth/config', {
+      const res = await fetch(`${API_BASE}/api/v1/auth/config`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         cache: 'no-store',
       });
       if (res.ok) {

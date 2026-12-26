@@ -96,12 +96,50 @@ export const GsapMicroInteractions: React.FC = () => {
     mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
       let hoveredCard: HTMLElement | null = null;
       let hoveredRowCell: HTMLElement | null = null;
-      let hoveredArrow: SVGElement | null = null;
       let hoveredNavIcon: SVGElement | null = null;
       let hoveredMagnetic: HTMLElement | null = null;
       let hoveredMagneticRect: DOMRect | null = null;
       let magXTo: gsap.QuickToFunc | null = null;
       let magYTo: gsap.QuickToFunc | null = null;
+
+      const clearCard = () => {
+        if (!hoveredCard) return;
+        const el = hoveredCard;
+        hoveredCard = null;
+        gsap.to(el, {
+          y: 0,
+          duration: 0.22,
+          ease: GSAP_EASE.standard,
+          overwrite: 'auto',
+          clearProps: 'transform',
+        });
+      };
+
+      const clearRowCell = () => {
+        if (!hoveredRowCell) return;
+        const el = hoveredRowCell;
+        hoveredRowCell = null;
+        gsap.to(el, {
+          x: 0,
+          duration: 0.18,
+          ease: GSAP_EASE.standard,
+          overwrite: 'auto',
+          clearProps: 'transform',
+        });
+      };
+
+      const clearNavIcon = () => {
+        if (!hoveredNavIcon) return;
+        const el = hoveredNavIcon;
+        hoveredNavIcon = null;
+        gsap.to(el, {
+          scale: 1,
+          duration: 0.16,
+          ease: GSAP_EASE.standard,
+          overwrite: 'auto',
+          clearProps: 'transform',
+        });
+      };
 
       const clearMagnetic = () => {
         if (!hoveredMagnetic) return;
@@ -120,6 +158,13 @@ export const GsapMicroInteractions: React.FC = () => {
         });
       };
 
+      const clearAllHover = () => {
+        clearCard();
+        clearRowCell();
+        clearNavIcon();
+        clearMagnetic();
+      };
+
       const onPointerOver = (e: PointerEvent) => {
         if (!(e.target instanceof Element)) return;
         const related = e.relatedTarget instanceof Node ? e.relatedTarget : null;
@@ -128,14 +173,7 @@ export const GsapMicroInteractions: React.FC = () => {
         const card = e.target.closest<HTMLElement>(INTERACTIVE_CARD_SELECTOR);
         if (card !== hoveredCard) {
           if (hoveredCard && (!card || !hoveredCard.contains(card))) {
-            gsap.to(hoveredCard, {
-              y: 0,
-              duration: 0.22,
-              ease: GSAP_EASE.standard,
-              overwrite: 'auto',
-              clearProps: 'transform',
-            });
-            hoveredCard = null;
+            clearCard();
           }
           if (card && (!related || !card.contains(related))) {
             hoveredCard = card;
@@ -153,16 +191,7 @@ export const GsapMicroInteractions: React.FC = () => {
         const row = e.target.closest<HTMLTableRowElement>('.sentinelx-3d-shell tbody tr.cursor-pointer');
         const firstCell = row ? (row.cells[0] as HTMLElement | undefined) ?? null : null;
         if (firstCell !== hoveredRowCell) {
-          if (hoveredRowCell) {
-            gsap.to(hoveredRowCell, {
-              x: 0,
-              duration: 0.18,
-              ease: GSAP_EASE.standard,
-              overwrite: 'auto',
-              clearProps: 'transform',
-            });
-            hoveredRowCell = null;
-          }
+          clearRowCell();
           if (firstCell && (!related || !row?.contains(related))) {
             hoveredRowCell = firstCell;
             gsap.to(firstCell, {
@@ -187,48 +216,11 @@ export const GsapMicroInteractions: React.FC = () => {
           }
         }
 
-        // D. Button trailing arrow nudge
-        const btn = e.target.closest<HTMLElement>('.sentinelx-3d-shell button:not([disabled])');
-        const arrow = btn
-          ? btn.querySelector<SVGElement>('svg.lucide-arrow-right, svg.lucide-chevron-right, svg.lucide-arrow-up-right')
-          : null;
-        if (arrow !== hoveredArrow) {
-          if (hoveredArrow) {
-            gsap.to(hoveredArrow, {
-              x: 0,
-              duration: 0.18,
-              ease: GSAP_EASE.standard,
-              overwrite: 'auto',
-              clearProps: 'transform',
-            });
-            hoveredArrow = null;
-          }
-          if (arrow && btn && (!related || !btn.contains(related))) {
-            hoveredArrow = arrow;
-            gsap.to(arrow, {
-              x: 3,
-              duration: 0.16,
-              ease: GSAP_EASE.emphasized,
-              force3D: true,
-              overwrite: 'auto',
-            });
-          }
-        }
-
-        // E. Sidebar nav icon subtle pop
+        // D. Sidebar nav icon subtle pop
         const navBtn = e.target.closest<HTMLElement>('.sentinelx-3d-shell .glass-sidebar button');
         const navIcon = navBtn ? navBtn.querySelector<SVGElement>('svg') : null;
         if (navIcon !== hoveredNavIcon) {
-          if (hoveredNavIcon) {
-            gsap.to(hoveredNavIcon, {
-              scale: 1,
-              duration: 0.16,
-              ease: GSAP_EASE.standard,
-              overwrite: 'auto',
-              clearProps: 'transform',
-            });
-            hoveredNavIcon = null;
-          }
+          clearNavIcon();
           if (navIcon && navBtn && (!related || !navBtn.contains(related))) {
             hoveredNavIcon = navIcon;
             gsap.to(navIcon, {
@@ -299,7 +291,7 @@ export const GsapMicroInteractions: React.FC = () => {
 
       const onPointerOut = (e: PointerEvent) => {
         if (e.relatedTarget === null) {
-          clearMagnetic();
+          clearAllHover();
         }
       };
 
@@ -311,7 +303,7 @@ export const GsapMicroInteractions: React.FC = () => {
         document.removeEventListener('pointerover', onPointerOver);
         document.removeEventListener('pointermove', onPointerMove);
         document.removeEventListener('pointerout', onPointerOut);
-        clearMagnetic();
+        clearAllHover();
       };
     });
 

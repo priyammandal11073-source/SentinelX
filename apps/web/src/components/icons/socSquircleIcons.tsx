@@ -369,6 +369,68 @@ export const CameraSquircleIcon = createSegmentedIcon(
   </>
 );
 
+export const HomeSquircleIcon = createSegmentedIcon(
+  'HomeSquircleIcon',
+  <>
+    {/* 45-deg faceted gable roof */}
+    <polygon points="128,58 128,86 72,142 58,128" fill="var(--sx-sq-plane-cap)" />
+    <polygon points="128,58 198,128 184,142 128,86" fill="var(--sx-sq-key)" />
+    {/* Faceted walls with transparent chamfered portal */}
+    <polygon points="76,138 128,86 128,144 118,144 110,152 110,194 88,194 76,182" fill="var(--sx-sq-plane-a)" />
+    <polygon points="128,86 180,138 180,182 168,194 146,194 146,152 138,144 128,144" fill="var(--sx-sq-plane-b)" />
+  </>
+);
+
+export const PlatformSquircleIcon = createSegmentedIcon(
+  'PlatformSquircleIcon',
+  <>
+    {/* Top isometric platform plate */}
+    <polygon points="128,60 128,124 58,92" fill="var(--sx-sq-key)" />
+    <polygon points="128,60 198,92 128,124" fill="var(--sx-sq-plane-a)" />
+    {/* Middle stacked tier */}
+    <polygon points="58,110 128,142 128,160 58,128" fill="var(--sx-sq-plane-a)" />
+    <polygon points="128,142 198,110 198,128 128,160" fill="var(--sx-sq-plane-b)" />
+    {/* Bottom foundation tier */}
+    <polygon points="58,146 128,178 128,196 58,164" fill="var(--sx-sq-crimson)" />
+    <polygon points="128,178 198,146 198,164 128,196" fill="var(--sx-sq-plane-cap)" />
+  </>
+);
+
+export const ArchitectureSquircleIcon = createSegmentedIcon(
+  'ArchitectureSquircleIcon',
+  <>
+    {/* Interconnect bus */}
+    <rect x="120" y="102" width="16" height="32" fill="var(--sx-sq-key)" />
+    <rect x="82" y="122" width="92" height="16" fill="var(--sx-sq-key)" />
+    <rect x="82" y="134" width="16" height="22" fill="var(--sx-sq-key)" />
+    <rect x="158" y="134" width="16" height="22" fill="var(--sx-sq-key)" />
+    {/* Root control node */}
+    <polygon points="96,70 108,58 128,58 128,104 96,104" fill="var(--sx-sq-plane-a)" />
+    <polygon points="128,58 148,58 160,70 160,104 128,104" fill="var(--sx-sq-plane-b)" />
+    {/* Lower-left infrastructure node */}
+    <polygon points="58,152 116,152 116,174 58,174" fill="var(--sx-sq-crimson)" />
+    <polygon points="58,174 116,174 116,196 70,196 58,184" fill="var(--sx-sq-plane-b)" />
+    {/* Lower-right infrastructure node */}
+    <polygon points="140,152 198,152 198,174 140,174" fill="var(--sx-sq-plane-a)" />
+    <polygon points="140,174 198,174 198,184 186,196 140,196" fill="var(--sx-sq-plane-cap)" />
+  </>
+);
+
+export const InfoSquircleIcon = createSegmentedIcon(
+  'InfoSquircleIcon',
+  <>
+    <polygon
+      points="96,60 128,60 128,82 116,94 128,106 128,118 118,118 118,170 128,170 128,196 96,196 60,160 60,96"
+      fill="var(--sx-sq-plane-a)"
+    />
+    <polygon
+      points="128,60 160,60 196,96 196,160 160,196 128,196 128,170 138,170 138,118 128,118 128,106 140,94 128,82"
+      fill="var(--sx-sq-plane-b)"
+    />
+    <polygon points="96,60 160,60 174,74 82,74" fill="var(--sx-sq-plane-cap)" />
+  </>
+);
+
 export const SENTINEL_SQUIRCLE_ICONS: Record<string, SentinelIcon> = {
   'dashboard': DashboardSquircleIcon,
   'alerts': AlertsSquircleIcon,

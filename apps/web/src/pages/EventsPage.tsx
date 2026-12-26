@@ -76,11 +76,12 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
   const [isSaving, setIsSaving] = useState(false);
 
   const runHunt = useCallback(
-    async (targetPage = 1) => {
+    async (targetPage = 1, overrideQuery?: IStructuredHuntQuery) => {
+      const activeQuery = overrideQuery ?? query;
       setIsExecuting(true);
       const startTime = performance.now();
       try {
-        const res = await executeThreatHunt(authFetch, query, {
+        const res = await executeThreatHunt(authFetch, activeQuery, {
           page: targetPage,
           limit,
           sort_by: '@timestamp',
@@ -116,6 +117,7 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
     setQuery(newQuery);
     setSelectedEvent(null);
     toast.info(`Added condition ${field} = "${value}". Rerunning hunt...`, 'Hunt Filter Refined');
+    runHunt(1, newQuery);
   };
 
   const handleSaveQuerySubmit = async (e: React.FormEvent) => {
@@ -418,7 +420,7 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
         onSelectQuery={(savedQuery, name) => {
           setQuery(savedQuery);
           toast.info(`Loaded "${name}" into workspace. Running search...`, 'Hunt Query Loaded');
-          setTimeout(() => runHunt(1), 50);
+          runHunt(1, savedQuery);
         }}
       />
 

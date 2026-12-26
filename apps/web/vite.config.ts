@@ -2,8 +2,18 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
-const API_TARGET = process.env.VITE_API_URL || 'http://localhost:3000';
-const API_TARGET_ORIGIN = new URL(API_TARGET).origin;
+const RAW_API_TARGET = (process.env.VITE_API_URL || '').trim();
+let API_TARGET = 'http://localhost:3000';
+let API_TARGET_ORIGIN = 'http://localhost:3000';
+if (RAW_API_TARGET) {
+  try {
+    const parsed = new URL(RAW_API_TARGET);
+    API_TARGET = RAW_API_TARGET;
+    API_TARGET_ORIGIN = parsed.origin;
+  } catch {
+    // Ignore relative VITE_API_URL (e.g. "/api") during dev proxy setup and keep default localhost target
+  }
+}
 
 function attachOriginRewrite(proxy: any) {
   const rewrite = (proxyReq: any) => {
@@ -39,7 +49,6 @@ export default defineConfig({
           'vendor-react': ['react', 'react-dom'],
           'vendor-motion': ['motion', 'gsap', '@gsap/react'],
           'vendor-three': ['three'],
-          'vendor-icons': ['lucide-react'],
           'vendor-net': ['socket.io-client', '@simplewebauthn/browser', 'qrcode'],
         },
       },
@@ -47,8 +56,10 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    host: true,
-    allowedHosts: true,
+    host: process.env.VITE_DEV_HOST || '127.0.0.1',
+    allowedHosts: process.env.VITE_ALLOWED_HOSTS
+      ? process.env.VITE_ALLOWED_HOSTS.split(',').map((h) => h.trim()).filter(Boolean)
+      : ['localhost', '127.0.0.1'],
     proxy: {
       '/api': {
         target: API_TARGET,

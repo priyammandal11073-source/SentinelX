@@ -216,13 +216,13 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
     }
   };
 
+  const configuredApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
   const gatewayUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.protocol}//${window.location.hostname}:3000`
-      : 'http://localhost:3000';
+    configuredApiUrl ||
+    (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000');
 
   const powerShellEnrollCmd = enrollmentToken
-    ? `.\\sentinelx-agent.exe enroll --token ${enrollmentToken} --gateway ${gatewayUrl}`
+    ? `$env:SENTINELX_ENROLLMENT_TOKEN='${enrollmentToken}'; .\\sentinelx-agent.exe enroll --gateway ${gatewayUrl}`
     : '';
 
   return (
@@ -298,7 +298,7 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
           {/* Content */}
           <div className="py-4 space-y-4">
             {error && (
-              <div className="p-3 rounded-xl border border-[var(--line)] bg-[#790B13] dark:bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC] text-xs flex items-center gap-2">
+              <div className="p-3 rounded-xl border border-[var(--line)] bg-[#790B13]/10 dark:bg-[#790B13]/20 text-[#790B13] dark:text-[#FFF0DC] text-xs flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>

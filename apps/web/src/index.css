@@ -1505,71 +1505,10 @@ input[type="radio"]:not(:disabled),
     border-color: var(--line-strong);
   }
 
-  /* Contextual semantic SVG micro-motion on pointer hover (icon + label action buttons) */
-  :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not([role="tab"]):not([role="switch"]):not([role="option"]):not([role="menuitem"]):not([aria-haspopup]):is(:has(span), .glass-pill, .sx-pill-btn, .bg-primary, .lg-pressable):hover svg.lucide:not(.animate-spin):not([class*="group-hover:"]) {
-    scale: 1.07;
-  }
-
-  :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not([role="tab"]):not([role="switch"]):not([role="option"]):not([role="menuitem"]):not([aria-haspopup]):is(:has(span), .glass-pill, .sx-pill-btn, .bg-primary, .lg-pressable):hover svg:is(.lucide-plus, .lucide-circle-plus):not(.animate-spin):not([class*="group-hover:"]) {
-    rotate: 90deg;
-    scale: 1.06;
-  }
-
-  :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not([role="tab"]):not([role="switch"]):not([role="option"]):not([role="menuitem"]):not([aria-haspopup]):is(:has(span), .glass-pill, .sx-pill-btn, .bg-primary, .lg-pressable):hover svg:is(.lucide-refresh-cw, .lucide-rotate-cw):not(.animate-spin):not([class*="group-hover:"]) {
-    rotate: 45deg;
-    scale: 1.05;
-  }
-
-  :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not([role="tab"]):not([role="switch"]):not([role="option"]):not([role="menuitem"]):not([aria-haspopup]):is(:has(span), .glass-pill, .sx-pill-btn, .bg-primary, .lg-pressable):hover svg.lucide-rotate-ccw:not(.animate-spin):not([class*="group-hover:"]) {
-    rotate: -45deg;
-    scale: 1.05;
-  }
-
-  :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not([role="tab"]):not([role="switch"]):not([role="option"]):not([role="menuitem"]):not([aria-haspopup]):is(:has(span), .glass-pill, .sx-pill-btn, .bg-primary, .lg-pressable):hover svg:is(.lucide-arrow-right, .lucide-chevron-right):not(.animate-spin):not([class*="group-hover:"]) {
-    translate: 2.5px 0;
-    scale: 1;
-  }
-
-  :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not([role="tab"]):not([role="switch"]):not([role="option"]):not([role="menuitem"]):not([aria-haspopup]):is(:has(span), .glass-pill, .sx-pill-btn, .bg-primary, .lg-pressable):hover svg:is(.lucide-arrow-left, .lucide-chevron-left):not(.animate-spin):not([class*="group-hover:"]) {
-    translate: -2.5px 0;
-    scale: 1;
-  }
-
-  :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not([role="tab"]):not([role="switch"]):not([role="option"]):not([role="menuitem"]):not([aria-haspopup]):is(:has(span), .glass-pill, .sx-pill-btn, .bg-primary, .lg-pressable):hover svg:is(.lucide-arrow-up-right, .lucide-external-link):not(.animate-spin):not([class*="group-hover:"]) {
-    translate: 1.5px -1.5px;
-    scale: 1;
-  }
-
-  :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not([role="tab"]):not([role="switch"]):not([role="option"]):not([role="menuitem"]):not([aria-haspopup]):is(:has(span), .glass-pill, .sx-pill-btn, .bg-primary, .lg-pressable):hover svg:is(.lucide-download, .lucide-arrow-down):not(.animate-spin):not([class*="group-hover:"]) {
-    translate: 0 2px;
-    scale: 1;
-  }
-
-  :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not([role="tab"]):not([role="switch"]):not([role="option"]):not([role="menuitem"]):not([aria-haspopup]):is(:has(span), .glass-pill, .sx-pill-btn, .bg-primary, .lg-pressable):hover svg:is(.lucide-upload, .lucide-arrow-up):not(.animate-spin):not([class*="group-hover:"]) {
-    translate: 0 -2px;
-    scale: 1;
-  }
-
-  :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not([role="tab"]):not([role="switch"]):not([role="option"]):not([role="menuitem"]):not([aria-haspopup]):is(:has(span), .glass-pill, .sx-pill-btn, .bg-primary, .lg-pressable):hover svg.lucide-play:not(.animate-spin):not([class*="group-hover:"]) {
-    translate: 1.5px 0;
-    scale: 1.08;
-  }
-
-  :is(button, a[href], [role="button"]):not(:disabled):not([aria-disabled="true"]):not([role="tab"]):not([role="switch"]):not([role="option"]):not([role="menuitem"]):not([aria-haspopup]):is(:has(span), .glass-pill, .sx-pill-btn, .bg-primary, .lg-pressable):hover svg.lucide-eye:not(.animate-spin):not([class*="group-hover:"]) {
-    scale: 1.1;
-  }
-
   /* Keep sidebar navigation rail and dense table header controls calm */
   aside button:hover,
   thead button:hover {
     translate: none;
-  }
-
-  aside button:hover svg.lucide,
-  thead button:hover svg.lucide {
-    translate: none;
-    rotate: none;
-    scale: 1;
   }
 }
 
