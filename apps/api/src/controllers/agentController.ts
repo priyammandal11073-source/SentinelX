@@ -47,7 +47,7 @@ export async function createTokenHandler(req: Request, res: Response, next: Next
 
     const parsed = CreateTokenSchema.safeParse(req.body);
     if (!parsed.success) {
-      throw ApiError.badRequest('Invalid token creation parameters', 'VALIDATION_FAILED', parsed.error.errors);
+      throw ApiError.badRequest('Invalid token creation parameters', 'VALIDATION_FAILED', parsed.error.issues);
     }
 
     const tokenData = await agentService.createEnrollmentToken({
@@ -71,7 +71,7 @@ export async function registerAgentHandler(req: Request, res: Response, next: Ne
   try {
     const parsed = RegisterAgentSchema.safeParse(req.body);
     if (!parsed.success) {
-      throw ApiError.badRequest('Invalid registration payload', 'VALIDATION_FAILED', parsed.error.errors);
+      throw ApiError.badRequest('Invalid registration payload', 'VALIDATION_FAILED', parsed.error.issues);
     }
 
     const registration = await agentService.registerAgent(parsed.data, {
@@ -96,7 +96,7 @@ export async function heartbeatHandler(req: Request, res: Response, next: NextFu
 
     const parsed = HeartbeatSchema.safeParse(req.body);
     if (!parsed.success) {
-      throw ApiError.badRequest('Invalid heartbeat payload', 'VALIDATION_FAILED', parsed.error.errors);
+      throw ApiError.badRequest('Invalid heartbeat payload', 'VALIDATION_FAILED', parsed.error.issues);
     }
 
     const result = await agentService.recordHeartbeat(req.agent, req.endpoint, parsed.data);

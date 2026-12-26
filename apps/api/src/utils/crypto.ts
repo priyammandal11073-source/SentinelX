@@ -51,17 +51,28 @@ export function decryptSettingValue(ciphertextWithMetadata: string): string {
 
   try {
     const raw = ciphertextWithMetadata.substring(PREFIX.length);
-    const [ivHex, authTagHex, ciphertextHex] = raw.split(':');
+    const parts = raw.split(':');
 
-    if (!ivHex || !authTagHex || !ciphertextHex) {
+    if (parts.length !== 3) {
+      throw new Error('Malformed encrypted payload format');
+    }
+
+    const [ivHex, authTagHex, ciphertextHex] = parts;
+
+    if (!ivHex || !authTagHex || ciphertextHex === undefined) {
       throw new Error('Malformed encrypted payload format');
     }
 
     const iv = Buffer.from(ivHex, 'hex');
     const authTag = Buffer.from(authTagHex, 'hex');
+
+    if (iv.length !== IV_LENGTH || authTag.length !== 16) {
+      throw new Error('Invalid AES-GCM IV or authentication tag length');
+    }
+
     const key = getEncryptionKey();
 
-    const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
+    const decipher = crypto.createDecipheriv(ALGORITHM, key, iv, { authTagLength: 16 });
     decipher.setAuthTag(authTag);
 
     let decrypted = decipher.update(ciphertextHex, 'hex', 'utf8');

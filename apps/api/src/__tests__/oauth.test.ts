@@ -235,7 +235,7 @@ describe('OAuth Authentication Integration Tests', () => {
   });
 
   describe('OAuth Signup and Login Flows', () => {
-    it('should create new user with SECURITY_ANALYST role on new OAuth signup', async () => {
+    it('should create new user with SECURITY_ANALYST role in PENDING_SETUP state on new OAuth signup', async () => {
       const mockProfile: OAuthVerifiedProfile = {
         provider: 'google',
         provider_user_id: 'google-uid-new-12345',
@@ -252,20 +252,22 @@ describe('OAuth Authentication Integration Tests', () => {
 
       const res = await request(app)
         .post('/api/v1/auth/oauth/google/callback')
+        .set('Cookie', [`oauth_state=${state}`])
         .send({
           code: 'valid-google-code',
           state,
         });
 
-      expect(res.status).toBe(200);
-      expect(res.body.success).toBe(true);
-      expect(res.body.data.access_token).toBeDefined();
-      expect(res.body.data.user.email).toBe('newanalyst.oauth@sentinelx.local');
-      expect(res.body.data.user.role).toBe('SECURITY_ANALYST');
+      // API-03: New OAuth signups must await administrator approval before session issuance
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.code).toBe('ACCOUNT_PENDING_APPROVAL');
 
       // Check DB user
-      const createdUser = await User.findOne({ email: 'newanalyst.oauth@sentinelx.local' }).populate('role_id');
-      expect(createdUser).toBeDefined();
+      const createdUser = await User.findOne({ email: 'newanalyst.oauth@sentinelx.local' }).populate<{ role_id: any }>('role_id');
+      expect(createdUser).not.toBeNull();
+      expect(createdUser?.status).toBe('PENDING_SETUP');
+      expect(createdUser?.role_id?.name).toBe('SECURITY_ANALYST');
       expect(createdUser?.oauth_providers).toHaveLength(1);
       expect(createdUser?.oauth_providers[0].provider).toBe('google');
       expect(createdUser?.oauth_providers[0].provider_user_id).toBe('google-uid-new-12345');
@@ -273,14 +275,19 @@ describe('OAuth Authentication Integration Tests', () => {
 
       // Check audit log
       const audit = await AuditLog.findOne({
-        action: 'AUTH_OAUTH_SIGNUP',
+        action: 'AUTH_OAUTH_SIGNUP_PENDING_APPROVAL',
         'actor.username': createdUser?.username,
       });
-      expect(audit).toBeDefined();
+      expect(audit).not.toBeNull();
       expect(audit?.status).toBe('SUCCESS');
     });
 
-    it('should login existing user with linked provider identity', async () => {
+    it('should login existing user with linked provider identity after admin approval', async () => {
+      await User.updateOne(
+        { email: 'newanalyst.oauth@sentinelx.local' },
+        { $set: { status: 'ACTIVE' } }
+      );
+
       const mockProfile: OAuthVerifiedProfile = {
         provider: 'google',
         provider_user_id: 'google-uid-new-12345', // Same user created in previous test
@@ -296,6 +303,7 @@ describe('OAuth Authentication Integration Tests', () => {
 
       const res = await request(app)
         .post('/api/v1/auth/oauth/google/callback')
+        .set('Cookie', [`oauth_state=${state}`])
         .send({
           code: 'valid-google-code',
           state,
@@ -310,7 +318,7 @@ describe('OAuth Authentication Integration Tests', () => {
         action: 'AUTH_OAUTH_LOGIN_SUCCESS',
         'metadata.provider_user_id': 'google-uid-new-12345',
       });
-      expect(audit).toBeDefined();
+      expect(audit).not.toBeNull();
       expect(audit?.status).toBe('SUCCESS');
     });
 
@@ -341,6 +349,7 @@ describe('OAuth Authentication Integration Tests', () => {
 
       const res = await request(app)
         .post('/api/v1/auth/oauth/github/callback')
+        .set('Cookie', [`oauth_state=${state}`])
         .send({
           code: 'valid-github-code',
           state,
@@ -382,6 +391,7 @@ describe('OAuth Authentication Integration Tests', () => {
 
       const res = await request(app)
         .post('/api/v1/auth/oauth/github/callback')
+        .set('Cookie', [`oauth_state=${state}`])
         .send({
           code: 'unverified-github-code',
           state,
@@ -423,6 +433,7 @@ describe('OAuth Authentication Integration Tests', () => {
 
       const res = await request(app)
         .post('/api/v1/auth/oauth/google/callback')
+        .set('Cookie', [`oauth_state=${state}`])
         .send({
           code: 'valid-google-code',
           state,
@@ -505,6 +516,7 @@ describe('OAuth Authentication Integration Tests', () => {
 
       const res = await request(app)
         .post('/api/v1/auth/oauth/apple/callback')
+        .set('Cookie', [`oauth_state=${state}`])
         .send({
           code: 'apple-unverified-code',
           state,
@@ -694,6 +706,30 @@ describe('OAuth Authentication Integration Tests', () => {
     });
 
     it('proves successful token exchange receives the original server-stored PKCE verifier', async () => {
+      const analystRole = await Role.findOne({ name: 'SECURITY_ANALYST' });
+      await User.findOneAndUpdate(
+        { email: 'pkce.analyst@sentinelx.local' },
+        {
+          $setOnInsert: {
+            username: 'pkce_analyst',
+            email: 'pkce.analyst@sentinelx.local',
+            role_id: analystRole?._id,
+            status: 'ACTIVE',
+            profile: { first_name: 'PKCE', last_name: 'Verifier' },
+            oauth_providers: [
+              {
+                provider: 'google',
+                provider_user_id: 'google-pkce-test-id',
+                email: 'pkce.analyst@sentinelx.local',
+                email_verified: true,
+                linked_at: new Date(),
+              },
+            ],
+          },
+        },
+        { upsert: true, new: true }
+      );
+
       const sessionId = 'session-verifier-forwarding';
       const { state } = OAuthService.generateAuthorizationFlow('google', sessionId);
 

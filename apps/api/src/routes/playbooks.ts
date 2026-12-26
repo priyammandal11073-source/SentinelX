@@ -71,11 +71,13 @@ playbookRouter.get(
 );
 playbookRouter.patch(
   '/:id',
+  authorizeRoles('ADMIN', 'SOC_MANAGER'),
   authorizePermission('playbooks', 'UPDATE'),
   updatePlaybookHandler
 );
 playbookRouter.patch(
   '/:id/toggle',
+  authorizeRoles('ADMIN', 'SOC_MANAGER'),
   authorizePermission('playbooks', 'UPDATE'),
   togglePlaybookHandler
 );

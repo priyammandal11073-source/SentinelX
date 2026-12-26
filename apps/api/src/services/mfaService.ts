@@ -3,7 +3,7 @@ import * as OTPAuth from 'otpauth';
 import { User } from '../models/User.js';
 import { IRole } from '../models/Role.js';
 import { MfaChallenge } from '../models/MfaChallenge.js';
-import { encryptSettingValue, decryptSettingValue } from '../utils/crypto.js';
+import { encryptSettingValue, decryptSettingValue, timingSafeEqualStrings } from '../utils/crypto.js';
 import { verifyPassword } from '../utils/password.js';
 import { hashToken } from '../utils/token.js';
 import { recordAudit } from './auditService.js';
@@ -183,42 +183,110 @@ export class MfaService {
    */
   private static async assertUserVerification(
     user: any,
-    verification: { code?: string; password?: string }
+    verification: { code?: string; totp_code?: string; recovery_code?: string; password?: string }
   ): Promise<void> {
-    if (verification.code) {
-      const clean = String(verification.code).replace(/\s+/g, '');
+    // Enforce account lockout before verifying sensitive MFA changes
+    if (user.security?.lockout_until && new Date(user.security.lockout_until) > new Date()) {
+      const remainingSeconds = Math.ceil((new Date(user.security.lockout_until).getTime() - Date.now()) / 1000);
+      throw ApiError.locked(
+        `Account is temporarily locked. Try again in ${remainingSeconds} seconds.`,
+        'ACCOUNT_LOCKED'
+      );
+    }
+
+    const totpCode = verification.code || verification.totp_code;
+    if (totpCode) {
+      const clean = String(totpCode).replace(/\s+/g, '');
       if (/^\d{6}$/.test(clean) && user.mfa?.secret_encrypted) {
         const secret = decryptSettingValue(user.mfa.secret_encrypted);
         const totp = createTotpInstance(secret, user.email || user.username);
         const delta = totp.validate({ token: clean, window: 1 });
         if (delta !== null) {
+          const currentStep = Math.floor(Date.now() / 1000 / 30) + delta;
+          if (user.mfa.last_totp_step === currentStep) {
+            throw ApiError.unauthorized(
+              'This authenticator code has already been used. Wait for the next 30-second code.',
+              'INVALID_MFA_CODE'
+            );
+          }
+          await User.updateOne(
+            { _id: user._id },
+            { $set: { 'mfa.last_totp_step': currentStep, 'security.failed_login_attempts': 0 } }
+          );
+          user.mfa.last_totp_step = currentStep;
           return;
         }
       }
+      await User.updateOne({ _id: user._id }, { $inc: { 'security.failed_login_attempts': 1 } });
       throw ApiError.unauthorized('Invalid authenticator code', 'INVALID_MFA_CODE');
+    }
+
+    if (verification.recovery_code) {
+      const normalized = normalizeRecoveryCode(verification.recovery_code);
+      if (normalized.length >= 8) {
+        const candidateHash = hashToken(normalized);
+        const matched = (user.mfa?.recovery_codes || []).find(
+          (entry: any) => !entry.used_at && timingSafeEqualStrings(entry.code_hash, candidateHash)
+        );
+        if (matched) {
+          const consumed = await User.findOneAndUpdate(
+            {
+              _id: user._id,
+              'mfa.recovery_codes': {
+                $elemMatch: { code_hash: matched.code_hash, used_at: null },
+              },
+            },
+            {
+              $set: {
+                'mfa.recovery_codes.$.used_at': new Date(),
+                'security.failed_login_attempts': 0,
+              },
+            }
+          );
+          if (consumed) {
+            return;
+          }
+        }
+      }
+      await User.updateOne({ _id: user._id }, { $inc: { 'security.failed_login_attempts': 1 } });
+      throw ApiError.unauthorized('Invalid or already used recovery code', 'INVALID_MFA_CODE');
     }
 
     if (verification.password && user.password_hash) {
       const ok = await verifyPassword(user.password_hash, verification.password);
-      if (ok) return;
+      if (ok) {
+        await User.updateOne({ _id: user._id }, { $set: { 'security.failed_login_attempts': 0 } });
+        return;
+      }
+      await User.updateOne({ _id: user._id }, { $inc: { 'security.failed_login_attempts': 1 } });
       throw ApiError.unauthorized('Current password verification failed', 'INVALID_CREDENTIALS');
     }
 
     throw ApiError.badRequest(
-      'Provide your 6-digit authenticator code or current password to confirm this action',
+      'Provide your 6-digit authenticator code, recovery code, or current password to confirm this action',
       'VERIFICATION_REQUIRED'
     );
   }
 
   /**
-   * Disables TOTP MFA after verifying current TOTP code or password.
+   * Disables TOTP MFA after verifying current TOTP code, recovery code, or password.
+   * Blocked when organization-wide mfa_enforced policy is enabled (unless adminOverride is set).
    */
   static async disableTotp(
     userId: string,
-    verification: { code?: string; password?: string },
+    verification: { code?: string; totp_code?: string; recovery_code?: string; password?: string },
     ipAddress: string,
-    userAgent?: string
+    userAgent?: string,
+    options?: { adminOverride?: boolean }
   ) {
+    const mfaEnforced = await getSettingBoolean('mfa_enforced', false);
+    if (mfaEnforced && !options?.adminOverride) {
+      throw ApiError.forbidden(
+        'Two-factor authentication cannot be disabled while organization-wide MFA enforcement is enabled.',
+        'MFA_ENFORCED_POLICY'
+      );
+    }
+
     const user = await User.findById(userId)
       .select('+password_hash +mfa.secret_encrypted +mfa.recovery_codes')
       .populate<{ role_id: IRole }>('role_id');
@@ -272,7 +340,7 @@ export class MfaService {
    */
   static async regenerateRecoveryCodes(
     userId: string,
-    verification: { code?: string; password?: string },
+    verification: { code?: string; totp_code?: string; recovery_code?: string; password?: string },
     ipAddress: string,
     userAgent?: string
   ) {
@@ -507,7 +575,7 @@ export class MfaService {
 
       const candidateHash = hashToken(normalized);
       const matchIndex = (user.mfa.recovery_codes || []).findIndex(
-        (entry) => !entry.used_at && entry.code_hash === candidateHash
+        (entry) => !entry.used_at && timingSafeEqualStrings(entry.code_hash, candidateHash)
       );
 
       if (matchIndex === -1) {
@@ -554,6 +622,26 @@ export class MfaService {
         );
       }
 
+      const matchedCodeHash = user.mfa.recovery_codes[matchIndex].code_hash;
+      // Atomically mark the specific unused recovery code as used to prevent concurrent double-use
+      const updatedUser = await User.findOneAndUpdate(
+        {
+          _id: user._id,
+          'mfa.recovery_codes': {
+            $elemMatch: { code_hash: matchedCodeHash, used_at: null },
+          },
+        },
+        { $set: { 'mfa.recovery_codes.$.used_at': new Date() } },
+        { new: true }
+      ).select('+mfa.recovery_codes');
+
+      if (!updatedUser) {
+        throw ApiError.unauthorized(
+          'Invalid or already used recovery code.',
+          'INVALID_MFA_CODE'
+        );
+      }
+
       const consumed = await MfaChallenge.findOneAndUpdate(
         { _id: challenge._id, is_consumed: false },
         { $set: { is_consumed: true } },
@@ -563,10 +651,7 @@ export class MfaService {
         throw ApiError.unauthorized('MFA challenge has already been consumed.', 'MFA_CHALLENGE_EXPIRED');
       }
 
-      user.mfa.recovery_codes[matchIndex].used_at = new Date();
-      await user.save();
-
-      const remaining = user.mfa.recovery_codes.filter((c) => !c.used_at).length;
+      const remaining = (updatedUser.mfa?.recovery_codes || []).filter((c) => !c.used_at).length;
 
       await recordAudit({
         actor: {

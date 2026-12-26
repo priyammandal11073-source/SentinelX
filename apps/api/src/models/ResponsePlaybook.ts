@@ -199,12 +199,11 @@ const ResponsePlaybookSchema = new Schema<IResponsePlaybook>(
   }
 );
 
-ResponsePlaybookSchema.pre<IResponsePlaybook>('save', function (next) {
+ResponsePlaybookSchema.pre<IResponsePlaybook>('save', function () {
   // Automatically determine sensitivity based on actions
   this.is_sensitive = this.actions.some(
     (act) => act.requires_approval || SENSITIVE_ACTION_TYPES.includes(act.action_type)
   );
-  next();
 });
 
 export const ResponsePlaybook: Model<IResponsePlaybook> =

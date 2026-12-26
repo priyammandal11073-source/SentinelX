@@ -26,6 +26,23 @@ import {
 } from '../services/threatIntelService.js';
 import { recordAudit } from '../services/auditService.js';
 import { ApiError } from '../utils/errors.js';
+import { createSafeRegExp, escapeRegex } from '../utils/regex.js';
+
+const ALLOWED_INDICATOR_SORT_FIELDS = new Set([
+  'createdAt',
+  'updatedAt',
+  'firstSeen',
+  'lastSeen',
+  'expiresAt',
+  'value',
+  'type',
+  'severity',
+  'confidence',
+  'status',
+  'classification',
+  'source',
+  'hitCount',
+]);
 
 /**
  * Lists threat indicators with filtering, search, and pagination.
@@ -45,7 +62,7 @@ export async function listIndicatorsHandler(
     // Search query (value, normalizedValue, tags, source)
     if (req.query.search) {
       const search = (req.query.search as string).trim();
-      const regex = new RegExp(search, 'i');
+      const regex = createSafeRegExp(search, 'i');
       query.$or = [{ value: regex }, { normalizedValue: regex }, { tags: regex }, { source: regex }];
     }
 
@@ -75,7 +92,7 @@ export async function listIndicatorsHandler(
 
     // Source filter
     if (req.query.source) {
-      query.source = new RegExp((req.query.source as string).trim(), 'i');
+      query.source = createSafeRegExp((req.query.source as string).trim(), 'i');
     }
 
     // Tag filter
@@ -83,7 +100,8 @@ export async function listIndicatorsHandler(
       query.tags = req.query.tag;
     }
 
-    const sortField = (req.query.sort_by as string) || 'createdAt';
+    const requestedSort = typeof req.query.sort_by === 'string' ? req.query.sort_by.trim() : '';
+    const sortField = ALLOWED_INDICATOR_SORT_FIELDS.has(requestedSort) ? requestedSort : 'createdAt';
     const sortOrder = req.query.sort_order === 'asc' ? 1 : -1;
 
     const [indicators, total] = await Promise.all([
@@ -244,12 +262,13 @@ export async function getIndicatorDetailsHandler(
     }
 
     // Correlate related alerts and incidents
+    const escapedIndicator = escapeRegex(indicator.normalizedValue);
     const [relatedAlerts, relatedIncidents, recentEvents] = await Promise.all([
       Alert.find({
         $or: [
           { 'threat_intel_matches.indicatorId': id },
           { 'trigger_summary.source_ip': indicator.value },
-          { 'trigger_summary.details': { $regex: indicator.normalizedValue, $options: 'i' } },
+          { 'trigger_summary.details': { $regex: escapedIndicator, $options: 'i' } },
         ],
       })
         .limit(10)
@@ -257,8 +276,8 @@ export async function getIndicatorDetailsHandler(
         .lean(),
       Incident.find({
         $or: [
-          { title: { $regex: indicator.normalizedValue, $options: 'i' } },
-          { description: { $regex: indicator.normalizedValue, $options: 'i' } },
+          { title: { $regex: escapedIndicator, $options: 'i' } },
+          { description: { $regex: escapedIndicator, $options: 'i' } },
         ],
       })
         .limit(5)
@@ -557,7 +576,7 @@ export async function exportIndicatorsHandler(
 
     if (req.query.search) {
       const search = (req.query.search as string).trim();
-      const regex = new RegExp(search, 'i');
+      const regex = createSafeRegExp(search, 'i');
       query.$or = [{ value: regex }, { normalizedValue: regex }, { tags: regex }, { source: regex }];
     }
     if (req.query.type) query.type = req.query.type;

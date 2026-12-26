@@ -9,6 +9,7 @@ import { PasskeyService } from '../services/passkeyService.js';
 import { AuthSecurityService } from '../services/authSecurityService.js';
 import { getPublicPlatformConfig } from '../services/settingsRuntimeService.js';
 import { extractClientIp } from '../utils/userAgent.js';
+import { verifyAccessToken } from '../utils/token.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/errors.js';
 
@@ -18,15 +19,13 @@ const OAUTH_STATE_COOKIE_NAME = 'oauth_state';
 
 function isHttpsRequest(req?: Request): boolean {
   if (!req) return env.NODE_ENV === 'production';
-  const forwardedProto = req.headers['x-forwarded-proto'];
-  if (typeof forwardedProto === 'string') {
-    return forwardedProto.split(',')[0].trim().toLowerCase() === 'https';
-  }
+  // Rely on Express's trust-proxy-aware req.secure rather than raw spoofable X-Forwarded-Proto
   return Boolean(req.secure);
 }
 
 function getCookieOptions(rememberMe = true, req?: Request) {
-  const isSecure = env.NODE_ENV === 'production' && isHttpsRequest(req);
+  const isSecure =
+    env.NODE_ENV === 'production' ? !env.ALLOW_INSECURE_DEV_SECRETS : isHttpsRequest(req);
   const base: {
     httpOnly: boolean;
     secure: boolean;
@@ -65,19 +64,65 @@ function setRefreshCookies(res: Response, refreshToken: string, rememberMe = tru
 }
 
 function clearRefreshCookies(res: Response): void {
-  res.clearCookie(REFRESH_COOKIE_NAME, { path: '/api/v1/auth' });
-  res.clearCookie(SESSION_HINT_COOKIE_NAME, { path: '/' });
+  const opts = getCookieOptions(false, res.req as Request | undefined);
+  res.clearCookie(REFRESH_COOKIE_NAME, {
+    httpOnly: opts.httpOnly,
+    secure: opts.secure,
+    sameSite: opts.sameSite,
+    path: '/api/v1/auth',
+  });
+  res.clearCookie(SESSION_HINT_COOKIE_NAME, {
+    httpOnly: false,
+    secure: opts.secure,
+    sameSite: opts.sameSite,
+    path: '/',
+  });
 }
 
-function getOAuthStateCookieOptions() {
-  const isProduction = env.NODE_ENV === 'production';
+function getOAuthStateCookieOptions(provider?: OAuthProviderName, req?: Request) {
+  const isSecure =
+    env.NODE_ENV === 'production' ? !env.ALLOW_INSECURE_DEV_SECRETS : isHttpsRequest(req);
+  const sameSite: 'none' | 'lax' = provider === 'apple' && isSecure ? 'none' : 'lax';
   return {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: 'lax' as const,
+    secure: isSecure,
+    sameSite,
     path: '/api/v1/auth/oauth',
     maxAge: 10 * 60 * 1000, // 10 minutes
   };
+}
+
+function clearOAuthStateCookie(res: Response, provider?: OAuthProviderName): void {
+  const opts = getOAuthStateCookieOptions(provider, res.req as Request | undefined);
+  res.clearCookie(OAUTH_STATE_COOKIE_NAME, {
+    httpOnly: opts.httpOnly,
+    secure: opts.secure,
+    sameSite: opts.sameSite,
+    path: '/api/v1/auth/oauth',
+  });
+}
+
+function sanitizeOAuthRedirectError(err: any): string {
+  const genericMessage = 'Authentication with identity provider failed';
+  if (
+    err?.name === 'MongooseError' ||
+    err?.code === 'DATABASE_UNAVAILABLE' ||
+    err?.code === 'DATABASE_DISCONNECTED' ||
+    err?.statusCode === 503 ||
+    mongoose.connection?.readyState !== 1
+  ) {
+    return 'Security operations database is currently unavailable. Please retry shortly.';
+  }
+  if (err?.code === 'OAUTH_TOKEN_EXCHANGE_FAILED') {
+    return 'Identity provider token exchange failed. Please try again.';
+  }
+  const rawMessage = typeof err?.message === 'string' ? err.message : '';
+  if (!rawMessage) return genericMessage;
+  // Strip raw JSON/HTML/stack payloads from upstream provider error bodies
+  if (/[{}<>]|\r|\n/.test(rawMessage) || rawMessage.length > 200) {
+    return genericMessage;
+  }
+  return rawMessage.replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 160) || genericMessage;
 }
 
 function assertTrustedOrigin(req: Request): void {
@@ -138,6 +183,8 @@ const mfaVerifySchema = z.object({
 
 const mfaCodeOrPasswordSchema = z.object({
   code: z.string().trim().optional(),
+  totp_code: z.string().trim().optional(),
+  recovery_code: z.string().trim().optional(),
   password: z.string().optional(),
 });
 
@@ -152,7 +199,7 @@ const passkeyAuthOptionsSchema = z.object({
 
 const passkeyVerifySchema = z.object({
   challenge_token: z.string().min(16).max(256),
-  response: z.record(z.any()),
+  response: z.record(z.string(), z.any()),
   name: z.string().trim().max(80).optional(),
 });
 
@@ -363,11 +410,30 @@ export class AuthController {
       assertTrustedOrigin(req);
 
       const rawRefreshToken = req.cookies?.[REFRESH_COOKIE_NAME] || req.body?.refresh_token;
-      const currentUserId = req.user?.id;
+      let currentUserId = req.user?.id;
+      let currentSessionId = req.user?.sid;
+
+      // If no refresh token or req.user is present, optionally extract user/session from Bearer token
+      if (!rawRefreshToken && (!currentUserId || !currentSessionId)) {
+        const authHeader = req.headers.authorization;
+        if (authHeader && authHeader.startsWith('Bearer ')) {
+          const bearerToken = authHeader.substring(7).trim();
+          if (bearerToken) {
+            try {
+              const decoded = verifyAccessToken(bearerToken);
+              currentUserId = currentUserId || decoded.sub;
+              currentSessionId = currentSessionId || decoded.sid;
+            } catch {
+              // Ignore expired/invalid bearer tokens on logout
+            }
+          }
+        }
+      }
+
       const ipAddress = extractClientIp(req);
       const userAgent = req.headers['user-agent'];
 
-      await AuthService.logout(rawRefreshToken, currentUserId, ipAddress, userAgent);
+      await AuthService.logout(rawRefreshToken, currentUserId, ipAddress, userAgent, currentSessionId);
 
       // Clear cookie
       clearRefreshCookies(res);
@@ -803,7 +869,7 @@ export class AuthController {
       );
 
       // Set HttpOnly state cookie binding opaque state token and browser session ID
-      res.cookie(OAUTH_STATE_COOKIE_NAME, `${state}:${sessionId}`, getOAuthStateCookieOptions());
+      res.cookie(OAUTH_STATE_COOKIE_NAME, `${state}:${sessionId}`, getOAuthStateCookieOptions(provider, req));
 
       res.redirect(authorizationUrl);
     } catch (err) {
@@ -821,9 +887,10 @@ export class AuthController {
       const { code, error: providerError, error_description } = req.query;
 
       if (providerError) {
-        const errorMsg = (error_description as string) || (providerError as string);
-        res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
-        res.redirect(`${frontendRedirectBase}?oauth_error=${encodeURIComponent(errorMsg)}`);
+        const rawErr = (error_description as string) || (providerError as string);
+        const safeErr = sanitizeOAuthRedirectError({ message: rawErr });
+        clearOAuthStateCookie(res, provider);
+        res.redirect(`${frontendRedirectBase}?oauth_error=${encodeURIComponent(safeErr)}`);
         return;
       }
 
@@ -844,12 +911,12 @@ export class AuthController {
 
       // Both state param and cookie are strictly required, and must match exactly
       if (!rawState || !cookieState || rawState !== expectedStateToken) {
-        res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
+        clearOAuthStateCookie(res, provider);
         throw ApiError.unauthorized('OAuth state validation failed: missing, invalid, expired, or CSRF mismatch', 'OAUTH_STATE_INVALID');
       }
 
       // Clear state cookie once used to prevent replay
-      res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
+      clearOAuthStateCookie(res, provider);
 
       // Consume server-stored state record (checks expiration, replay, provider, and session binding)
       const stateResult = await OAuthService.consumeStateRecord(rawState, provider, sessionBinding);
@@ -881,8 +948,9 @@ export class AuthController {
       );
 
       if (session.mfaRequired && session.mfaToken) {
+        // Use URL fragment (#) so MFA challenge token is never sent in HTTP Referer or server access logs
         res.redirect(
-          `${frontendRedirectBase}?oauth=mfa&mfa_token=${encodeURIComponent(session.mfaToken)}&user_hint=${encodeURIComponent(session.user.username)}`
+          `${frontendRedirectBase}#oauth=mfa&mfa_token=${encodeURIComponent(session.mfaToken)}&user_hint=${encodeURIComponent(session.user.username)}`
         );
         return;
       }
@@ -893,18 +961,9 @@ export class AuthController {
       // Redirect to frontend on successful authentication
       res.redirect(`${frontendRedirectBase}?oauth=success`);
     } catch (err: any) {
-      res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
+      clearOAuthStateCookie(res, provider);
       if (stateConsumed) await OAuthService.invalidateState(rawState);
-      let errorMessage = err?.message || 'Authentication with identity provider failed';
-      if (
-        err?.name === 'MongooseError' ||
-        err?.code === 'DATABASE_UNAVAILABLE' ||
-        err?.code === 'DATABASE_DISCONNECTED' ||
-        err?.statusCode === 503 ||
-        mongoose.connection?.readyState !== 1
-      ) {
-        errorMessage = 'Security operations database is currently unavailable. Please retry shortly.';
-      }
+      const errorMessage = sanitizeOAuthRedirectError(err);
       res.redirect(`${frontendRedirectBase}?oauth_error=${encodeURIComponent(errorMessage)}`);
     }
   }
@@ -933,23 +992,26 @@ export class AuthController {
         throw ApiError.badRequest('OAuth state token is required', 'OAUTH_STATE_MISSING');
       }
 
-      // If state cookie is also present, ensure exact match and extract session binding
+      // State cookie is strictly required to bind callback to initiating browser session (CSRF defense)
       const cookieState = req.cookies?.[OAUTH_STATE_COOKIE_NAME] || '';
-      let sessionBinding: string | undefined;
-      if (cookieState) {
-        let expectedStateToken = cookieState;
-        if (cookieState.includes(':')) {
-          const [cState, cSession] = cookieState.split(':');
-          expectedStateToken = cState;
-          sessionBinding = cSession;
-        }
-        if (rawState !== expectedStateToken) {
-          res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
-          throw ApiError.unauthorized('OAuth state CSRF mismatch with cookie', 'OAUTH_STATE_INVALID');
-        }
+      if (!cookieState) {
+        clearOAuthStateCookie(res, provider);
+        throw ApiError.unauthorized('OAuth state cookie is missing', 'OAUTH_STATE_INVALID');
       }
 
-      res.clearCookie(OAUTH_STATE_COOKIE_NAME, { path: '/api/v1/auth/oauth' });
+      let sessionBinding: string | undefined;
+      let expectedStateToken = cookieState;
+      if (cookieState.includes(':')) {
+        const [cState, cSession] = cookieState.split(':');
+        expectedStateToken = cState;
+        sessionBinding = cSession;
+      }
+      if (rawState !== expectedStateToken) {
+        clearOAuthStateCookie(res, provider);
+        throw ApiError.unauthorized('OAuth state CSRF mismatch with cookie', 'OAUTH_STATE_INVALID');
+      }
+
+      clearOAuthStateCookie(res, provider);
 
       const stateResult = await OAuthService.consumeStateRecord(rawState, provider, sessionBinding);
       if (!stateResult.isValid) {

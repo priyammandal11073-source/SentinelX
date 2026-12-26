@@ -57,7 +57,6 @@ const OAuthStateRecordSchema = new Schema<IOAuthStateRecord>(
   }
 );
 
-export const OAuthStateRecord = mongoose.model<IOAuthStateRecord>(
-  'OAuthStateRecord',
-  OAuthStateRecordSchema
-);
+export const OAuthStateRecord =
+  (mongoose.models.OAuthStateRecord as mongoose.Model<IOAuthStateRecord>) ||
+  mongoose.model<IOAuthStateRecord>('OAuthStateRecord', OAuthStateRecordSchema);

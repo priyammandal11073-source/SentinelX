@@ -12,6 +12,7 @@ import {
   hashToken,
 } from '../utils/token.js';
 import { ApiError } from '../utils/errors.js';
+import { escapeRegex } from '../utils/regex.js';
 import { recordAudit } from './auditService.js';
 import { broadcastEndpointStatus, broadcastEndpointTelemetry } from './socketService.js';
 import { getSettingNumber } from './settingsRuntimeService.js';
@@ -316,8 +317,17 @@ export async function sweepStaleAgents(): Promise<number> {
   let updatedCount = 0;
   for (const agent of staleAgents) {
     const prevStatus = agent.status;
-    agent.status = 'OFFLINE';
-    await agent.save();
+    // Atomic conditional update prevents overwriting a concurrent heartbeat that arrived after find()
+    const updated = await Agent.findOneAndUpdate(
+      {
+        _id: agent._id,
+        status: { $in: ['ONLINE', 'DEGRADED'] },
+        last_heartbeat_at: { $lt: threshold },
+      },
+      { $set: { status: 'OFFLINE' } },
+      { new: true }
+    );
+    if (!updated) continue;
     updatedCount++;
 
     const ep = agent.endpoint_id;
@@ -619,7 +629,7 @@ export async function listEndpointsPaginated(params: ListEndpointsParams = {}): 
 
   const query: any = {};
   if (params.search && params.search.trim()) {
-    const s = params.search.trim();
+    const s = escapeRegex(params.search.trim());
     query.$or = [
       { hostname: { $regex: s, $options: 'i' } },
       { endpoint_id: { $regex: s, $options: 'i' } },
@@ -849,7 +859,7 @@ export async function getEndpointEvents(
     eventFilter['event.code'] = Number(options.event_code);
   }
   if (options.search && options.search.trim()) {
-    const s = options.search.trim();
+    const s = escapeRegex(options.search.trim());
     eventFilter.$or = [
       { message: { $regex: s, $options: 'i' } },
       { 'event.action': { $regex: s, $options: 'i' } },

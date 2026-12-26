@@ -6,7 +6,7 @@ import { User } from '../models/User.js';
 import { Role, IRole } from '../models/Role.js';
 import { parseUserAgent } from '../utils/userAgent.js';
 import { recordAudit } from './auditService.js';
-import { emitUserSecurityNotification } from './socketService.js';
+import { emitUserSecurityNotification, disconnectUserSockets } from './socketService.js';
 import { ApiError } from '../utils/errors.js';
 
 export interface RecordAuthActivityParams {
@@ -50,9 +50,9 @@ export class AuthSecurityService {
       severity: params.severity,
       title: params.title,
       description: params.description,
-      ip_address: params.ipAddress || null,
-      device: params.userAgent ? deviceInfo.device_name : null,
-      browser: params.userAgent ? `${deviceInfo.browser} / ${deviceInfo.os}` : null,
+      ip_address: params.ipAddress || undefined,
+      device: params.userAgent ? deviceInfo.device_name : undefined,
+      browser: params.userAgent ? `${deviceInfo.browser} / ${deviceInfo.os}` : undefined,
       read: false,
     });
 
@@ -124,8 +124,8 @@ export class AuthSecurityService {
       os: deviceInfo.os,
       device_name: deviceInfo.device_name,
       is_new_device: isNewDevice,
-      failure_reason: params.failureReason || null,
-      session_family_id: params.sessionFamilyId || null,
+      failure_reason: params.failureReason || undefined,
+      session_family_id: params.sessionFamilyId || undefined,
     });
 
     if (uid && params.status === 'SUCCESS') {
@@ -285,6 +285,8 @@ export class AuthSecurityService {
       throw ApiError.notFound('Active session not found or already revoked', 'SESSION_NOT_FOUND');
     }
 
+    disconnectUserSockets(userId, familyId);
+
     const user = await User.findById(uid).populate<{ role_id: IRole }>('role_id');
     if (user) {
       await recordAudit({
@@ -354,6 +356,8 @@ export class AuthSecurityService {
         revoked_reason: 'REVOKED_ALL_OTHER_SESSIONS',
       },
     });
+
+    disconnectUserSockets(userId, undefined, currentSessionId);
 
     const user = await User.findById(uid).populate<{ role_id: IRole }>('role_id');
     if (user && result.modifiedCount > 0) {

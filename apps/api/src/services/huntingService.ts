@@ -2,6 +2,7 @@ import { SecurityEvent } from '../models/SecurityEvent.js';
 import { ThreatHuntQuery, IThreatHuntQuery, IStructuredHuntQuery, IHuntCondition } from '../models/ThreatHuntQuery.js';
 import { ApiError } from '../utils/errors.js';
 import { recordAudit } from './auditService.js';
+import { parseBooleanValue } from './settingsRuntimeService.js';
 
 // Strict CES field allowlist for hunting queries
 const ALLOWED_FIELDS = new Set([
@@ -174,7 +175,7 @@ export function buildMongoFilterFromHuntQuery(
         break;
 
       case 'exists':
-        mongoConditions.push({ [field]: { $exists: Boolean(val) } });
+        mongoConditions.push({ [field]: { $exists: parseBooleanValue(val, true) } });
         break;
     }
   }

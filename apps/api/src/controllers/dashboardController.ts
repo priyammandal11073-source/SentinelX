@@ -27,9 +27,23 @@ export async function getAlertTrendsHandler(req: Request, res: Response, next: N
   }
 }
 
+function canReadAudit(req: Request): boolean {
+  if (!req.user) return false;
+  if (req.user.role === 'ADMIN') return true;
+  return (req.user.permissions || []).some(
+    (p) => (p.module === '*' || p.module.toLowerCase() === 'audit') && p.actions.includes('READ')
+  );
+}
+
+function clampLimit(raw: unknown, defaultVal: number): number {
+  const parsed = raw !== undefined ? parseInt(String(raw), 10) : defaultVal;
+  if (!Number.isFinite(parsed)) return defaultVal;
+  return Math.max(1, Math.min(100, parsed));
+}
+
 export async function getTopEndpointsHandler(req: Request, res: Response, next: NextFunction) {
   try {
-    const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 5;
+    const limit = clampLimit(req.query.limit, 5);
     const endpoints = await dashboardService.getTopAffectedEndpoints(limit);
     res.status(200).json({
       success: true,
@@ -42,8 +56,8 @@ export async function getTopEndpointsHandler(req: Request, res: Response, next: 
 
 export async function getRecentActivityHandler(req: Request, res: Response, next: NextFunction) {
   try {
-    const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
-    const activity = await dashboardService.getRecentSecurityActivity(limit);
+    const limit = clampLimit(req.query.limit, 10);
+    const activity = await dashboardService.getRecentSecurityActivity(limit, canReadAudit(req));
     res.status(200).json({
       success: true,
       data: activity,

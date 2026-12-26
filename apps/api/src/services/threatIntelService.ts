@@ -14,7 +14,41 @@ import { ThreatIntelMatchLog, IThreatIntelMatchLog } from '../models/ThreatIntel
 import { Alert } from '../models/Alert.js';
 import { SecurityEvent } from '../models/SecurityEvent.js';
 import { getSocketServer } from './socketService.js';
+import { sanitizeCsvCell } from './csvGenerator.js';
 import { ApiError } from '../utils/errors.js';
+import { createSafeRegExp } from '../utils/regex.js';
+
+const ALLOWED_INDICATOR_TYPES = new Set<IndicatorType>([
+  'ipv4',
+  'ipv6',
+  'domain',
+  'url',
+  'md5',
+  'sha1',
+  'sha256',
+  'filename',
+]);
+
+const ALLOWED_INDICATOR_SEVERITIES = new Set<IndicatorSeverity>([
+  'critical',
+  'high',
+  'medium',
+  'low',
+  'info',
+]);
+
+const ALLOWED_INDICATOR_CLASSIFICATIONS = new Set<IndicatorClassification>([
+  'malware',
+  'c2',
+  'phishing',
+  'scanner',
+  'ransomware',
+  'suspicious',
+  'other',
+]);
+
+const MAX_FEED_IMPORT_ITEMS = 5_000;
+const MAX_EXPORT_INDICATORS = 10_000;
 
 /**
  * Canonicalizes an IPv6 address per RFC 5952:
@@ -546,11 +580,11 @@ export async function enrichEventWithThreatIntel(event: any): Promise<IThreatInt
         // Non-blocking log persistence
       }
 
-      // Broadcast real-time IOC match event via Socket.IO
+      // Broadcast real-time IOC match event strictly to authorized IOC listeners
       try {
         const io = getSocketServer();
         if (io) {
-          io.emit('threat-intel:match', {
+          io.to('iocs').emit('threat-intel:match', {
             targetType: 'event',
             targetId,
             matches: uniqueNewMatches,
@@ -665,11 +699,11 @@ export async function enrichAlertWithThreatIntel(alert: any): Promise<IThreatInt
         // Non-blocking log persistence
       }
 
-      // Broadcast socket event
+      // Broadcast socket event strictly to authorized IOC listeners
       try {
         const io = getSocketServer();
         if (io) {
-          io.emit('threat-intel:match', {
+          io.to('iocs').emit('threat-intel:match', {
             targetType: 'alert',
             targetId: alertIdentifier,
             matches: uniqueNewMatches,
@@ -803,24 +837,75 @@ export function parseJsonFeed(raw: string | any[]): Partial<IThreatIndicator>[] 
   if (!Array.isArray(items)) {
     throw ApiError.badRequest('JSON threat feed payload must be an array of indicator objects');
   }
+  if (items.length > MAX_FEED_IMPORT_ITEMS) {
+    throw ApiError.badRequest(
+      `Threat feed batch exceeds maximum allowed size of ${MAX_FEED_IMPORT_ITEMS} indicators`
+    );
+  }
 
   const indicators: Partial<IThreatIndicator>[] = [];
   for (const item of items) {
-    const value = item.value || item.indicator;
-    if (!value) continue;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
 
-    const type = item.type || detectIndicatorType(value);
-    if (!type) continue;
+    const rawValue = item.value ?? item.indicator;
+    if (typeof rawValue !== 'string' || !rawValue.trim()) continue;
+    const value = rawValue.trim();
+
+    let resolvedType: IndicatorType | null = null;
+    if (item.type !== undefined && item.type !== null) {
+      if (typeof item.type !== 'string') {
+        // Reject non-string (e.g. NoSQL operator objects/arrays) in type field
+        continue;
+      }
+      const lowerType = item.type.trim().toLowerCase() as IndicatorType;
+      if (!ALLOWED_INDICATOR_TYPES.has(lowerType)) {
+        continue;
+      }
+      resolvedType = lowerType;
+    } else {
+      resolvedType = detectIndicatorType(value);
+    }
+    if (!resolvedType) continue;
+
+    let classification: IndicatorClassification = 'suspicious';
+    if (typeof item.classification === 'string') {
+      const lowerClass = item.classification.trim().toLowerCase() as IndicatorClassification;
+      if (ALLOWED_INDICATOR_CLASSIFICATIONS.has(lowerClass)) {
+        classification = lowerClass;
+      }
+    }
+
+    let severity: IndicatorSeverity = 'medium';
+    if (typeof item.severity === 'string') {
+      const lowerSev = item.severity.trim().toLowerCase() as IndicatorSeverity;
+      if (ALLOWED_INDICATOR_SEVERITIES.has(lowerSev)) {
+        severity = lowerSev;
+      }
+    }
+
+    const confidence =
+      typeof item.confidence === 'number' && Number.isFinite(item.confidence)
+        ? Math.max(0, Math.min(100, item.confidence))
+        : 75;
+
+    const rawMitre = item.mitreTechniques ?? item.mitre_techniques;
+    const mitreTechniques = Array.isArray(rawMitre)
+      ? rawMitre.filter((m: unknown): m is string => typeof m === 'string' && m.trim().length > 0)
+      : [];
+
+    const tags = Array.isArray(item.tags)
+      ? item.tags.filter((t: unknown): t is string => typeof t === 'string' && t.trim().length > 0)
+      : [];
 
     indicators.push({
       value,
-      type,
-      normalizedValue: normalizeIndicator(type, value),
-      classification: item.classification || 'suspicious',
-      severity: item.severity ? (item.severity.toLowerCase() as any) : 'medium',
-      confidence: typeof item.confidence === 'number' ? item.confidence : 75,
-      mitreTechniques: item.mitreTechniques || item.mitre_techniques || [],
-      tags: item.tags || [],
+      type: resolvedType,
+      normalizedValue: normalizeIndicator(resolvedType, value),
+      classification,
+      severity,
+      confidence,
+      mitreTechniques,
+      tags,
     });
   }
 
@@ -938,6 +1023,11 @@ export async function importThreatFeedIndicators(params: {
   if (parsed.length === 0) {
     throw ApiError.badRequest('No valid threat indicators could be extracted from the feed content');
   }
+  if (parsed.length > MAX_FEED_IMPORT_ITEMS) {
+    throw ApiError.badRequest(
+      `Threat feed batch exceeds maximum allowed size of ${MAX_FEED_IMPORT_ITEMS} indicators`
+    );
+  }
 
   // Find or create ThreatFeed container
   let feed = await ThreatFeed.findOne({ name: feedName });
@@ -959,7 +1049,12 @@ export async function importThreatFeedIndicators(params: {
   const now = new Date();
 
   for (const item of parsed) {
-    if (!item.value || !item.type) {
+    if (
+      typeof item.value !== 'string' ||
+      !item.value.trim() ||
+      typeof item.type !== 'string' ||
+      !ALLOWED_INDICATOR_TYPES.has(item.type)
+    ) {
       skipped++;
       continue;
     }
@@ -1163,7 +1258,10 @@ export async function exportIndicators(
   contentType: string;
   filename: string;
 }> {
-  const indicators = await ThreatIndicator.find(query).sort({ createdAt: -1 }).lean();
+  const indicators = await ThreatIndicator.find(query)
+    .sort({ createdAt: -1 })
+    .limit(MAX_EXPORT_INDICATORS)
+    .lean();
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
 
   if (format === 'csv') {
@@ -1184,33 +1282,24 @@ export async function exportIndicators(
       'createdAt',
     ];
 
-    const escapeCsv = (val: any) => {
-      if (val === null || val === undefined) return '';
-      const str = String(val);
-      if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-        return `"${str.replace(/"/g, '""')}"`;
-      }
-      return str;
-    };
-
     const rows = indicators.map((ind) => [
-      ind._id.toString(),
-      ind.type,
-      escapeCsv(ind.value),
-      escapeCsv(ind.normalizedValue),
-      ind.classification,
-      ind.severity,
-      ind.confidence,
-      ind.status,
-      escapeCsv(ind.source),
-      escapeCsv((ind.tags || []).join(';')),
-      escapeCsv((ind.mitreTechniques || []).join(';')),
-      ind.matchCount || 0,
-      ind.expiresAt ? ind.expiresAt.toISOString() : '',
-      ind.createdAt ? ind.createdAt.toISOString() : '',
+      sanitizeCsvCell(ind._id.toString()),
+      sanitizeCsvCell(ind.type),
+      sanitizeCsvCell(ind.value),
+      sanitizeCsvCell(ind.normalizedValue),
+      sanitizeCsvCell(ind.classification),
+      sanitizeCsvCell(ind.severity),
+      sanitizeCsvCell(ind.confidence),
+      sanitizeCsvCell(ind.status),
+      sanitizeCsvCell(ind.source),
+      sanitizeCsvCell((ind.tags || []).join(';')),
+      sanitizeCsvCell((ind.mitreTechniques || []).join(';')),
+      sanitizeCsvCell(ind.matchCount || 0),
+      sanitizeCsvCell(ind.expiresAt ? ind.expiresAt.toISOString() : ''),
+      sanitizeCsvCell(ind.createdAt ? ind.createdAt.toISOString() : ''),
     ]);
 
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    const csvContent = [headers.map(sanitizeCsvCell).join(','), ...rows.map((r) => r.join(','))].join('\r\n');
     return {
       data: csvContent,
       contentType: 'text/csv',
@@ -1257,7 +1346,7 @@ export async function listEnrichmentHistory(params: ListEnrichmentsParams = {}) 
   }
   if (params.search && params.search.trim()) {
     const term = params.search.trim();
-    const regex = new RegExp(term, 'i');
+    const regex = createSafeRegExp(term, 'i');
     query.$or = [
       { indicator_value: regex },
       { target_id: regex },

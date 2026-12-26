@@ -2,6 +2,7 @@ import { Types } from 'mongoose';
 import { Alert, IAlert, AlertSeverity, AlertStatus, VALID_ALERT_TRANSITIONS } from '../models/Alert.js';
 import { User } from '../models/User.js';
 import { ApiError } from '../utils/errors.js';
+import { escapeRegex } from '../utils/regex.js';
 import { recordAudit } from './auditService.js';
 import { broadcastNewAlert, broadcastAlertStatus } from './socketService.js';
 import { enrichAlertWithThreatIntel } from './threatIntelService.js';
@@ -29,7 +30,7 @@ export async function listAlerts(filter: ListAlertsFilter = {}) {
 
   // Text search across title, rule_id, hostname, user_name, source_ip
   if (filter.search && filter.search.trim()) {
-    const s = filter.search.trim();
+    const s = escapeRegex(filter.search.trim());
     const regex = { $regex: s, $options: 'i' };
     query.$or = [
       { title: regex },
@@ -67,22 +68,22 @@ export async function listAlerts(filter: ListAlertsFilter = {}) {
 
   // MITRE Technique filter
   if (filter.mitre_technique) {
-    query['mitre_mappings.technique_id'] = { $regex: filter.mitre_technique.trim(), $options: 'i' };
+    query['mitre_mappings.technique_id'] = { $regex: escapeRegex(filter.mitre_technique.trim()), $options: 'i' };
   }
 
   // Hostname filter
   if (filter.hostname) {
-    query['trigger_summary.hostname'] = { $regex: filter.hostname.trim(), $options: 'i' };
+    query['trigger_summary.hostname'] = { $regex: escapeRegex(filter.hostname.trim()), $options: 'i' };
   }
 
   // User name filter
   if (filter.user_name) {
-    query['trigger_summary.user_name'] = { $regex: filter.user_name.trim(), $options: 'i' };
+    query['trigger_summary.user_name'] = { $regex: escapeRegex(filter.user_name.trim()), $options: 'i' };
   }
 
   // Source IP filter
   if (filter.source_ip) {
-    query['trigger_summary.source_ip'] = { $regex: filter.source_ip.trim(), $options: 'i' };
+    query['trigger_summary.source_ip'] = { $regex: escapeRegex(filter.source_ip.trim()), $options: 'i' };
   }
 
   // Analyst assignment filter
@@ -101,9 +102,18 @@ export async function listAlerts(filter: ListAlertsFilter = {}) {
     if (filter.to) query.created_at.$lte = filter.to;
   }
 
-  // Sorting
-  const sortDirection = filter.sort_order === 'asc' ? 1 : -1;
-  const sortField = filter.sort_by || 'created_at';
+  // Sorting (strict runtime allowlist prevents arbitrary MongoDB sort field injection)
+  const ALLOWED_ALERT_SORT_FIELDS = new Set([
+    'created_at',
+    'updated_at',
+    'severity',
+    'status',
+    'risk_score',
+    'rule_name',
+  ]);
+  const sortDirection: 1 | -1 = filter.sort_order === 'asc' ? 1 : -1;
+  const rawSortBy = typeof filter.sort_by === 'string' ? filter.sort_by.trim() : '';
+  const sortField = ALLOWED_ALERT_SORT_FIELDS.has(rawSortBy) ? rawSortBy : 'created_at';
   const sortOption: Record<string, 1 | -1> = { [sortField]: sortDirection };
 
   const page = Math.max(filter.page || 1, 1);

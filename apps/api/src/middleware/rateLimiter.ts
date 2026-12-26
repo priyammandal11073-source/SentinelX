@@ -13,9 +13,20 @@ interface AuthFailureBucket {
   resetTime: number;
 }
 
+const MAX_RATE_LIMIT_ENTRIES = 20_000;
 const agentRateLimits = new Map<string, RateLimitRecord>();
 const authRequestBuckets = new Map<string, RateLimitRecord>();
 const authFailureBuckets = new Map<string, AuthFailureBucket>();
+
+function setBounded<T>(map: Map<string, T>, key: string, value: T): void {
+  if (!map.has(key) && map.size >= MAX_RATE_LIMIT_ENTRIES) {
+    const oldestKey = map.keys().next().value;
+    if (oldestKey !== undefined) {
+      map.delete(oldestKey);
+    }
+  }
+  map.set(key, value);
+}
 
 // Cleanup stale rate limit buckets every 60 seconds
 setInterval(() => {
@@ -48,37 +59,41 @@ export function agentRateLimiter(
   retryAfterSec = 5
 ) {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    const agentId = req.agent?.agent_id || (req.headers['x-sentinelx-agent-id'] as string) || req.ip || 'anonymous';
-    const now = Date.now();
-    const effectiveMax = await getSettingNumber('rate_limit_per_agent', maxRequests, 10, 1000);
+    try {
+      const agentId = req.agent?.agent_id || (req.headers['x-sentinelx-agent-id'] as string) || req.ip || 'anonymous';
+      const now = Date.now();
+      const effectiveMax = await getSettingNumber('rate_limit_per_agent', maxRequests, 10, 1000);
 
-    let record = agentRateLimits.get(agentId);
-    if (!record || now > record.resetTime) {
-      record = {
-        count: 1,
-        resetTime: now + windowMs,
-      };
-      agentRateLimits.set(agentId, record);
-      return next();
+      let record = agentRateLimits.get(agentId);
+      if (!record || now > record.resetTime) {
+        record = {
+          count: 1,
+          resetTime: now + windowMs,
+        };
+        setBounded(agentRateLimits, agentId, record);
+        return next();
+      }
+
+      record.count += 1;
+
+      if (record.count > effectiveMax) {
+        res.setHeader('Retry-After', retryAfterSec.toString());
+        res.status(429).json({
+          success: false,
+          error: {
+            code: 'RATE_LIMIT_EXCEEDED',
+            message: `Agent rate limit exceeded. Please wait ${retryAfterSec} seconds before retrying.`,
+            request_id: (req.headers['x-request-id'] as string) || 'unknown',
+            timestamp: new Date().toISOString(),
+          },
+        });
+        return;
+      }
+
+      next();
+    } catch (err) {
+      next(err);
     }
-
-    record.count += 1;
-
-    if (record.count > effectiveMax) {
-      res.setHeader('Retry-After', retryAfterSec.toString());
-      res.status(429).json({
-        success: false,
-        error: {
-          code: 'RATE_LIMIT_EXCEEDED',
-          message: `Agent rate limit exceeded. Please wait ${retryAfterSec} seconds before retrying.`,
-          request_id: (req.headers['x-request-id'] as string) || 'unknown',
-          timestamp: new Date().toISOString(),
-        },
-      });
-      return;
-    }
-
-    next();
   };
 }
 
@@ -115,7 +130,8 @@ export function authRateLimiter(options: {
     const now = Date.now();
 
     // 1. Check active failure block on IP or IP+identifier
-    for (const k of [ipKey, pairKey]) {
+    const keysToCheck = pairKey === ipKey ? [ipKey] : [ipKey, pairKey];
+    for (const k of keysToCheck) {
       const failRec = authFailureBuckets.get(k);
       if (failRec && failRec.blockedUntil > now) {
         const retryAfter = Math.max(1, Math.ceil((failRec.blockedUntil - now) / 1000));
@@ -138,7 +154,7 @@ export function authRateLimiter(options: {
     let reqRecord = authRequestBuckets.get(ipKey);
     if (!reqRecord || now > reqRecord.resetTime) {
       reqRecord = { count: 1, resetTime: now + windowMs };
-      authRequestBuckets.set(ipKey, reqRecord);
+      setBounded(authRequestBuckets, ipKey, reqRecord);
     } else {
       reqRecord.count += 1;
       if (reqRecord.count > maxRequests) {
@@ -162,10 +178,15 @@ export function authRateLimiter(options: {
     res.on('finish', () => {
       if (res.statusCode === 401 || res.statusCode === 403 || res.statusCode === 423) {
         const finishNow = Date.now();
-        for (const [k, threshold] of [
-          [pairKey, maxFailures] as const,
-          [ipKey, maxFailures * 2] as const,
-        ]) {
+        const failureTargets: Array<readonly [string, number]> =
+          pairKey === ipKey
+            ? [[ipKey, maxFailures] as const]
+            : [
+                [pairKey, maxFailures] as const,
+                [ipKey, maxFailures * 2] as const,
+              ];
+        const maxFactor = Math.max(1, Math.ceil(blockDurationMs / 30_000));
+        for (const [k, threshold] of failureTargets) {
           let fb = authFailureBuckets.get(k);
           if (!fb || finishNow > fb.resetTime) {
             fb = { failures: 1, blockedUntil: 0, resetTime: finishNow + 10 * 60_000 };
@@ -173,12 +194,12 @@ export function authRateLimiter(options: {
             fb.failures += 1;
           }
           if (fb.failures >= threshold) {
-            // Progressive backoff: 60s -> 120s -> blockDurationMs
-            const factor = Math.min(4, Math.pow(2, fb.failures - threshold));
+            // Progressive backoff scaling dynamically up to blockDurationMs
+            const factor = Math.min(maxFactor, Math.pow(2, fb.failures - threshold));
             const penaltyMs = Math.min(blockDurationMs, 30_000 * factor);
             fb.blockedUntil = finishNow + penaltyMs;
           }
-          authFailureBuckets.set(k, fb);
+          setBounded(authFailureBuckets, k, fb);
         }
       } else if (res.statusCode === 200 && identifier) {
         authFailureBuckets.delete(pairKey);

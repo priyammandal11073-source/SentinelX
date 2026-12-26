@@ -1,6 +1,5 @@
 import { Router, Request, Response } from 'express';
 import { getDatabaseHealth } from '../config/database.js';
-import { env } from '../config/env.js';
 
 export const healthRouter = Router();
 
@@ -17,8 +16,6 @@ const handleHealthCheck = (_req: Request, res: Response) => {
       status: isHealthy ? 'HEALTHY' : 'DEGRADED',
       service: 'sentinelx-api',
       version: '1.0.0',
-      environment: env.NODE_ENV,
-      node_version: process.version,
       timestamp: new Date().toISOString(),
       uptime_seconds: uptimeSeconds,
       components: {

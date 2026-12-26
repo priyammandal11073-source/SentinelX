@@ -39,7 +39,8 @@ const AgentAuthSchema = new Schema<IAgentAuth>(
     api_key_hash: {
       type: String,
       required: true,
-      length: 64,
+      minlength: 64,
+      maxlength: 64,
     },
     key_prefix: {
       type: String,

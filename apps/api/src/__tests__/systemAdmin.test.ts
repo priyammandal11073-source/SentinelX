@@ -21,6 +21,7 @@ import {
 import { generateAccessToken } from '../utils/token.js';
 import { hashPassword } from '../utils/password.js';
 import { decryptSettingValue, isEncryptedValue } from '../utils/crypto.js';
+import { env } from '../config/env.js';
 import { REPORT_STORAGE_DIR } from '../services/reportingService.js';
 import { adminRouter } from '../routes/admin.js';
 import { errorHandler } from '../middleware/errorHandler.js';
@@ -412,7 +413,7 @@ describe('Stage 18: System Administration Backend Integration', () => {
       const inDb = await SystemSetting.findOne({ key: 'detection_api_key' });
       expect(inDb?.value).not.toBe('••••••••••••');
       expect(isEncryptedValue(inDb?.value)).toBe(true);
-      expect(decryptSettingValue(inDb?.value as string)).toBe('sk_live_sentinelx_detection_internal_key');
+      expect(decryptSettingValue(inDb?.value as string)).toBe(env.INTERNAL_SERVICE_KEY || '');
 
       const timeoutInDb = await SystemSetting.findOne({ key: 'session_timeout_minutes' });
       expect(timeoutInDb?.value).toBe(45);

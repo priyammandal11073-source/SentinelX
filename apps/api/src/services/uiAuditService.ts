@@ -26,14 +26,15 @@ async function withProposalLock<T>(proposalId: string, fn: () => Promise<T>): Pr
   const current = new Promise<void>((resolve) => {
     release = resolve;
   });
-  proposalLocks.set(proposalId, prev.then(() => current));
+  const chain = prev.then(() => current);
+  proposalLocks.set(proposalId, chain);
 
   await prev;
   try {
     return await fn();
   } finally {
     release();
-    if (proposalLocks.get(proposalId) === current) {
+    if (proposalLocks.get(proposalId) === chain) {
       proposalLocks.delete(proposalId);
     }
   }
@@ -203,9 +204,17 @@ export async function withCrossProcessFileLock<T>(
 
       // Check stale lock recovery via atomic tombstone rename
       try {
-        const meta = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
-        const ageMs = Date.now() - (meta.created_at_ms || 0);
-        const deadPid = typeof meta.pid === 'number' && !isPidAlive(meta.pid);
+        let ageMs = 0;
+        let deadPid = false;
+        try {
+          const meta = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+          ageMs = Date.now() - (typeof meta.created_at_ms === 'number' ? meta.created_at_ms : 0);
+          deadPid = typeof meta.pid === 'number' && !isPidAlive(meta.pid);
+        } catch {
+          // Corrupt or partially written lockfile JSON: fall back to file mtime
+          const stat = fs.statSync(lockPath);
+          ageMs = Date.now() - stat.mtimeMs;
+        }
         if (ageMs >= staleMs || deadPid) {
           const tombstone = `${lockPath}.stale.${crypto.randomBytes(6).toString('hex')}`;
           fs.renameSync(lockPath, tombstone);
@@ -557,38 +566,6 @@ export async function executeTrackedRepairOperation(params: {
   return { replayed: false, executionOutcome: 'SUCCESS', operationId };
 }
 
-async function recordMandatoryAudit(params: {
-  actor: AuditActor;
-  action: string;
-  resourceId: string;
-  status: 'SUCCESS' | 'FAILURE';
-  metadata?: Record<string, unknown>;
-}): Promise<void> {
-  const saved = await recordAudit({
-    actor: {
-      user_id: params.actor.user_id,
-      username: params.actor.username,
-      role: params.actor.role,
-      ip_address: params.actor.ip_address,
-      user_agent: params.actor.user_agent,
-    },
-    action: params.action,
-    target_resource: {
-      collection_name: 'ui_audit_proposals',
-      resource_id: params.resourceId,
-    },
-    status: params.status,
-    metadata: params.metadata,
-  });
-
-  if (!saved && params.status === 'SUCCESS') {
-    throw ApiError.internal(
-      'Operation succeeded but mandatory security audit log could not be persisted',
-      'AUDIT_LOG_FAILED'
-    );
-  }
-}
-
 export function getReportsDir(): string {
   const baseDir = typeof __dirname !== 'undefined' ? __dirname : process.cwd();
   const candidates = [
@@ -903,15 +880,16 @@ export async function rejectProposal(
   assertValidActor(actor);
 
   return withProposalLock(id, async () => {
-    const cleanReason = (typeof reason === 'string' && reason.trim()
+    const rawReason = (typeof reason === 'string' && reason.trim()
       ? reason.trim()
       : 'Rejected by authorized operator'
     ).slice(0, 500);
+    const cleanReason = rawReason.replace(/^-+/, '').trim() || 'Rejected by authorized operator';
     await executeTrackedRepairOperation({
       id,
       action: 'UI_AUDIT_PROPOSAL_REJECTED',
       actor,
-      cliArgs: ['--repair-reject', id, '--reason', cleanReason],
+      cliArgs: ['--repair-reject', id, `--reason=${cleanReason}`],
       operationId,
       metadata: { reason: cleanReason },
     });

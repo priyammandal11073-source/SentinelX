@@ -28,8 +28,8 @@ export async function authenticateAgent(
 ): Promise<void> {
   try {
     const requireTls = await getSettingBoolean('agent_require_tls', false);
-    const forwardedProto = (req.headers['x-forwarded-proto'] as string || '').toLowerCase();
-    const isHttps = req.secure || forwardedProto === 'https';
+    // Rely on Express's trust-proxy-aware req.secure (never raw spoofable X-Forwarded-Proto)
+    const isHttps = Boolean(req.secure);
     if (requireTls && !isHttps && !isLoopbackIp(req.ip)) {
       throw ApiError.forbidden(
         'Strict TLS transport is enforced by system policy. Connect over HTTPS.',
@@ -63,18 +63,19 @@ export async function authenticateAgent(
       throw ApiError.unauthorized('Invalid agent credentials', 'AGENT_UNAUTHENTICATED');
     }
 
-    // Check revocation status before running cryptographic verification
+    // Cryptographic SHA-256 verification of the API key (constant-time) BEFORE checking revocation
+    // to prevent unauthenticated enumeration of revoked agent IDs
+    const computedHash = hashToken(apiKey);
+    if (!timingSafeEqualStrings(agent.auth.api_key_hash, computedHash)) {
+      throw ApiError.unauthorized('Invalid agent credentials', 'AGENT_UNAUTHENTICATED');
+    }
+
+    // Check revocation status only after API key verification succeeds
     if (agent.status === 'REVOKED') {
       throw ApiError.unauthorized(
         'Agent access has been permanently revoked by an administrator',
         'AGENT_REVOKED'
       );
-    }
-
-    // Cryptographic SHA-256 verification of the API key (constant-time)
-    const computedHash = hashToken(apiKey);
-    if (!timingSafeEqualStrings(agent.auth.api_key_hash, computedHash)) {
-      throw ApiError.unauthorized('Invalid agent credentials', 'AGENT_UNAUTHENTICATED');
     }
 
     // Retrieve associated endpoint

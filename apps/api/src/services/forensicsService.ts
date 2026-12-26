@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import fs from 'fs';
 import path from 'path';
 import { Types } from 'mongoose';
 import { Incident, IIncident } from '../models/Incident.js';
@@ -19,6 +20,7 @@ import {
 } from '../models/InvestigationFinding.js';
 import { recordAudit } from './auditService.js';
 import { ApiError } from '../utils/errors.js';
+import { createSafeRegExp } from '../utils/regex.js';
 import { ServiceActor } from './incidentService.js';
 
 export interface IForensicTimelineEntry {
@@ -419,12 +421,12 @@ export async function getUnifiedTimeline(
   }
 
   if (params.endpoint) {
-    const epRegex = new RegExp(params.endpoint.trim(), 'i');
+    const epRegex = createSafeRegExp(params.endpoint.trim(), 'i');
     filtered = filtered.filter((e) => e.endpoint && epRegex.test(e.endpoint));
   }
 
   if (params.user) {
-    const uRegex = new RegExp(params.user.trim(), 'i');
+    const uRegex = createSafeRegExp(params.user.trim(), 'i');
     filtered = filtered.filter((e) => e.user && uRegex.test(e.user));
   }
 
@@ -610,13 +612,29 @@ export async function verifyEvidenceIntegrity(
     throw ApiError.notFound(`Evidence '${evidenceId}' not found for incident '${incident.incident_id}'`);
   }
 
-  // Determine computed hash
+  // Determine computed hash from verifiable evidence content or stored artifact file
   let computedHash = '';
   if (evidence.content_snapshot) {
     computedHash = computeSha256(evidence.content_snapshot);
+  } else if (evidence.storage_ref) {
+    const safeRef = sanitizeStorageRef(evidence.storage_ref);
+    const evidenceRoot = path.resolve(process.cwd(), 'storage', 'evidence');
+    const candidatePath = path.resolve(evidenceRoot, safeRef);
+    const rel = path.relative(evidenceRoot, candidatePath);
+    if (!rel.startsWith('..') && !path.isAbsolute(rel) && fs.existsSync(candidatePath) && fs.statSync(candidatePath).isFile()) {
+      const fileBuffer = fs.readFileSync(candidatePath);
+      computedHash = crypto.createHash('sha256').update(fileBuffer).digest('hex');
+    } else {
+      throw ApiError.badRequest(
+        'Evidence integrity cannot be verified: artifact file is unavailable for hashing',
+        'EVIDENCE_UNVERIFIABLE'
+      );
+    }
   } else {
-    // If no direct snapshot was captured, verify against known recorded hash or storage file
-    computedHash = evidence.sha256_hash;
+    throw ApiError.badRequest(
+      'Evidence integrity cannot be verified: neither content snapshot nor readable artifact file is available',
+      'EVIDENCE_UNVERIFIABLE'
+    );
   }
 
   const expectedHash = evidence.sha256_hash.toLowerCase();
@@ -716,23 +734,37 @@ export async function getProcessTree(idOrIncidentId: string): Promise<{
   const incident = await resolveIncident(idOrIncidentId);
   const endpointHostnames = (incident.affected_endpoints || []).map((e) => e.hostname).filter(Boolean);
 
+  // Also fetch events linked to incident alerts
+  const alertIds = incident.alert_ids || [];
+  let triggerUuids: string[] = [];
+  if (alertIds.length > 0) {
+    const alerts = await Alert.find({ alert_id: { $in: alertIds } }).lean();
+    triggerUuids = alerts.flatMap((a) => a.trigger_event_ids || []).filter(Boolean);
+  }
+
+  // If incident has neither affected endpoints nor linked alert trigger events, return empty tree
+  // rather than querying unrelated security events across the entire environment.
+  if (endpointHostnames.length === 0 && triggerUuids.length === 0) {
+    return {
+      trees: [],
+      total_processes: 0,
+      endpoints: [],
+    };
+  }
+
   const query: any = {
     'process.pid': { $exists: true, $ne: null },
   };
 
-  if (endpointHostnames.length > 0) {
+  if (endpointHostnames.length > 0 && triggerUuids.length > 0) {
+    query.$or = [
+      { 'host.hostname': { $in: endpointHostnames } },
+      { event_uuid: { $in: triggerUuids } },
+    ];
+  } else if (endpointHostnames.length > 0) {
     query['host.hostname'] = { $in: endpointHostnames };
-  }
-
-  // Also fetch events linked to incident alerts
-  const alertIds = incident.alert_ids || [];
-  if (alertIds.length > 0) {
-    const alerts = await Alert.find({ alert_id: { $in: alertIds } }).lean();
-    const triggerUuids = alerts.flatMap((a) => a.trigger_event_ids || []);
-    if (triggerUuids.length > 0) {
-      query.$or = [{ 'host.hostname': { $in: endpointHostnames } }, { event_uuid: { $in: triggerUuids } }];
-      delete query['host.hostname'];
-    }
+  } else {
+    query.event_uuid = { $in: triggerUuids };
   }
 
   const events = await SecurityEvent.find(query).sort({ '@timestamp': 1 }).limit(500).lean();
@@ -777,17 +809,30 @@ export async function getProcessTree(idOrIncidentId: string): Promise<{
     }
   }
 
-  // Connect parent-child hierarchies
+  // Connect parent-child hierarchies with cycle detection (guards against OS PID reuse loops)
   const rootTrees: IProcessTreeNode[] = [];
+  const attachedParent = new Map<string, string>();
+
+  const createsCycle = (childKey: string, parentKey: string): boolean => {
+    let cursor: string | undefined = parentKey;
+    const seen = new Set<string>([childKey]);
+    while (cursor) {
+      if (seen.has(cursor)) return true;
+      seen.add(cursor);
+      cursor = attachedParent.get(cursor);
+    }
+    return false;
+  };
 
   nodeMap.forEach((node, key) => {
     if (node.parent_pid !== null && node.parent_pid > 0) {
       const parentKey = `${node.endpoint}:${node.parent_pid}`;
       const parentNode = nodeMap.get(parentKey);
-      if (parentNode && parentNode !== node) {
+      if (parentNode && parentNode !== node && !createsCycle(key, parentKey)) {
         parentNode.children.push(node);
+        attachedParent.set(key, parentKey);
       } else {
-        // Parent not observed in telemetry window
+        // Parent not observed in telemetry window or cyclic PID reuse detected
         node.incomplete_parent = true;
         rootTrees.push(node);
       }

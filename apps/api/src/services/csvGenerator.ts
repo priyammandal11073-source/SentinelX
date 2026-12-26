@@ -14,10 +14,13 @@ export function sanitizeCsvCell(value: unknown): string {
 
   let str = typeof value === 'object' ? JSON.stringify(value) : String(value);
 
-  // Strip or quote characters that trigger spreadsheet formula evaluation
-  if (/^[=+\-@\t\r]/.test(str)) {
+  // Neutralize leading whitespace + spreadsheet formula trigger characters (including pipe '|')
+  if (/^\s*[=+\-@\t\r|]/.test(str)) {
     str = `'${str}`;
   }
+
+  // Also neutralize formula trigger characters immediately following embedded newlines
+  str = str.replace(/(\r\n|\r|\n)([ \t]*[=+\-@\t\r|])/g, "$1'$2");
 
   // RFC-4180: If the string contains comma, quote, or newline, escape double quotes and wrap in quotes
   if (/[",\n\r]/.test(str)) {

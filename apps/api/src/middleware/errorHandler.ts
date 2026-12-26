@@ -10,8 +10,12 @@ export function errorHandler(
   err: AppError,
   req: Request,
   res: Response,
-  _next: NextFunction
+  next: NextFunction
 ): void {
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
   let statusCode = err.statusCode || 500;
   let errorCode = err.code || (statusCode >= 500 ? 'INTERNAL_SERVER_ERROR' : 'BAD_REQUEST');
   const requestId = (req.headers['x-request-id'] as string) || 'unknown';

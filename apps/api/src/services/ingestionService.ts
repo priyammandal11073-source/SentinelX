@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { Types } from 'mongoose';
 import { SecurityEvent, ISecurityEvent, EventCategory, EventSeverity, HostOS } from '../models/SecurityEvent.js';
-import { IAgent } from '../models/Agent.js';
+import { Agent, IAgent } from '../models/Agent.js';
 import { IEndpoint } from '../models/Endpoint.js';
 import { ApiError } from '../utils/errors.js';
 import { recordAudit } from './auditService.js';
@@ -18,7 +18,7 @@ const RawEventItemSchema = z.object({
   event_id: z.number().int().optional(),
   timestamp: z.string().or(z.date()).optional(),
   '@timestamp': z.string().or(z.date()).optional(),
-  raw_data: z.record(z.any()).optional(),
+  raw_data: z.record(z.string(), z.any()).optional(),
 
   // Optional full Common Event Schema 1.0.0 fields
   schema_version: z.literal('1.0.0').optional(),
@@ -71,8 +71,8 @@ const RawEventItemSchema = z.object({
     })
     .optional(),
   message: z.string().optional(),
-  source_data: z.record(z.any()).optional(),
-  raw: z.record(z.any()).optional(),
+  source_data: z.record(z.string(), z.any()).optional(),
+  raw: z.record(z.string(), z.any()).optional(),
 });
 
 export const BatchIngestPayloadSchema = z.object({
@@ -298,6 +298,7 @@ export async function ingestEventBatch(
 
   let duplicateCount = 0;
   let acceptedCount = 0;
+  const failedIndices = new Set<number>();
 
   if (validDocs.length > 0) {
     try {
@@ -310,6 +311,11 @@ export async function ingestEventBatch(
       // Check for MongoDB bulk write duplicate key errors (code 11000)
       if (err.name === 'MongoBulkWriteError' || err.code === 11000 || err.writeErrors) {
         const writeErrors = err.writeErrors || [];
+        for (const we of writeErrors) {
+          if (typeof we?.index === 'number') {
+            failedIndices.add(we.index);
+          }
+        }
         const duplicateErrors = writeErrors.filter((e: any) => e.code === 11000);
         duplicateCount = duplicateErrors.length;
         // Non-duplicate errors count as rejected
@@ -326,16 +332,32 @@ export async function ingestEventBatch(
     }
   }
 
-  // Update agent health telemetry
+  // Only newly inserted (non-duplicate, non-errored) events should be forwarded to Detection
+  const insertedDocs = failedIndices.size > 0
+    ? validDocs.filter((_, idx) => !failedIndices.has(idx))
+    : validDocs;
+
+  // Atomically update agent health telemetry to avoid lost updates under concurrent batches
+  await Agent.updateOne(
+    { _id: agent._id },
+    {
+      $inc: {
+        'health.total_events_sent': acceptedCount,
+        'health.total_batches_sent': 1,
+      },
+      $set: {
+        'health.last_batch_time': ingestedAt,
+      },
+    }
+  );
   agent.health.total_events_sent = (agent.health.total_events_sent || 0) + acceptedCount;
   agent.health.total_batches_sent = (agent.health.total_batches_sent || 0) + 1;
   agent.health.last_batch_time = ingestedAt;
-  await agent.save();
 
   const processingTimeMs = Date.now() - startTime;
 
-  // Asynchronous non-blocking dispatch to Python Detection Engine (Section 3.1)
-  if (acceptedCount > 0 && env.DETECTION_SERVICE_URL) {
+  // Asynchronous non-blocking dispatch to Python Detection Engine with timeout & error logging
+  if (acceptedCount > 0 && insertedDocs.length > 0 && env.DETECTION_SERVICE_URL) {
     try {
       const configuredKey = await getDecryptedSetting('detection_api_key').catch(() => null);
       const isSeedPlaceholder = configuredKey === 'sk_live_sentinelx_detection_internal_key';
@@ -352,9 +374,10 @@ export async function ingestEventBatch(
         },
         body: JSON.stringify({
           batch_id: payload.batch_id,
-          event_count: validDocs.length,
-          events: validDocs,
+          event_count: insertedDocs.length,
+          events: insertedDocs,
         }),
+        signal: AbortSignal.timeout(10_000),
       })
         .then((res) => {
           if (!res.ok) {
@@ -363,11 +386,15 @@ export async function ingestEventBatch(
             );
           }
         })
-        .catch(() => {
-          // Non-blocking: Detection engine may be offline or in batch mode
+        .catch((dispatchErr: any) => {
+          console.warn(
+            `[IngestionService] Detection dispatch failed for batch ${payload.batch_id}: ${dispatchErr?.message || dispatchErr}`
+          );
         });
-    } catch {
-      // Ignore background dispatch failures
+    } catch (dispatchSetupErr: any) {
+      console.warn(
+        `[IngestionService] Detection dispatch setup failed for batch ${payload.batch_id}: ${dispatchSetupErr?.message || dispatchSetupErr}`
+      );
     }
   }
 

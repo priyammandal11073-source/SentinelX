@@ -2,18 +2,19 @@ import { defineConfig } from 'vitest/config';
 import fs from 'fs';
 import path from 'path';
 
-// Route MongoMemoryServer temp directory to drive E (ample free space) to avoid disk exhaustion fassert() crashes
-const eTempDir = 'E:\\temp';
-if (!fs.existsSync(eTempDir)) {
+// Route MongoMemoryServer temp directory inside the workspace (still on drive E locally, and portable on Linux CI)
+const tempDir = process.env.MONGOMS_TMPDIR || path.resolve(__dirname, '.vitest-tmp');
+if (!fs.existsSync(tempDir)) {
   try {
-    fs.mkdirSync(eTempDir, { recursive: true });
+    fs.mkdirSync(tempDir, { recursive: true });
   } catch {}
 }
-process.env.MONGOMS_TMPDIR = eTempDir;
-process.env.TEMP = eTempDir;
-process.env.TMP = eTempDir;
+process.env.MONGOMS_TMPDIR = tempDir;
+process.env.TEMP = tempDir;
+process.env.TMP = tempDir;
 
 export default defineConfig({
+  envDir: tempDir,
   test: {
     globals: true,
     environment: 'node',
@@ -23,10 +24,6 @@ export default defineConfig({
     hookTimeout: 45000,
     fileParallelism: false,
     pool: 'forks',
-    poolOptions: {
-      forks: {
-        singleFork: true,
-      },
-    },
+    maxWorkers: 1,
   },
 });

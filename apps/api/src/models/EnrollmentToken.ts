@@ -23,7 +23,8 @@ const EnrollmentTokenSchema = new Schema<IEnrollmentToken>(
       type: String,
       required: true,
       unique: true,
-      length: 64,
+      minlength: 64,
+      maxlength: 64,
       index: true,
     },
     token_prefix: {

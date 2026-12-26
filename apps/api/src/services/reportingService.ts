@@ -259,20 +259,11 @@ export async function aggregateAlertSummary(
           _id: null,
           total: { $sum: 1 },
           resolved: {
-            $sum: { $cond: [{ $in: ['$status', ['RESOLVED', 'CLOSED']] }, 1, 0] },
+            $sum: { $cond: [{ $in: ['$status', ['RESOLVED', 'CLOSED_FALSE_POSITIVE']] }, 1, 0] },
           },
           false_positives: {
             $sum: {
-              $cond: [
-                {
-                  $or: [
-                    { $in: ['false_positive', '$tags'] },
-                    { $regexMatch: { input: { $ifNull: ['$notes', ''] }, regex: /false positive/i } },
-                  ],
-                },
-                1,
-                0,
-              ],
+              $cond: [{ $eq: ['$status', 'CLOSED_FALSE_POSITIVE'] }, 1, 0],
             },
           },
         },
@@ -352,7 +343,7 @@ export async function aggregateIncidentReport(
       { $match: { created_at: { $gte: startDate, $lte: endDate } } },
       {
         $group: {
-          _id: '$classification',
+          _id: '$category',
           count: { $sum: 1 },
         },
       },
@@ -503,9 +494,9 @@ export async function aggregateThreatIntelligence(
   const [totalIocs, iocByType, activeIocs, totalFeeds, activeFeeds] = await Promise.all([
     ThreatIndicator.countDocuments(),
     ThreatIndicator.aggregate([{ $group: { _id: '$type', count: { $sum: 1 } } }]),
-    ThreatIndicator.countDocuments({ status: 'ACTIVE' }),
+    ThreatIndicator.countDocuments({ status: 'active' }),
     ThreatFeed.countDocuments(),
-    ThreatFeed.countDocuments({ enabled: true }),
+    ThreatFeed.countDocuments({ status: 'active' }),
   ]);
 
   const hasIntelData = totalIocs > 0 || totalFeeds > 0;
@@ -616,19 +607,23 @@ export async function aggregateAnalystActivity(
   const [alertsByAnalyst, incidentsByAnalyst, playbooksByAnalyst, evidenceByAnalyst] = await Promise.all([
     Alert.aggregate([
       { $match: { updated_at: { $gte: startDate, $lte: endDate }, assigned_to: { $exists: true, $ne: null } } },
-      { $group: { _id: '$assigned_to.username', count: { $sum: 1 } } },
+      { $lookup: { from: 'users', localField: 'assigned_to', foreignField: '_id', as: 'assignee' } },
+      { $unwind: '$assignee' },
+      { $group: { _id: '$assignee.username', count: { $sum: 1 } } },
     ]),
     Incident.aggregate([
-      { $match: { updated_at: { $gte: startDate, $lte: endDate }, 'lead_analyst.username': { $exists: true } } },
-      { $group: { _id: '$lead_analyst.username', count: { $sum: 1 } } },
+      { $match: { updated_at: { $gte: startDate, $lte: endDate }, assigned_to: { $exists: true, $ne: null } } },
+      { $lookup: { from: 'users', localField: 'assigned_to', foreignField: '_id', as: 'assignee' } },
+      { $unwind: '$assignee' },
+      { $group: { _id: '$assignee.username', count: { $sum: 1 } } },
     ]),
     PlaybookExecution.aggregate([
       { $match: { created_at: { $gte: startDate, $lte: endDate } } },
       { $group: { _id: '$requested_by.username', count: { $sum: 1 } } },
     ]),
     InvestigationEvidence.aggregate([
-      { $match: { created_at: { $gte: startDate, $lte: endDate } } },
-      { $group: { _id: '$collected_by.username', count: { $sum: 1 } } },
+      { $match: { created_at: { $gte: startDate, $lte: endDate }, collected_by: { $exists: true, $ne: '' } } },
+      { $group: { _id: '$collected_by', count: { $sum: 1 } } },
     ]),
   ]);
 
@@ -978,13 +973,21 @@ export const generateReportAndFiles = createAndSaveReport;
 export async function getReportDownloadFile(
   reportId: string,
   format: 'pdf' | 'csv' | 'json',
-  actor: { user_id?: string; username: string; role: string; ip_address: string }
+  actor: { user_id?: string; username: string; role: string; ip_address: string },
+  canReadAudit = false
 ): Promise<{ filePath: string; fileName: string; mimeType: string; hash: string }> {
   ensureStorageDir();
 
   const report = await GeneratedReport.findOne({ report_id: reportId });
   if (!report) {
     throw ApiError.notFound(`Report with ID '${reportId}' not found`);
+  }
+
+  if (report.report_type === 'AUDIT_REPORT' && !canReadAudit && actor.role !== 'ADMIN') {
+    throw ApiError.forbidden(
+      'Access forbidden: AUDIT_REPORT requires ADMIN role or audit:READ permission',
+      'FORBIDDEN_INSUFFICIENT_ROLE'
+    );
   }
 
   const exportItem = report.exports[format];
@@ -1044,10 +1047,13 @@ export async function listGeneratedReports(params: {
   report_type?: string;
   limit?: number;
   skip?: number;
+  excludeAuditReports?: boolean;
 }): Promise<{ reports: IGeneratedReport[]; total: number }> {
   const query: Record<string, any> = { is_archived: false };
   if (params.report_type) {
     query.report_type = params.report_type;
+  } else if (params.excludeAuditReports) {
+    query.report_type = { $ne: 'AUDIT_REPORT' };
   }
 
   const limit = Math.min(Math.max(params.limit || 50, 1), 100);
@@ -1206,8 +1212,8 @@ export async function getComplianceControlsWithEvidence(
   ] = await Promise.all([
     SecurityEvent.countDocuments({ '@timestamp': { $gte: dayAgo } }),
     DetectionRule.countDocuments({ status: 'ENABLED' }),
-    Alert.countDocuments({ status: { $in: ['NEW', 'TRIAGED', 'INVESTIGATING'] } }),
-    Incident.countDocuments({ status: { $in: ['NEW', 'ASSIGNED', 'INVESTIGATING', 'CONTAINED'] } }),
+    Alert.countDocuments({ status: { $in: ['NEW', 'ACKNOWLEDGED', 'UNDER_INVESTIGATION', 'ESCALATED'] } }),
+    Incident.countDocuments({ status: { $in: ['NEW', 'OPEN', 'INVESTIGATING', 'CONTAINED'] } }),
     AuditLog.countDocuments({ timestamp: { $gte: dayAgo } }),
     InvestigationEvidence.countDocuments(),
     ResponsePlaybook.countDocuments({ enabled: true }),

@@ -34,5 +34,5 @@ uiAuditRouter.get('/proposals', getRepairProposalsHandler);
 uiAuditRouter.get('/proposals/:id', getRepairProposalByIdHandler);
 uiAuditRouter.post('/proposals/:id/approve', approveProposalHandler);
 uiAuditRouter.post('/proposals/:id/reject', rejectProposalHandler);
-uiAuditRouter.post('/proposals/:id/apply', applyProposalHandler);
-uiAuditRouter.post('/proposals/:id/rollback', rollbackProposalHandler);
+uiAuditRouter.post('/proposals/:id/apply', authorizeRoles('ADMIN'), applyProposalHandler);
+uiAuditRouter.post('/proposals/:id/rollback', authorizeRoles('ADMIN'), rollbackProposalHandler);

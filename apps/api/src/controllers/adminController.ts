@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
 import * as adminService from '../services/adminService.js';
 import { AuditActorContext } from '../services/adminService.js';
+import { extractClientIp } from '../utils/userAgent.js';
 
 function getActor(req: Request): AuditActorContext {
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.ip || '127.0.0.1';
+  const ip = extractClientIp(req);
 
   return {
     user_id: req.user?._id || req.user?.id || null,

@@ -240,6 +240,7 @@ export async function getAlertTrends(timeWindow: string = '24h'): Promise<AlertT
 }
 
 export async function getTopAffectedEndpoints(limit: number = 5): Promise<AffectedEndpointStat[]> {
+  const safeLimit = Math.max(1, Math.min(100, Number.isFinite(limit) ? Math.floor(limit) : 5));
   const topEndpoints = await Alert.aggregate([
     {
       $group: {
@@ -262,7 +263,7 @@ export async function getTopAffectedEndpoints(limit: number = 5): Promise<Affect
       },
     },
     { $sort: { total_alerts: -1, critical_count: -1 } },
-    { $limit: limit },
+    { $limit: safeLimit },
   ]);
 
   return topEndpoints.map((item) => ({
@@ -277,15 +278,18 @@ export async function getTopAffectedEndpoints(limit: number = 5): Promise<Affect
   }));
 }
 
-export async function getRecentSecurityActivity(limit: number = 10) {
+export async function getRecentSecurityActivity(limit: number = 10, canReadAudit: boolean = false) {
+  const safeLimit = Math.max(1, Math.min(100, Number.isFinite(limit) ? Math.floor(limit) : 10));
   const [auditLogs, recentAlerts] = await Promise.all([
-    AuditLog.find()
-      .sort({ timestamp: -1 })
-      .limit(limit)
-      .select('actor action target_resource status timestamp metadata'),
+    canReadAudit
+      ? AuditLog.find()
+          .sort({ timestamp: -1 })
+          .limit(safeLimit)
+          .select('actor action target_resource status timestamp metadata')
+      : Promise.resolve([]),
     Alert.find()
       .sort({ created_at: -1 })
-      .limit(limit)
+      .limit(safeLimit)
       .select('alert_id title severity status created_at trigger_summary'),
   ]);
 
@@ -313,6 +317,6 @@ export async function getRecentSecurityActivity(limit: number = 10) {
     })),
   ];
 
-  return activity.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).slice(0, limit);
+  return activity.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).slice(0, safeLimit);
 }
 

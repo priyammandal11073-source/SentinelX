@@ -116,6 +116,21 @@ export async function testRuleHandler(req: Request, res: Response, next: NextFun
   }
 }
 
+export async function deleteRuleHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const user = (req as any).user;
+    const author = user?.username || 'admin';
+    const result = await ruleService.deleteRule(id, author);
+    res.status(200).json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getActiveRulesInternalHandler(_req: Request, res: Response, next: NextFunction) {
   try {
     const rules = await ruleService.getActiveRules();

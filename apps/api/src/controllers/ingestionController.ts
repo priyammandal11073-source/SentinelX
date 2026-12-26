@@ -30,7 +30,7 @@ export async function ingestEventsHandler(req: Request, res: Response, next: Nex
       throw ApiError.badRequest(
         'The submitted event batch contains schema validation errors',
         'INVALID_BATCH_PAYLOAD',
-        parsed.error.errors
+        parsed.error.issues
       );
     }
 

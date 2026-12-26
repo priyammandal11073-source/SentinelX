@@ -140,7 +140,7 @@ describe('Database Initialization & Readiness Regression Tests', () => {
       expect(res.body.data.components.database.status).toBe('CONNECTED');
     });
 
-    it('should successfully complete Google OAuth registration and user creation once database is ready', async () => {
+    it('should create Google OAuth user in PENDING_SETUP state awaiting admin approval once database is ready', async () => {
       const googleProfile: OAuthVerifiedProfile = {
         provider: 'google',
         provider_user_id: 'google-new-user-99999',
@@ -151,25 +151,35 @@ describe('Database Initialization & Readiness Regression Tests', () => {
         avatar_url: 'https://lh3.googleusercontent.com/a/test-avatar',
       };
 
+      // API-03: New OAuth signups must require admin approval before session issuance
+      await expect(
+        OAuthService.processOAuthCallback(googleProfile, '10.0.0.1', 'Vitest/1.0')
+      ).rejects.toMatchObject({
+        statusCode: 403,
+        code: 'ACCOUNT_PENDING_APPROVAL',
+      });
+
+      // Verify user was persisted in MongoDB with least-privilege role and PENDING_SETUP status
+      const createdUser = await User.findOne({ email: 'google_test_user@sentinelx.local' }).populate<{ role_id: any }>('role_id');
+      expect(createdUser).not.toBeNull();
+      expect(createdUser?.status).toBe('PENDING_SETUP');
+      expect(createdUser?.oauth_providers).toHaveLength(1);
+      expect(createdUser?.oauth_providers[0].provider).toBe('google');
+      expect(createdUser?.oauth_providers[0].provider_user_id).toBe('google-new-user-99999');
+      expect(createdUser?.role_id.name).toBe('SECURITY_ANALYST');
+
+      // Once approved by an administrator, OAuth login succeeds and issues session tokens
+      await User.updateOne({ _id: createdUser!._id }, { $set: { status: 'ACTIVE' } });
       const session = await OAuthService.processOAuthCallback(
         googleProfile,
         '10.0.0.1',
         'Vitest/1.0'
       );
-
       expect(session).toBeDefined();
       expect(session.accessToken).toBeDefined();
       expect(session.refreshToken).toBeDefined();
       expect(session.user.email).toBe('google_test_user@sentinelx.local');
-      expect(session.user.role).toBe('SECURITY_ANALYST'); // Enforces least-privilege default
-
-      // Verify in MongoDB
-      const createdUser = await User.findOne({ email: 'google_test_user@sentinelx.local' }).populate<{ role_id: any }>('role_id');
-      expect(createdUser).not.toBeNull();
-      expect(createdUser?.oauth_providers).toHaveLength(1);
-      expect(createdUser?.oauth_providers[0].provider).toBe('google');
-      expect(createdUser?.oauth_providers[0].provider_user_id).toBe('google-new-user-99999');
-      expect(createdUser?.role_id.name).toBe('SECURITY_ANALYST');
+      expect(session.user.role).toBe('SECURITY_ANALYST');
     });
 
     it('should safely link Google OAuth account to existing user with matching verified email', async () => {

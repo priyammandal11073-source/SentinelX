@@ -15,6 +15,7 @@ import { IMitreTechnique } from '../models/DetectionRule.js';
 import { Alert, IAlert } from '../models/Alert.js';
 import { User } from '../models/User.js';
 import { ApiError } from '../utils/errors.js';
+import { createSafeRegExp } from '../utils/regex.js';
 import { recordAudit } from './auditService.js';
 import {
   broadcastNewIncident,
@@ -229,10 +230,10 @@ export async function createIncident(
     comments: [],
   });
 
-  // Link alerts to this incident
+  // Link unlinked alerts to this incident without overwriting alerts already linked to another incident
   if (alertIds.length > 0) {
     await Alert.updateMany(
-      { alert_id: { $in: alertIds } },
+      { alert_id: { $in: alertIds }, $or: [{ incident_id: null }, { incident_id: { $exists: false } }] },
       { $set: { incident_id: incident._id } }
     );
   }
@@ -279,7 +280,7 @@ export async function listIncidents(params: IncidentFilterParams = {}): Promise<
   // Text/Multi-field search
   if (params.search && params.search.trim()) {
     const s = params.search.trim();
-    const regex = new RegExp(s, 'i');
+    const regex = createSafeRegExp(s, 'i');
     query.$or = [
       { incident_id: regex },
       { title: regex },
@@ -320,8 +321,17 @@ export async function listIncidents(params: IncidentFilterParams = {}): Promise<
   const limit = Math.min(100, Math.max(1, Number(params.limit) || 25));
   const skip = (page - 1) * limit;
 
-  const sortDirection = params.sort_order === 'asc' ? 1 : -1;
-  const sortField = params.sort_by || 'created_at';
+  const ALLOWED_INCIDENT_SORT_FIELDS = new Set([
+    'created_at',
+    'updated_at',
+    'severity',
+    'priority',
+    'status',
+    'title',
+  ]);
+  const sortDirection: 1 | -1 = params.sort_order === 'asc' ? 1 : -1;
+  const rawSortBy = typeof params.sort_by === 'string' ? params.sort_by.trim() : '';
+  const sortField = ALLOWED_INCIDENT_SORT_FIELDS.has(rawSortBy) ? rawSortBy : 'created_at';
   const sortOptions: Record<string, 1 | -1> = { [sortField]: sortDirection };
 
   const [incidents, total] = await Promise.all([
@@ -661,9 +671,9 @@ export async function addAlertsToIncident(
 
   await incident.save();
 
-  // Link alerts in Alert collection
+  // Link unlinked alerts in Alert collection without hijacking alerts owned by another incident
   await Alert.updateMany(
-    { alert_id: { $in: toAdd } },
+    { alert_id: { $in: toAdd }, $or: [{ incident_id: null }, { incident_id: { $exists: false } }] },
     { $set: { incident_id: incident._id } }
   );
 

@@ -18,18 +18,92 @@ import {
 import { Endpoint, IEndpoint } from '../models/Endpoint.js';
 import { Alert, IAlert } from '../models/Alert.js';
 import { Incident, IIncident } from '../models/Incident.js';
+import { createSafeRegExp } from '../utils/regex.js';
 import { Agent, IAgent } from '../models/Agent.js';
 import { revokeEndpointAgent } from './agentService.js';
 import { createIncident, addIncidentComment } from './incidentService.js';
 import { recordAudit } from './auditService.js';
+import { broadcastAnalystNotification } from './socketService.js';
 import { ApiError } from '../utils/errors.js';
 
 export interface ServiceActor {
   user_id: string;
   username: string;
   role: string;
+  permissions?: Array<{ module: string; actions: string[] }>;
   ip_address?: string;
   user_agent?: string;
+}
+
+function actorHasPermission(actor: ServiceActor, moduleName: string, action: string): boolean {
+  if (actor.role === 'ADMIN') return true;
+  if (!Array.isArray(actor.permissions)) return false;
+  const target = moduleName.toLowerCase();
+  return actor.permissions.some(
+    (p) => (p.module === '*' || p.module.toLowerCase() === target) && p.actions.includes(action)
+  );
+}
+
+/**
+ * Enforces target-module RBAC permissions for every action in a playbook before execution or approval.
+ */
+export function assertPlaybookActionPermissions(
+  actions: Array<{ action_type: PlaybookActionType }>,
+  actor: ServiceActor
+): void {
+  for (const act of actions) {
+    switch (act.action_type) {
+      case 'REVOKE_AGENT_CREDENTIAL':
+        if (actor.role !== 'ADMIN') {
+          throw ApiError.forbidden(
+            'Action REVOKE_AGENT_CREDENTIAL requires ADMIN privileges',
+            'FORBIDDEN_INSUFFICIENT_ROLE'
+          );
+        }
+        break;
+      case 'CREATE_INCIDENT_FROM_ALERT':
+        if (
+          actor.role !== 'ADMIN' &&
+          actor.role !== 'SOC_MANAGER' &&
+          actor.role !== 'INCIDENT_RESPONDER' &&
+          !actorHasPermission(actor, 'incidents', 'CREATE')
+        ) {
+          throw ApiError.forbidden(
+            'Action CREATE_INCIDENT_FROM_ALERT requires incidents:CREATE permission',
+            'FORBIDDEN_INSUFFICIENT_ROLE'
+          );
+        }
+        break;
+      case 'UPDATE_INCIDENT':
+        if (
+          actor.role !== 'ADMIN' &&
+          actor.role !== 'SOC_MANAGER' &&
+          actor.role !== 'INCIDENT_RESPONDER' &&
+          !actorHasPermission(actor, 'incidents', 'UPDATE')
+        ) {
+          throw ApiError.forbidden(
+            'Action UPDATE_INCIDENT requires incidents:UPDATE permission',
+            'FORBIDDEN_INSUFFICIENT_ROLE'
+          );
+        }
+        break;
+      case 'MARK_ENDPOINT_INVESTIGATING':
+      case 'REQUEST_ENDPOINT_TELEMETRY':
+        if (
+          actor.role !== 'ADMIN' &&
+          actor.role !== 'SOC_MANAGER' &&
+          !actorHasPermission(actor, 'endpoints', 'UPDATE')
+        ) {
+          throw ApiError.forbidden(
+            `Action ${act.action_type} requires endpoints:UPDATE permission`,
+            'FORBIDDEN_INSUFFICIENT_ROLE'
+          );
+        }
+        break;
+      default:
+        break;
+    }
+  }
 }
 
 export interface CreatePlaybookParams {
@@ -164,11 +238,11 @@ export async function createPlaybook(
     playbook_id: playbookId,
     name: params.name.trim(),
     description: params.description.trim(),
-    category: params.category || 'INVESTIGATION',
-    severity: params.severity || 'MEDIUM',
+    category: (params.category || 'INVESTIGATION') as any,
+    severity: (params.severity || 'MEDIUM') as any,
     enabled: params.enabled !== undefined ? params.enabled : true,
     version: 1,
-    trigger_type: params.trigger_type || 'MANUAL',
+    trigger_type: (params.trigger_type || 'MANUAL') as any,
     trigger_conditions: params.trigger_conditions,
     actions: validatedActions,
     is_sensitive: isSensitive,
@@ -212,7 +286,7 @@ export async function listPlaybooks(params: {
 
   if (params.search && params.search.trim()) {
     const s = params.search.trim();
-    const regex = new RegExp(s, 'i');
+    const regex = createSafeRegExp(s, 'i');
     query.$or = [{ playbook_id: regex }, { name: regex }, { description: regex }];
   }
 
@@ -414,6 +488,11 @@ export async function requestPlaybookExecution(
   // Determine if approval is required
   const requiresApproval = playbook.is_sensitive || playbook.actions.some((a) => a.requires_approval);
 
+  // Enforce per-action target-module RBAC when executing immediately without approval
+  if (!requiresApproval) {
+    assertPlaybookActionPermissions(playbook.actions, actor);
+  }
+
   const randomSuffix = crypto.randomBytes(3).toString('hex').toUpperCase();
   const executionId = `EXEC-${Date.now().toString().slice(-6)}-${randomSuffix}`;
 
@@ -495,35 +574,37 @@ export async function approveExecution(
   rationale: string,
   actor: ServiceActor
 ): Promise<IPlaybookExecution> {
-  const execution = await PlaybookExecution.findOne({ execution_id: executionId });
-  if (!execution) {
+  if (!rationale || !rationale.trim()) {
+    throw ApiError.badRequest('Mandatory approval rationale is required');
+  }
+
+  const existing = await PlaybookExecution.findOne({ execution_id: executionId });
+  if (!existing) {
     throw ApiError.notFound(`Execution '${executionId}' not found`);
   }
 
-  if (execution.status !== 'PENDING_APPROVAL') {
+  if (existing.status !== 'PENDING_APPROVAL') {
     throw ApiError.badRequest(
-      `Cannot approve execution '${executionId}' with current status '${execution.status}'`
+      `Cannot approve execution '${executionId}' with current status '${existing.status}'`
     );
   }
 
+  const now = new Date();
   // Check expiration
-  if (execution.approval.expires_at && new Date() > execution.approval.expires_at) {
-    execution.status = 'EXPIRED';
-    execution.approval.status = 'EXPIRED';
-    await execution.save();
+  if (existing.approval.expires_at && now > existing.approval.expires_at) {
+    await PlaybookExecution.updateOne(
+      { execution_id: executionId, status: 'PENDING_APPROVAL' },
+      { $set: { status: 'EXPIRED', 'approval.status': 'EXPIRED' } }
+    );
     throw ApiError.badRequest('This approval request has expired');
-  }
-
-  if (!rationale || !rationale.trim()) {
-    throw ApiError.badRequest('Mandatory approval rationale is required');
   }
 
   // Four-Eyes Principle / Separation of Duties:
   // Requesters cannot approve their own execution requests unless they hold explicit ADMIN privileges
   if (
-    execution.requested_by?.user_id &&
+    existing.requested_by?.user_id &&
     actor.user_id &&
-    execution.requested_by.user_id.toString() === actor.user_id.toString() &&
+    existing.requested_by.user_id.toString() === actor.user_id.toString() &&
     actor.role !== 'ADMIN'
   ) {
     throw ApiError.forbidden(
@@ -532,16 +613,42 @@ export async function approveExecution(
     );
   }
 
-  execution.status = 'APPROVED';
-  execution.approval.status = 'APPROVED';
-  execution.approval.approver = {
-    user_id: actor.user_id,
-    username: actor.username,
-    role: actor.role,
-  };
-  execution.approval.decided_at = new Date();
-  execution.approval.rationale = rationale.trim();
-  await execution.save();
+  // Enforce per-action target-module permissions for the approving operator
+  assertPlaybookActionPermissions(existing.playbook_snapshot?.actions || [], actor);
+
+  // Atomic transition from PENDING_APPROVAL -> APPROVED to prevent double execution race
+  const execution = await PlaybookExecution.findOneAndUpdate(
+    {
+      execution_id: executionId,
+      status: 'PENDING_APPROVAL',
+      $or: [
+        { 'approval.expires_at': { $exists: false } },
+        { 'approval.expires_at': null },
+        { 'approval.expires_at': { $gt: now } },
+      ],
+    },
+    {
+      $set: {
+        status: 'APPROVED',
+        'approval.status': 'APPROVED',
+        'approval.approver': {
+          user_id: actor.user_id,
+          username: actor.username,
+          role: actor.role,
+        },
+        'approval.decided_at': now,
+        'approval.rationale': rationale.trim(),
+      },
+    },
+    { new: true }
+  );
+
+  if (!execution) {
+    const latest = await PlaybookExecution.findOne({ execution_id: executionId });
+    throw ApiError.badRequest(
+      `Cannot approve execution '${executionId}' with current status '${latest?.status || 'UNKNOWN'}'`
+    );
+  }
 
   await recordAudit({
     actor: {
@@ -576,31 +683,37 @@ export async function rejectExecution(
   rationale: string,
   actor: ServiceActor
 ): Promise<IPlaybookExecution> {
-  const execution = await PlaybookExecution.findOne({ execution_id: executionId });
-  if (!execution) {
-    throw ApiError.notFound(`Execution '${executionId}' not found`);
-  }
-
-  if (execution.status !== 'PENDING_APPROVAL') {
-    throw ApiError.badRequest(
-      `Cannot reject execution '${executionId}' with current status '${execution.status}'`
-    );
-  }
-
   if (!rationale || !rationale.trim()) {
     throw ApiError.badRequest('Mandatory rejection rationale is required');
   }
 
-  execution.status = 'REJECTED';
-  execution.approval.status = 'REJECTED';
-  execution.approval.approver = {
-    user_id: actor.user_id,
-    username: actor.username,
-    role: actor.role,
-  };
-  execution.approval.decided_at = new Date();
-  execution.approval.rationale = rationale.trim();
-  await execution.save();
+  const execution = await PlaybookExecution.findOneAndUpdate(
+    { execution_id: executionId, status: 'PENDING_APPROVAL' },
+    {
+      $set: {
+        status: 'REJECTED',
+        'approval.status': 'REJECTED',
+        'approval.approver': {
+          user_id: actor.user_id,
+          username: actor.username,
+          role: actor.role,
+        },
+        'approval.decided_at': new Date(),
+        'approval.rationale': rationale.trim(),
+      },
+    },
+    { new: true }
+  );
+
+  if (!execution) {
+    const existing = await PlaybookExecution.findOne({ execution_id: executionId });
+    if (!existing) {
+      throw ApiError.notFound(`Execution '${executionId}' not found`);
+    }
+    throw ApiError.badRequest(
+      `Cannot reject execution '${executionId}' with current status '${existing.status}'`
+    );
+  }
 
   await recordAudit({
     actor: {
@@ -634,24 +747,30 @@ export async function cancelExecution(
   reason: string,
   actor: ServiceActor
 ): Promise<IPlaybookExecution> {
-  const execution = await PlaybookExecution.findOne({ execution_id: executionId });
-  if (!execution) {
-    throw ApiError.notFound(`Execution '${executionId}' not found`);
-  }
+  const execution = await PlaybookExecution.findOneAndUpdate(
+    { execution_id: executionId, status: { $in: ['PENDING_APPROVAL', 'APPROVED'] } },
+    {
+      $set: {
+        status: 'CANCELLED',
+        cancellation: {
+          cancelled_by: actor.username,
+          cancelled_at: new Date(),
+          reason: reason?.trim() || 'Cancelled by analyst',
+        },
+      },
+    },
+    { new: true }
+  );
 
-  if (!['PENDING_APPROVAL', 'APPROVED'].includes(execution.status)) {
+  if (!execution) {
+    const existing = await PlaybookExecution.findOne({ execution_id: executionId });
+    if (!existing) {
+      throw ApiError.notFound(`Execution '${executionId}' not found`);
+    }
     throw ApiError.badRequest(
-      `Cannot cancel execution '${executionId}' with current status '${execution.status}'`
+      `Cannot cancel execution '${executionId}' with current status '${existing.status}'`
     );
   }
-
-  execution.status = 'CANCELLED';
-  execution.cancellation = {
-    cancelled_by: actor.username,
-    cancelled_at: new Date(),
-    reason: reason?.trim() || 'Cancelled by analyst',
-  };
-  await execution.save();
 
   await recordAudit({
     actor: {
@@ -669,7 +788,7 @@ export async function cancelExecution(
     status: 'SUCCESS',
     metadata: {
       execution_id: execution.execution_id,
-      reason: execution.cancellation.reason,
+      reason: execution.cancellation?.reason,
     },
   });
 
@@ -683,14 +802,21 @@ export async function runExecution(
   executionId: string,
   actor: ServiceActor
 ): Promise<IPlaybookExecution> {
-  const execution = await PlaybookExecution.findOne({ execution_id: executionId });
+  // Atomically claim APPROVED -> RUNNING to prevent duplicate concurrent execution
+  const execution = await PlaybookExecution.findOneAndUpdate(
+    { execution_id: executionId, status: 'APPROVED' },
+    { $set: { status: 'RUNNING', started_at: new Date() } },
+    { new: true }
+  );
   if (!execution) {
-    throw ApiError.notFound(`Execution '${executionId}' not found`);
+    const existing = await PlaybookExecution.findOne({ execution_id: executionId });
+    if (!existing) {
+      throw ApiError.notFound(`Execution '${executionId}' not found`);
+    }
+    throw ApiError.conflict(
+      `Execution '${executionId}' cannot start from current status '${existing.status}'`
+    );
   }
-
-  execution.status = 'RUNNING';
-  execution.started_at = new Date();
-  await execution.save();
 
   const actions = execution.playbook_snapshot.actions || [];
   let executionHasFailure = false;
@@ -770,6 +896,7 @@ async function executeSingleAction(
   target: IExecutionTarget,
   actor: ServiceActor
 ): Promise<Record<string, any>> {
+  assertPlaybookActionPermissions([action], actor);
   switch (action.action_type) {
     case 'REVOKE_AGENT_CREDENTIAL': {
       const targetEndpoint = target.endpoint_id;
@@ -803,12 +930,14 @@ async function executeSingleAction(
         throw new Error(`Endpoint '${targetEndpoint}' not found`);
       }
 
+      ep.is_investigating = true;
       ep.tags = Array.from(new Set([...(ep.tags || []), 'INVESTIGATING', 'PLAYBOOK_FLAGGED']));
       await ep.save();
 
       return {
         message: 'Endpoint flagged for active investigation',
         endpoint_id: ep.endpoint_id,
+        is_investigating: ep.is_investigating,
         tags: ep.tags,
       };
     }
@@ -891,11 +1020,19 @@ async function executeSingleAction(
 
     case 'NOTIFY_ANALYSTS': {
       const notifyMessage = action.params?.message || `Playbook notification triggered for investigation.`;
+      const dispatchedAt = new Date().toISOString();
+      broadcastAnalystNotification({
+        action_name: action.name,
+        message: notifyMessage,
+        triggered_by: actor.username,
+        target,
+        dispatched_at: dispatchedAt,
+      });
       return {
         message: 'Notification dispatched to SOC analysts',
         channel: 'in_app_socket',
         details: notifyMessage,
-        dispatched_at: new Date().toISOString(),
+        dispatched_at: dispatchedAt,
       };
     }
 

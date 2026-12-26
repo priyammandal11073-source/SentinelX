@@ -38,6 +38,9 @@ function daysAgo(days: number): Date {
 }
 
 export async function runDemoSeed(): Promise<Record<string, number>> {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Demo data seeder cannot run in production mode');
+  }
   console.log('[DemoSeed] Starting comprehensive SentinelX sample data seeding...');
   const now = new Date();
 
@@ -1376,6 +1379,9 @@ export async function runDemoSeed(): Promise<Record<string, number>> {
 if (process.argv[1]?.endsWith('seedDemoData.ts') || process.argv[1]?.endsWith('seedDemoData.js')) {
   (async () => {
     try {
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('Demo data seeder cannot run in production mode');
+      }
       await connectDatabase();
       await runDemoSeed();
       await disconnectDatabase();

@@ -11,6 +11,7 @@ import { AuthService } from './authService.js';
 import { MfaService } from './mfaService.js';
 import { ApiError } from '../utils/errors.js';
 import { env } from '../config/env.js';
+import { verifyOidcIdToken } from '../utils/oidcJwks.js';
 
 export type OAuthProviderName = 'google' | 'apple' | 'github' | 'microsoft';
 
@@ -91,7 +92,22 @@ export class OAuthService {
     }
   >();
 
+  private static readonly MAX_IN_MEMORY_STATES = 10_000;
   private static pendingStatePromises = new Map<string, Promise<any>>();
+
+  private static pruneInMemoryStateStore(): void {
+    const now = Date.now();
+    for (const [key, entry] of this.inMemoryStateStore.entries()) {
+      if (entry.isConsumed || entry.expiresAt <= now) {
+        this.inMemoryStateStore.delete(key);
+      }
+    }
+    while (this.inMemoryStateStore.size >= this.MAX_IN_MEMORY_STATES) {
+      const oldestKey = this.inMemoryStateStore.keys().next().value;
+      if (oldestKey === undefined) break;
+      this.inMemoryStateStore.delete(oldestKey);
+    }
+  }
 
   /**
    * Reset in-memory state store (useful for tests).
@@ -118,6 +134,7 @@ export class OAuthService {
       ...record,
       rememberMe: record.rememberMe !== false,
     };
+    this.pruneInMemoryStateStore();
     this.inMemoryStateStore.set(record.stateToken, normalizedRecord);
     if (mongoose.connection?.readyState === 1) {
       try {
@@ -161,6 +178,7 @@ export class OAuthService {
       isConsumed: false,
     };
 
+    this.pruneInMemoryStateStore();
     this.inMemoryStateStore.set(stateToken, record);
 
     if (mongoose.connection?.readyState === 1) {
@@ -173,7 +191,13 @@ export class OAuthService {
         remember_me: rememberMe,
         is_consumed: record.isConsumed,
         expires_at: new Date(record.expiresAt),
-      }).catch(() => {});
+      })
+        .catch((err) => {
+          console.error('[OAuthService] Failed to persist OAuth state record to MongoDB:', err?.message || err);
+        })
+        .finally(() => {
+          this.pendingStatePromises.delete(stateToken);
+        });
       this.pendingStatePromises.set(stateToken, p);
     }
 
@@ -258,32 +282,7 @@ export class OAuthService {
             }
           }
 
-          // Check in-memory store if created locally in test without Mongo commit
-          const mem = this.inMemoryStateStore.get(stateToken);
-          if (mem) {
-            if (mem.isConsumed) {
-              return { isValid: false, provider: mem.provider, errorReason: 'STATE_REPLAY' };
-            }
-            if (Date.now() > mem.expiresAt) {
-              mem.isConsumed = true;
-              return { isValid: false, provider: mem.provider, errorReason: 'STATE_EXPIRED' };
-            }
-            if (expectedProvider && mem.provider !== expectedProvider) {
-              return { isValid: false, provider: mem.provider, errorReason: 'PROVIDER_MISMATCH' };
-            }
-            if (mem.sessionId && mem.sessionId !== sessionBinding) {
-              return { isValid: false, provider: mem.provider, errorReason: 'SESSION_MISMATCH' };
-            }
-            mem.isConsumed = true;
-            return {
-              isValid: true,
-              provider: mem.provider,
-              codeVerifier: mem.codeVerifier,
-              nonce: mem.nonce,
-              rememberMe: mem.rememberMe !== false,
-            };
-          }
-
+          // Never fall back to process-local inMemoryStateStore when MongoDB is connected
           return { isValid: false, provider: expectedProvider || 'google', errorReason: 'STATE_NOT_FOUND' };
         }
 
@@ -301,24 +300,15 @@ export class OAuthService {
           rememberMe: doc.remember_me !== false,
         };
       } catch {
-        // Fallback to memory store if MongoDB query errors
+        // Fail closed when MongoDB is connected but state verification errors (prevent multi-instance replay)
+        return { isValid: false, provider: expectedProvider || 'google', errorReason: 'STATE_STORE_ERROR' };
       }
     }
 
-    // 2. In-memory store path (for environments without MongoDB)
-    let record = this.inMemoryStateStore.get(stateToken);
+    // 2. In-memory store path (used only when MongoDB is disconnected, e.g. unit tests)
+    const record = this.inMemoryStateStore.get(stateToken);
 
     if (!record) {
-      // Fallback check for legacy signed state token format
-      const fallback = this.parseAndValidateState(stateToken, expectedProvider);
-      if (fallback.isValid) {
-        return {
-          isValid: true,
-          provider: fallback.provider,
-          codeVerifier: fallback.codeVerifier,
-          nonce: fallback.nonce,
-        };
-      }
       return { isValid: false, provider: expectedProvider || 'google', errorReason: 'STATE_NOT_FOUND' };
     }
 
@@ -408,58 +398,8 @@ export class OAuthService {
       };
     }
 
-    // Fallback: Parse signed state payload
-    const parts = state.split(':');
-    if (parts.length !== 4 && parts.length !== 5) {
-      return { provider: expectedProvider || 'google', nonce: '', timestamp: 0, isValid: false };
-    }
-
-    let provider: string;
-    let nonce: string;
-    let timestampStr: string;
-    let codeVerifier: string | undefined;
-    let signature: string;
-
-    if (parts.length === 5) {
-      [provider, nonce, timestampStr, codeVerifier, signature] = parts;
-    } else {
-      [provider, nonce, timestampStr, signature] = parts;
-    }
-
-    if (expectedProvider && provider !== expectedProvider) {
-      return { provider: provider as OAuthProviderName, nonce, timestamp: 0, isValid: false };
-    }
-
-    const timestamp = parseInt(timestampStr, 10);
-    if (isNaN(timestamp)) {
-      return { provider: provider as OAuthProviderName, nonce, timestamp: 0, isValid: false };
-    }
-
-    const now = Date.now();
-    if (now - timestamp > 10 * 60 * 1000 || timestamp > now + 60 * 1000) {
-      return { provider: provider as OAuthProviderName, nonce, timestamp, isValid: false };
-    }
-
-    const payload = parts.length === 5
-      ? `${provider}:${nonce}:${timestampStr}:${codeVerifier}`
-      : `${provider}:${nonce}:${timestampStr}`;
-
-    const expectedHmac = crypto.createHmac('sha256', env.COOKIE_SECRET).update(payload).digest('hex');
-
-    let isValid = false;
-    try {
-      isValid = crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expectedHmac, 'hex'));
-    } catch {
-      isValid = false;
-    }
-
-    return {
-      provider: provider as OAuthProviderName,
-      nonce,
-      timestamp,
-      codeVerifier,
-      isValid,
-    };
+    // Stateless HMAC state tokens are rejected to guarantee single-use server-side replay protection.
+    return { provider: expectedProvider || 'google', nonce: '', timestamp: 0, isValid: false };
   }
 
   /**
@@ -618,50 +558,68 @@ export class OAuthService {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(bodyParams),
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!tokenRes.ok) {
-      const errBody = await tokenRes.text();
-      throw ApiError.unauthorized(`Google token exchange failed: ${errBody}`, 'OAUTH_TOKEN_EXCHANGE_FAILED');
+      const errBody = await tokenRes.text().catch(() => '');
+      console.warn(`[OAuthService] Google token exchange failed (HTTP ${tokenRes.status}):`, errBody.slice(0, 200));
+      throw ApiError.unauthorized('Google token exchange failed', 'OAUTH_TOKEN_EXCHANGE_FAILED');
     }
 
     const tokenData = await tokenRes.json();
     const accessToken = tokenData.access_token;
     const idToken = tokenData.id_token;
 
-    if (idToken) {
-      const decodedIdToken = jwt.decode(idToken) as {
-        sub?: string;
-        email?: string;
-        email_verified?: boolean | string;
-        nonce?: string;
-      };
+    // Cryptographically verify Google OIDC ID token against Google's JWKS
+    const verifiedClaims = await verifyOidcIdToken({
+      provider: 'google',
+      idToken,
+      jwksUri: 'https://www.googleapis.com/oauth2/v3/certs',
+      expectedAudience: env.GOOGLE_CLIENT_ID!,
+      expectedIssuer: ['https://accounts.google.com', 'accounts.google.com'],
+      expectedNonce,
+    });
 
-      if (decodedIdToken && expectedNonce && decodedIdToken.nonce && decodedIdToken.nonce !== expectedNonce) {
-        throw ApiError.unauthorized('Google ID token nonce mismatch', 'OAUTH_NONCE_MISMATCH');
+    const verifiedSub = typeof verifiedClaims.sub === 'string' ? verifiedClaims.sub : '';
+    if (!verifiedSub) {
+      throw ApiError.unauthorized('Google ID token missing subject claim', 'OAUTH_TOKEN_INVALID');
+    }
+
+    let firstName = (verifiedClaims.given_name as string) || (typeof verifiedClaims.name === 'string' ? verifiedClaims.name.split(' ')[0] : '') || 'Analyst';
+    let lastName = (verifiedClaims.family_name as string) || (typeof verifiedClaims.name === 'string' ? verifiedClaims.name.split(' ').slice(1).join(' ') : '') || 'SecOps';
+    let avatarUrl = typeof verifiedClaims.picture === 'string' ? verifiedClaims.picture : undefined;
+    let email = typeof verifiedClaims.email === 'string' ? verifiedClaims.email : undefined;
+    let isEmailVerified = verifiedClaims.email_verified === true || verifiedClaims.email_verified === 'true';
+
+    // Optionally enrich profile fields from Google UserInfo if subject matches verified ID token
+    if (accessToken && (!email || !avatarUrl)) {
+      const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(8_000),
+      });
+      if (userRes.ok) {
+        const userData = await userRes.json();
+        if (userData.sub === verifiedSub) {
+          email = email || userData.email;
+          if (!isEmailVerified) {
+            isEmailVerified = userData.email_verified === true || userData.email_verified === 'true';
+          }
+          firstName = userData.given_name || userData.name?.split(' ')[0] || firstName;
+          lastName = userData.family_name || userData.name?.split(' ').slice(1).join(' ') || lastName;
+          avatarUrl = avatarUrl || userData.picture;
+        }
       }
     }
 
-    // Fetch user profile from Google UserInfo endpoint
-    const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-
-    if (!userRes.ok) {
-      throw ApiError.unauthorized('Failed to fetch Google user profile', 'OAUTH_PROFILE_FETCH_FAILED');
-    }
-
-    const userData = await userRes.json();
-    const isEmailVerified = userData.email_verified === true || userData.email_verified === 'true';
-
     return {
       provider: 'google',
-      provider_user_id: userData.sub,
-      email: userData.email,
+      provider_user_id: verifiedSub,
+      email,
       email_verified: isEmailVerified,
-      first_name: userData.given_name || userData.name?.split(' ')[0] || 'Analyst',
-      last_name: userData.family_name || userData.name?.split(' ').slice(1).join(' ') || 'SecOps',
-      avatar_url: userData.picture,
+      first_name: firstName,
+      last_name: lastName,
+      avatar_url: avatarUrl,
     };
   }
 
@@ -681,16 +639,19 @@ export class OAuthService {
         code,
         redirect_uri: env.GITHUB_CALLBACK_URL,
       }),
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!tokenRes.ok) {
-      const errBody = await tokenRes.text();
-      throw ApiError.unauthorized(`GitHub token exchange failed: ${errBody}`, 'OAUTH_TOKEN_EXCHANGE_FAILED');
+      const errBody = await tokenRes.text().catch(() => '');
+      console.warn(`[OAuthService] GitHub token exchange failed (HTTP ${tokenRes.status}):`, errBody.slice(0, 200));
+      throw ApiError.unauthorized('GitHub token exchange failed', 'OAUTH_TOKEN_EXCHANGE_FAILED');
     }
 
     const tokenData = await tokenRes.json();
     if (tokenData.error) {
-      throw ApiError.unauthorized(`GitHub authorization error: ${tokenData.error_description || tokenData.error}`, 'OAUTH_TOKEN_EXCHANGE_FAILED');
+      console.warn('[OAuthService] GitHub authorization error:', tokenData.error);
+      throw ApiError.unauthorized('GitHub authorization failed', 'OAUTH_TOKEN_EXCHANGE_FAILED');
     }
 
     const accessToken = tokenData.access_token;
@@ -701,6 +662,7 @@ export class OAuthService {
         Authorization: `Bearer ${accessToken}`,
         'User-Agent': 'SentinelX-SOC-Platform',
       },
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!userRes.ok) {
@@ -719,6 +681,7 @@ export class OAuthService {
           Authorization: `Bearer ${accessToken}`,
           'User-Agent': 'SentinelX-SOC-Platform',
         },
+        signal: AbortSignal.timeout(8_000),
       });
 
       if (emailRes.ok) {
@@ -790,40 +753,41 @@ export class OAuthService {
         grant_type: 'authorization_code',
         redirect_uri: env.APPLE_CALLBACK_URL,
       }),
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!tokenRes.ok) {
-      const errBody = await tokenRes.text();
-      throw ApiError.unauthorized(`Apple token exchange failed: ${errBody}`, 'OAUTH_TOKEN_EXCHANGE_FAILED');
+      const errBody = await tokenRes.text().catch(() => '');
+      console.warn(`[OAuthService] Apple token exchange failed (HTTP ${tokenRes.status}):`, errBody.slice(0, 200));
+      throw ApiError.unauthorized('Apple token exchange failed', 'OAUTH_TOKEN_EXCHANGE_FAILED');
     }
 
     const tokenData = await tokenRes.json();
     const idToken = tokenData.id_token;
-    const decoded = jwt.decode(idToken) as {
-      sub: string;
-      email?: string;
-      email_verified?: boolean | string;
-      nonce?: string;
-    };
 
-    if (!decoded || !decoded.sub) {
+    // Cryptographically verify Apple ID token against Apple's JWKS
+    const verifiedClaims = await verifyOidcIdToken({
+      provider: 'apple',
+      idToken,
+      jwksUri: 'https://appleid.apple.com/auth/keys',
+      expectedAudience: env.APPLE_CLIENT_ID!,
+      expectedIssuer: 'https://appleid.apple.com',
+      expectedNonce,
+      allowHashedNonce: true,
+    });
+
+    const sub = typeof verifiedClaims.sub === 'string' ? verifiedClaims.sub : '';
+    if (!sub) {
       throw ApiError.unauthorized('Invalid Apple identity token', 'OAUTH_TOKEN_INVALID');
     }
 
-    if (expectedNonce && decoded.nonce) {
-      const hashedExpected = crypto.createHash('sha256').update(expectedNonce).digest('hex');
-      if (decoded.nonce !== expectedNonce && decoded.nonce !== hashedExpected) {
-        throw ApiError.unauthorized('Apple ID token nonce mismatch', 'OAUTH_NONCE_MISMATCH');
-      }
-    }
-
     // Critical: Apple email_verified can be boolean true or string "true" vs "false"
-    const isEmailVerified = decoded.email_verified === true || decoded.email_verified === 'true';
+    const isEmailVerified = verifiedClaims.email_verified === true || verifiedClaims.email_verified === 'true';
 
     return {
       provider: 'apple',
-      provider_user_id: decoded.sub,
-      email: decoded.email,
+      provider_user_id: sub,
+      email: typeof verifiedClaims.email === 'string' ? verifiedClaims.email : undefined,
       email_verified: isEmailVerified,
       first_name: 'Apple',
       last_name: 'User',
@@ -857,55 +821,61 @@ export class OAuthService {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(bodyParams),
+        signal: AbortSignal.timeout(8_000),
       }
     );
 
     if (!tokenRes.ok) {
-      const errBody = await tokenRes.text();
-      throw ApiError.unauthorized(`Microsoft token exchange failed: ${errBody}`, 'OAUTH_TOKEN_EXCHANGE_FAILED');
+      const errBody = await tokenRes.text().catch(() => '');
+      console.warn(`[OAuthService] Microsoft token exchange failed (HTTP ${tokenRes.status}):`, errBody.slice(0, 200));
+      throw ApiError.unauthorized('Microsoft token exchange failed', 'OAUTH_TOKEN_EXCHANGE_FAILED');
     }
 
     const tokenData = await tokenRes.json();
     const idToken = tokenData.id_token;
     const accessToken = tokenData.access_token;
 
-    let sub = '';
-    let email: string | undefined;
+    const isMultiTenant = ['common', 'organizations', 'consumers'].includes(tenant.toLowerCase());
+    const expectedIssuer = isMultiTenant
+      ? (iss: string, payload: jwt.JwtPayload) => {
+          const tid = typeof payload.tid === 'string' ? payload.tid : '';
+          return Boolean(tid) && iss === `https://login.microsoftonline.com/${tid}/v2.0`;
+        }
+      : `https://login.microsoftonline.com/${tenant}/v2.0`;
+
+    // Cryptographically verify Microsoft Entra ID token against Microsoft's JWKS
+    const verifiedClaims = await verifyOidcIdToken({
+      provider: 'microsoft',
+      idToken,
+      jwksUri: `https://login.microsoftonline.com/${encodeURIComponent(tenant)}/discovery/v2.0/keys`,
+      expectedAudience: env.MICROSOFT_CLIENT_ID!,
+      expectedIssuer,
+      expectedNonce,
+    });
+
+    let sub = (typeof verifiedClaims.oid === 'string' && verifiedClaims.oid) || (typeof verifiedClaims.sub === 'string' ? verifiedClaims.sub : '');
+    let email = (typeof verifiedClaims.email === 'string' && verifiedClaims.email) || (typeof verifiedClaims.preferred_username === 'string' ? verifiedClaims.preferred_username : undefined);
     let firstName = 'Entra';
     let lastName = 'Operator';
-    let emailVerified = false;
+    // Only trust email_verified when explicitly asserted by Entra (or within a pinned single tenant with verified email claim)
+    const explicitVerified = verifiedClaims.email_verified === true || verifiedClaims.xms_edov === true;
+    let emailVerified = explicitVerified || (!isMultiTenant && typeof verifiedClaims.email === 'string' && verifiedClaims.email.length > 0);
 
-    if (idToken) {
-      const decoded = jwt.decode(idToken) as {
-        oid?: string;
-        sub?: string;
-        email?: string;
-        preferred_username?: string;
-        name?: string;
-        nonce?: string;
-      };
-      if (decoded?.nonce && expectedNonce && decoded.nonce !== expectedNonce) {
-        throw ApiError.unauthorized('Microsoft ID token nonce mismatch', 'OAUTH_NONCE_MISMATCH');
-      }
-      sub = decoded?.oid || decoded?.sub || '';
-      email = decoded?.email || decoded?.preferred_username;
-      emailVerified = Boolean(decoded?.email);
-      if (decoded?.name) {
-        const parts = decoded.name.trim().split(/\s+/);
-        firstName = parts[0] || firstName;
-        lastName = parts.slice(1).join(' ') || lastName;
-      }
+    if (typeof verifiedClaims.name === 'string' && verifiedClaims.name.trim()) {
+      const parts = verifiedClaims.name.trim().split(/\s+/);
+      firstName = parts[0] || firstName;
+      lastName = parts.slice(1).join(' ') || lastName;
     }
 
     if (accessToken && (!sub || !email)) {
       const meRes = await fetch('https://graph.microsoft.com/v1.0/me', {
         headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(8_000),
       });
       if (meRes.ok) {
         const me = await meRes.json();
         sub = sub || me.id;
         email = email || me.mail || me.userPrincipalName;
-        emailVerified = emailVerified || Boolean(me.mail);
         if (me.givenName) firstName = me.givenName;
         if (me.surname) lastName = me.surname;
       }
@@ -944,10 +914,9 @@ export class OAuthService {
 
     const { provider, provider_user_id, email, email_verified, first_name, last_name, avatar_url } = profile;
 
-    // 1. Check if user with this exact (provider, provider_user_id) already exists
+    // 1. Check if user with this exact (provider, provider_user_id) pair already exists using $elemMatch
     let user = await User.findOne({
-      'oauth_providers.provider': provider,
-      'oauth_providers.provider_user_id': provider_user_id,
+      oauth_providers: { $elemMatch: { provider, provider_user_id } },
     }).populate<{ role_id: IRole }>('role_id');
 
     let auditAction = 'AUTH_OAUTH_LOGIN_SUCCESS';
@@ -984,7 +953,29 @@ export class OAuthService {
         }).populate<{ role_id: IRole }>('role_id');
 
         if (existingEmailUser) {
-          // SAFE ACCOUNT LINKING: Verified provider email matches existing SentinelX user
+          // Block silent email auto-linking for privileged ADMIN accounts
+          const existingRole = existingEmailUser.role_id as IRole | null;
+          if (existingRole?.name === 'ADMIN') {
+            await recordAudit({
+              actor: {
+                user_id: existingEmailUser._id,
+                username: existingEmailUser.username,
+                role: existingRole.name,
+                ip_address: ipAddress,
+                user_agent: userAgent,
+              },
+              action: 'AUTH_OAUTH_ADMIN_AUTOLINK_BLOCKED',
+              target_resource: { collection_name: 'users', resource_id: existingEmailUser._id.toString() },
+              status: 'FAILURE',
+              metadata: { provider, provider_user_id, email: email.toLowerCase().trim() },
+            });
+            throw ApiError.forbidden(
+              'Automatic OAuth email linking is disabled for administrator accounts. Sign in with password and link your provider in session.',
+              'OAUTH_ADMIN_AUTOLINK_PROHIBITED'
+            );
+          }
+
+          // SAFE ACCOUNT LINKING: Verified provider email matches existing non-admin SentinelX user
           user = existingEmailUser;
 
           if (user.status !== 'ACTIVE') {
@@ -1079,11 +1070,12 @@ export class OAuthService {
           email ? email.toLowerCase().trim() : `${finalUsername}@${provider}.sentinelx.local`
         );
 
+        // Enforce the same admin approval gate as password registration (status: PENDING_SETUP)
         const createdUserDoc = await User.create({
           username: finalUsername,
           email: accountEmail,
           role_id: defaultRole._id,
-          status: 'ACTIVE',
+          status: 'PENDING_SETUP',
           profile: {
             first_name: first_name || 'SecOps',
             last_name: last_name || 'Analyst',
@@ -1107,29 +1099,30 @@ export class OAuthService {
           ],
         });
 
-        // Populate role_id
-        user = await User.findById(createdUserDoc._id).populate<{ role_id: IRole }>('role_id');
-
         await recordAudit({
           actor: {
-            user_id: user!._id,
-            username: user!.username,
+            user_id: createdUserDoc._id,
+            username: createdUserDoc.username,
             role: defaultRole.name,
             ip_address: ipAddress,
             user_agent: userAgent,
           },
-          action: 'AUTH_OAUTH_SIGNUP',
-          target_resource: { collection_name: 'users', resource_id: user!._id.toString() },
+          action: 'AUTH_OAUTH_SIGNUP_PENDING_APPROVAL',
+          target_resource: { collection_name: 'users', resource_id: createdUserDoc._id.toString() },
           status: 'SUCCESS',
           metadata: {
             provider,
             provider_user_id,
             email: accountEmail,
             email_verified,
+            status: 'PENDING_SETUP',
           },
         });
 
-        auditAction = 'AUTH_OAUTH_SIGNUP_SUCCESS';
+        throw ApiError.forbidden(
+          'Account created via OAuth and is pending administrator approval before access is granted.',
+          'ACCOUNT_PENDING_APPROVAL'
+        );
       }
     }
 

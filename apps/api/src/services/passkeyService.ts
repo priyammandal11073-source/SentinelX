@@ -83,12 +83,7 @@ function resolveRpConfig(req: Request): { rpID: string; expectedOrigins: string[
 
   let rpID = env.WEBAUTHN_RP_ID?.trim() || '';
   if (!rpID) {
-    // Prefer frontend origin hostname if valid, otherwise host header hostname
-    const forwardedHost = req.headers['x-forwarded-host'];
-    const hostHeader =
-      (typeof forwardedHost === 'string' ? forwardedHost.split(',')[0].trim() : '') ||
-      (typeof req.headers.host === 'string' ? req.headers.host : '');
-
+    // Prefer validated frontend origin hostname, then Express trust-proxy-aware req.hostname (never raw X-Forwarded-Host)
     if (reqOrigin) {
       try {
         rpID = new URL(reqOrigin).hostname;
@@ -96,8 +91,8 @@ function resolveRpConfig(req: Request): { rpID: string; expectedOrigins: string[
         // fallback below
       }
     }
-    if (!rpID && hostHeader) {
-      rpID = hostHeader.split(':')[0].trim();
+    if (!rpID && req.hostname) {
+      rpID = req.hostname.split(':')[0].trim();
     }
     if (!rpID) {
       rpID = 'localhost';
@@ -167,7 +162,7 @@ export class PasskeyService {
       })),
       authenticatorSelection: {
         residentKey: 'preferred',
-        userVerification: 'preferred',
+        userVerification: 'required',
       },
     });
 
@@ -235,7 +230,7 @@ export class PasskeyService {
         expectedChallenge: challengeDoc.challenge,
         expectedOrigin: expectedOrigins,
         expectedRPID: challengeDoc.rp_id,
-        requireUserVerification: false,
+        requireUserVerification: true,
       });
     } catch (err: any) {
       throw ApiError.badRequest(
@@ -260,18 +255,35 @@ export class PasskeyService {
       (params.name || '').trim().slice(0, 80) ||
       (credentialDeviceType === 'multiDevice' ? 'Synced Passkey' : 'Device Security Key');
 
-    const saved = await PasskeyCredential.create({
-      user_id: new Types.ObjectId(params.userId),
-      credential_id: credential.id,
-      public_key: Buffer.from(credential.publicKey).toString('base64url'),
-      counter: credential.counter,
-      device_type: credentialDeviceType,
-      backed_up: credentialBackedUp,
-      transports: credential.transports || [],
-      aaguid: aaguid || '',
-      name: cleanName,
-      is_revoked: false,
-    });
+    let saved;
+    if (existing && existing.is_revoked) {
+      // Reactivate previously revoked credential in-place to avoid E11000 duplicate credential_id crash
+      existing.user_id = new Types.ObjectId(params.userId);
+      existing.public_key = Buffer.from(credential.publicKey).toString('base64url');
+      existing.counter = credential.counter;
+      existing.device_type = credentialDeviceType;
+      existing.backed_up = credentialBackedUp;
+      existing.transports = credential.transports || [];
+      existing.aaguid = aaguid || '';
+      existing.name = cleanName;
+      existing.is_revoked = false;
+      existing.revoked_at = null;
+      existing.last_used_at = null;
+      saved = await existing.save();
+    } else {
+      saved = await PasskeyCredential.create({
+        user_id: new Types.ObjectId(params.userId),
+        credential_id: credential.id,
+        public_key: Buffer.from(credential.publicKey).toString('base64url'),
+        counter: credential.counter,
+        device_type: credentialDeviceType,
+        backed_up: credentialBackedUp,
+        transports: credential.transports || [],
+        aaguid: aaguid || '',
+        name: cleanName,
+        is_revoked: false,
+      });
+    }
 
     const user = await User.findById(params.userId).populate<{ role_id: IRole }>('role_id');
     if (user) {
@@ -415,7 +427,7 @@ export class PasskeyService {
     const options = await generateAuthenticationOptions({
       rpID,
       allowCredentials,
-      userVerification: 'preferred',
+      userVerification: 'required',
     });
 
     const challengeToken = crypto.randomBytes(32).toString('hex');
@@ -527,7 +539,7 @@ export class PasskeyService {
           counter: cred.counter,
           transports: cred.transports as any,
         },
-        requireUserVerification: false,
+        requireUserVerification: true,
       });
     } catch (err: any) {
       await AuthSecurityService.recordLoginActivityAndEvaluate({
@@ -564,6 +576,16 @@ export class PasskeyService {
     cred.counter = verification.authenticationInfo.newCounter;
     cred.last_used_at = new Date();
     await cred.save();
+
+    // Reset failed login counter & lockout upon successful passkey authentication
+    if (user.security && (user.security.failed_login_attempts > 0 || user.security.lockout_until)) {
+      await User.updateOne(
+        { _id: user._id },
+        { $set: { 'security.failed_login_attempts': 0 }, $unset: { 'security.lockout_until': '' } }
+      );
+      user.security.failed_login_attempts = 0;
+      user.security.lockout_until = undefined;
+    }
 
     return {
       user,

@@ -116,7 +116,7 @@ export async function createLogSourceHandler(req: Request, res: Response, next: 
 
     const parsed = CreateLogSourceSchema.safeParse(req.body);
     if (!parsed.success) {
-      throw ApiError.badRequest('Invalid log source parameters', 'VALIDATION_FAILED', parsed.error.errors);
+      throw ApiError.badRequest('Invalid log source parameters', 'VALIDATION_FAILED', parsed.error.issues);
     }
 
     const source = await logSourceService.createLogSource(parsed.data, {
@@ -150,7 +150,7 @@ export async function updateLogSourceHandler(req: Request, res: Response, next: 
 
     const parsed = UpdateLogSourceSchema.safeParse(req.body);
     if (!parsed.success) {
-      throw ApiError.badRequest('Invalid log source update parameters', 'VALIDATION_FAILED', parsed.error.errors);
+      throw ApiError.badRequest('Invalid log source update parameters', 'VALIDATION_FAILED', parsed.error.issues);
     }
 
     const updated = await logSourceService.updateLogSource(sourceId, parsed.data, {
@@ -184,7 +184,7 @@ export async function toggleLogSourceStatusHandler(req: Request, res: Response, 
 
     const parsed = ToggleStatusSchema.safeParse(req.body);
     if (!parsed.success) {
-      throw ApiError.badRequest('is_enabled boolean is required', 'VALIDATION_FAILED', parsed.error.errors);
+      throw ApiError.badRequest('is_enabled boolean is required', 'VALIDATION_FAILED', parsed.error.issues);
     }
 
     const result = await logSourceService.toggleLogSourceStatus(sourceId, parsed.data.is_enabled, {

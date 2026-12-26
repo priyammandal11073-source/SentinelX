@@ -391,10 +391,22 @@ describe('Stage 16: Approval Lifecycle & RBAC Separation of Duties', () => {
     expect(cancelRes.body.data.cancellation.cancelled_by).toBe('tier1_analyst');
   });
 
-  it('should execute non-sensitive playbooks immediately without entering PENDING_APPROVAL', async () => {
-    const res = await request(app)
+  it('should execute non-sensitive playbooks immediately for authorized roles and block missing target-module permissions', async () => {
+    // SECURITY_ANALYST lacks endpoints:UPDATE so REQUEST_ENDPOINT_TELEMETRY must be blocked (403)
+    const deniedRes = await request(app)
       .post(`/api/v1/playbooks/${nonSensitivePlaybookId}/execute`)
       .set('Authorization', `Bearer ${analystToken}`)
+      .send({
+        target: { endpoint_id: testEndpointId },
+        execution_reason: 'Unauthorized telemetry collection attempt.',
+      });
+
+    expect(deniedRes.status).toBe(403);
+
+    // SOC_MANAGER has endpoints:UPDATE and executes non-sensitive playbook immediately
+    const res = await request(app)
+      .post(`/api/v1/playbooks/${nonSensitivePlaybookId}/execute`)
+      .set('Authorization', `Bearer ${managerToken}`)
       .send({
         target: { endpoint_id: testEndpointId },
         execution_reason: 'Requesting diagnostic telemetry from endpoint.',
@@ -404,6 +416,15 @@ describe('Stage 16: Approval Lifecycle & RBAC Separation of Duties', () => {
     expect(res.body.data.status).toBe('COMPLETED');
     expect(res.body.data.approval.required).toBe(false);
     expect(res.body.data.actions_results[0].status).toBe('COMPLETED');
+  });
+
+  it('should block non-manager/non-admin users from modifying playbook definitions via PATCH', async () => {
+    const res = await request(app)
+      .patch(`/api/v1/playbooks/${nonSensitivePlaybookId}`)
+      .set('Authorization', `Bearer ${analystToken}`)
+      .send({ description: 'Unauthorized playbook modification attempt' });
+
+    expect(res.status).toBe(403);
   });
 });
 
@@ -484,10 +505,18 @@ describe('Stage 16: Action Execution & Honest Unsupported Handling', () => {
 
     const execId = reqRes.body.data.execution_id;
 
-    // Approve
-    const approveRes = await request(app)
+    // Non-ADMIN (SOC_MANAGER) must be blocked from approving REVOKE_AGENT_CREDENTIAL (requires ADMIN)
+    const managerDenied = await request(app)
       .post(`/api/v1/playbooks/executions/${execId}/approve`)
       .set('Authorization', `Bearer ${managerToken}`)
+      .send({ rationale: 'Manager attempt to approve admin-only credential revocation.' });
+
+    expect(managerDenied.status).toBe(403);
+
+    // Approve as ADMIN
+    const approveRes = await request(app)
+      .post(`/api/v1/playbooks/executions/${execId}/approve`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ rationale: 'Confirmed malicious compromise. Revoking agent key immediately.' });
 
     expect(approveRes.status).toBe(200);

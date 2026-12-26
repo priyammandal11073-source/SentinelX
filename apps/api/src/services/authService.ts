@@ -13,6 +13,7 @@ import { parseUserAgent } from '../utils/userAgent.js';
 import { recordAudit } from './auditService.js';
 import { AuthSecurityService } from './authSecurityService.js';
 import { MfaService } from './mfaService.js';
+import { disconnectUserSockets } from './socketService.js';
 import { ApiError } from '../utils/errors.js';
 import { env } from '../config/env.js';
 import { getSettingBoolean, getSettingNumber } from './settingsRuntimeService.js';
@@ -421,6 +422,7 @@ export class AuthService {
       });
 
       if (isLockedNow) {
+        disconnectUserSockets(user._id.toString());
         throw ApiError.locked(
           `Maximum failed attempts reached. Account has been locked for ${lockoutMinutes} minutes.`,
           'ACCOUNT_LOCKED'
@@ -486,86 +488,121 @@ export class AuthService {
     }
 
     const hashedToken = hashToken(rawRefreshToken);
-    const tokenDoc = await RefreshToken.findOne({ token_hash: hashedToken });
+    const now = new Date();
 
-    // REUSE DETECTION: If token doc was already revoked, an attacker/victim attempted to reuse it
-    if (tokenDoc && tokenDoc.is_revoked) {
-      // Invalidate the entire family immediately
+    // ATOMIC ROTATION: Claim and revoke the active refresh token in a single atomic operation
+    // so concurrent refresh requests cannot mint duplicate token families.
+    const tokenDoc = await RefreshToken.findOneAndUpdate(
+      {
+        token_hash: hashedToken,
+        is_revoked: false,
+        expires_at: { $gt: now },
+      },
+      {
+        $set: {
+          is_revoked: true,
+          revoked_at: now,
+          revoked_reason: 'ROTATED',
+        },
+      },
+      { new: false }
+    );
+
+    if (!tokenDoc) {
+      const existing = await RefreshToken.findOne({ token_hash: hashedToken });
+
+      // REUSE DETECTION: Token exists and was already revoked/rotated
+      if (existing && existing.is_revoked) {
+        await RefreshToken.updateMany(
+          { family_id: existing.family_id },
+          {
+            $set: {
+              is_revoked: true,
+              revoked_at: now,
+              revoked_reason: 'TOKEN_REUSE_DETECTED',
+            },
+          }
+        );
+
+        await recordAudit({
+          actor: {
+            user_id: existing.user_id,
+            username: 'UNKNOWN',
+            ip_address: ipAddress,
+            user_agent: userAgent,
+          },
+          action: 'AUTH_TOKEN_REUSE_DETECTED',
+          target_resource: { collection_name: 'refresh_tokens', resource_id: existing._id.toString() },
+          status: 'FAILURE',
+          metadata: {
+            family_id: existing.family_id,
+            threat_description: 'Attempted reuse of already rotated refresh token. Revoked all family sessions.',
+          },
+        });
+
+        await AuthSecurityService.createSecurityAlert({
+          userId: existing.user_id,
+          eventType: 'TOKEN_REUSE_DETECTED',
+          severity: 'critical',
+          title: 'Suspicious session token reuse detected',
+          description: `A previously rotated refresh token was replayed from ${ipAddress}. That session has been terminated.`,
+          ipAddress,
+          userAgent,
+        });
+
+        disconnectUserSockets(existing.user_id.toString(), existing.family_id);
+
+        throw ApiError.unauthorized(
+          'Security alert: refresh token reuse detected. All active sessions have been invalidated.',
+          'REFRESH_TOKEN_INVALID'
+        );
+      }
+
+      if (existing && existing.expires_at <= now) {
+        throw ApiError.unauthorized('Refresh token has expired', 'TOKEN_EXPIRED');
+      }
+
+      throw ApiError.unauthorized('Invalid refresh token', 'REFRESH_TOKEN_INVALID');
+    }
+
+    // Enforce configurable server-side idle session timeout against last_used_at
+    const sessionTimeoutMinutes = await getSettingNumber('session_timeout_minutes', 60, 15, 480);
+    const lastUsedAt = tokenDoc.last_used_at || tokenDoc.created_at;
+    if (lastUsedAt && now.getTime() - new Date(lastUsedAt).getTime() > sessionTimeoutMinutes * 60_000) {
       await RefreshToken.updateMany(
         { family_id: tokenDoc.family_id },
         {
           $set: {
             is_revoked: true,
-            revoked_at: new Date(),
-            revoked_reason: 'TOKEN_REUSE_DETECTED',
+            revoked_at: now,
+            revoked_reason: 'SESSION_IDLE_TIMEOUT',
           },
         }
       );
-
-      await recordAudit({
-        actor: {
-          user_id: tokenDoc.user_id,
-          username: 'UNKNOWN',
-          ip_address: ipAddress,
-          user_agent: userAgent,
-        },
-        action: 'AUTH_TOKEN_REUSE_DETECTED',
-        target_resource: { collection_name: 'refresh_tokens', resource_id: tokenDoc._id.toString() },
-        status: 'FAILURE',
-        metadata: {
-          family_id: tokenDoc.family_id,
-          threat_description: 'Attempted reuse of already rotated refresh token. Revoked all family sessions.',
-        },
-      });
-
-      await AuthSecurityService.createSecurityAlert({
-        userId: tokenDoc.user_id,
-        eventType: 'TOKEN_REUSE_DETECTED',
-        severity: 'critical',
-        title: 'Suspicious session token reuse detected',
-        description: `A previously rotated refresh token was replayed from ${ipAddress}. That session has been terminated.`,
-        ipAddress,
-        userAgent,
-      });
-
+      disconnectUserSockets(tokenDoc.user_id.toString(), tokenDoc.family_id);
       throw ApiError.unauthorized(
-        'Security alert: refresh token reuse detected. All active sessions have been invalidated.',
-        'REFRESH_TOKEN_INVALID'
+        'Session expired due to inactivity. Please sign in again.',
+        'SESSION_EXPIRED'
       );
-    }
-
-    // Token not found
-    if (!tokenDoc) {
-      throw ApiError.unauthorized('Invalid refresh token', 'REFRESH_TOKEN_INVALID');
-    }
-
-    // Check expiration
-    if (tokenDoc.expires_at < new Date()) {
-      throw ApiError.unauthorized('Refresh token has expired', 'TOKEN_EXPIRED');
     }
 
     // Look up user
     const user = await User.findById(tokenDoc.user_id).populate<{ role_id: IRole }>('role_id');
     if (!user || user.status !== 'ACTIVE') {
       await RefreshToken.updateMany({ family_id: tokenDoc.family_id }, { is_revoked: true });
+      disconnectUserSockets(tokenDoc.user_id.toString());
       throw ApiError.unauthorized('User account is inactive or revoked', 'ACCOUNT_DISABLED');
     }
 
     const role = user.role_id as IRole;
     const rememberMe = tokenDoc.remember_me !== false;
 
-    // ROTATE: Revoke old token
-    tokenDoc.is_revoked = true;
-    tokenDoc.revoked_at = new Date();
-    tokenDoc.revoked_reason = 'ROTATED';
-    await tokenDoc.save();
-
     // Generate new refresh token in the same family preserving rememberMe and device info
     const newRawRefreshToken = generateRefreshToken();
     const newHashedRefreshToken = hashToken(newRawRefreshToken);
-    const now = new Date();
+    const issuedAt = new Date();
     const ttlMs = rememberMe ? REMEMBER_ME_TTL_MS : EPHEMERAL_SESSION_TTL_MS;
-    const refreshExpiresAt = new Date(now.getTime() + ttlMs);
+    const refreshExpiresAt = new Date(issuedAt.getTime() + ttlMs);
     const deviceInfo = parseUserAgent(userAgent || tokenDoc.user_agent);
 
     await RefreshToken.create({
@@ -618,9 +655,15 @@ export class AuthService {
   /**
    * Logout user and invalidate the current refresh token family.
    */
-  static async logout(rawRefreshToken?: string, currentUserId?: string, ipAddress = '127.0.0.1', userAgent?: string): Promise<void> {
+  static async logout(
+    rawRefreshToken?: string,
+    currentUserId?: string,
+    ipAddress = '127.0.0.1',
+    userAgent?: string,
+    currentSessionId?: string
+  ): Promise<void> {
     let resolvedUserId = currentUserId;
-    let familyId: string | undefined;
+    let familyId: string | undefined = currentSessionId;
 
     if (rawRefreshToken) {
       const hashedToken = hashToken(rawRefreshToken);
@@ -639,6 +682,21 @@ export class AuthService {
           }
         );
       }
+    } else if (resolvedUserId && currentSessionId) {
+      await RefreshToken.updateMany(
+        { user_id: resolvedUserId, family_id: currentSessionId, is_revoked: false },
+        {
+          $set: {
+            is_revoked: true,
+            revoked_at: new Date(),
+            revoked_reason: 'LOGOUT',
+          },
+        }
+      );
+    }
+
+    if (resolvedUserId) {
+      disconnectUserSockets(resolvedUserId, familyId);
     }
 
     if (resolvedUserId) {
@@ -726,11 +784,26 @@ export class AuthService {
       },
     });
 
+    // Disconnect live Socket.IO connections for all revoked sessions
+    disconnectUserSockets(user._id.toString(), undefined, params.currentSessionId);
+
+    const role = user.role_id as IRole;
+    let refreshedAccessToken: string | undefined;
+    if (params.currentSessionId && role) {
+      refreshedAccessToken = generateAccessToken({
+        sub: user._id.toString(),
+        username: user.username,
+        email: user.email,
+        role: role.name,
+        sid: params.currentSessionId,
+      });
+    }
+
     await recordAudit({
       actor: {
         user_id: user._id,
         username: user.username,
-        role: (user.role_id as IRole)?.name,
+        role: role?.name,
         ip_address: params.ipAddress,
         user_agent: params.userAgent,
       },
@@ -749,14 +822,17 @@ export class AuthService {
       userAgent: params.userAgent,
     });
 
-    return { changed: true };
+    return {
+      changed: true,
+      ...(refreshedAccessToken ? { access_token: refreshedAccessToken, expires_in: 900 } : {}),
+    };
   }
 
   /**
    * Retrieve current user profile and permissions matrix.
    */
   static async getMe(userId: string) {
-    const user = await User.findById(userId).populate<{ role_id: IRole }>('role_id');
+    const user = await User.findById(userId).select('+password_hash').populate<{ role_id: IRole }>('role_id');
     if (!user) {
       throw ApiError.notFound('User not found', 'RESOURCE_NOT_FOUND');
     }
@@ -884,7 +960,7 @@ export class AuthService {
       },
       security: {
         failed_login_attempts: 0,
-        lockout_until: null,
+        lockout_until: undefined,
         password_changed_at: new Date(),
       },
     });

@@ -223,7 +223,7 @@ describe('Authentication & RBAC Integration Tests', () => {
     expect(res.body.error.code).toBe('AUTH_REQUIRED');
   });
 
-  it('should register a new analyst account via POST /api/v1/auth/register and issue session', async () => {
+  it('should register a new analyst account via POST /api/v1/auth/register in PENDING_SETUP state awaiting approval', async () => {
     const res = await request(app)
       .post('/api/v1/auth/register')
       .send({
@@ -232,20 +232,30 @@ describe('Authentication & RBAC Integration Tests', () => {
         password: 'AnalystP@ssw0rd2026!',
       });
 
-    expect(res.status).toBe(201);
+    // Admin Approval Gate + Email Enumeration Protection returns 202 Accepted without issuing session cookies
+    expect(res.status).toBe(202);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.access_token).toBeDefined();
-    expect(res.body.data.user.email).toBe('alex.rivera@sentinelx.local');
-    expect(res.body.data.user.role).toBe('SECURITY_ANALYST');
-    expect(res.body.data.user.profile.first_name).toBe('Alex');
-    expect(res.body.data.user.profile.last_name).toBe('Rivera');
+    expect(res.body.data.status).toBe('PENDING_APPROVAL');
+    expect(res.body.data.access_token).toBeUndefined();
+    expect(res.headers['set-cookie']).toBeUndefined();
 
-    const cookies = res.headers['set-cookie'];
-    expect(cookies).toBeDefined();
-    const refreshCookie = Array.isArray(cookies) ? cookies.find((c) => c.includes('refreshToken=')) : cookies;
-    expect(refreshCookie).toContain('refreshToken=');
+    const createdUser = await User.findOne({ email: 'alex.rivera@sentinelx.local' }).populate<{ role_id: any }>('role_id');
+    expect(createdUser).not.toBeNull();
+    expect(createdUser!.status).toBe('PENDING_SETUP');
+    expect(createdUser!.role_id.name).toBe('SECURITY_ANALYST');
+    expect(createdUser!.profile.first_name).toBe('Alex');
+    expect(createdUser!.profile.last_name).toBe('Rivera');
 
-    // Verify duplicate email registration is rejected with 409 EMAIL_TAKEN
+    // Unapproved user must be blocked from logging in
+    const blockedLogin = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        username: 'alex.rivera@sentinelx.local',
+        password: 'AnalystP@ssw0rd2026!',
+      });
+    expect(blockedLogin.status).toBe(401);
+
+    // Duplicate email registration returns uniform 202 Accepted (email enumeration protection)
     const dupRes = await request(app)
       .post('/api/v1/auth/register')
       .send({
@@ -253,11 +263,11 @@ describe('Authentication & RBAC Integration Tests', () => {
         email: 'alex.rivera@sentinelx.local',
         password: 'AnalystP@ssw0rd2026!',
       });
+    expect(dupRes.status).toBe(202);
+    expect(dupRes.body.success).toBe(true);
 
-    expect(dupRes.status).toBe(409);
-    expect(dupRes.body.error.code).toBe('EMAIL_TAKEN');
-
-    // Verify newly registered analyst can log in
+    // Once approved by an administrator, newly registered analyst can log in
+    await User.updateOne({ _id: createdUser!._id }, { $set: { status: 'ACTIVE' } });
     const loginRes = await request(app)
       .post('/api/v1/auth/login')
       .send({

@@ -4,6 +4,7 @@ import { Role, IPermission } from '../models/Role.js';
 import { User, UserStatus } from '../models/User.js';
 import { hashPassword } from '../utils/password.js';
 import { recordAudit } from '../services/auditService.js';
+import { env } from '../config/env.js';
 
 interface CustomRoleSpec {
   name: string;
@@ -154,7 +155,10 @@ const DEMO_USERS: DemoUserSpec[] = [
   },
 ];
 
-async function runAdminDemoSeed(): Promise<void> {
+export async function runAdminDemoSeed(): Promise<void> {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Admin demo data seeder cannot run in production mode');
+  }
   console.log('[AdminDemoSeed] Seeding Administration Portal sample dataset...');
 
   // 1. Ensure custom RBAC roles exist
@@ -182,33 +186,12 @@ async function runAdminDemoSeed(): Promise<void> {
     rolesCreated++;
   }
 
-  // 2. Locate primary admin (priyam11073) and ensure profile fields are populated
+  // 2. Locate primary admin generically (configured initial admin username, 'admin', or ADMIN role)
+  const adminRoleId = roleMap.get('ADMIN');
   const primaryAdmin =
-    (await User.findOne({ username: 'priyam11073' })) ||
-    (await User.findOne({ username: 'admin' }));
-
-  if (primaryAdmin && primaryAdmin.username === 'priyam11073') {
-    let changed = false;
-    if (!primaryAdmin.profile?.first_name || primaryAdmin.profile.first_name === 'System') {
-      primaryAdmin.profile.first_name = 'Priyam';
-      changed = true;
-    }
-    if (!primaryAdmin.profile?.last_name || primaryAdmin.profile.last_name === 'Administrator') {
-      primaryAdmin.profile.last_name = 'Mandal';
-      changed = true;
-    }
-    if (!primaryAdmin.profile?.title) {
-      primaryAdmin.profile.title = 'Platform Administrator';
-      changed = true;
-    }
-    if (!primaryAdmin.profile?.department) {
-      primaryAdmin.profile.department = 'Security Operations';
-      changed = true;
-    }
-    if (changed) {
-      await primaryAdmin.save();
-    }
-  }
+    (env.ADMIN_INITIAL_USERNAME ? await User.findOne({ username: env.ADMIN_INITIAL_USERNAME }) : null) ||
+    (await User.findOne({ username: 'admin' })) ||
+    (adminRoleId ? await User.findOne({ role_id: adminRoleId }) : null);
 
   // 3. Seed sample SOC team users (with random strong password hashes; never hardcoded)
   const envDemoPass = process.env.DEMO_USER_PASSWORD;
@@ -342,15 +325,20 @@ async function runAdminDemoSeed(): Promise<void> {
   });
 }
 
-(async () => {
-  try {
-    await connectDatabase();
-    await runAdminDemoSeed();
-    await disconnectDatabase();
-    process.exit(0);
-  } catch (err) {
-    console.error('[AdminDemoSeed] Error:', err);
-    await disconnectDatabase().catch(() => {});
-    process.exit(1);
-  }
-})();
+if (process.argv[1]?.endsWith('seedAdminDemo.ts') || process.argv[1]?.endsWith('seedAdminDemo.js')) {
+  (async () => {
+    try {
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('Admin demo data seeder cannot run in production mode');
+      }
+      await connectDatabase();
+      await runAdminDemoSeed();
+      await disconnectDatabase();
+      process.exit(0);
+    } catch (err) {
+      console.error('[AdminDemoSeed] Error:', err);
+      await disconnectDatabase().catch(() => {});
+      process.exit(1);
+    }
+  })();
+}

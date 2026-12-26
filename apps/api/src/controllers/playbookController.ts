@@ -1,5 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import * as playbookService from '../services/playbookService.js';
+import { parseBooleanValue } from '../services/settingsRuntimeService.js';
+import { extractClientIp } from '../utils/userAgent.js';
 import { ApiError } from '../utils/errors.js';
 import { ServiceActor } from '../services/playbookService.js';
 
@@ -11,7 +13,8 @@ function getActor(req: Request): ServiceActor {
     user_id: req.user.id || (req.user as any)._id?.toString() || 'anonymous',
     username: req.user.username || 'analyst',
     role: req.user.role || 'SECURITY_ANALYST',
-    ip_address: req.ip || (req.headers['x-forwarded-for'] as string) || '127.0.0.1',
+    permissions: req.user.permissions || [],
+    ip_address: extractClientIp(req),
     user_agent: req.headers['user-agent'],
   };
 }
@@ -100,7 +103,11 @@ export async function togglePlaybookHandler(
     const actor = getActor(req);
     const id = String(req.params.id);
     const { enabled } = req.body;
-    const playbook = await playbookService.togglePlaybookEnabled(id, Boolean(enabled), actor);
+    const playbook = await playbookService.togglePlaybookEnabled(
+      id,
+      parseBooleanValue(enabled, false),
+      actor
+    );
     res.status(200).json({
       success: true,
       data: playbook,

@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { AuthController } from '../controllers/authController.js';
 import { authenticate } from '../middleware/auth.js';
 import { authRateLimiter } from '../middleware/rateLimiter.js';
@@ -47,18 +47,37 @@ authRouter.get('/config', AuthController.getPublicConfig);
 authRouter.get('/oauth/providers', AuthController.getOAuthProviders);
 authRouter.get('/oauth/:provider', AuthController.initiateOAuth);
 authRouter.get('/oauth/:provider/callback', AuthController.handleOAuthCallbackGet);
-authRouter.post('/oauth/:provider/callback', AuthController.handleOAuthCallbackPost);
+authRouter.post(
+  '/oauth/:provider/callback',
+  express.urlencoded({ extended: false, limit: '64kb' }),
+  AuthController.handleOAuthCallbackPost
+);
 
 // Authenticated operator session & account security routes
 authRouter.get('/me', authenticate, AuthController.me);
-authRouter.post('/password/change', authenticate, AuthController.changePassword);
+authRouter.post(
+  '/password/change',
+  authenticate,
+  authRateLimiter({ scope: 'password-change', maxRequests: 15, maxFailures: 6, blockDurationMs: 10 * 60_000 }),
+  AuthController.changePassword
+);
 
 // TOTP MFA & recovery code management
 authRouter.get('/mfa/status', authenticate, AuthController.getMfaStatus);
 authRouter.post('/mfa/setup', authenticate, AuthController.setupMfa);
 authRouter.post('/mfa/enable', authenticate, AuthController.enableMfa);
-authRouter.post('/mfa/disable', authenticate, AuthController.disableMfa);
-authRouter.post('/mfa/recovery-codes/regenerate', authenticate, AuthController.regenerateRecoveryCodes);
+authRouter.post(
+  '/mfa/disable',
+  authenticate,
+  authRateLimiter({ scope: 'mfa-disable', maxRequests: 15, maxFailures: 6, blockDurationMs: 10 * 60_000 }),
+  AuthController.disableMfa
+);
+authRouter.post(
+  '/mfa/recovery-codes/regenerate',
+  authenticate,
+  authRateLimiter({ scope: 'mfa-recovery-regen', maxRequests: 15, maxFailures: 6, blockDurationMs: 10 * 60_000 }),
+  AuthController.regenerateRecoveryCodes
+);
 
 // WebAuthn / Passkey credential management
 authRouter.get('/passkeys', authenticate, AuthController.listPasskeys);

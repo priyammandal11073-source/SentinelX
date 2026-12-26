@@ -42,6 +42,16 @@ import { createCorsOriginCallback } from './utils/cors.js';
 
 const app = express();
 
+// Configure Express trust proxy explicitly from TRUST_PROXY env (prevents X-Forwarded-* spoofing)
+function parseTrustProxy(raw: string): boolean | number | string {
+  const trimmed = (raw || 'false').trim().toLowerCase();
+  if (trimmed === 'false' || trimmed === '0' || trimmed === '') return false;
+  if (trimmed === 'true') return true;
+  if (/^\d+$/.test(trimmed)) return parseInt(trimmed, 10);
+  return raw.trim();
+}
+app.set('trust proxy', parseTrustProxy(env.TRUST_PROXY));
+
 // Disable Express fingerprinting header
 app.disable('x-powered-by');
 
@@ -55,9 +65,11 @@ app.use(
     credentials: true,
   })
 );
-app.use(cookieParser(env.COOKIE_SECRET));
+app.use(cookieParser(env.COOKIE_SECRET) as any);
 // 2MB payload ceiling for high-throughput batch ingestion
 app.use(express.json({ limit: '2mb' }));
+// Support Apple Sign-In form_post callbacks (parsed before mongoSanitize)
+app.use('/api/v1/auth/oauth/:provider/callback', express.urlencoded({ extended: false, limit: '64kb' }));
 app.use(mongoSanitize);
 app.use(requestLogger);
 
@@ -151,11 +163,17 @@ export async function gracefulShutdown(signal = 'SIGTERM'): Promise<void> {
   if (server) {
     const io = getSocketServer();
     if (io) {
-      io.close();
+      await new Promise<void>((resolve) => {
+        io.close(() => resolve());
+      });
     }
-    server.close(() => {
-      console.log('[Server] HTTP and Socket.IO servers closed.');
+    await new Promise<void>((resolve) => {
+      server!.close(() => {
+        console.log('[Server] HTTP and Socket.IO servers closed.');
+        resolve();
+      });
     });
+    server = null;
   }
 
   try {

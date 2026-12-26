@@ -18,6 +18,7 @@ beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
   await mongoose.connect(mongoServer.getUri());
   registerAllModels();
+  await Alert.init();
 
   app = express();
   app.use(express.json());

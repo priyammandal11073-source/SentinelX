@@ -10,14 +10,19 @@ import {
 } from '../controllers/agentController.js';
 import { authenticate, authorizeRoles, authorizePermission } from '../middleware/auth.js';
 import { authenticateAgent } from '../middleware/agentAuth.js';
+import { authRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
 // 1. Enrollment token generation (Admin only)
 router.post('/tokens', authenticate, authorizeRoles('ADMIN'), createTokenHandler);
 
-// 2. Agent registration handshake (Public with valid token)
-router.post('/register', registerAgentHandler);
+// 2. Agent registration handshake (Public with valid token, rate-limited)
+router.post(
+  '/register',
+  authRateLimiter({ scope: 'agent-register', maxRequests: 20, maxFailures: 10, blockDurationMs: 10 * 60_000 }),
+  registerAgentHandler
+);
 
 // 3. Agent heartbeat (Authenticated Agent)
 router.post('/heartbeat', authenticateAgent, heartbeatHandler);

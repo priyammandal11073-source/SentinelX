@@ -3,6 +3,41 @@ import { Alert } from '../models/Alert.js';
 import { ApiError } from '../utils/errors.js';
 import { recordAudit } from './auditService.js';
 import { env } from '../config/env.js';
+import {
+  escapeRegex,
+  compileSafeRuleRegex,
+  MAX_RULE_REGEX_TEST_INPUT_LENGTH,
+} from '../utils/regex.js';
+
+async function notifyDetectionRuleReload(): Promise<void> {
+  if (env.NODE_ENV === 'test' || !env.DETECTION_SERVICE_URL) {
+    return;
+  }
+  try {
+    const url = `${env.DETECTION_SERVICE_URL.replace(/\/$/, '')}/internal/rules/reload`;
+    await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Internal-Service-Key': env.INTERNAL_SERVICE_KEY || '',
+      },
+      signal: AbortSignal.timeout(2_000),
+    });
+  } catch (err: any) {
+    console.warn('[RuleService] Detection engine rule reload notification failed:', err?.message || err);
+  }
+}
+
+const MAX_RULE_VERSION_HISTORY = 50;
+const DANGEROUS_CONDITION_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
+  { label: 'eval(', pattern: /\beval\s*\(/i },
+  { label: 'exec(', pattern: /\bexec\s*\(/i },
+  { label: '__import__', pattern: /__import__/i },
+  { label: 'process.mainmodule', pattern: /process\.mainmodule/i },
+  { label: 'require(', pattern: /\brequire\s*\(/i },
+  { label: 'child_process', pattern: /child_process/i },
+  { label: 'system(', pattern: /\bsystem\s*\(/i },
+];
 
 export interface ListRulesFilter {
   status?: RuleStatus;
@@ -22,11 +57,10 @@ function validateConditionTree(conditions: any): void {
     throw ApiError.badRequest('query_conditions must be a valid non-empty object');
   }
 
-  const jsonStr = JSON.stringify(conditions).toLowerCase();
-  const dangerousPatterns = ['eval', 'exec', '__import__', 'process.mainmodule', 'require(', 'child_process', 'system('];
-  for (const pattern of dangerousPatterns) {
-    if (jsonStr.includes(pattern)) {
-      throw ApiError.badRequest(`Forbidden dangerous pattern detected in rule query_conditions: ${pattern}`);
+  const jsonStr = JSON.stringify(conditions);
+  for (const { label, pattern } of DANGEROUS_CONDITION_PATTERNS) {
+    if (pattern.test(jsonStr)) {
+      throw ApiError.badRequest(`Forbidden dangerous pattern detected in rule query_conditions: ${label}`);
     }
   }
 }
@@ -37,10 +71,10 @@ export async function listRules(filter: ListRulesFilter = {}) {
   if (filter.severity) query.severity = filter.severity;
   if (filter.rule_type) query.rule_type = filter.rule_type;
   if (filter.mitre_technique) {
-    query['mitre_techniques.technique_id'] = { $regex: filter.mitre_technique, $options: 'i' };
+    query['mitre_techniques.technique_id'] = { $regex: escapeRegex(filter.mitre_technique), $options: 'i' };
   }
   if (filter.search && filter.search.trim()) {
-    const s = filter.search.trim();
+    const s = escapeRegex(filter.search.trim());
     query.$or = [
       { rule_id: { $regex: s, $options: 'i' } },
       { name: { $regex: s, $options: 'i' } },
@@ -157,6 +191,8 @@ export async function createRule(
     },
   });
 
+  await notifyDetectionRuleReload();
+
   return newRule;
 }
 
@@ -195,6 +231,9 @@ export async function updateRule(
 
   rule.version_history = rule.version_history || [];
   rule.version_history.push(snapshot);
+  if (rule.version_history.length > MAX_RULE_VERSION_HISTORY) {
+    rule.version_history = rule.version_history.slice(-MAX_RULE_VERSION_HISTORY);
+  }
   rule.version += 1;
 
   if (updateData.detection_logic) {
@@ -229,6 +268,8 @@ export async function updateRule(
     },
   });
 
+  await notifyDetectionRuleReload();
+
   return rule;
 }
 
@@ -257,6 +298,9 @@ export async function restoreRuleVersion(ruleId: string, targetVersion: number, 
 
   rule.version_history = rule.version_history || [];
   rule.version_history.push(currentSnapshot);
+  if (rule.version_history.length > MAX_RULE_VERSION_HISTORY) {
+    rule.version_history = rule.version_history.slice(-MAX_RULE_VERSION_HISTORY);
+  }
 
   rule.detection_logic = snapshot.detection_logic;
   rule.severity = snapshot.severity;
@@ -281,6 +325,8 @@ export async function restoreRuleVersion(ruleId: string, targetVersion: number, 
       new_version: rule.version,
     },
   });
+
+  await notifyDetectionRuleReload();
 
   return rule;
 }
@@ -309,7 +355,34 @@ export async function toggleRule(ruleId: string, status: RuleStatus, actorUserna
     },
   });
 
+  await notifyDetectionRuleReload();
+
   return rule;
+}
+
+export async function deleteRule(ruleId: string, actorUsername = 'system') {
+  const rule = await DetectionRule.findOneAndDelete({ rule_id: ruleId });
+  if (!rule) {
+    throw ApiError.notFound(`Detection rule with ID '${ruleId}' not found`);
+  }
+
+  await recordAudit({
+    actor: { username: actorUsername, ip_address: '127.0.0.1' },
+    action: 'RULE_DELETED',
+    target_resource: {
+      collection_name: 'detection_rules',
+      resource_id: rule.rule_id,
+    },
+    status: 'SUCCESS',
+    metadata: {
+      rule_id: rule.rule_id,
+      name: rule.name,
+    },
+  });
+
+  await notifyDetectionRuleReload();
+
+  return { rule_id: rule.rule_id, deleted: true };
 }
 
 /**
@@ -335,6 +408,7 @@ export async function testRuleDryRun(ruleData: any, sampleEvent: Record<string, 
           rule: ruleData,
           sample_event: sampleEvent,
         }),
+        signal: AbortSignal.timeout(8_000),
       });
 
       if (response.ok) {
@@ -359,7 +433,7 @@ export async function testRuleDryRun(ruleData: any, sampleEvent: Record<string, 
       const parts = field.split('.');
       let actual: any = sampleEvent;
       for (const p of parts) {
-        if (actual && typeof actual === 'object' && p in actual) {
+        if (actual && typeof actual === 'object' && Object.prototype.hasOwnProperty.call(actual, p)) {
           actual = actual[p];
         } else {
           actual = undefined;
@@ -373,9 +447,18 @@ export async function testRuleDryRun(ruleData: any, sampleEvent: Record<string, 
       else if (op === 'contains') m = actual !== undefined && String(actual).toLowerCase().includes(String(val).toLowerCase());
       else if (op === 'in') m = Array.isArray(val) && val.some((v) => String(v).toLowerCase() === String(actual).toLowerCase());
       else if (op === 'regex') {
-        try {
-          m = actual !== undefined && new RegExp(val, 'i').test(String(actual));
-        } catch {
+        const patternStr = typeof val === 'string' ? val : String(val ?? '');
+        const safeRegex = compileSafeRuleRegex(patternStr, 'i');
+        if (!safeRegex) {
+          throw ApiError.badRequest(
+            'Unsafe, overly long, or invalid regular expression pattern in rule condition',
+            'UNSAFE_REGEX_PATTERN'
+          );
+        }
+        if (actual !== undefined) {
+          const boundedInput = String(actual).slice(0, MAX_RULE_REGEX_TEST_INPUT_LENGTH);
+          m = safeRegex.test(boundedInput);
+        } else {
           m = false;
         }
       } else if (op === 'exists') m = actual !== undefined;
@@ -395,7 +478,7 @@ export async function testRuleDryRun(ruleData: any, sampleEvent: Record<string, 
       const parts = k.split('.');
       let act: any = sampleEvent;
       for (const p of parts) {
-        if (act && typeof act === 'object' && p in act) act = act[p];
+        if (act && typeof act === 'object' && Object.prototype.hasOwnProperty.call(act, p)) act = act[p];
         else { act = undefined; break; }
       }
       const match = String(act).toLowerCase() === String(v).toLowerCase();

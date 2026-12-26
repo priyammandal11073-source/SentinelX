@@ -63,12 +63,24 @@ export async function getSettingNumber(
   }
 }
 
+export function parseBooleanValue(val: unknown, fallback = false): boolean {
+  if (typeof val === 'boolean') return val;
+  if (typeof val === 'string') {
+    const normalized = val.trim().toLowerCase();
+    if (normalized === 'true' || normalized === '1') return true;
+    if (normalized === 'false' || normalized === '0') return false;
+    return fallback;
+  }
+  if (typeof val === 'number') return val !== 0;
+  return fallback;
+}
+
 export async function getSettingBoolean(key: string, fallback: boolean): Promise<boolean> {
   try {
     const map = await getRuntimeSettingMap();
     const entry = map.get(key);
     if (!entry) return fallback;
-    return Boolean(entry.value);
+    return parseBooleanValue(entry.value, fallback);
   } catch {
     return fallback;
   }

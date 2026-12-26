@@ -24,6 +24,7 @@ import * as auditService from '../services/auditService.js';
 
 let mongoServer: MongoMemoryServer;
 let app: express.Express;
+let adminToken: string;
 let managerToken: string;
 let analystToken: string;
 let managerUser: any;
@@ -37,6 +38,14 @@ beforeAll(async () => {
   app.use(express.json());
   app.use('/api/v1/ui-audit', uiAuditRouter);
   app.use(errorHandler);
+
+  const adminRole = await Role.create({
+    name: 'ADMIN',
+    display_name: 'Platform Administrator',
+    description: 'Full admin access',
+    is_system_role: true,
+    permissions: [{ module: 'admin', actions: ['CREATE', 'READ', 'UPDATE', 'DELETE', 'EXECUTE'] }],
+  });
 
   const managerRole = await Role.create({
     name: 'SOC_MANAGER',
@@ -52,6 +61,15 @@ beforeAll(async () => {
     description: 'Analyst',
     is_system_role: true,
     permissions: [{ module: 'alerts', actions: ['READ'] }],
+  });
+
+  const adminUser = await User.create({
+    username: 'ui_audit_admin',
+    email: 'ui_audit_admin@sentinelx.local',
+    password_hash: 'dummyhash',
+    role_id: adminRole._id,
+    status: 'ACTIVE',
+    profile: { first_name: 'Audit', last_name: 'Admin', title: 'Platform Admin' },
   });
 
   managerUser = await User.create({
@@ -70,6 +88,12 @@ beforeAll(async () => {
     role_id: analystRole._id,
     status: 'ACTIVE',
     profile: { first_name: 'Tier1', last_name: 'Analyst', title: 'Analyst' },
+  });
+
+  adminToken = generateAccessToken({
+    sub: adminUser._id.toString(),
+    username: adminUser.username,
+    role: 'ADMIN',
   });
 
   managerToken = generateAccessToken({
@@ -207,27 +231,41 @@ describe('Phase 2 — Authenticated Actor Attribution & No Hardcoded Fallback', 
     expect(res.status).toBe(403);
   });
 
-  it('records FAILURE audit logs for reject/apply/rollback attempts on missing proposals', async () => {
+  it('restricts apply and rollback to ADMIN only and records FAILURE audit logs on missing proposals', async () => {
     const rReject = await request(app)
       .post('/api/v1/ui-audit/proposals/prop-miss-reject/reject')
       .set('Authorization', `Bearer ${managerToken}`)
       .send({ reason: 'Not applicable' });
     expect(rReject.status).toBe(400);
 
-    const rApply = await request(app)
+    // SOC_MANAGER must be denied apply and rollback (ADMIN-only code mutation routes)
+    const rApplyDenied = await request(app)
       .post('/api/v1/ui-audit/proposals/prop-miss-apply/apply')
       .set('Authorization', `Bearer ${managerToken}`);
+    expect(rApplyDenied.status).toBe(403);
+
+    const rRollbackDenied = await request(app)
+      .post('/api/v1/ui-audit/proposals/prop-miss-rollback/rollback')
+      .set('Authorization', `Bearer ${managerToken}`);
+    expect(rRollbackDenied.status).toBe(403);
+
+    // ADMIN can invoke apply/rollback and missing proposal failures are audited
+    const rApply = await request(app)
+      .post('/api/v1/ui-audit/proposals/prop-miss-apply/apply')
+      .set('Authorization', `Bearer ${adminToken}`);
     expect(rApply.status).toBe(400);
 
     const rRollback = await request(app)
       .post('/api/v1/ui-audit/proposals/prop-miss-rollback/rollback')
-      .set('Authorization', `Bearer ${managerToken}`);
+      .set('Authorization', `Bearer ${adminToken}`);
     expect(rRollback.status).toBe(400);
 
-    const actions = (await AuditLog.find({ 'actor.username': 'lead_manager' })).map((l) => l.action);
-    expect(actions).toContain('UI_AUDIT_PROPOSAL_REJECTED');
-    expect(actions).toContain('UI_AUDIT_PROPOSAL_APPLIED');
-    expect(actions).toContain('UI_AUDIT_PROPOSAL_ROLLED_BACK');
+    const managerActions = (await AuditLog.find({ 'actor.username': 'lead_manager' })).map((l) => l.action);
+    expect(managerActions).toContain('UI_AUDIT_PROPOSAL_REJECTED');
+
+    const adminActions = (await AuditLog.find({ 'actor.username': 'ui_audit_admin' })).map((l) => l.action);
+    expect(adminActions).toContain('UI_AUDIT_PROPOSAL_APPLIED');
+    expect(adminActions).toContain('UI_AUDIT_PROPOSAL_ROLLED_BACK');
   });
 
   it('fails closed when mandatory audit log persistence fails on a valid transition', async () => {

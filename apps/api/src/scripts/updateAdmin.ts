@@ -3,6 +3,7 @@ import { Writable } from 'stream';
 import { connectDatabase, disconnectDatabase } from '../config/database.js';
 import { Role } from '../models/Role.js';
 import { User, IUser } from '../models/User.js';
+import { RefreshToken } from '../models/RefreshToken.js';
 import { hashPassword, validatePasswordStrength } from '../utils/password.js';
 import { recordAudit } from '../services/auditService.js';
 import { env } from '../config/env.js';
@@ -161,6 +162,12 @@ export async function updateAdminCredentials(options: UpdateAdminOptions = {}): 
   existingAdmin.security.password_changed_at = new Date();
 
   await existingAdmin.save();
+
+  // Revoke all active refresh token sessions for this administrator upon credential update
+  await RefreshToken.updateMany(
+    { user_id: existingAdmin._id, is_revoked: false },
+    { $set: { is_revoked: true, revoked_at: new Date(), revoked_reason: 'ADMIN_CREDENTIALS_UPDATED' } }
+  );
 
   // Immutable security audit log
   await recordAudit({

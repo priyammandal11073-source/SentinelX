@@ -23,6 +23,7 @@ export interface IVerifiedToken extends IAccessTokenPayload {
  */
 export function generateAccessToken(payload: IAccessTokenPayload): string {
   return jwt.sign(payload, env.JWT_ACCESS_SECRET, {
+    algorithm: 'HS256',
     expiresIn: env.JWT_ACCESS_EXPIRES_IN as jwt.SignOptions['expiresIn'],
     issuer: env.JWT_ISSUER,
     audience: env.JWT_AUDIENCE,
@@ -30,10 +31,11 @@ export function generateAccessToken(payload: IAccessTokenPayload): string {
 }
 
 /**
- * Verifies a JWT access token, enforcing issuer, audience, and expiration.
+ * Verifies a JWT access token, enforcing HS256 algorithm, issuer, audience, and expiration.
  */
 export function verifyAccessToken(token: string): IVerifiedToken {
   const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET, {
+    algorithms: ['HS256'],
     issuer: env.JWT_ISSUER,
     audience: env.JWT_AUDIENCE,
   });

@@ -3,6 +3,7 @@ import fs from 'fs';
 import * as reportingService from '../services/reportingService.js';
 import { ReportType } from '../models/GeneratedReport.js';
 import { ApiError } from '../utils/errors.js';
+import { extractClientIp } from '../utils/userAgent.js';
 
 const VALID_REPORT_TYPES: ReportType[] = [
   'SOC_OVERVIEW',
@@ -15,6 +16,23 @@ const VALID_REPORT_TYPES: ReportType[] = [
   'AUDIT_REPORT',
 ];
 
+function canReadAudit(req: Request): boolean {
+  if (!req.user) return false;
+  if (req.user.role === 'ADMIN') return true;
+  return (req.user.permissions || []).some(
+    (p) => (p.module === '*' || p.module.toLowerCase() === 'audit') && p.actions.includes('READ')
+  );
+}
+
+function assertAuditReportPermission(req: Request, reportType: string): void {
+  if (reportType === 'AUDIT_REPORT' && !canReadAudit(req)) {
+    throw ApiError.forbidden(
+      'Access forbidden: AUDIT_REPORT requires ADMIN role or audit:READ permission',
+      'FORBIDDEN_INSUFFICIENT_ROLE'
+    );
+  }
+}
+
 function getActor(req: Request) {
   if (!req.user) {
     throw ApiError.unauthorized('Authentication required');
@@ -23,7 +41,7 @@ function getActor(req: Request) {
     user_id: req.user.id || (req.user as any)._id?.toString() || 'anonymous',
     username: req.user.username || 'analyst',
     role: req.user.role || 'SECURITY_ANALYST',
-    ip_address: req.ip || (req.headers['x-forwarded-for'] as string) || '127.0.0.1',
+    ip_address: extractClientIp(req),
   };
 }
 
@@ -41,6 +59,8 @@ export async function generateReportHandler(
         `Invalid or missing report_type. Allowed: ${VALID_REPORT_TYPES.join(', ')}`
       );
     }
+
+    assertAuditReportPermission(req, report_type);
 
     const report = await reportingService.generateReportAndFiles(
       report_type,
@@ -74,6 +94,8 @@ export async function previewReportHandler(
       );
     }
 
+    assertAuditReportPermission(req, report_type);
+
     const preview = await reportingService.previewReportData(
       report_type,
       time_window || '7d',
@@ -98,10 +120,18 @@ export async function listReportsHandler(
 ): Promise<void> {
   try {
     const { report_type, limit, skip } = req.query;
+    const allowAudit = canReadAudit(req);
+    if (report_type === 'AUDIT_REPORT' && !allowAudit) {
+      throw ApiError.forbidden(
+        'Access forbidden: AUDIT_REPORT requires ADMIN role or audit:READ permission',
+        'FORBIDDEN_INSUFFICIENT_ROLE'
+      );
+    }
     const result = await reportingService.listGeneratedReports({
       report_type: report_type as string | undefined,
       limit: limit ? parseInt(limit as string, 10) : undefined,
       skip: skip ? parseInt(skip as string, 10) : undefined,
+      excludeAuditReports: !allowAudit,
     });
 
     res.status(200).json({
@@ -126,6 +156,8 @@ export async function getReportByIdHandler(
   try {
     const id = String(req.params.id);
     const report = await reportingService.getGeneratedReportById(id);
+
+    assertAuditReportPermission(req, report.report_type);
 
     res.status(200).json({
       success: true,
@@ -153,7 +185,8 @@ export async function downloadReportHandler(
     const fileMeta = await reportingService.getReportDownloadFile(
       id,
       format as 'pdf' | 'csv' | 'json',
-      actor
+      actor,
+      canReadAudit(req)
     );
 
     res.setHeader('Content-Type', fileMeta.mimeType);

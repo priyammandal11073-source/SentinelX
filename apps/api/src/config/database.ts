@@ -6,10 +6,12 @@ import '../models/index.js';
 
 let isConnected = false;
 let listenersRegistered = false;
+let isShuttingDown = false;
 let reconnectTimer: NodeJS.Timeout | null = null;
 let memoryServer: any = null;
 
 export async function connectDatabase(): Promise<void> {
+  isShuttingDown = false;
   if (mongoose.connection.readyState === 1) {
     isConnected = true;
     return;
@@ -38,10 +40,10 @@ export async function connectDatabase(): Promise<void> {
     mongoose.connection.on('disconnected', () => {
       isConnected = false;
       console.warn('[Database] MongoDB disconnected.');
-      if (!reconnectTimer) {
+      if (!isShuttingDown && !reconnectTimer) {
         reconnectTimer = setTimeout(() => {
           reconnectTimer = null;
-          if (mongoose.connection.readyState !== 1) {
+          if (!isShuttingDown && mongoose.connection.readyState !== 1) {
             connectDatabase().catch((err) => console.warn('[Database] Reconnect attempt failed:', err.message));
           }
         }, 5000);
@@ -68,25 +70,27 @@ export async function connectDatabase(): Promise<void> {
       await mongoose.disconnect();
     } catch {}
 
-    // Fallback 1: Try unauthenticated local MongoDB at mongodb://127.0.0.1:27017/sentinelx
-    try {
-      console.log('[Database] Attempting connection to local standalone MongoDB at mongodb://127.0.0.1:27017/sentinelx...');
-      await mongoose.connect('mongodb://127.0.0.1:27017/sentinelx', {
-        serverSelectionTimeoutMS: 2000,
-      });
-      isConnected = true;
-      console.log('[Database] Connected to local standalone MongoDB at mongodb://127.0.0.1:27017/sentinelx');
-
-      // Seed default accounts if database is fresh
-      const { runSeed } = await import('../scripts/seed.js');
-      await runSeed();
-      return;
-    } catch (localErr: any) {
-      lastError = localErr;
-      console.warn(`[Database] Local standalone MongoDB connection failed: ${localErr.message}`);
+    // Fallback 1 (Non-production only): Try unauthenticated local MongoDB at mongodb://127.0.0.1:27017/sentinelx
+    if (env.NODE_ENV !== 'production') {
       try {
-        await mongoose.disconnect();
-      } catch {}
+        console.log('[Database] Attempting connection to local standalone MongoDB at mongodb://127.0.0.1:27017/sentinelx...');
+        await mongoose.connect('mongodb://127.0.0.1:27017/sentinelx', {
+          serverSelectionTimeoutMS: 2000,
+        });
+        isConnected = true;
+        console.log('[Database] Connected to local standalone MongoDB at mongodb://127.0.0.1:27017/sentinelx');
+
+        // Seed default accounts if database is fresh
+        const { runSeed } = await import('../scripts/seed.js');
+        await runSeed();
+        return;
+      } catch (localErr: any) {
+        lastError = localErr;
+        console.warn(`[Database] Local standalone MongoDB connection failed: ${localErr.message}`);
+        try {
+          await mongoose.disconnect();
+        } catch {}
+      }
     }
 
     // Fallback 2: In development or test, spawn a local MongoMemoryServer
@@ -147,6 +151,7 @@ export function getDatabaseHealth(): { status: 'connected' | 'disconnected' | 'c
 }
 
 export async function disconnectDatabase(): Promise<void> {
+  isShuttingDown = true;
   if (reconnectTimer) {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;

@@ -127,7 +127,7 @@ beforeAll(async () => {
     version: '1.2.0',
     status: 'ONLINE',
     auth: {
-      api_key_hash: 'hash123',
+      api_key_hash: 'a'.repeat(64),
       key_prefix: 'agk_live_',
       enrolled_at: new Date(),
     },

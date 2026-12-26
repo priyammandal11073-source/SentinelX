@@ -8,18 +8,10 @@ export interface ParsedDeviceInfo {
 }
 
 /**
- * Normalizes a client IP address from headers/socket (takes first forwarded IP, strips IPv4-mapped IPv6 prefix).
+ * Normalizes a client IP address using Express's trust-proxy-aware `req.ip` (never trusting raw spoofable X-Forwarded-For).
  */
 export function extractClientIp(req: Request): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  let raw = '';
-  if (typeof forwarded === 'string' && forwarded.trim()) {
-    raw = forwarded.split(',')[0].trim();
-  } else if (Array.isArray(forwarded) && forwarded.length > 0) {
-    raw = String(forwarded[0]).split(',')[0].trim();
-  } else {
-    raw = req.ip || req.socket?.remoteAddress || '127.0.0.1';
-  }
+  const raw = req.ip || req.socket?.remoteAddress || '127.0.0.1';
   return raw.replace(/^::ffff:/i, '') || '127.0.0.1';
 }
 

@@ -18,8 +18,10 @@ import { AuthSecurityService } from './authSecurityService.js';
 import { hashPassword, validatePasswordStrength } from '../utils/password.js';
 import { encryptSettingValue, decryptSettingValue, isEncryptedValue } from '../utils/crypto.js';
 import { ApiError } from '../utils/errors.js';
+import { createSafeRegExp } from '../utils/regex.js';
 import { env } from '../config/env.js';
-import { getSettingNumber, invalidateRuntimeSettingsCache } from './settingsRuntimeService.js';
+import { getSettingNumber, invalidateRuntimeSettingsCache, parseBooleanValue } from './settingsRuntimeService.js';
+import { disconnectUserSockets } from './socketService.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -309,7 +311,7 @@ const DEFAULT_SYSTEM_SETTINGS: Array<{
   },
   {
     key: 'detection_api_key',
-    value: 'sk_live_sentinelx_detection_internal_key',
+    value: env.INTERNAL_SERVICE_KEY || '',
     value_type: 'STRING',
     category: 'DETECTION',
     description: 'Internal shared authentication key for detection service pipeline communications.',
@@ -382,12 +384,15 @@ export async function listUsers(params: ListUsersParams = {}) {
   }
 
   if (params.role_id) {
+    if (!Types.ObjectId.isValid(params.role_id)) {
+      throw ApiError.badRequest('Invalid role_id format');
+    }
     query.role_id = new Types.ObjectId(params.role_id);
   }
 
   if (params.search && params.search.trim()) {
     const term = params.search.trim();
-    const regex = new RegExp(term, 'i');
+    const regex = createSafeRegExp(term, 'i');
     query.$or = [
       { username: regex },
       { email: regex },
@@ -472,7 +477,7 @@ export async function createUser(data: CreateUserData, actor: AuditActorContext)
     },
     security: {
       failed_login_attempts: 0,
-      lockout_until: null,
+      lockout_until: undefined,
       password_changed_at: new Date(),
     },
   });
@@ -590,8 +595,15 @@ export async function updateUser(userId: string, data: UpdateUserData, actor: Au
 
   await user.save();
 
-  // Invalidate all existing refresh tokens for this user upon password reset
-  await RefreshToken.updateMany({ user_id: user._id, is_revoked: false }, { is_revoked: true });
+  // Only revoke active sessions and disconnect live sockets when status becomes non-ACTIVE or role changes
+  const statusChangedToInactive = Boolean(
+    data.status && data.status !== beforeSnapshot.status && data.status !== 'ACTIVE'
+  );
+  const roleChanged = Boolean(newRoleDoc);
+  if (statusChangedToInactive || roleChanged) {
+    await RefreshToken.updateMany({ user_id: user._id, is_revoked: false }, { is_revoked: true });
+    disconnectUserSockets(user._id.toString());
+  }
 
   const afterSnapshot = {
     profile: { ...user.profile },
@@ -659,8 +671,9 @@ export async function resetUserPassword(userId: string, newPassword: string, act
 
   await user.save();
 
-  // Invalidate all existing refresh tokens for this user upon password reset
+  // Invalidate all existing refresh tokens and live sockets for this user upon password reset
   await RefreshToken.updateMany({ user_id: user._id, is_revoked: false }, { is_revoked: true });
+  disconnectUserSockets(user._id.toString());
 
   await recordAudit({
     actor: {
@@ -1025,7 +1038,22 @@ export async function updateSettings(
         throw ApiError.badRequest(`Retention period '${setting.key}' must be at least 1 day`);
       }
     } else if (setting.value_type === 'BOOLEAN') {
-      parsedVal = Boolean(item.value);
+      parsedVal = parseBooleanValue(item.value, false);
+    }
+
+    if (setting.key === 'detection_api_key') {
+      const candidateKey = typeof parsedVal === 'string' ? parsedVal.trim() : '';
+      const disallowedPlaceholders = new Set([
+        'sk_live_sentinelx_detection_internal_key',
+        'dev_internal_secret_key_change_in_production',
+      ]);
+      if (candidateKey.length < 32 || disallowedPlaceholders.has(candidateKey)) {
+        throw ApiError.badRequest(
+          'detection_api_key must be at least 32 characters long and cannot use a placeholder key',
+          'INVALID_DETECTION_API_KEY'
+        );
+      }
+      parsedVal = candidateKey;
     }
 
     auditDeltaBefore[setting.key] = setting.is_sensitive ? SENSITIVE_MASK : setting.value;
@@ -1122,7 +1150,7 @@ export async function executeRetention(options: RetentionExecutionOptions, actor
   const activeAlerts = await Alert.find({
     $or: [
       { alert_id: { $in: Array.from(activeAlertIds) } },
-      { status: { $in: ['NEW', 'UNDER_INVESTIGATION', 'TRIAGED', 'ESCALATED', 'CONTAINED'] } },
+      { status: { $in: ['NEW', 'ACKNOWLEDGED', 'UNDER_INVESTIGATION', 'CONFIRMED_TRUE_POSITIVE', 'ESCALATED'] } },
     ],
   }).select('trigger_event_ids');
 
@@ -1157,14 +1185,17 @@ export async function executeRetention(options: RetentionExecutionOptions, actor
     };
 
     if (preservedArray.length > 0) {
-      eventQuery.$and = [
+      const preservedObjectIds = preservedArray
+        .filter((id) => Types.ObjectId.isValid(id))
+        .map((id) => new Types.ObjectId(id));
+      const preservedClauses: Record<string, any>[] = [
         { '@timestamp': { $lt: eventCutoff } },
-        {
-          _id: {
-            $nin: preservedArray.filter((id) => Types.ObjectId.isValid(id)).map((id) => new Types.ObjectId(id)),
-          },
-        },
+        { event_uuid: { $nin: preservedArray } },
       ];
+      if (preservedObjectIds.length > 0) {
+        preservedClauses.push({ _id: { $nin: preservedObjectIds } });
+      }
+      eventQuery.$and = preservedClauses;
       delete eventQuery['@timestamp'];
     }
 
@@ -1212,7 +1243,7 @@ export async function executeRetention(options: RetentionExecutionOptions, actor
 
   // Target: playbook_executions
   if (targets.includes('playbook_executions')) {
-    const playbookQuery = {
+    const playbookQuery: Record<string, any> = {
       created_at: { $lt: playbookCutoff },
       status: { $in: ['COMPLETED', 'FAILED', 'CANCELLED'] },
     };
@@ -1235,7 +1266,7 @@ export async function executeRetention(options: RetentionExecutionOptions, actor
   // Target: generated_reports
   if (targets.includes('generated_reports')) {
     // Select completed/failed reports older than retention cutoff that are not explicitly archived
-    const baseReportQuery = {
+    const baseReportQuery: Record<string, any> = {
       created_at: { $lt: reportCutoff },
       status: { $in: ['COMPLETED', 'FAILED'] },
       is_archived: { $ne: true },
@@ -1300,7 +1331,7 @@ export async function executeRetention(options: RetentionExecutionOptions, actor
         }
 
         // Remove the database record
-        await GeneratedReport.deleteOne({ _id: report._id });
+        await GeneratedReport.deleteOne({ _id: (report as any)._id });
         purgedCount++;
       }
     }
@@ -1415,7 +1446,7 @@ export async function getSystemHealth() {
   };
 
   try {
-    const reportsDir = path.resolve(process.cwd(), 'reports');
+    const reportsDir = REPORT_STORAGE_DIR;
     if (fs.existsSync(reportsDir)) {
       storageStats.reports_directory_exists = true;
       const files = fs.readdirSync(reportsDir);
@@ -1439,7 +1470,7 @@ export async function getSystemHealth() {
   return {
     timestamp: new Date().toISOString(),
     api: {
-      status: 'HEALTHY',
+      status: isDbConnected ? 'HEALTHY' : 'DEGRADED',
       uptime_seconds: uptimeSeconds,
       uptime_formatted: formatUptime(uptimeSeconds),
       node_version: process.version,
@@ -1513,7 +1544,7 @@ export async function listAuditLogs(params: ListAuditLogsParams = {}) {
 
   if (params.actor && params.actor.trim()) {
     const term = params.actor.trim();
-    const regex = new RegExp(term, 'i');
+    const regex = createSafeRegExp(term, 'i');
     query.$or = [{ 'actor.username': regex }, { 'actor.ip_address': regex }];
   }
 
@@ -1529,7 +1560,7 @@ export async function listAuditLogs(params: ListAuditLogsParams = {}) {
 
   if (params.search && params.search.trim()) {
     const term = params.search.trim();
-    const regex = new RegExp(term, 'i');
+    const regex = createSafeRegExp(term, 'i');
     const searchConditions = [
       { 'actor.username': regex },
       { action: regex },

@@ -161,25 +161,33 @@ describe('Custom Administrator Credentials & Update Workflow', () => {
   });
 
   it('7. should update credentials using --from-env behavior', async () => {
-    const envUser = env.ADMIN_INITIAL_USERNAME.toLowerCase().trim();
-    const envEmail = env.ADMIN_INITIAL_EMAIL.toLowerCase().trim();
-    // Remove any separate seeded env admin so --from-env can rename the primary admin cleanly
-    await User.deleteMany({
-      $or: [{ username: envUser }, { email: envEmail }],
-      username: { $ne: 'secops_updated_fixture' },
-    });
+    const previousPassword = env.ADMIN_INITIAL_PASSWORD;
+    const testEnvPassword = previousPassword || 'EnvSeededAdminP@ss2026!';
+    (env as any).ADMIN_INITIAL_PASSWORD = testEnvPassword;
 
-    const updateResult = await updateAdminCredentials({
-      fromEnv: true,
-      skipConfirm: true,
-    });
+    try {
+      const envUser = env.ADMIN_INITIAL_USERNAME.toLowerCase().trim();
+      const envEmail = env.ADMIN_INITIAL_EMAIL.toLowerCase().trim();
+      // Remove any separate seeded env admin so --from-env can rename the primary admin cleanly
+      await User.deleteMany({
+        $or: [{ username: envUser }, { email: envEmail }],
+        username: { $ne: 'secops_updated_fixture' },
+      });
 
-    expect(updateResult.success).toBe(true);
-    expect(updateResult.username).toBe(envUser);
-    expect(updateResult.email).toBe(envEmail);
+      const updateResult = await updateAdminCredentials({
+        fromEnv: true,
+        skipConfirm: true,
+      });
 
-    const admin = await User.findOne({ username: envUser }).select('+password_hash');
-    expect(admin).not.toBeNull();
-    expect(await verifyPassword(admin!.password_hash, env.ADMIN_INITIAL_PASSWORD!)).toBe(true);
+      expect(updateResult.success).toBe(true);
+      expect(updateResult.username).toBe(envUser);
+      expect(updateResult.email).toBe(envEmail);
+
+      const admin = await User.findOne({ username: envUser }).select('+password_hash');
+      expect(admin).not.toBeNull();
+      expect(await verifyPassword(admin!.password_hash, testEnvPassword)).toBe(true);
+    } finally {
+      (env as any).ADMIN_INITIAL_PASSWORD = previousPassword;
+    }
   });
 });

@@ -5,6 +5,7 @@ import { Endpoint, IEndpoint } from '../models/Endpoint.js';
 import { SecurityEvent } from '../models/SecurityEvent.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { ApiError } from '../utils/errors.js';
+import { escapeRegex } from '../utils/regex.js';
 import { recordAudit } from './auditService.js';
 
 export type LogSourceStatus = 'ACTIVE' | 'INACTIVE' | 'WARNING' | 'ERROR';
@@ -783,7 +784,7 @@ export async function getLogSourceEvents(
   }
 
   if (options.search && options.search.trim()) {
-    const s = options.search.trim();
+    const s = escapeRegex(options.search.trim());
     eventFilter.$or = [
       { message: { $regex: s, $options: 'i' } },
       { 'event.action': { $regex: s, $options: 'i' } },

@@ -3,6 +3,7 @@ import { verifyAccessToken } from '../utils/token.js';
 import { User } from '../models/User.js';
 import { RefreshToken } from '../models/RefreshToken.js';
 import { IRole, RoleName, ActionType } from '../models/Role.js';
+import { getSettingNumber } from '../services/settingsRuntimeService.js';
 import { ApiError } from '../utils/errors.js';
 import '../types/auth.js';
 
@@ -54,17 +55,31 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
       }
     }
 
-    // If token is bound to a session family (sid), verify session has not been revoked
+    // If token is bound to a session family (sid), verify session has not been revoked or idle-expired
     if (decoded.sid) {
-      const activeSession = await RefreshToken.exists({
+      const now = new Date();
+      const activeSession = await RefreshToken.findOne({
         family_id: decoded.sid,
         user_id: user._id,
         is_revoked: false,
-        expires_at: { $gt: new Date() },
-      });
+        expires_at: { $gt: now },
+      })
+        .select('last_used_at created_at')
+        .lean();
       if (!activeSession) {
         return next(
           ApiError.unauthorized('Session has been revoked or expired. Please sign in again.', 'SESSION_REVOKED')
+        );
+      }
+      const sessionTimeoutMinutes = await getSettingNumber('session_timeout_minutes', 60, 15, 480);
+      const lastUsed = activeSession.last_used_at || activeSession.created_at;
+      if (lastUsed && now.getTime() - new Date(lastUsed).getTime() > sessionTimeoutMinutes * 60_000) {
+        await RefreshToken.updateMany(
+          { family_id: decoded.sid, user_id: user._id, is_revoked: false },
+          { $set: { is_revoked: true, revoked_at: now, revoked_reason: 'SESSION_IDLE_TIMEOUT' } }
+        );
+        return next(
+          ApiError.unauthorized('Session expired due to inactivity. Please sign in again.', 'SESSION_EXPIRED')
         );
       }
     }

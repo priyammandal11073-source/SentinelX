@@ -6,6 +6,7 @@ import {
   updateRuleHandler,
   restoreRuleVersionHandler,
   toggleRuleHandler,
+  deleteRuleHandler,
   testRuleHandler,
   getActiveRulesInternalHandler,
 } from '../controllers/ruleController.js';
@@ -23,5 +24,6 @@ ruleRouter.post('/test', authenticate, authorizePermission('rules', 'READ'), tes
 ruleRouter.get('/:id', authenticate, authorizePermission('rules', 'READ'), getRuleHandler);
 ruleRouter.post('/', authenticate, authorizeRoles('ADMIN', 'SOC_MANAGER'), createRuleHandler);
 ruleRouter.put('/:id', authenticate, authorizeRoles('ADMIN', 'SOC_MANAGER'), updateRuleHandler);
+ruleRouter.delete('/:id', authenticate, authorizeRoles('ADMIN', 'SOC_MANAGER'), deleteRuleHandler);
 ruleRouter.post('/:id/restore-version', authenticate, authorizeRoles('ADMIN', 'SOC_MANAGER'), restoreRuleVersionHandler);
 ruleRouter.patch('/:id/toggle', authenticate, authorizeRoles('ADMIN', 'SOC_MANAGER'), toggleRuleHandler);

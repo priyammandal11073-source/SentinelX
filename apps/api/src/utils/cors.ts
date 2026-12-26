@@ -1,4 +1,5 @@
 import { env } from '../config/env.js';
+import { ApiError } from './errors.js';
 
 const DEV_LOCAL_OR_LAN_ORIGIN_REGEX =
   /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$/;
@@ -48,6 +49,6 @@ export function createCorsOriginCallback(
     if (isAllowedCorsOrigin(origin)) {
       return callback(null, true);
     }
-    return callback(new Error(errorMessage(origin || 'unknown')));
+    return callback(ApiError.forbidden(errorMessage(origin || 'unknown'), 'CORS_ORIGIN_FORBIDDEN'));
   };
 }

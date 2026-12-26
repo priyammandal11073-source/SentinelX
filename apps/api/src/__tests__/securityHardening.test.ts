@@ -379,9 +379,9 @@ describe('Stage 19: Security Hardening Verification Suite', () => {
       const plaintext = 'top_secret_credentials';
       const encrypted = encryptSettingValue(plaintext);
 
-      // Tamper with authentication tag or ciphertext
+      // Deterministically flip the first hex nibble of the ciphertext so tampering is always guaranteed
       const parts = encrypted.split(':');
-      parts[3] = parts[3].replace(/a/g, 'b'); // flip bits
+      parts[3] = (parts[3][0] === '0' ? '1' : '0') + parts[3].slice(1);
       const tampered = parts.join(':');
 
       expect(() => decryptSettingValue(tampered)).toThrow();

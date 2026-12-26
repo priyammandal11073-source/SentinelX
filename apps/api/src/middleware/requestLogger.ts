@@ -1,9 +1,14 @@
 import { Request, Response, NextFunction } from 'express';
 import crypto from 'node:crypto';
 
+const SAFE_REQUEST_ID_REGEX = /^[a-zA-Z0-9_-]{1,64}$/;
+
 export function requestLogger(req: Request, res: Response, next: NextFunction): void {
   const start = Date.now();
-  const requestId = req.headers['x-request-id'] as string || `req_${crypto.randomBytes(6).toString('hex')}`;
+  const rawRequestId = typeof req.headers['x-request-id'] === 'string' ? req.headers['x-request-id'].trim() : '';
+  const requestId = SAFE_REQUEST_ID_REGEX.test(rawRequestId)
+    ? rawRequestId
+    : `req_${crypto.randomBytes(6).toString('hex')}`;
   req.headers['x-request-id'] = requestId;
   res.setHeader('X-Request-Id', requestId);
 

@@ -271,43 +271,57 @@ export async function runSeed(
 
   let adminCreated = false;
 
-  // Always seed default 'admin' account for development / platform administration
-  const defaultAdminCreated = await seedAdminUser(
-    'admin',
-    'admin@sentinelx.local',
-    customAdminPassword || 'AdminP@ssw0rd2026!',
-    'Platform Administrator'
-  );
-  if (defaultAdminCreated) adminCreated = true;
+  // Seed default 'admin' account only when an explicit password is provided via parameter or env
+  const initialAdminPassword = customAdminPassword || env.ADMIN_INITIAL_PASSWORD;
+  if (initialAdminPassword) {
+    const defaultAdminCreated = await seedAdminUser(
+      'admin',
+      'admin@sentinelx.local',
+      initialAdminPassword,
+      'Platform Administrator'
+    );
+    if (defaultAdminCreated) adminCreated = true;
+  } else {
+    console.warn('[Seed] Skipping default admin creation: ADMIN_INITIAL_PASSWORD is not set.');
+  }
 
-  // If custom or environment admin username is configured and distinct, seed that as well
-  const envUsername = customAdminUsername || env.ADMIN_INITIAL_USERNAME;
-  const envEmail = customAdminEmail || env.ADMIN_INITIAL_EMAIL;
-  const envPassword = customAdminPassword || env.ADMIN_INITIAL_PASSWORD;
+  // Only seed an additional custom admin when explicitly configured via arguments or env (not accidentally mixed)
+  const hasExplicitCustomArgs = Boolean(customAdminUsername);
+  const customTargetUsername = hasExplicitCustomArgs
+    ? customAdminUsername
+    : !customAdminPassword && env.ADMIN_INITIAL_USERNAME && env.ADMIN_INITIAL_USERNAME !== 'admin'
+      ? env.ADMIN_INITIAL_USERNAME
+      : undefined;
+  const customTargetEmail = hasExplicitCustomArgs
+    ? customAdminEmail || `${customAdminUsername}@sentinelx.local`
+    : env.ADMIN_INITIAL_EMAIL;
+  const customTargetPassword = hasExplicitCustomArgs
+    ? customAdminPassword || env.ADMIN_INITIAL_PASSWORD
+    : env.ADMIN_INITIAL_PASSWORD;
 
-  if (envUsername && envUsername !== 'admin' && envPassword) {
+  if (customTargetUsername && customTargetUsername !== 'admin' && customTargetPassword) {
     const customCreated = await seedAdminUser(
-      envUsername,
-      envEmail || `${envUsername}@sentinelx.local`,
-      envPassword,
+      customTargetUsername,
+      customTargetEmail || `${customTargetUsername}@sentinelx.local`,
+      customTargetPassword,
       'Lead Security Engineer'
     );
     if (customCreated) adminCreated = true;
   }
 
-  // 3. Seed Default System Settings
+  // 3. Seed Default System Settings (non-destructive $setOnInsert so re-seeding never overwrites production values)
   for (const setting of INITIAL_SETTINGS) {
     const storedValue = setting.is_sensitive ? encryptSettingValue(String(setting.value)) : setting.value;
     await SystemSetting.findOneAndUpdate(
       { key: setting.key },
       {
-        $set: {
+        $setOnInsert: {
+          key: setting.key,
           value: storedValue,
           value_type: setting.value_type,
           category: setting.category,
           description: setting.description,
           is_sensitive: setting.is_sensitive,
-          updated_at: new Date(),
         },
       },
       { upsert: true, setDefaultsOnInsert: true }

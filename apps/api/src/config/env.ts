@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import path from 'path';
 import fs from 'fs';
 import dotenv from 'dotenv';
@@ -10,26 +11,26 @@ const envCandidates = [
   path.resolve(__dirname, '../../.env'),
 ];
 
-const resolvedEnvPath = envCandidates.find((candidate) => fs.existsSync(candidate));
+function isReadableFile(filePath: string): boolean {
+  try {
+    fs.accessSync(filePath, fs.constants.R_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
-// Load environment variables from .env (preserve NODE_ENV in test runners)
-if (process.env.NODE_ENV === 'test') {
-  if (resolvedEnvPath) {
-    dotenv.config({ path: resolvedEnvPath });
-  } else {
-    dotenv.config();
-  }
-} else {
-  if (resolvedEnvPath) {
-    dotenv.config({ path: resolvedEnvPath, override: true });
-  } else {
-    dotenv.config({ override: true });
-  }
+const resolvedEnvPath = envCandidates.find((candidate) => isReadableFile(candidate));
+
+// Load environment variables from .env without overriding already-set container/process env vars
+if (resolvedEnvPath) {
+  dotenv.config({ path: resolvedEnvPath, override: false });
 }
 
 const envSchema = z.object({
   PORT: z.string().default('3000').transform((val) => parseInt(val, 10)),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  TRUST_PROXY: z.string().default('false'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   MONGO_URI: z.string().default('mongodb://127.0.0.1:27017/sentinelx'),
   INTERNAL_SERVICE_KEY: z.string().default('dev_internal_secret_key_change_in_production'),
@@ -101,39 +102,95 @@ if (!parsedEnv.success) {
   process.exit(1);
 }
 
-// Strict Production Startup Validation
-if (parsedEnv.data.NODE_ENV === 'production' && !parsedEnv.data.ALLOW_INSECURE_DEV_SECRETS) {
+// SHA-256 hashes of known compromised historical/default admin passwords (no plaintext stored)
+const COMPROMISED_ADMIN_PASSWORD_HASHES = new Set([
+  '121087d5b1ab1f31f3f84c7b3962ba5edf009277f2239564d97a166fde6a49f9',
+  '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918',
+  '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8',
+  'a109e36947ad56de1dca1cc49f0ef8ac9ad9a7b1aa0df41fb3c4cb73c1ff01ea',
+]);
+
+function isUnauthenticatedLocalMongoUri(uri: string): boolean {
+  const trimmed = uri.trim().toLowerCase();
+  if (!trimmed.startsWith('mongodb://') && !trimmed.startsWith('mongodb+srv://')) {
+    return false;
+  }
+  const withoutScheme = trimmed.replace(/^mongodb(\+srv)?:\/\//, '');
+  const authority = withoutScheme.split('/')[0] || '';
+  const hasCredentials = authority.includes('@');
+  if (hasCredentials) {
+    return false;
+  }
+  return (
+    authority.startsWith('127.0.0.1') ||
+    authority.startsWith('localhost') ||
+    authority.startsWith('[::1]')
+  );
+}
+
+export type ParsedEnv = z.infer<typeof envSchema>;
+
+export function validateProductionEnvironment(config: ParsedEnv): string[] {
+  if (config.NODE_ENV !== 'production') {
+    return [];
+  }
+
   const securityViolations: string[] = [];
 
-  if (parsedEnv.data.JWT_ACCESS_SECRET === 'sentinelx_access_secret_development_min_32_characters_long!') {
+  if (config.ALLOW_INSECURE_DEV_SECRETS) {
+    securityViolations.push(
+      'ALLOW_INSECURE_DEV_SECRETS=true is forbidden when NODE_ENV=production'
+    );
+  }
+  if (config.JWT_ACCESS_SECRET === 'sentinelx_access_secret_development_min_32_characters_long!') {
     securityViolations.push('JWT_ACCESS_SECRET is set to the default development secret');
   }
-  if (parsedEnv.data.JWT_REFRESH_SECRET === 'sentinelx_refresh_secret_development_min_32_characters_long!') {
+  if (config.JWT_REFRESH_SECRET === 'sentinelx_refresh_secret_development_min_32_characters_long!') {
     securityViolations.push('JWT_REFRESH_SECRET is set to the default development secret');
   }
-  if (parsedEnv.data.COOKIE_SECRET === 'sentinelx_cookie_secret_dev_key_16_chars!') {
+  if (config.JWT_ACCESS_SECRET === config.JWT_REFRESH_SECRET) {
+    securityViolations.push('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be distinct in production');
+  }
+  if (config.COOKIE_SECRET === 'sentinelx_cookie_secret_dev_key_16_chars!') {
     securityViolations.push('COOKIE_SECRET is set to the default development secret');
   }
-  if (parsedEnv.data.SETTINGS_ENCRYPTION_KEY === 'sentinelx_settings_encryption_key_32_bytes_min!') {
+  if (config.SETTINGS_ENCRYPTION_KEY === 'sentinelx_settings_encryption_key_32_bytes_min!') {
     securityViolations.push('SETTINGS_ENCRYPTION_KEY is set to the default development key');
   }
-  if (parsedEnv.data.INTERNAL_SERVICE_KEY === 'dev_internal_secret_key_change_in_production') {
+  if (config.INTERNAL_SERVICE_KEY === 'dev_internal_secret_key_change_in_production') {
     securityViolations.push('INTERNAL_SERVICE_KEY is set to the default development key');
   }
-
-  if (securityViolations.length > 0) {
-    console.error('\n================================================================================');
-    console.error(' [FATAL] PRODUCTION SECURITY VIOLATION');
-    console.error(' SentinelX cannot start in production mode with default credentials/keys:');
-    for (const violation of securityViolations) {
-      console.error(`  - ${violation}`);
-    }
-    console.error('\nPlease generate cryptographically secure random values (e.g. openssl rand -hex 32)');
-    console.error('and configure them in your environment or .env file before starting.');
-    console.error('To temporarily bypass in non-production environments, set ALLOW_INSECURE_DEV_SECRETS=true');
-    console.error('================================================================================\n');
-    process.exit(1);
+  if (config.INTERNAL_SERVICE_KEY.trim().length < 32) {
+    securityViolations.push('INTERNAL_SERVICE_KEY must be at least 32 characters in production');
   }
+  if (
+    config.ADMIN_INITIAL_PASSWORD &&
+    COMPROMISED_ADMIN_PASSWORD_HASHES.has(
+      crypto.createHash('sha256').update(config.ADMIN_INITIAL_PASSWORD.trim()).digest('hex')
+    )
+  ) {
+    securityViolations.push('ADMIN_INITIAL_PASSWORD is set to a known compromised or weak default password');
+  }
+  if (isUnauthenticatedLocalMongoUri(config.MONGO_URI)) {
+    securityViolations.push('MONGO_URI cannot use an unauthenticated localhost connection in production');
+  }
+
+  return securityViolations;
+}
+
+// Strict Production Startup Validation
+const securityViolations = validateProductionEnvironment(parsedEnv.data);
+if (securityViolations.length > 0) {
+  console.error('\n================================================================================');
+  console.error(' [FATAL] PRODUCTION SECURITY VIOLATION');
+  console.error(' SentinelX cannot start in production mode with insecure credentials/configuration:');
+  for (const violation of securityViolations) {
+    console.error(`  - ${violation}`);
+  }
+  console.error('\nPlease generate cryptographically secure random values (e.g. openssl rand -hex 32)');
+  console.error('and configure them in your environment or .env file before starting.');
+  console.error('================================================================================\n');
+  process.exit(1);
 }
 
 export const env = parsedEnv.data;
