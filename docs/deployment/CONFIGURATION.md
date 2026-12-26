@@ -14,10 +14,12 @@ All configuration is provided via environment variables (loaded from `.env` in l
 |---|---|---|:---:|---|
 | `PORT` | Integer | `3000` | Optional | HTTP port for the Express application server. |
 | `NODE_ENV` | Enum | `development` | **MANDATORY (`production`)** | Execution environment: `development`, `production`, `test`. |
-| `ALLOW_INSECURE_DEV_SECRETS` | Boolean | `false` | Must be `false` | In `production`, setting this to `true` bypasses key strength validation (NOT recommended). |
+| `TRUST_PROXY` | String / Int | `false` (`1` in Docker) | **MANDATORY** | Express `trust proxy` setting (`false`, hop count such as `1`, or trusted subnet list). |
+| `ALLOW_INSECURE_DEV_SECRETS` | Boolean | `false` | **FORBIDDEN (`false`)** | Rejected on startup when `NODE_ENV=production`; never set to `true` in production. |
 | `CORS_ORIGIN` | String (CSV) | `http://localhost:5173` | **MANDATORY** | Comma-delimited list of allowed browser origins for Cross-Origin Resource Sharing. |
-| `MONGO_URI` | String (URI) | `mongodb://127.0.0.1:27017/sentinelx` | **MANDATORY** | MongoDB connection string including credentials and `authSource`. |
-| `INTERNAL_SERVICE_KEY` | String | `dev_internal_secret_key...` | **MANDATORY (Secret)** | Shared HMAC secret for machine-to-machine internal API calls between API & Detection. |
+| `MONGO_URI` | String (URI) | `mongodb://127.0.0.1:27017/sentinelx` | **MANDATORY (Authenticated)** | Authenticated MongoDB connection string including credentials and `authSource`. Unauthenticated localhost URIs are rejected in production. |
+| `MONGO_APP_USERNAME` / `MONGO_APP_PASSWORD` / `MONGO_APP_PASSWORD_ENCODED` | String | `sentinelx_app` | **MANDATORY (Docker)** | Least-privilege application MongoDB user provisioned by `docker/mongo-init/01-init.js`. Set `MONGO_APP_PASSWORD_ENCODED` (URL-encoded) if the password contains reserved URI characters (`@`, `:`, `/`, `?`, `#`, `%`, `+`). |
+| `INTERNAL_SERVICE_KEY` | String | `dev_internal_secret_key...` | **MANDATORY (Min 32 chars)** | Shared secret for machine-to-machine internal API calls between API & Detection. |
 | `DETECTION_SERVICE_URL`| String (URL) | `http://127.0.0.1:8000` | **MANDATORY** | Base URL of the Python detection engine for batch correlation and rule syncing. |
 | `JWT_ACCESS_SECRET` | String | *Dev default* | **MANDATORY (Min 32 chars)** | Secret key used to sign short-lived RS256/HS256 access tokens. |
 | `JWT_ACCESS_EXPIRES_IN`| String | `15m` | Recommended `15m` | Access token lifespan before rotation. |
@@ -30,7 +32,7 @@ All configuration is provided via environment variables (loaded from `.env` in l
 | `ARGON2_PARALLELISM` | Integer | `4` | `4` threads | Concurrent execution threads for Argon2id hashing. |
 | `ADMIN_INITIAL_EMAIL` | String (Email)| `admin@sentinelx.local`| Optional | Initial administrative account email for database seeding. |
 | `ADMIN_INITIAL_USERNAME`| String | `admin` | Optional | Initial administrative account username. |
-| `ADMIN_INITIAL_PASSWORD`| String | `AdminP@ssw0rd2026!` | **MANDATORY (Secret)** | Initial password for administrative account (Min 8 chars, mixed case + symbols). |
+| `ADMIN_INITIAL_PASSWORD`| String | `<SET_STRONG_ADMIN_PASSWORD>` | **MANDATORY (Secret)** | Initial password for administrative account (Min 8 chars, mixed case + symbols). |
 
 ---
 
@@ -84,8 +86,12 @@ echo "JWT_REFRESH_SECRET=$(openssl rand -hex 32)"
 echo "COOKIE_SECRET=$(openssl rand -hex 16)"
 echo "SETTINGS_ENCRYPTION_KEY=$(openssl rand -hex 32)"
 echo "INTERNAL_SERVICE_KEY=$(openssl rand -hex 32)"
-echo "MONGO_INITDB_ROOT_PASSWORD=$(openssl rand -base64 24)"
+# Hex output avoids URI-reserved characters (+, /, =) in MONGO_URI
+echo "MONGO_INITDB_ROOT_PASSWORD=$(openssl rand -hex 24)"
+echo "MONGO_APP_PASSWORD=$(openssl rand -hex 24)"
 ```
+
+> **Note on Special Characters in MongoDB Passwords:** If your `MONGO_APP_PASSWORD` contains URI-reserved characters (`@`, `:`, `/`, `?`, `#`, `%`, `+`, `=`), URL-encode it into `MONGO_APP_PASSWORD_ENCODED` (or use `openssl rand -hex 24`).
 
 ### At-Rest Encryption (AES-256-GCM)
 Sensitive values in the `system_settings` collection (such as external webhook keys, SMTP credentials, or OAuth client secrets) are encrypted before writing to MongoDB using **AES-256-GCM**.

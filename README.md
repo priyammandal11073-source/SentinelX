@@ -607,7 +607,7 @@ python -m sentinelx_agent run
 
 > <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/dark/alerts.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/icons/light/alerts.svg" /><img src="docs/assets/icons/dark/alerts.svg" alt="Security Note" width="18" height="18" align="absmiddle" /></picture> **Service URLs:** Web App `http://localhost` *(Dev: `:5173`)* &nbsp;·&nbsp; API `http://localhost:3000/api/v1` &nbsp;·&nbsp; Detection Docs `http://localhost:8000/docs`
 >
-> **Default demo login:** `admin` / `admin@sentinelx.local` · `AdminP@ssw0rd2026!` *(Please change all passwords and secret keys in `.env` before sharing on any network.)*
+> **Default demo login:** `admin` / `admin@sentinelx.local` · `<SET_STRONG_ADMIN_PASSWORD>` *(Please change all passwords and secret keys in `.env` before sharing on any network.)*
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/sx-divider-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/sx-divider-light.svg" /><img src="docs/assets/sx-divider-dark.svg" alt="" width="100%" /></picture></p>
 

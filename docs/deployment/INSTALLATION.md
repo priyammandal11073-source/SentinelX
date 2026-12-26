@@ -187,7 +187,7 @@ Once deployed, access the SentinelX Web Application:
 
 ### Default Administrative Credentials
 - **Email / Username:** `admin@sentinelx.local` or `admin`
-- **Initial Password:** `AdminP@ssw0rd2026!`
+- **Initial Password:** `<SET_STRONG_ADMIN_PASSWORD>`
 
 > [!WARNING]
 > Upon initial login, navigate immediately to **Administration -> Settings** or the User Profile drawer to rotate the platform administrator password.

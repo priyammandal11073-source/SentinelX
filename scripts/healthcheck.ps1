@@ -90,7 +90,8 @@ try {
 
 if (-not $webOnline) {
     Write-Host " [OFFLINE]" -ForegroundColor Yellow
-    Write-Host "      (Neither port 80 [Nginx] nor port 5173 [Vite] is actively responding)" -ForegroundColor Gray
+    Write-Host "      (Neither $WebUrl [Nginx] nor $DevWebUrl [Vite] is actively responding)" -ForegroundColor Gray
+    $allHealthy = $false
 }
 
 # 4. Docker Container Inventory
@@ -109,7 +110,10 @@ try {
 Write-Host "================================================================================" -ForegroundColor Cyan
 if ($allHealthy) {
     Write-Host " Overall Platform Health: HEALTHY" -ForegroundColor Green
+    Write-Host "================================================================================" -ForegroundColor Cyan
+    exit 0
 } else {
     Write-Host " Overall Platform Health: ATTENTION REQUIRED (some services offline)" -ForegroundColor Yellow
+    Write-Host "================================================================================" -ForegroundColor Cyan
+    exit 1
 }
-Write-Host "================================================================================" -ForegroundColor Cyan

@@ -1,0 +1,28 @@
+# ==============================================================================
+# SentinelX Caddy TLS Gateway Template
+# ==============================================================================
+# Copy this file to docker/caddy/Caddyfile and replace sentinelx.example.com
+# with your registered production domain before deploying.
+# ==============================================================================
+
+{
+    # Disable Caddy Admin API so no management endpoint is exposed
+    admin off
+}
+
+sentinelx.example.com {
+    encode zstd gzip
+
+    # Forward all HTTP and WebSocket (wss://) traffic to unprivileged sentinelx-web
+    reverse_proxy sentinelx-web:8080 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto https
+    }
+
+    log {
+        output stdout
+        format json
+    }
+}

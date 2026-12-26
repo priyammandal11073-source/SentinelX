@@ -44,6 +44,7 @@ elif curl -s -f --max-time 2 "$DEV_WEB_URL" &>/dev/null; then
     echo "[ONLINE - VITE DEVELOPMENT ($DEV_WEB_URL)]"
 else
     echo "[OFFLINE]"
+    ALL_HEALTHY=1
 fi
 
 # 4. Docker Containers
@@ -57,7 +58,10 @@ fi
 echo "================================================================================"
 if [ $ALL_HEALTHY -eq 0 ]; then
     echo " Overall Status: HEALTHY"
+    echo "================================================================================"
+    exit 0
 else
     echo " Overall Status: DEGRADED (Inspect offline services above)"
+    echo "================================================================================"
+    exit 1
 fi
-echo "================================================================================"

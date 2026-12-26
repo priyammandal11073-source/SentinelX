@@ -3,7 +3,7 @@
 # ==============================================================================
 
 # --- Stage 1: Build & Assets Compilation ---
-FROM node:20-bookworm-slim AS builder
+FROM node:24-bookworm-slim AS builder
 
 WORKDIR /app
 
@@ -26,22 +26,26 @@ ENV VITE_API_URL=${VITE_API_URL} \
 
 RUN npm run build:web
 
-# --- Stage 2: Production Nginx Server ---
-FROM nginx:1.27-alpine-slim AS runner
+# --- Stage 2: Production Unprivileged Nginx Server ---
+FROM nginxinc/nginx-unprivileged:1.27-alpine-slim AS runner
+
+USER root
 
 # Remove default nginx static assets
 RUN rm -rf /usr/share/nginx/html/*
 
 # Copy compiled static assets from builder
-COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
+COPY --from=builder --chown=101:101 /app/apps/web/dist /usr/share/nginx/html
 
 # Copy custom Nginx configuration
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=101:101 apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 
-EXPOSE 80
+USER 101
 
-# Health check probe against local Nginx instance
+EXPOSE 8080
+
+# Health check probe against local unprivileged Nginx instance
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -q --spider http://127.0.0.1/healthz || exit 1
+  CMD wget -q --spider http://127.0.0.1:8080/healthz || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

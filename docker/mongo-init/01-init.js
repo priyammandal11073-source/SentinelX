@@ -2,29 +2,33 @@
  * SentinelX MongoDB Initialization Script
  *
  * Runs automatically upon first container startup when the data volume is empty.
+ * Provisions a least-privilege application user (readWrite only) on the target database.
  */
 
 const targetDbName = process.env.MONGO_INITDB_DATABASE || 'sentinelx';
-const adminUser = process.env.MONGO_INITDB_ROOT_USERNAME || 'sentinelx_admin';
-const adminPassword = process.env.MONGO_INITDB_ROOT_PASSWORD || 'sentinelx_dev_password_change_me';
+const appUser = process.env.MONGO_APP_USERNAME || 'sentinelx_app';
+const appPassword = process.env.MONGO_APP_PASSWORD || process.env.MONGO_INITDB_ROOT_PASSWORD;
+
+if (!appPassword) {
+  throw new Error('[MongoDB Init] MONGO_APP_PASSWORD or MONGO_INITDB_ROOT_PASSWORD must be set.');
+}
 
 print(`[MongoDB Init] Initializing SentinelX database: ${targetDbName}...`);
 
 const dbTarget = db.getSiblingDB(targetDbName);
 
-// Create application-specific user with readWrite privileges on target DB
+// Create least-privilege application-specific user (readWrite only — no dbAdmin/root roles)
 try {
   dbTarget.createUser({
-    user: adminUser,
-    pwd: adminPassword,
+    user: appUser,
+    pwd: appPassword,
     roles: [
       { role: 'readWrite', db: targetDbName },
-      { role: 'dbAdmin', db: targetDbName },
     ],
   });
-  print(`[MongoDB Init] Application user '${adminUser}' provisioned successfully on '${targetDbName}'.`);
+  print(`[MongoDB Init] Least-privilege application user '${appUser}' provisioned on '${targetDbName}'.`);
 } catch (err) {
-  print(`[MongoDB Init] User '${adminUser}' may already exist or root account was used: ${err.message}`);
+  print(`[MongoDB Init] User '${appUser}' may already exist: ${err.message}`);
 }
 
 // Ensure initial collections exist for deterministic bootstrapping

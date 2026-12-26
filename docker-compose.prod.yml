@@ -1,0 +1,64 @@
+# ==============================================================================
+# SentinelX Production HTTPS Override (DO NOT START WITHOUT DOMAIN & APPROVAL)
+# ==============================================================================
+# Usage (after configuring docker/caddy/Caddyfile and production .env):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Architecture:
+#   Internet / VPN -> sentinelx-tls-gateway (Caddy 2.9.1) -> sentinelx-web:8080 (Nginx)
+#                  -> sentinelx-api:3000 (Express) -> sentinelx-mongo:27017
+#
+# Security guarantees:
+# - Removes direct host port bindings for MongoDB, Detection, API, and Web.
+# - Exposes ONLY sentinelx-tls-gateway (443, and optionally 80).
+# - Sets TRUST_PROXY=2 on sentinelx-api for the exact 2-hop chain (Caddy -> Nginx -> Express).
+# - Preserves existing sentinelx_mongo_data volume and sentinelx_network.
+# ==============================================================================
+
+services:
+  sentinelx-mongo:
+    ports: !reset []
+
+  sentinelx-detection:
+    ports: !reset []
+
+  sentinelx-api:
+    ports: !reset []
+    environment:
+      # Exact 2-hop proxy trust: Caddy TLS Gateway (hop 1) -> Nginx Web (hop 2) -> Express
+      TRUST_PROXY: ${TRUST_PROXY:-2}
+
+  sentinelx-web:
+    ports: !reset []
+
+  sentinelx-tls-gateway:
+    image: caddy:2.9.1-alpine
+    container_name: sentinelx-tls-gateway
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      # Remove 80:80 if using ACME DNS-01 or if Windows System PID 4 holds port 80
+      - "80:80"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - sentinelx_caddy_data:/data
+      - sentinelx_caddy_config:/config
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    pids_limit: 128
+    mem_limit: 256m
+    depends_on:
+      sentinelx-web:
+        condition: service_healthy
+    networks:
+      - sentinelx_network
+
+volumes:
+  sentinelx_caddy_data:
+    name: sentinelx_caddy_data
+  sentinelx_caddy_config:
+    name: sentinelx_caddy_config

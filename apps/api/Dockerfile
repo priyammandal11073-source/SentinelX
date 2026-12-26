@@ -3,7 +3,7 @@
 # ==============================================================================
 
 # --- Stage 1: Build & Compilation ---
-FROM node:20-bookworm-slim AS builder
+FROM node:24-bookworm-slim AS builder
 
 WORKDIR /app
 
@@ -29,11 +29,11 @@ COPY apps/api/src ./apps/api/src
 # Compile TypeScript to JavaScript (dist)
 RUN npm run build --workspace=@sentinelx/api
 
-# Install production-only dependencies
-RUN npm prune --omit=dev --workspace=@sentinelx/api
+# Reinstall production-only dependencies for @sentinelx/api cleanly (pruning web/dev deps)
+RUN rm -rf apps/web node_modules && npm ci --omit=dev --workspace=@sentinelx/api
 
 # --- Stage 2: Production Runtime ---
-FROM node:20-bookworm-slim AS runner
+FROM node:24-bookworm-slim AS runner
 
 WORKDIR /app/apps/api
 
@@ -50,6 +50,10 @@ COPY --from=builder --chown=sentinelx:sentinelx /app/package.json /app/package.j
 COPY --from=builder --chown=sentinelx:sentinelx /app/node_modules /app/node_modules
 COPY --from=builder --chown=sentinelx:sentinelx /app/apps/api/package.json ./package.json
 COPY --from=builder --chown=sentinelx:sentinelx /app/apps/api/dist ./dist
+
+# Pre-create writable report/evidence storage directories owned by the unprivileged runtime user
+RUN mkdir -p /app/apps/api/storage/reports /app/apps/api/storage/evidence && \
+    chown -R sentinelx:sentinelx /app/apps/api/storage
 
 # Switch to unprivileged runtime user
 USER sentinelx

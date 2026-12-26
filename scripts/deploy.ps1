@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     SentinelX Turnkey Deployment & Orchestration Script (PowerShell)
 .DESCRIPTION
@@ -34,7 +34,9 @@ if (-not (Test-Path ".env")) {
     Write-Host "[Deploy] No .env file found in workspace root." -ForegroundColor Yellow
     Write-Host "[Deploy] Creating .env from .env.example..." -ForegroundColor Cyan
     Copy-Item ".env.example" ".env"
-    Write-Host "[Deploy] Created .env. Please review security keys for production." -ForegroundColor Green
+    Write-Host "[Deploy Action Required] Created .env from .env.example." -ForegroundColor Yellow
+    Write-Host "Please configure strong unique secrets (MONGO_INITDB_ROOT_PASSWORD, MONGO_APP_PASSWORD, JWT_ACCESS_SECRET, SETTINGS_ENCRYPTION_KEY, INTERNAL_SERVICE_KEY, ADMIN_INITIAL_PASSWORD) and re-run deploy." -ForegroundColor Yellow
+    exit 1
 }
 
 # 2. Teardown if requested
@@ -72,10 +74,12 @@ if ($Mode -eq "docker") {
     if ($Build) {
         Write-Host "[Deploy] Building container images..." -ForegroundColor Cyan
         docker compose build
+        if ($LASTEXITCODE -ne 0) { throw "docker compose build failed with exit code $LASTEXITCODE." }
     }
 
     Write-Host "[Deploy] Starting services via Docker Compose..." -ForegroundColor Cyan
     docker compose @composeArgs
+    if ($LASTEXITCODE -ne 0) { throw "docker compose up failed with exit code $LASTEXITCODE." }
 
     Write-Host "[Deploy] Waiting for services to initialize..." -ForegroundColor Gray
     Start-Sleep -Seconds 8
@@ -83,7 +87,9 @@ if ($Mode -eq "docker") {
     if ($Seed) {
         Write-Host "[Deploy] Seeding initial database and indexes inside container..." -ForegroundColor Cyan
         docker compose exec sentinelx-api npm run db:seed
+        if ($LASTEXITCODE -ne 0) { throw "db:seed failed with exit code $LASTEXITCODE." }
         docker compose exec sentinelx-api npm run db:indexes
+        if ($LASTEXITCODE -ne 0) { throw "db:indexes failed with exit code $LASTEXITCODE." }
     }
 
     Write-Host "`n[Deploy] Inspecting post-deployment service status..." -ForegroundColor Cyan
@@ -94,12 +100,13 @@ if ($Mode -eq "docker") {
     Write-Host " Web Portal:        http://localhost" -ForegroundColor White
     Write-Host " Core REST API:     http://localhost:3000/api/v1" -ForegroundColor White
     Write-Host " Detection Engine:  http://localhost:8000" -ForegroundColor White
-    Write-Host " Default Admin:     admin@sentinelx.local / AdminP@ssw0rd2026!" -ForegroundColor Gray
+    Write-Host " Default Admin:     admin@sentinelx.local (use ADMIN_INITIAL_PASSWORD configured in .env)" -ForegroundColor Gray
     Write-Host "================================================================================`n" -ForegroundColor Green
 
 } elseif ($Mode -eq "db-only") {
     Write-Host "[Deploy] Starting isolated MongoDB container for local development..." -ForegroundColor Cyan
     docker compose -f docker-compose.db.yml up -d
+    if ($LASTEXITCODE -ne 0) { throw "docker compose db-only up failed with exit code $LASTEXITCODE." }
     Write-Host "[Deploy] MongoDB is running on localhost:27017." -ForegroundColor Green
 
 } elseif ($Mode -eq "native") {

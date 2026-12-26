@@ -1,0 +1,71 @@
+name: SentinelX CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-checks:
+    name: Node.js API (Typecheck & Unit Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck --workspace=@sentinelx/api
+      - run: npm run test --workspace=@sentinelx/api
+
+  web-checks:
+    name: Frontend Web (Typecheck & Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck --workspace=@sentinelx/web
+      - run: npm run build --workspace=@sentinelx/web
+
+  detection-checks:
+    name: Detection Engine (Pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r services/detection/requirements-dev.txt
+      - run: pytest services/detection/tests -v
+        env:
+          PYTHONPATH: services/detection
+
+  windows-agent-checks:
+    name: Windows Agent (Pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -e agents/windows[dev] || (pip install -e agents/windows && pip install pytest)
+      - run: pytest agents/windows/tests -v
+        env:
+          PYTHONPATH: agents/windows
+          SENTINELX_ALLOW_MOCK_DPAPI: '1'
+
+  audit-engine-checks:
+    name: UI Audit Repair Engine (Controlled Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python tools/audit_engine/test_repair_workflow.py

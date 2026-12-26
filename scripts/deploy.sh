@@ -14,9 +14,11 @@ echo " Operating Mode: $MODE"
 echo "================================================================================"
 
 if [ ! -f ".env" ]; then
-    echo "[Deploy] Copying .env.example -> .env..."
+    echo "[Deploy] No .env found. Copying .env.example -> .env..."
     cp .env.example .env
-    echo "[Deploy] .env created."
+    echo "[Deploy Action Required] Created .env from .env.example."
+    echo "Please set strong unique secrets (MONGO_INITDB_ROOT_PASSWORD, MONGO_APP_PASSWORD, JWT_ACCESS_SECRET, SETTINGS_ENCRYPTION_KEY, INTERNAL_SERVICE_KEY, ADMIN_INITIAL_PASSWORD) before re-running deploy."
+    exit 1
 fi
 
 if [ "$MODE" = "docker" ]; then

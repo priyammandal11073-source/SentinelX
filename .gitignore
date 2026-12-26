@@ -150,12 +150,7 @@ activemq-data/
 *.sage.py
 
 # Environments
-.env
 .envrc
-.venv
-env/
-venv/
-ENV/
 env.bak/
 venv.bak/
 
@@ -231,6 +226,9 @@ coverage/
 
 # Environments & Secrets
 .env
+.env.*
+!.env.example
+!**/.env.example
 .env.local
 .env.development.local
 .env.test.local
@@ -255,14 +253,14 @@ agent_buffer.db-shm
 .mongo_data/
 scratch_screenshots/
 apps/api/storage/
-storage/
-
-
-
 
 .ui-audit/
 
-# Local tool state & media/export bundles
+# Local tool state, stray OS caches & media/export bundles
+Microsoft/
+audit_remediation/
+.freebuff/
+.impeccable/
 .taste-skill/
 /sentinelx_walkthrough.mp4
 /sentinelx_walkthrough_light.mp4
@@ -275,4 +273,10 @@ storage/
 /sentinelx-*-icons-*.png
 /sentinelx-icons-*.png
 /artifacts/sentinelx-icons-*.png
+
+# Internal AI prompts & temporary scratch outputs
+full_prompt_found.txt
+*_prompt_found.txt
+.vitest-tmp/
+
 
