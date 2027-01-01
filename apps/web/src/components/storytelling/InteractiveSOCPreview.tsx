@@ -53,37 +53,37 @@ function toneStyles(tone: PreviewRow['tone'], isDark: boolean): { badge: string;
     case 'critical':
       return {
         badge: isDark
-          ? 'bg-[#790B13]/50 text-[#FFF0DC]'
-          : 'bg-[#790B13]/12 text-[#790B13]',
-        dot: isDark ? 'bg-[#FFF0DC]' : 'bg-[#790B13]',
+          ? 'bg-[#F2455A]/20 text-[#FF8A98]'
+          : 'bg-[#790B13]/15 text-[#790B13]',
+        dot: isDark ? 'bg-[#F2455A]' : 'bg-[#790B13]',
       };
     case 'high':
       return {
         badge: isDark
-          ? 'bg-[#4A111A]/18 text-[#FFF0DC]'
-          : 'bg-[#4A111A]/14 text-[#4A111A]',
-        dot: isDark ? 'bg-[#4A111A]' : 'bg-[#4A111A]',
+          ? 'bg-orange-500/20 text-orange-300'
+          : 'bg-orange-700/15 text-orange-800',
+        dot: isDark ? 'bg-orange-400' : 'bg-orange-600',
       };
     case 'medium':
       return {
         badge: isDark
-          ? 'bg-[#4A111A]/18 text-[#FFF0DC]'
-          : 'bg-[#4A111A]/14 text-[#4A111A]',
-        dot: isDark ? 'bg-[#4A111A]' : 'bg-[#4A111A]',
+          ? 'bg-[#F5B73B]/18 text-[#F5B73B]'
+          : 'bg-amber-700/15 text-amber-800',
+        dot: isDark ? 'bg-[#F5B73B]' : 'bg-amber-600',
       };
     case 'ok':
       return {
         badge: isDark
-          ? 'bg-[#4A111A]/18 text-[#FFF0DC]'
-          : 'bg-[#4A111A]/14 text-[#4A111A]',
-        dot: isDark ? 'bg-[#4A111A]' : 'bg-[#4A111A]',
+          ? 'bg-[#2BD48D]/18 text-[#2BD48D]'
+          : 'bg-emerald-700/15 text-emerald-800',
+        dot: isDark ? 'bg-[#2BD48D]' : 'bg-emerald-600',
       };
     default:
       return {
         badge: isDark
-          ? 'bg-[#FFF0DC]/10 text-[#FFF0DC]/85'
-          : 'bg-[#2B090E]/8 text-[#2B090E]/85',
-        dot: isDark ? 'bg-[#FFF0DC]/70' : 'bg-[#4A111A]',
+          ? 'bg-sky-500/18 text-sky-300'
+          : 'bg-sky-700/15 text-sky-800',
+        dot: isDark ? 'bg-sky-400' : 'bg-sky-600',
       };
   }
 }
@@ -172,11 +172,11 @@ export const InteractiveSOCPreview: React.FC<InteractiveSOCPreviewProps> = ({
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium leading-none ${
               isDark
-                ? 'bg-[#4A111A]/18 text-[#FFF0DC]'
-                : 'bg-[#4A111A]/14 text-[#4A111A]'
+                ? 'bg-[#2BD48D]/18 text-[#2BD48D]'
+                : 'bg-emerald-700/15 text-emerald-800'
             }`}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#4A111A]" />
+            <span className={`h-1.5 w-1.5 rounded-full ${isDark ? 'bg-[#2BD48D]' : 'bg-emerald-600'}`} />
             Synced
           </span>
         </div>

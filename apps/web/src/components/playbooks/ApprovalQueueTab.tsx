@@ -139,7 +139,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
       {/* Top Banner / Filter Bar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
+          <div className="p-2.5 rounded-lg bg-amber-700/12 text-amber-800 dark:bg-[#F5B73B]/15 dark:text-[#F5B73B] border border-amber-700/25 dark:border-[#F5B73B]/30">
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
@@ -189,7 +189,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
       {/* Queue Items */}
       {filtered.length === 0 ? (
         <div className="p-12 text-center rounded-xl border border-border bg-card shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20 mx-auto flex items-center justify-center mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-700/12 text-emerald-700 dark:bg-[#2BD48D]/15 dark:text-[#2BD48D] border border-emerald-700/25 dark:border-[#2BD48D]/30 mx-auto flex items-center justify-center mb-3">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <h4 className="text-sm font-bold text-foreground mb-1">Queue is Clear</h4>
@@ -224,7 +224,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                   </div>
 
                   {expiresAt && (
-                    <div className="flex items-center gap-1.5 text-xs text-[#4A111A] dark:text-[#FFF0DC] font-mono font-medium">
+                    <div className="flex items-center gap-1.5 text-xs text-amber-800 dark:text-[#F5B73B] font-mono font-medium">
                       <Clock className="w-3.5 h-3.5" />
                       <span>Expires: {expiresAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
@@ -303,7 +303,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                       whileTap={{ scale: 0.975 }}
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       onClick={() => openDecisionModal('REJECT', item)}
-                      className="group relative overflow-hidden h-8 px-3.5 text-xs font-semibold text-[#790B13] hover:text-[#790B13] bg-[#790B13]/10 hover:bg-[#790B13]/20 border border-[var(--line)] rounded-lg transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                      className="sx-btn-danger"
                     >
                       <X className="w-3.5 h-3.5 shrink-0 relative z-10" />
                       <span className="relative z-10">Reject</span>
@@ -312,7 +312,7 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
                       whileTap={{ scale: 0.975 }}
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       onClick={() => openDecisionModal('APPROVE', item)}
-                      className="group relative overflow-hidden h-8 px-4 text-xs font-bold text-[#FFF0DC] bg-[#4A111A] hover:bg-[#4A111A] rounded-lg transition-all shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A111A]/50"
+                      className="sx-btn-success"
                     >
                       <Check className="w-3.5 h-3.5 shrink-0 relative z-10" />
                       <span className="relative z-10">Approve & Run</span>
@@ -343,10 +343,10 @@ export const ApprovalQueueTab: React.FC<ApprovalQueueTabProps> = ({
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2">
                   {decisionModal.type === 'APPROVE' && (
-                    <CheckCircle2 className="w-5 h-5 text-[#4A111A]" />
+                    <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-[#2BD48D]" />
                   )}
                   {decisionModal.type === 'REJECT' && (
-                    <XCircle className="w-5 h-5 text-[#790B13]" />
+                    <XCircle className="w-5 h-5 text-[#790B13] dark:text-[#F2455A]" />
                   )}
                   {decisionModal.type === 'CANCEL' && (
                     <AlertTriangle className="w-5 h-5 text-muted-foreground" />

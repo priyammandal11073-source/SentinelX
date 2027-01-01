@@ -310,7 +310,7 @@ export const SystemAdminPage: React.FC = () => {
                 fetchHealth();
                 fetchAuditLogs(auditPagination.page);
               }}
-              className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="sx-btn-secondary glass-pill"
               title="Refresh Administration Data"
             >
               <RefreshCw className="h-3.5 w-3.5 text-muted-foreground shrink-0" strokeWidth={1.75} />
@@ -332,8 +332,8 @@ export const SystemAdminPage: React.FC = () => {
             title="Total Users"
             value={totalUsersCount}
             icon={Users}
-            iconColor="#2B090E"
-            sparklineColor="#2B090E"
+            iconColor="var(--sx-blue)"
+            sparklineColor="var(--sx-blue)"
             sparklineData={[
               Math.max(0, totalUsersCount - 3),
               Math.max(0, totalUsersCount - 2),
@@ -348,8 +348,8 @@ export const SystemAdminPage: React.FC = () => {
             title="Configured Roles"
             value={totalRolesCount}
             icon={Shield}
-            iconColor="#2B090E"
-            sparklineColor="#2B090E"
+            iconColor="var(--sx-amber)"
+            sparklineColor="var(--sx-amber)"
             sparklineData={[
               Math.max(0, totalRolesCount - 2),
               Math.max(0, totalRolesCount - 1),
@@ -365,8 +365,8 @@ export const SystemAdminPage: React.FC = () => {
             value={health?.database.status === 'CONNECTED' ? 100 : 0}
             valueSuffix="%"
             icon={Server}
-            iconColor="#171416"
-            sparklineColor="#171416"
+            iconColor="var(--sx-green)"
+            sparklineColor="var(--sx-green)"
             sparklineData={[100, 100, 100, 100]}
             trend={{ value: health?.api.uptime_formatted || 'Online', isPositive: true }}
             supportingText="API Core & Database cluster"
@@ -377,8 +377,8 @@ export const SystemAdminPage: React.FC = () => {
             title="Audit Trail Logs"
             value={auditEntriesCount}
             icon={Terminal}
-            iconColor="#4A111A"
-            sparklineColor="#4A111A"
+            iconColor="var(--sx-red-text)"
+            sparklineColor="var(--sx-red-text)"
             sparklineData={[
               Math.max(0, auditEntriesCount - 5),
               Math.max(0, auditEntriesCount - 2),

@@ -141,21 +141,27 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({
                     </p>
                   </div>
                 ) : (
-                  notifications.map((n) => {
-                    const isCritical = n.type === 'critical';
-                    const isHigh = n.type === 'high';
-                    const isWarning = n.type === 'warning';
+                  <AnimatePresence initial={false}>
+                    {notifications.map((n) => {
+                      const isCritical = n.type === 'critical';
+                      const isHigh = n.type === 'high';
+                      const isWarning = n.type === 'warning';
 
-                    return (
-                      <div
-                        key={n.id}
-                        className={cn(
-                          'p-3 transition-colors text-xs space-y-1',
-                          !n.read
-                            ? 'bg-[#4A111A]/[0.04] dark:bg-[#2B090E]/35'
-                            : 'hover:bg-[#4A111A]/[0.03] dark:hover:bg-[#FFF0DC]/[0.03]'
-                        )}
-                      >
+                      return (
+                        <motion.div
+                          key={n.id}
+                          layout={isReduced ? false : 'position'}
+                          initial={isReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={isReduced ? { opacity: 0 } : { opacity: 0, x: 16, scale: 0.98 }}
+                          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                          className={cn(
+                            'p-3 transition-colors text-xs space-y-1',
+                            !n.read
+                              ? 'bg-[#4A111A]/[0.04] dark:bg-[#2B090E]/35'
+                              : 'hover:bg-[#4A111A]/[0.03] dark:hover:bg-[#FFF0DC]/[0.03]'
+                          )}
+                        >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-1.5 min-w-0">
                             {isCritical ? (
@@ -207,9 +213,10 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({
                             Investigate <ExternalLink className="h-2.5 w-2.5" />
                           </button>
                         </div>
-                      </div>
-                    );
-                  })
+                        </motion.div>
+                      );
+                    })}
+                  </AnimatePresence>
                 )}
               </div>
 

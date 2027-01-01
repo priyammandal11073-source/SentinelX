@@ -84,49 +84,49 @@ export const UiAuditProposalsTab: React.FC<UiAuditProposalsTabProps> = ({
     switch (state) {
       case 'AWAITING_APPROVAL':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-amber-700/12 text-amber-800 dark:bg-[#F5B73B]/15 dark:text-[#F5B73B] border border-amber-700/25 dark:border-[#F5B73B]/30">
             <Clock className="w-3.5 h-3.5" />
             Awaiting Developer Approval
           </span>
         );
       case 'APPROVED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-sky-700/12 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300 border border-sky-700/25 dark:border-sky-400/30">
             <CheckCircle2 className="w-3.5 h-3.5" />
             Approved • Ready to Apply
           </span>
         );
       case 'APPLIED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-indigo-700/12 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-700/25 dark:border-indigo-400/30">
             <Play className="w-3.5 h-3.5" />
             Applied • Pending Verification
           </span>
         );
       case 'VERIFIED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-emerald-700/12 text-emerald-800 dark:bg-[#2BD48D]/15 dark:text-[#2BD48D] border border-emerald-700/25 dark:border-[#2BD48D]/30">
             <ShieldCheck className="w-3.5 h-3.5" />
             Verified Clean
           </span>
         );
       case 'NEEDS_MANUAL_REVIEW':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC] border border-[#790B13]/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-orange-700/12 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300 border border-orange-700/25 dark:border-orange-400/30">
             <AlertTriangle className="w-3.5 h-3.5" />
             Manual Review Required
           </span>
         );
       case 'REJECTED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#790B13]/12 text-[#790B13] dark:bg-[#F2455A]/18 dark:text-[#FF8A98] border border-[#790B13]/25 dark:border-[#F2455A]/30">
             <XCircle className="w-3.5 h-3.5" />
             Rejected by Developer
           </span>
         );
       case 'FAILED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-[#790B13]/15 text-[#790B13] dark:bg-[#F2455A]/20 dark:text-[#FF8A98] border border-[#790B13]/30 dark:border-[#F2455A]/35">
             <AlertOctagon className="w-3.5 h-3.5" />
             Verification Failed
           </span>

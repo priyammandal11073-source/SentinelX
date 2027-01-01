@@ -1,4 +1,6 @@
 import React from 'react';
+import { motion } from 'motion/react';
+import { useReducedMotionPreference } from '../../lib/motion';
 
 export interface LivePulseProps {
   color?: 'emerald' | 'red' | 'amber' | 'blue' | 'indigo' | 'purple';
@@ -9,28 +11,28 @@ export interface LivePulseProps {
 
 const COLOR_MAP = {
   emerald: {
-    dot: 'bg-[#4A111A]',
-    ring: 'bg-[#4A111A]/30',
+    dot: 'bg-emerald-600 dark:bg-[#2BD48D]',
+    ring: 'bg-emerald-500/30 dark:bg-[#2BD48D]/30',
   },
   red: {
-    dot: 'bg-[#790B13]',
-    ring: 'bg-[#790B13]/30',
+    dot: 'bg-[#790B13] dark:bg-[#F2455A]',
+    ring: 'bg-[#790B13]/30 dark:bg-[#F2455A]/30',
   },
   amber: {
-    dot: 'bg-[#4A111A]',
-    ring: 'bg-[#4A111A]/30',
+    dot: 'bg-amber-600 dark:bg-[#F5B73B]',
+    ring: 'bg-amber-500/30 dark:bg-[#F5B73B]/30',
   },
   blue: {
-    dot: 'bg-[#4A111A]',
-    ring: 'bg-[#4A111A]/30',
+    dot: 'bg-sky-600 dark:bg-[#38BDF8]',
+    ring: 'bg-sky-500/30 dark:bg-[#38BDF8]/30',
   },
   indigo: {
-    dot: 'bg-[#4A111A]',
-    ring: 'bg-[#4A111A]/30',
+    dot: 'bg-indigo-600 dark:bg-indigo-400',
+    ring: 'bg-indigo-500/30 dark:bg-indigo-400/30',
   },
   purple: {
-    dot: 'bg-[#4A111A]',
-    ring: 'bg-[#4A111A]/30',
+    dot: 'bg-violet-600 dark:bg-violet-400',
+    ring: 'bg-violet-500/30 dark:bg-violet-400/30',
   },
 };
 
@@ -55,11 +57,20 @@ export const LivePulse: React.FC<LivePulseProps> = ({
   className = '',
   label,
 }) => {
+  const isReduced = useReducedMotionPreference();
   const colorStyles = COLOR_MAP[color] || COLOR_MAP.emerald;
   const sizeStyles = SIZE_MAP[size] || SIZE_MAP.sm;
 
   return (
     <span className={`relative inline-flex items-center justify-center shrink-0 ${className}`}>
+      {!isReduced && (
+        <motion.span
+          aria-hidden="true"
+          animate={{ scale: [1, 1.85, 1], opacity: [0.55, 0, 0.55] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          className={`absolute rounded-full pointer-events-none ${colorStyles.ring} ${sizeStyles.ring}`}
+        />
+      )}
       <span
         className={`relative inline-block rounded-full ${colorStyles.dot} ${sizeStyles.dot}`}
       />

@@ -83,7 +83,7 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             </div>
           </div>
           <div className="mt-3 pt-2 border-t border-[var(--line)] text-[11px] font-mono text-muted-foreground flex items-center gap-1.5">
-            <span className="text-[#4A111A] dark:text-[#FFF0DC] font-semibold">{s.total_passed} passed</span>
+            <span className="text-emerald-700 dark:text-[#2BD48D] font-semibold">{s.total_passed} passed</span>
             <span>•</span>
             <span>{s.total_failed} anomalies</span>
           </div>
@@ -192,15 +192,15 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             className={cn(
               'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               criticalCount > 0
-                ? 'border-[var(--line)] bg-[#790B13]/10 hover:bg-[#790B13]/15'
+                ? 'border-[#790B13]/35 bg-[#790B13]/10 dark:border-[#F2455A]/35 dark:bg-[#F2455A]/12 hover:bg-[#790B13]/15 dark:hover:bg-[#F2455A]/18'
                 : 'border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[#790B13] dark:text-[#FFF0DC] font-mono">
+              <span className="text-[11px] font-medium text-[#790B13] dark:text-[#FF8A98] font-mono">
                 Critical
               </span>
-              <AlertOctagon className="w-4 h-4 text-[#790B13] shrink-0" />
+              <AlertOctagon className="w-4 h-4 text-[#790B13] dark:text-[#F2455A] shrink-0" />
             </div>
             <div className="text-2xl font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-1 font-mono">
               {criticalCount}
@@ -220,15 +220,15 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             className={cn(
               'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               highCount > 0
-                ? 'border-[#4A111A]/40 bg-[#4A111A]/10 hover:bg-[#4A111A]/15'
+                ? 'border-orange-700/35 bg-orange-700/10 dark:border-orange-400/35 dark:bg-orange-500/12 hover:bg-orange-700/15 dark:hover:bg-orange-500/18'
                 : 'border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[#4A111A] dark:text-[#FFF0DC] font-mono">
+              <span className="text-[11px] font-medium text-orange-800 dark:text-orange-300 font-mono">
                 High
               </span>
-              <AlertTriangle className="w-4 h-4 text-[#4A111A] shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-orange-700 dark:text-orange-400 shrink-0" />
             </div>
             <div className="text-2xl font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-1 font-mono">
               {highCount}
@@ -248,15 +248,15 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             className={cn(
               'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               mediumCount > 0
-                ? 'border-[#4A111A]/40 bg-[#4A111A]/10 hover:bg-[#4A111A]/15'
+                ? 'border-amber-700/35 bg-amber-700/10 dark:border-[#F5B73B]/35 dark:bg-[#F5B73B]/12 hover:bg-amber-700/15 dark:hover:bg-[#F5B73B]/18'
                 : 'border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[#4A111A] dark:text-[#FFF0DC] font-mono">
+              <span className="text-[11px] font-medium text-amber-800 dark:text-[#F5B73B] font-mono">
                 Medium
               </span>
-              <Info className="w-4 h-4 text-[#4A111A] shrink-0" />
+              <Info className="w-4 h-4 text-amber-700 dark:text-[#F5B73B] shrink-0" />
             </div>
             <div className="text-2xl font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-1 font-mono">
               {mediumCount}
@@ -276,15 +276,15 @@ export const UiAuditOverviewTab: React.FC<UiAuditOverviewTabProps> = ({
             className={cn(
               'p-3.5 rounded-xl border text-left transition-all duration-150 select-none shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
               lowCount > 0
-                ? 'border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 hover:border-[#4A111A]/25'
+                ? 'border-sky-700/30 bg-sky-700/10 dark:border-sky-400/30 dark:bg-sky-500/12 hover:bg-sky-700/15 dark:hover:bg-sky-500/18'
                 : 'border-[#4A111A]/20 dark:border-[#4A111A]/50 bg-[#FFF0DC]/80 dark:bg-[#171416]/80 opacity-70 hover:opacity-100'
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[#4A111A] dark:text-[#FFF0DC] font-mono">
+              <span className="text-[11px] font-medium text-sky-800 dark:text-sky-300 font-mono">
                 Low / Usability
               </span>
-              <CheckCircle2 className="w-4 h-4 text-[#4A111A]/60 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
             </div>
             <div className="text-2xl font-bold text-[#0B090A] dark:text-[#FFF0DC] mt-1 font-mono">
               {lowCount}

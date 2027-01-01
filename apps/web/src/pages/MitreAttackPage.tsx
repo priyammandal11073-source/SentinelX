@@ -102,7 +102,7 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
             <button
               type="button"
               onClick={fetchOverview}
-              className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="sx-btn-secondary glass-pill"
               title="Refresh Matrix"
             >
               <RefreshCw
@@ -131,8 +131,8 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
               value={overview.coverage_percent}
               valueSuffix="%"
               icon={Shield}
-              iconColor="#2B090E"
-              sparklineColor="#2B090E"
+              iconColor="var(--sx-blue)"
+              sparklineColor="var(--sx-blue)"
               sparklineData={[
                 Math.max(0, overview.coverage_percent - 10),
                 Math.max(0, overview.coverage_percent - 6),
@@ -147,8 +147,8 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
               title="Techniques Tracked"
               value={overview.total_techniques}
               icon={Layers}
-              iconColor="#171416"
-              sparklineColor="#171416"
+              iconColor="var(--sx-amber)"
+              sparklineColor="var(--sx-amber)"
               sparklineData={[
                 overview.total_techniques - 2,
                 overview.total_techniques - 1,
@@ -162,8 +162,8 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
               title="Covered by Rules"
               value={overview.covered_techniques}
               icon={CheckCircle2}
-              iconColor="#171416"
-              sparklineColor="#171416"
+              iconColor="var(--sx-green)"
+              sparklineColor="var(--sx-green)"
               sparklineData={[
                 Math.max(0, overview.covered_techniques - 4),
                 Math.max(0, overview.covered_techniques - 2),
@@ -177,8 +177,8 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
               title="Active Threat Alerts"
               value={overview.active_alert_techniques}
               icon={AlertTriangle}
-              iconColor="#790B13"
-              sparklineColor="#790B13"
+              iconColor="var(--sx-red-text)"
+              sparklineColor="var(--sx-red-text)"
               sparklineData={[
                 Math.max(0, overview.active_alert_techniques - 1),
                 overview.active_alert_techniques,
@@ -295,10 +295,10 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                       className={cn(
                         'pointer-events-none absolute top-0 left-4 right-10 h-[1.5px] rounded-full bg-gradient-to-r to-transparent',
                         isAlertActive
-                          ? 'from-[#790B13] via-[rgba(121,11,19,0.45)] dark:from-[#FFF0DC] dark:via-[#FFF0DC]/45'
+                          ? 'from-[#790B13] via-[rgba(121,11,19,0.45)] dark:from-[#F2455A] dark:via-[#F2455A]/45'
                           : isCovered
-                            ? 'from-[#790B13]/60 via-[rgba(121,11,19,0.20)] dark:from-[#FFF0DC]/60 dark:via-[#FFF0DC]/20'
-                            : 'from-[#4A111A]/20 dark:from-[#FFF0DC]/20'
+                            ? 'from-emerald-600/75 via-emerald-600/25 dark:from-[#2BD48D]/75 dark:via-[#2BD48D]/25'
+                            : 'from-slate-500/25 dark:from-slate-400/20'
                       )}
                     />
 
@@ -315,17 +315,17 @@ export const MitreAttackPage: React.FC<MitreAttackPageProps> = ({ onNavigate }) 
                         </div>
 
                         {isAlertActive ? (
-                          <span className="px-2 py-0.5 rounded-[6px] font-mono bg-[#790B13] text-[#FFF0DC] text-[10px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 tabular-nums">
+                          <span className="px-2 py-0.5 rounded-[6px] font-mono bg-[#790B13] text-[#FFF0DC] dark:bg-[#F2455A]/20 dark:text-[#FF8A98] dark:border dark:border-[#F2455A]/35 text-[10px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 tabular-nums">
                             <AlertTriangle className="w-3 h-3 shrink-0" />
                             <span>{tech.alerts_count} {tech.alerts_count === 1 ? 'Alert' : 'Alerts'}</span>
                           </span>
                         ) : isCovered ? (
-                          <span className="px-2 py-0.5 rounded-[6px] font-mono bg-[#790B13]/12 dark:bg-[#FFF0DC]/12 border border-[var(--line)] text-[#790B13] dark:text-[#FFF0DC] text-[10px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 tabular-nums">
+                          <span className="px-2 py-0.5 rounded-[6px] font-mono bg-emerald-700/12 dark:bg-[#2BD48D]/15 border border-emerald-700/25 dark:border-[#2BD48D]/30 text-emerald-800 dark:text-[#2BD48D] text-[10px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 tabular-nums">
                             <CheckCircle className="w-3 h-3 shrink-0" />
                             <span>{tech.detection_rules.length} {tech.detection_rules.length === 1 ? 'Rule' : 'Rules'}</span>
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-[6px] font-mono bg-[#4A111A]/[0.06] dark:bg-[#FFF0DC]/[0.06] border border-[var(--line)] text-muted-foreground text-[10px] font-medium whitespace-nowrap shrink-0">
+                          <span className="px-2 py-0.5 rounded-[6px] font-mono bg-slate-700/10 dark:bg-slate-400/12 border border-slate-700/20 dark:border-slate-400/25 text-muted-foreground text-[10px] font-medium whitespace-nowrap shrink-0">
                             Uncovered
                           </span>
                         )}

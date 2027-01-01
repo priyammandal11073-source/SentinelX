@@ -134,7 +134,7 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
                   setRefreshKey((k) => k + 1);
                 }}
                 disabled={isLoadingMetrics}
-                className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-secondary glass-pill"
                 title="Refresh Playbooks & Executions"
               >
                 <RefreshCw
@@ -153,7 +153,7 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
                   setEditingPlaybook(null);
                   setIsCreateModalOpen(true);
                 }}
-                className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-primary"
               >
                 <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                 <span>Create Playbook</span>
@@ -175,8 +175,8 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
             title="Total Playbooks"
             value={totalPlaybooks}
             icon={Workflow}
-            iconColor="#2B090E"
-            sparklineColor="#2B090E"
+            iconColor="var(--sx-blue)"
+            sparklineColor="var(--sx-blue)"
             sparklineData={[
               Math.max(0, totalPlaybooks - 4),
               Math.max(0, totalPlaybooks - 2),
@@ -192,8 +192,8 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
             title="Active / Autonomous"
             value={enabledPlaybooks}
             icon={CheckCircle2}
-            iconColor="#171416"
-            sparklineColor="#171416"
+            iconColor="var(--sx-green)"
+            sparklineColor="var(--sx-green)"
             sparklineData={[
               Math.max(0, enabledPlaybooks - 3),
               Math.max(0, enabledPlaybooks - 1),
@@ -208,8 +208,8 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
             title="Pending SOC Approvals"
             value={pendingApprovalsCount}
             icon={ShieldAlert}
-            iconColor="#4A111A"
-            sparklineColor="#4A111A"
+            iconColor="var(--sx-amber)"
+            sparklineColor="var(--sx-amber)"
             sparklineData={[
               0,
               pendingApprovalsCount > 0 ? 1 : 0,
@@ -227,8 +227,8 @@ export const PlaybooksPage: React.FC<PlaybooksPageProps> = () => {
             title="Total Executions"
             value={totalExecutionsCount}
             icon={History}
-            iconColor="#2B090E"
-            sparklineColor="#2B090E"
+            iconColor="var(--sx-red-text)"
+            sparklineColor="var(--sx-red-text)"
             sparklineData={[
               Math.max(0, totalExecutionsCount - 5),
               Math.max(0, totalExecutionsCount - 2),

@@ -193,10 +193,21 @@ export const AlertsPage: React.FC = () => {
   // Socket.IO real-time event listeners
   useEffect(() => {
     const unsubNew = onAlertNew((newAlert: IAlert) => {
+      if (!newAlert?.alert_id) return;
       // Check if we are on page 1 with no restrictive search
       if (page === 1 && !debouncedSearch && selectedSeverity === 'ALL' && selectedStatus === 'ALL') {
-        setAlerts((prev) => [newAlert, ...prev.slice(0, limit - 1)]);
-        setTotalAlerts((prev) => prev + 1);
+        let isNew = false;
+        setAlerts((prev) => {
+          const exists = prev.some((a) => a.alert_id === newAlert.alert_id);
+          if (exists) {
+            return prev.map((a) => (a.alert_id === newAlert.alert_id ? newAlert : a));
+          }
+          isNew = true;
+          return [newAlert, ...prev.slice(0, limit - 1)];
+        });
+        if (isNew) {
+          setTotalAlerts((prev) => prev + 1);
+        }
         setRecentNewAlertId(newAlert.alert_id);
         if (highlightTimerRef.current !== null) {
           window.clearTimeout(highlightTimerRef.current);
@@ -287,11 +298,11 @@ export const AlertsPage: React.FC = () => {
             className={cn(
               'whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[11px] font-mono font-medium select-none',
               isConnected
-                ? 'bg-[#171416]/10 dark:bg-[#FFF0DC]/12 text-[#171416] dark:text-[#FFF0DC]'
-                : 'bg-[#790B13]/15 dark:bg-[#790B13]/45 text-[var(--red)]'
+                ? 'bg-emerald-700/15 dark:bg-[#2BD48D]/15 text-emerald-800 dark:text-[#2BD48D]'
+                : 'bg-amber-700/15 dark:bg-[#F5B73B]/18 text-amber-900 dark:text-[#F5B73B]'
             )}
           >
-            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-[#171416] dark:bg-[#FFF0DC]' : 'bg-[var(--red)]')} />
+            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-600 dark:bg-[#2BD48D]' : 'bg-amber-600 dark:bg-[#F5B73B]')} />
             <span>{isConnected ? 'Real-time sync' : 'Polling sync'}</span>
           </span>
         }
@@ -357,14 +368,23 @@ export const AlertsPage: React.FC = () => {
               onChange={(e) => setSearchInput(e.target.value)}
               className="h-9 w-full rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground font-mono focus:outline-none focus:border-[var(--fg)] transition-colors"
             />
-            {searchInput && (
-              <button
-                onClick={() => setSearchInput('')}
-                className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </button>
-            )}
+            <AnimatePresence initial={false}>
+              {searchInput && (
+                <motion.button
+                  key="alerts-search-clear"
+                  type="button"
+                  initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                  animate={isReduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                  exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                  transition={{ duration: 0.12, ease: [0.23, 1, 0.32, 1] }}
+                  onClick={() => setSearchInput('')}
+                  aria-label="Clear alert search"
+                  className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                >
+                  <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Time Range Selector */}
@@ -772,7 +792,7 @@ export const AlertsPage: React.FC = () => {
                             <button
                               onClick={(e) => handleQuickAcknowledge(e, al)}
                               disabled={quickAcknowledgingId === al.alert_id}
-                              className="h-7 px-3 rounded-lg border border-transparent bg-[#171416]/[0.10] dark:bg-[#FFF0DC]/[0.12] hover:bg-[#171416]/[0.16] dark:hover:bg-[#FFF0DC]/[0.18] text-[#171416] dark:text-[#FFF0DC] text-xs font-mono font-medium transition-colors duration-150 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(74,17,26,0.25)]"
+                              className="sx-btn-table bg-[var(--card-subtle)]"
                               title="Acknowledge alert"
                             >
                               {quickAcknowledgingId === al.alert_id ? (
@@ -783,7 +803,7 @@ export const AlertsPage: React.FC = () => {
                           )}
                           <button
                             onClick={() => setSelectedAlertId(al.alert_id)}
-                            className="h-7 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-mono font-medium text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                            className="sx-btn-table"
                           >
                             <span>Investigate</span>
                           </button>
@@ -812,7 +832,7 @@ export const AlertsPage: React.FC = () => {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="h-8 inline-flex items-center justify-center gap-1 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] text-xs font-mono font-medium text-foreground disabled:opacity-30 disabled:pointer-events-none hover:bg-[var(--card-subtle)] transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-card"
               >
                 <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                 <span>Prev</span>
@@ -825,7 +845,7 @@ export const AlertsPage: React.FC = () => {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="h-8 inline-flex items-center justify-center gap-1 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] text-xs font-mono font-medium text-foreground disabled:opacity-30 disabled:pointer-events-none hover:bg-[var(--card-subtle)] transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-card"
               >
                 <span>Next</span>
                 <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={1.75} />

@@ -31,7 +31,7 @@
     --sidebar-active: #FFF0DC;
     --sidebar-text: rgba(255, 240, 220, 0.78);
     --sidebar-active-text: #0B090A;
-    --dark-border: rgba(255, 240, 220, 0.14);
+    --dark-border: rgba(255, 255, 255, 0.08);
 
     /* Rich Frosted Glass Blur Tiers (Site-Wide) */
     --sx-blur-subtle: blur(18px) saturate(170%);
@@ -45,9 +45,9 @@
     --card-subtle: rgb(23 20 22 / 0.56);
     --card-elevated: rgba(255, 240, 220, 0.10);
     --card-header: rgb(23 20 22 / 0.64);
-    --line: rgba(255, 240, 220, 0.12);
+    --line: rgba(255, 255, 255, 0.08);
     --line-strong: rgba(255, 240, 220, 0.22);
-    --divider: rgba(255, 240, 220, 0.10);
+    --divider: rgba(255, 255, 255, 0.08);
 
     /* C. Typography (Warm Ivory Cream #FFF0DC ramp) */
     --fg: #FFF0DC;
@@ -74,7 +74,7 @@
     --text: var(--fg);
     --mute: var(--muted);
     --field: #171416;
-    --field-border: rgba(255, 240, 220, 0.16);
+    --field-border: rgba(255, 240, 220, 0.42);
     --red2: rgba(255, 240, 220, 0.18);
     --glow: rgba(255, 240, 220, 0.18);
 
@@ -119,7 +119,7 @@
     --card: rgba(121, 11, 19, 0.04);
     --card-elevated: rgba(121, 11, 19, 0.12);
     --card-subtle: rgba(121, 11, 19, 0.06);
-    --line: rgba(74, 17, 26, 0.20);
+    --line: rgba(74, 17, 26, 0.08);
     --line-strong: rgba(121, 11, 19, 0.40);
     --red: #790B13;
     --red-hover: #4A111A;
@@ -132,7 +132,7 @@
     --text: var(--fg);
     --mute: var(--muted);
     --field: rgba(121, 11, 19, 0.05);
-    --field-border: rgba(74, 17, 26, 0.30);
+    --field-border: rgba(74, 17, 26, 0.58);
     --red2: #4A111A;
     --glow: rgba(121, 11, 19, 0.28);
 
@@ -275,7 +275,7 @@
     --surface-elevated: 34 100% 93%;
     --surface-muted: 34 100% 93%;
     --muted-foreground: 320 7% 8% / 0.70;
-    --border: 351 63% 18% / 0.22;
+    --border: 351 63% 18% / 0.08;
     --input: 351 63% 18% / 0.24;
     --ring: 356 83% 26%;
 
@@ -296,17 +296,17 @@
     --secondary: 351 65% 10% / 0.08;
     --secondary-foreground: 330 10% 4%;
 
-    /* --- Semantic Severity Tokens (Strict 6-Color Palette) --- */
+    /* --- Semantic Severity Tokens (Harmonized Supporting Palette) --- */
     --severity-critical: 356 83% 26%;
-    --severity-high: 351 63% 18%;
-    --severity-medium: 351 65% 10%;
-    --severity-low: 320 7% 8%;
-    --severity-info: 320 7% 8% / 0.72;
+    --severity-high: 21 90% 38%;
+    --severity-medium: 35 92% 33%;
+    --severity-low: 202 80% 34%;
+    --severity-info: 220 18% 38%;
 
-    /* --- Operational Status Tokens (Strict 6-Color Palette) --- */
-    --status-online: 320 7% 8%;
+    /* --- Operational Status Tokens (Harmonized Supporting Palette) --- */
+    --status-online: 158 78% 26%;
     --status-offline: 356 83% 26%;
-    --status-degraded: 351 63% 18%;
+    --status-degraded: 35 92% 33%;
 
     /* --- Text Selection Tokens --- */
     --selection-bg: #790B13;
@@ -319,7 +319,7 @@
     --glass-bg-interactive: rgba(121, 11, 19, 0.07);
     --glass-bg-interactive-hover: rgba(121, 11, 19, 0.15);
     --glass-bg-pill: rgba(121, 11, 19, 0.07);
-    --glass-border: rgba(74, 17, 26, 0.18);
+    --glass-border: rgba(74, 17, 26, 0.08);
     --glass-border-highlight: rgba(121, 11, 19, 0.14);
     --glass-border-pill: rgba(74, 17, 26, 0.20);
     --glass-border-pill-hover: rgba(121, 11, 19, 0.36);
@@ -362,10 +362,11 @@
     --soc-red: #790B13;
     --soc-red-tint: rgba(121, 11, 19, 0.10);
     --soc-sev-critical: #790B13;
-    --soc-sev-high: #4A111A;
-    --soc-sev-medium: #2B090E;
-    --soc-sev-low: #171416;
-    --soc-sev-success: #171416;
+    --soc-sev-high: #C2410C;
+    --soc-sev-medium: #A16207;
+    --soc-sev-low: #0369A1;
+    --soc-sev-info: #4F5B73;
+    --soc-sev-success: #0F764F;
 
     /* --- Sidebar Tokens (Light Mode — Warm Ivory Cream #FFF0DC) --- */
     --sx-sidebar-bg: rgba(255, 240, 220, 0.84);
@@ -380,9 +381,10 @@
     --sx-text-system: rgba(23, 20, 22, 0.72);
 
     --sx-accent: #790B13;
-    --sx-amber: #4A111A;
+    --sx-amber: #A16207;
     --sx-red-text: #790B13;
-    --sx-green: #171416;
+    --sx-green: #0F764F;
+    --sx-blue: #0369A1;
 
     --sx-spine-base: rgba(74, 17, 26, 0.18);
 
@@ -425,9 +427,10 @@
     --sx-text-system: rgba(255, 240, 220, 0.72);
     --sx-text-muted: rgba(255, 240, 220, 0.56);
     --sx-crumb-sep: rgba(255, 240, 220, 0.36);
-    --sx-red-text: #FFF0DC;
-    --sx-green: #FFF0DC;
-    --sx-amber: rgba(255, 240, 220, 0.72);
+    --sx-red-text: #FF8A98;
+    --sx-green: #2BD48D;
+    --sx-amber: #F5B73B;
+    --sx-blue: #38BDF8;
     --sx-accent: #FFF0DC;
 
     --sx-spine-base: rgba(255, 240, 220, 0.16);
@@ -458,13 +461,13 @@
     --soc-red: #FFF0DC;
     --soc-red-tint: rgba(255, 240, 220, 0.12);
 
-    /* --- Security Severity Colours (Dark Mode Ivory Ramp) --- */
-    --soc-sev-critical: #FFF0DC;
-    --soc-sev-high: rgba(255, 240, 220, 0.88);
-    --soc-sev-medium: rgba(255, 240, 220, 0.82);
-    --soc-sev-low: rgba(255, 240, 220, 0.64);
-    --soc-sev-info: rgba(255, 240, 220, 0.72);
-    --soc-sev-success: #FFF0DC;
+    /* --- Security Severity Colours (Dark Mode Supporting Palette) --- */
+    --soc-sev-critical: #F2455A;
+    --soc-sev-high: #FB923C;
+    --soc-sev-medium: #F5B73B;
+    --soc-sev-low: #38BDF8;
+    --soc-sev-info: #9AA8BF;
+    --soc-sev-success: #2BD48D;
 
     /* --- Tailwind Semantic Tokens (Strict 6-Color Palette) --- */
     --background: 330 10% 4%;
@@ -473,7 +476,7 @@
     --surface-elevated: 320 7% 8%;
     --surface-muted: 330 10% 4%;
     --muted-foreground: 34 100% 93% / 0.68;
-    --border: 34 100% 93% / 0.14;
+    --border: 0 0% 100% / 0.08;
     --input: 320 7% 8%;
     --ring: 34 100% 93%;
 
@@ -494,17 +497,17 @@
     --secondary: 34 100% 93% / 0.10;
     --secondary-foreground: 34 100% 93%;
 
-    /* --- Security Severity Tokens (Warm Ivory Cream ramp in Dark Mode) --- */
-    --severity-critical: 34 100% 93%;
-    --severity-high: 34 100% 93% / 0.88;
-    --severity-medium: 34 100% 93% / 0.76;
-    --severity-low: 34 100% 93% / 0.62;
-    --severity-info: 34 100% 93% / 0.72;
+    /* --- Security Severity Tokens (Dark Mode Supporting Palette) --- */
+    --severity-critical: 352 87% 62%;
+    --severity-high: 24 95% 63%;
+    --severity-medium: 40 91% 60%;
+    --severity-low: 202 90% 64%;
+    --severity-info: 218 24% 68%;
 
     /* --- Operational Status Tokens --- */
-    --status-online: 34 100% 93%;
-    --status-offline: 34 100% 93% / 0.80;
-    --status-degraded: 34 100% 93% / 0.68;
+    --status-online: 155 66% 50%;
+    --status-offline: 352 87% 62%;
+    --status-degraded: 40 91% 60%;
 
     /* --- Text Selection Tokens (Warm Ivory Cream + Deep Black) --- */
     --selection-bg: #FFF0DC;
@@ -517,7 +520,7 @@
     --glass-bg-interactive: rgb(23 20 22 / 0.64);
     --glass-bg-interactive-hover: rgba(255, 240, 220, 0.12);
     --glass-bg-pill: rgb(23 20 22 / 0.66);
-    --glass-border: rgba(255, 240, 220, 0.11);
+    --glass-border: rgba(255, 255, 255, 0.08);
     --glass-border-highlight: rgba(255, 240, 220, 0.18);
     --glass-border-pill: rgba(255, 240, 220, 0.12);
     --glass-border-pill-hover: rgba(255, 240, 220, 0.22);
@@ -654,7 +657,7 @@
     transition: background-color 140ms var(--motion-ease-out);
   }
 
-  /* Tactile Keycaps (Borderless soft tonal keycap styling) */
+  /* Tactile Keycaps (Borderless soft tonal keycap styling + Figma Flow 29 press feel) */
   kbd {
     display: inline-flex;
     align-items: center;
@@ -670,10 +673,25 @@
     border: none;
     background: rgba(255, 240, 220, 0.90);
     color: #171416;
-    box-shadow: 0 1px 2px rgba(23, 20, 22, 0.10), inset 0 1px 0 rgba(255, 240, 220, 0.95);
+    box-shadow: 0 1px 2px rgba(23, 20, 22, 0.12), inset 0 1px 0 rgba(255, 240, 220, 0.95);
     user-select: none;
     -webkit-user-select: none;
     vertical-align: middle;
+    transition:
+      transform 120ms var(--motion-ease-out),
+      box-shadow 150ms var(--motion-ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :is(button, a, [role="button"]):hover kbd {
+      box-shadow: 0 2px 4px rgba(121, 11, 19, 0.18), inset 0 1px 0 rgba(255, 240, 220, 1);
+    }
+
+    :is(button, a, [role="button"]):active kbd,
+    kbd:active {
+      transform: translateY(1px) scale(0.96);
+      box-shadow: 0 0 0 rgba(23, 20, 22, 0.08), inset 0 1px 1px rgba(23, 20, 22, 0.12);
+    }
   }
 
   .dark kbd {
@@ -1152,7 +1170,7 @@
     --card-elevated: rgba(255, 240, 220, 0.09);
     --card-subtle: rgb(23 20 22 / 0.56);
     --field: #171416;
-    --field-border: rgba(255, 240, 220, 0.16);
+    --field-border: rgba(255, 240, 220, 0.42);
     --glass-bg-pill: rgb(23 20 22 / 0.66);
     --glass-bg-interactive: rgb(23 20 22 / 0.66);
     --glass-bg-interactive-hover: rgba(255, 240, 220, 0.12);
@@ -2003,8 +2021,10 @@ select:focus-visible {
   --sx-bg-bar-bottom: #FFF0DC;
   --sx-node-bg: transparent;
   --sx-card-bg: #FFF0DC;
-  --sx-green: #790B13;
-  --sx-amber: #4A111A;
+  --sx-green: #0F764F;
+  --sx-amber: #A16207;
+  --sx-blue: #0369A1;
+  --sx-red-text: #790B13;
   --sx-accent: #790B13;
   --field: rgba(43, 9, 14, 0.05);
   --line: rgba(74, 17, 26, 0.16);
@@ -2038,8 +2058,10 @@ select:focus-visible {
   --sx-bg-bar-bottom: #0B090A;
   --sx-node-bg: transparent;
   --sx-card-bg: #171416;
-  --sx-green: #FFF0DC;
-  --sx-amber: #FFF0DC;
+  --sx-green: #2BD48D;
+  --sx-amber: #F5B73B;
+  --sx-blue: #38BDF8;
+  --sx-red-text: #FF8A98;
   --sx-accent: #790B13;
   --field: #171416;
   --line: rgba(255, 240, 220, 0.10);
@@ -2386,6 +2408,41 @@ select:focus-visible {
 
   :root:not(.dark) .sentinelx-3d-shell tbody tr.cursor-pointer:hover {
     background-color: rgba(121, 11, 19, 0.045);
+  }
+}
+
+/* ==========================================================================
+   SentinelX Unified SOC Button System
+   ========================================================================== */
+@layer components {
+  .sx-btn-primary {
+    @apply h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono font-semibold shadow-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none disabled:opacity-50 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)];
+    transition: transform var(--motion-fast) var(--motion-ease-out), background-color var(--motion-fast) var(--motion-ease-out), border-color var(--motion-fast) var(--motion-ease-out), color var(--motion-fast) var(--motion-ease-out), box-shadow var(--motion-normal) var(--motion-ease-out);
+  }
+
+  .sx-btn-secondary {
+    @apply h-9 px-3.5 rounded-lg border border-[var(--line)] hover:border-[var(--line-strong)] bg-[var(--card-subtle)] hover:bg-[var(--card-elevated)] text-xs font-mono font-medium text-foreground inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)];
+    transition: transform var(--motion-fast) var(--motion-ease-out), background-color var(--motion-fast) var(--motion-ease-out), border-color var(--motion-fast) var(--motion-ease-out), color var(--motion-fast) var(--motion-ease-out), box-shadow var(--motion-normal) var(--motion-ease-out);
+  }
+
+  .sx-btn-card {
+    @apply h-8 px-3 rounded-lg border border-[var(--line)] hover:border-[var(--line-strong)] bg-[var(--card-subtle)] hover:bg-[var(--card-elevated)] text-xs font-mono font-medium text-foreground inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)];
+    transition: transform var(--motion-fast) var(--motion-ease-out), background-color var(--motion-fast) var(--motion-ease-out), border-color var(--motion-fast) var(--motion-ease-out), color var(--motion-fast) var(--motion-ease-out), box-shadow var(--motion-normal) var(--motion-ease-out);
+  }
+
+  .sx-btn-table {
+    @apply h-7 px-2.5 rounded-lg border border-[var(--line)] hover:border-[var(--line-strong)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-mono font-medium text-foreground inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)];
+    transition: transform var(--motion-fast) var(--motion-ease-out), background-color var(--motion-fast) var(--motion-ease-out), border-color var(--motion-fast) var(--motion-ease-out), color var(--motion-fast) var(--motion-ease-out), box-shadow var(--motion-normal) var(--motion-ease-out);
+  }
+
+  .sx-btn-danger {
+    @apply h-8 px-3.5 rounded-lg border border-[#790B13]/30 dark:border-[#F2455A]/35 bg-[#790B13]/12 dark:bg-[#F2455A]/18 hover:bg-[#790B13]/20 dark:hover:bg-[#F2455A]/25 text-[#790B13] dark:text-[#FF8A98] text-xs font-mono font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#790B13] dark:focus-visible:ring-[#F2455A];
+    transition: transform var(--motion-fast) var(--motion-ease-out), background-color var(--motion-fast) var(--motion-ease-out), border-color var(--motion-fast) var(--motion-ease-out), color var(--motion-fast) var(--motion-ease-out), box-shadow var(--motion-normal) var(--motion-ease-out);
+  }
+
+  .sx-btn-success {
+    @apply h-8 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-[#2BD48D] dark:hover:bg-[#2BD48D]/90 text-[#FFF0DC] dark:text-[#0B090A] text-xs font-mono font-semibold shadow-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none disabled:opacity-40 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600;
+    transition: transform var(--motion-fast) var(--motion-ease-out), background-color var(--motion-fast) var(--motion-ease-out), border-color var(--motion-fast) var(--motion-ease-out), color var(--motion-fast) var(--motion-ease-out), box-shadow var(--motion-normal) var(--motion-ease-out);
   }
 }
 

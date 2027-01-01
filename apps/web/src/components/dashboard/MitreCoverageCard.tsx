@@ -88,7 +88,7 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
           <button
             type="button"
             onClick={onViewDetails}
-            className="h-7 px-3 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-mono font-medium text-foreground flex items-center gap-1.5 transition-colors duration-150 shrink-0 cursor-pointer"
+            className="sx-btn-card shrink-0"
           >
             <span>View Details</span>
             <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.75} />
@@ -124,7 +124,7 @@ export const MitreCoverageCard: React.FC<MitreCoverageCardProps> = ({
               cy={size / 2}
               r={radius}
               fill="none"
-              className="stroke-[#790B13] dark:stroke-[#FFF0DC]"
+              className="stroke-emerald-600 dark:stroke-[#2BD48D]"
               strokeWidth={strokeWidth}
               strokeDasharray={circumference}
               strokeDashoffset={strokeDashoffset}

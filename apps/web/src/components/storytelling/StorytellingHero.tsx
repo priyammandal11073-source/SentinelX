@@ -93,7 +93,7 @@ export const StorytellingHero: React.FC<StorytellingHeroProps> = React.memo(({
       <div ref={contentRef} className="relative z-10 mx-auto w-full max-w-7xl px-6 lg:pr-16 xl:pr-20">
         <div className="sx-open-text-shadow max-w-2xl">
           <div className={`sx-hero-enter mb-4 inline-flex items-center gap-2.5 font-mono text-xs transition-colors duration-300 ${eyebrowPill}`}>
-            <span className="h-2 w-2 rounded-full bg-[#790B13]" aria-hidden="true" />
+            <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-[#2BD48D]" aria-hidden="true" />
             <span>SentinelX · Local-first SOC platform</span>
           </div>
 

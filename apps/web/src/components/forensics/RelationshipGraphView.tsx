@@ -164,23 +164,23 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
   const getNodeColor = (type: string, severity?: string) => {
     switch (type) {
       case 'incident':
-        return '#4A111A'; // sky-600
+        return '#0284C7'; // sky-600
       case 'alert':
-        return severity === 'CRITICAL' ? '#790B13' : '#790B13'; // red or orange
+        return severity === 'CRITICAL' ? '#E11D48' : '#EA580C'; // crimson or orange
       case 'endpoint':
-        return '#4A111A'; // emerald
+        return '#10B981'; // emerald
       case 'user':
-        return '#4A111A'; // purple
+        return '#8B5CF6'; // violet
       case 'process':
-        return '#4A111A'; // amber
+        return '#D97706'; // amber
       case 'security_event':
-        return '#4A111A'; // slate
+        return '#64748B'; // slate
       case 'ip':
-        return '#4A111A'; // cyan
+        return '#06B6D4'; // cyan
       case 'ioc':
-        return '#790B13'; // pink
+        return '#EC4899'; // pink
       default:
-        return '#4A111A';
+        return '#64748B';
     }
   };
 
@@ -210,14 +210,14 @@ export const RelationshipGraphView: React.FC<RelationshipGraphViewProps> = ({ in
             <Filter className="h-3 w-3" /> Filters:
           </span>
           {[
-            { key: 'incident', label: 'Incident', color: '#4A111A' },
-            { key: 'alert', label: 'Alerts', color: '#790B13' },
-            { key: 'endpoint', label: 'Endpoints', color: '#4A111A' },
-            { key: 'user', label: 'Users', color: '#4A111A' },
-            { key: 'process', label: 'Processes', color: '#4A111A' },
-            { key: 'security_event', label: 'Events', color: '#4A111A' },
-            { key: 'ip', label: 'IPs', color: '#4A111A' },
-            { key: 'ioc', label: 'IOCs', color: '#790B13' },
+            { key: 'incident', label: 'Incident', color: '#0284C7' },
+            { key: 'alert', label: 'Alerts', color: '#E11D48' },
+            { key: 'endpoint', label: 'Endpoints', color: '#10B981' },
+            { key: 'user', label: 'Users', color: '#8B5CF6' },
+            { key: 'process', label: 'Processes', color: '#D97706' },
+            { key: 'security_event', label: 'Events', color: '#64748B' },
+            { key: 'ip', label: 'IPs', color: '#06B6D4' },
+            { key: 'ioc', label: 'IOCs', color: '#EC4899' },
           ].map((item) => (
             <button
               key={item.key}

@@ -291,11 +291,11 @@ export const EndpointsPage: React.FC = () => {
             className={cn(
               'whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[11px] font-mono font-medium select-none',
               isConnected
-                ? 'bg-[#171416]/10 dark:bg-[#FFF0DC]/12 text-[#171416] dark:text-[#FFF0DC]'
-                : 'bg-[#790B13]/15 dark:bg-[#790B13]/45 text-[var(--red)]'
+                ? 'bg-emerald-700/12 dark:bg-[#2BD48D]/15 text-emerald-800 dark:text-[#2BD48D]'
+                : 'bg-[#790B13]/15 dark:bg-[#F2455A]/20 text-[#790B13] dark:text-[#FF8A98]'
             )}
           >
-            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-[#171416] dark:bg-[#FFF0DC]' : 'bg-[var(--red)]')} />
+            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-600 dark:bg-[#2BD48D]' : 'bg-[#790B13] dark:bg-[#F2455A]')} />
             <span>{isConnected ? 'Telemetry active' : 'Offline'}</span>
           </span>
         }
@@ -307,7 +307,7 @@ export const EndpointsPage: React.FC = () => {
               toast.info('Endpoint inventory refreshed');
             }}
             disabled={isLoading}
-            className="h-9 px-3.5 rounded-lg glass-pill text-xs font-mono font-medium text-foreground inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            className="sx-btn-secondary glass-pill"
             title="Refresh inventory"
           >
             <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground shrink-0', isLoading && 'animate-spin')} strokeWidth={1.75} />
@@ -336,28 +336,28 @@ export const EndpointsPage: React.FC = () => {
         </div>
         <div className="p-4 flex flex-col justify-between select-none">
           <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground font-mono">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#171416] dark:bg-[#FFF0DC]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-[#2BD48D]" aria-hidden="true" />
             Online
           </span>
-          <div className="text-2xl font-bold font-mono text-[#171416] dark:text-[#FFF0DC] mt-1.5 tabular-nums">
+          <div className="text-2xl font-bold font-mono text-emerald-700 dark:text-[#2BD48D] mt-1.5 tabular-nums">
             <AnimatedCounter value={metrics.online} flashOnChange />
           </div>
         </div>
         <div className="p-4 flex flex-col justify-between select-none">
           <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground font-mono">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#790B13]/65 dark:bg-[rgba(121,11,19,0.72)]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-600 dark:bg-[#F5B73B]" aria-hidden="true" />
             Degraded
           </span>
-          <div className="text-2xl font-bold font-mono text-[#4A111A] dark:text-[#FFF0DC]/90 mt-1.5 tabular-nums">
+          <div className="text-2xl font-bold font-mono text-amber-700 dark:text-[#F5B73B] mt-1.5 tabular-nums">
             <AnimatedCounter value={metrics.degraded} flashOnChange />
           </div>
         </div>
         <div className="p-4 flex flex-col justify-between select-none">
           <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground font-mono">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#4A111A]/50 dark:bg-[#FFF0DC]/35" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#790B13] dark:bg-[#F2455A]" aria-hidden="true" />
             Offline
           </span>
-          <div className="text-2xl font-bold font-mono text-muted-foreground mt-1.5 tabular-nums">
+          <div className="text-2xl font-bold font-mono text-[#790B13] dark:text-[#FF8A98] mt-1.5 tabular-nums">
             <AnimatedCounter value={metrics.offline} flashOnChange />
           </div>
         </div>
@@ -765,6 +765,7 @@ export const EndpointsPage: React.FC = () => {
         }}
         onSuccess={() => fetchInventory()}
       />
+
     </div>
   );
 };

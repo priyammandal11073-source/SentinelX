@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Search,
   LayoutDashboard,
@@ -56,6 +57,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const dialogRef = useLiquidGlassRef<HTMLDivElement>('menu', isOpen);
 
   const commands = useMemo<CommandItem[]>(() => {
@@ -310,10 +312,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % (filtered.length || 1));
+        setSelectedIndex((prev) => {
+          const next = (prev + 1) % (filtered.length || 1);
+          optionRefs.current[next]?.scrollIntoView({ block: 'nearest' });
+          return next;
+        });
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + filtered.length) % (filtered.length || 1));
+        setSelectedIndex((prev) => {
+          const next = (prev - 1 + filtered.length) % (filtered.length || 1);
+          optionRefs.current[next]?.scrollIntoView({ block: 'nearest' });
+          return next;
+        });
       } else if (e.key === 'Enter') {
         e.preventDefault();
         if (filtered[selectedIndex]) {
@@ -363,16 +373,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               aria-label="Search commands, alerts, hosts, or pages"
               className="w-full bg-transparent text-[13.5px] text-foreground font-normal placeholder:text-[#4A111A]/50 dark:placeholder:text-[#FFF0DC]/40 focus:outline-none"
             />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                className="p-1 text-[#4A111A]/65 dark:text-[#FFF0DC]/55 hover:text-foreground rounded-[6px] cursor-pointer"
-                aria-label="Clear search"
-              >
-                <X className="h-4 w-4" strokeWidth={1.75} />
-              </button>
-            )}
+            <AnimatePresence initial={false}>
+              {query && (
+                <motion.button
+                  key="cmd-clear"
+                  type="button"
+                  initial={{ opacity: 0, scale: 0.88 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.88 }}
+                  transition={{ duration: 0.1, ease: [0.23, 1, 0.32, 1] }}
+                  onClick={() => {
+                    setQuery('');
+                    inputRef.current?.focus();
+                  }}
+                  className="p-1 text-[#4A111A]/65 dark:text-[#FFF0DC]/55 hover:text-foreground rounded-[6px] cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.75} />
+                </motion.button>
+              )}
+            </AnimatePresence>
             <kbd className="hidden sm:inline-flex items-center h-5 px-1.5 ml-2 rounded-[5px] border border-[#4A111A]/18 dark:border-[#FFF0DC]/14 bg-[#FFF0DC]/70 dark:bg-[#171416] text-[10px] font-mono font-semibold text-[#4A111A]/80 dark:text-[#FFF0DC]/75 shadow-[0_1px_0_rgba(74,17,26,0.12)] dark:shadow-[0_1px_0_rgba(11,9,10,0.65)]">
               ESC
             </kbd>
@@ -393,6 +413,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   <button
                     type="button"
                     key={item.id}
+                    ref={(el) => {
+                      optionRefs.current[idx] = el;
+                    }}
                     role="option"
                     aria-selected={isSelected}
                     onClick={item.onSelect}
@@ -442,8 +465,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       )}
                       <ArrowRight
                         className={cn(
-                          'h-3.5 w-3.5 transition-opacity',
-                          isSelected ? 'opacity-100 text-[#FFF0DC] dark:text-[#0B090A]' : 'opacity-0'
+                          'h-3.5 w-3.5 transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+                          isSelected
+                            ? 'opacity-100 translate-x-0 text-[#FFF0DC] dark:text-[#0B090A]'
+                            : 'opacity-0 -translate-x-1'
                         )}
                         strokeWidth={1.75}
                       />

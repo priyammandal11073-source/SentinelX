@@ -135,21 +135,21 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
     switch (severity) {
       case 'CRITICAL':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#790B13]/10 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)]">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#790B13]/12 text-[#790B13] dark:bg-[#F2455A]/20 dark:text-[#FF8A98] border border-[#790B13]/25 dark:border-[#F2455A]/35">
             <AlertOctagon className="w-3 h-3" />
             CRITICAL
           </span>
         );
       case 'HIGH':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-orange-700/12 text-orange-800 dark:bg-orange-500/18 dark:text-orange-300 border border-orange-700/25 dark:border-orange-400/30">
             <AlertTriangle className="w-3 h-3" />
             HIGH
           </span>
         );
       case 'MEDIUM':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-amber-700/12 text-amber-800 dark:bg-[#F5B73B]/18 dark:text-[#F5B73B] border border-amber-700/25 dark:border-[#F5B73B]/30">
             <Info className="w-3 h-3" />
             MEDIUM
           </span>
@@ -158,7 +158,7 @@ export const UiAuditIssuesTab: React.FC<UiAuditIssuesTabProps> = ({
       case 'INFORMATIONAL':
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-sky-700/12 text-sky-800 dark:bg-sky-500/18 dark:text-sky-300 border border-sky-700/25 dark:border-sky-400/30">
             <Info className="w-3 h-3" />
             LOW
           </span>

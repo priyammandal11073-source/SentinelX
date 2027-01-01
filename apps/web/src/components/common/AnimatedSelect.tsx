@@ -133,7 +133,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
         setHighlightedIdx(Math.max(0, options.length - 1));
       } else if (e.key === 'Enter' || e.key === ' ') {
         const chosen = options[highlightedIdx];
-        if (chosen && document.activeElement?.closest('[role="listbox"]')) {
+        if (chosen && (document.activeElement === triggerRef.current || document.activeElement?.closest('[role="listbox"]'))) {
           e.preventDefault();
           onChange(chosen.value);
           setIsOpen(false);
@@ -141,6 +141,8 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
         }
       }
     };
+
+    optionRefs.current[highlightedIdx]?.scrollIntoView({ block: 'nearest' });
 
     window.addEventListener('scroll', handleScrollOrResize, true);
     window.addEventListener('resize', handleScrollOrResize);

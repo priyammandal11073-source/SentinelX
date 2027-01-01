@@ -18,38 +18,38 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   const styleMap: Record<string, { label: string; style: string; dot: string }> = {
     NEW: {
       label: 'New',
-      style: 'bg-[#171416] text-[#FFF0DC] dark:bg-[#FFF0DC] dark:text-[#0B090A]',
-      dot: 'bg-[#FFF0DC] dark:bg-[#790B13]',
+      style: 'bg-sky-700/12 text-sky-800 dark:bg-sky-500/18 dark:text-sky-300',
+      dot: 'bg-sky-700 dark:bg-sky-400',
     },
     ACKNOWLEDGED: {
       label: 'Acknowledged',
-      style: 'bg-[rgba(74,17,26,0.08)] text-[#4A111A] dark:bg-[#FFF0DC]/[0.10] dark:text-[#FFF0DC]',
-      dot: 'bg-[#4A111A] dark:bg-[#FFF0DC]/[0.75]',
+      style: 'bg-indigo-700/12 text-indigo-800 dark:bg-indigo-500/18 dark:text-indigo-300',
+      dot: 'bg-indigo-700 dark:bg-indigo-400',
     },
     UNDER_INVESTIGATION: {
       label: 'Investigating',
-      style: 'bg-[rgba(74,17,26,0.08)] text-[#4A111A] dark:bg-[#FFF0DC]/[0.11] dark:text-[#FFF0DC]',
-      dot: 'bg-[#790B13] dark:bg-[#FFF0DC]',
+      style: 'bg-amber-700/12 text-amber-800 dark:bg-[#F5B73B]/18 dark:text-[#F5B73B]',
+      dot: 'bg-amber-700 dark:bg-[#F5B73B]',
     },
     CONFIRMED_TRUE_POSITIVE: {
       label: 'True Positive',
-      style: 'bg-[rgba(121,11,19,0.12)] text-[#790B13] dark:bg-[rgba(121,11,19,0.38)] dark:text-[#FFF0DC]',
-      dot: 'bg-[#790B13] dark:bg-[#FFF0DC]',
+      style: 'bg-[#790B13]/14 text-[#790B13] dark:bg-[#F2455A]/20 dark:text-[#FF8A98]',
+      dot: 'bg-[#790B13] dark:bg-[#F2455A]',
     },
     RESOLVED: {
       label: 'Resolved',
-      style: 'bg-[#171416]/[0.05] text-[rgba(74,17,26,0.85)] dark:bg-[#FFF0DC]/[0.06] dark:text-[#FFF0DC]/[0.75]',
-      dot: 'bg-[rgba(74,17,26,0.55)] dark:bg-[#FFF0DC]/[0.50]',
+      style: 'bg-emerald-700/12 text-emerald-800 dark:bg-[#2BD48D]/18 dark:text-[#2BD48D]',
+      dot: 'bg-emerald-700 dark:bg-[#2BD48D]',
     },
     CLOSED_FALSE_POSITIVE: {
       label: 'False Positive',
-      style: 'bg-[#171416]/[0.04] text-[rgba(74,17,26,0.75)] dark:bg-[#FFF0DC]/[0.05] dark:text-[#FFF0DC]/[0.68]',
-      dot: 'bg-[rgba(74,17,26,0.40)] dark:bg-[#FFF0DC]/[0.40]',
+      style: 'bg-slate-700/10 text-slate-700 dark:bg-slate-400/15 dark:text-slate-300',
+      dot: 'bg-slate-600 dark:bg-slate-400',
     },
     ESCALATED: {
       label: 'Escalated',
-      style: 'bg-[#790B13] text-[#FFF0DC] dark:bg-[rgba(121,11,19,0.48)] dark:text-[#FFF0DC]',
-      dot: 'bg-[#FFF0DC]',
+      style: 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#F2455A]/25 dark:text-[#FF8A98]',
+      dot: 'bg-[#FFF0DC] dark:bg-[#F2455A]',
     },
   };
 

@@ -17,24 +17,24 @@ export const SeverityBadge: React.FC<SeverityBadgeProps> = ({
 
   const styleMap: Record<AlertSeverity, { bg: string; dot: string }> = {
     CRITICAL: {
-      bg: 'bg-[#790B13] text-[#FFF0DC] dark:bg-[rgba(121,11,19,0.48)] dark:text-[#FFF0DC]',
-      dot: 'bg-[#FFF0DC]',
+      bg: 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#F2455A]/20 dark:text-[#FF8A98] dark:ring-1 dark:ring-inset dark:ring-[#F2455A]/40',
+      dot: 'bg-[#FFF0DC] dark:bg-[#F2455A]',
     },
     HIGH: {
-      bg: 'bg-[rgba(121,11,19,0.12)] text-[#790B13] dark:bg-[rgba(74,17,26,0.45)] dark:text-[#FFF0DC]',
-      dot: 'bg-[#790B13] dark:bg-[#FFF0DC]/[0.90]',
+      bg: 'bg-orange-700/12 text-orange-800 dark:bg-orange-500/18 dark:text-orange-300 dark:ring-1 dark:ring-inset dark:ring-orange-400/30',
+      dot: 'bg-orange-700 dark:bg-orange-400',
     },
     MEDIUM: {
-      bg: 'bg-[rgba(74,17,26,0.10)] text-[#4A111A] dark:bg-[#FFF0DC]/[0.12] dark:text-[#FFF0DC]',
-      dot: 'bg-[#4A111A] dark:bg-[#FFF0DC]/[0.75]',
+      bg: 'bg-amber-700/12 text-amber-800 dark:bg-[#F5B73B]/18 dark:text-[#F5B73B] dark:ring-1 dark:ring-inset dark:ring-[#F5B73B]/30',
+      dot: 'bg-amber-700 dark:bg-[#F5B73B]',
     },
     LOW: {
-      bg: 'bg-[#171416]/[0.06] text-[#171416] dark:bg-[#FFF0DC]/[0.07] dark:text-[#FFF0DC]/[0.85]',
-      dot: 'bg-[#171416]/[0.65] dark:bg-[#FFF0DC]/[0.55]',
+      bg: 'bg-sky-700/12 text-sky-800 dark:bg-sky-500/18 dark:text-sky-300 dark:ring-1 dark:ring-inset dark:ring-sky-400/30',
+      dot: 'bg-sky-700 dark:bg-sky-400',
     },
     INFORMATIONAL: {
-      bg: 'bg-[rgba(74,17,26,0.04)] text-[rgba(74,17,26,0.80)] dark:bg-[#FFF0DC]/[0.04] dark:text-[#FFF0DC]/[0.72]',
-      dot: 'bg-[rgba(74,17,26,0.45)] dark:bg-[#FFF0DC]/[0.40]',
+      bg: 'bg-slate-700/10 text-slate-700 dark:bg-slate-400/15 dark:text-slate-300 dark:ring-1 dark:ring-inset dark:ring-slate-400/25',
+      dot: 'bg-slate-600 dark:bg-slate-400',
     },
   };
 

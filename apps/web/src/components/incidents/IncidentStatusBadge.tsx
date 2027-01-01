@@ -17,13 +17,13 @@ export const IncidentStatusBadge: React.FC<IncidentStatusBadgeProps> = ({
 
   const styleMap: Record<IncidentStatus, { style: string; dot: string; label: string }> = {
     NEW: {
-      style: 'bg-primary/15 text-primary border-[var(--line)]',
-      dot: 'bg-primary',
+      style: 'bg-sky-700/12 text-sky-800 dark:bg-sky-500/18 dark:text-sky-300 border-sky-700/25 dark:border-sky-400/30',
+      dot: 'bg-sky-600 dark:bg-sky-400',
       label: 'New',
     },
     OPEN: {
-      style: 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30',
-      dot: 'bg-[#4A111A] dark:bg-[#4A111A]',
+      style: 'bg-orange-700/12 text-orange-800 dark:bg-orange-500/18 dark:text-orange-300 border-orange-700/25 dark:border-orange-400/30',
+      dot: 'bg-orange-600 dark:bg-orange-400',
       label: 'Open',
     },
     INVESTIGATING: {
@@ -32,8 +32,8 @@ export const IncidentStatusBadge: React.FC<IncidentStatusBadgeProps> = ({
       label: 'Investigating',
     },
     CONTAINED: {
-      style: 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30',
-      dot: 'bg-[#4A111A] dark:bg-[#4A111A]',
+      style: 'bg-indigo-700/12 text-indigo-800 dark:bg-indigo-500/18 dark:text-indigo-300 border-indigo-700/25 dark:border-indigo-400/30',
+      dot: 'bg-indigo-600 dark:bg-indigo-400',
       label: 'Contained',
     },
     RESOLVED: {

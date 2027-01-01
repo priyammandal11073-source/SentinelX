@@ -170,11 +170,11 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
             {/* Dual Legend Indicators */}
             <div className="flex items-center gap-3 pl-3 border-l border-[var(--line)] text-[11px] font-mono text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#790B13] dark:bg-[#FFF0DC]" />
+                <span className="w-2 h-2 rounded-full bg-sky-600 dark:bg-[#38BDF8]" />
                 <span>Total</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#4A111A] dark:bg-[#790B13]" />
+                <span className="w-2 h-2 rounded-full bg-[#790B13] dark:bg-[#F2455A]" />
                 <span>Crit/High</span>
               </span>
             </div>
@@ -188,7 +188,7 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
           <button
             type="button"
             onClick={onViewAlerts}
-            className="h-8 px-3.5 rounded-lg bg-[var(--card-subtle)] hover:bg-[var(--card-elevated)] text-xs font-medium text-foreground flex items-center gap-1.5 transition-colors duration-150 shrink-0 self-start sm:self-auto cursor-pointer"
+            className="sx-btn-card shrink-0 self-start sm:self-auto"
           >
             <span>View Alerts</span>
             <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
@@ -212,18 +212,18 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
             preserveAspectRatio="none"
           >
             <defs>
-              {/* Primary Editorial Crimson Area Gradient */}
+              {/* Primary Sky Area Gradient for Total Ingestion */}
               <linearGradient id="socThreatGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#790B13" stopOpacity="0.42" />
-                <stop offset="55%" stopColor="#4A111A" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#2B090E" stopOpacity="0.00" />
+                <stop offset="0%" stopColor="#0284C7" stopOpacity="0.28" />
+                <stop offset="55%" stopColor="#38BDF8" stopOpacity="0.10" />
+                <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.00" />
               </linearGradient>
 
-              {/* Secondary Deep Burgundy Area Gradient for Critical/High */}
+              {/* Secondary Crimson Area Gradient for Critical/High */}
               <linearGradient id="socCritGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#790B13" stopOpacity="0.52" />
-                <stop offset="70%" stopColor="#4A111A" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#2B090E" stopOpacity="0.00" />
+                <stop offset="0%" stopColor="#790B13" stopOpacity="0.38" />
+                <stop offset="70%" stopColor="#F2455A" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#790B13" stopOpacity="0.00" />
               </linearGradient>
             </defs>
 
@@ -259,13 +259,13 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
             {areaD && <path data-chart-area d={areaD} fill="url(#socThreatGrad)" />}
             {critAreaD && <path data-chart-area d={critAreaD} fill="url(#socCritGrad)" />}
 
-            {/* Secondary Curve Stroke (Critical & High) — Deep Crimson */}
+            {/* Secondary Curve Stroke (Critical & High) — Crimson */}
             {critPathD && (
               <path
                 data-chart-area
                 d={critPathD}
                 fill="none"
-                stroke="#790B13"
+                className="stroke-[#790B13] dark:stroke-[#F2455A]"
                 strokeOpacity="0.92"
                 strokeWidth="2"
                 strokeDasharray="4 3"
@@ -275,13 +275,13 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
               />
             )}
 
-            {/* Primary Editorial Curve Stroke — Warm Ivory in Dark Mode / Deep Crimson in Light Mode */}
+            {/* Primary Curve Stroke (Total Ingestion) — Steel Sky */}
             {pathD && (
               <path
                 data-chart-primary
                 d={pathD}
                 fill="none"
-                className="stroke-[#790B13] dark:stroke-[#FFF0DC]"
+                className="stroke-sky-600 dark:stroke-[#38BDF8]"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -298,7 +298,7 @@ export const ThreatActivityChart: React.FC<ThreatActivityChartProps> = ({
                   cx={p.x}
                   cy={p.y}
                   r={hoveredIdx === idx ? 4.5 : 2.8}
-                  className="fill-[#790B13] dark:fill-[#FFF0DC] stroke-[#FFF0DC] dark:stroke-[#171416]"
+                  className="fill-sky-600 dark:fill-[#38BDF8] stroke-[#FFF0DC] dark:stroke-[#171416]"
                   strokeWidth="1.5"
                 />
               ))}

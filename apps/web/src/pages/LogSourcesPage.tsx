@@ -270,7 +270,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
               type="button"
               onClick={() => fetchSources(true)}
               disabled={isRefreshing}
-              className="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg glass-pill text-xs font-mono font-medium text-foreground transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="sx-btn-secondary glass-pill"
               title="Refresh inventory"
             >
               <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground shrink-0', isRefreshing && 'animate-spin')} strokeWidth={1.75} />
@@ -280,7 +280,7 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
             <button
               type="button"
               onClick={() => setIsAddWizardOpen(true)}
-              className="h-9 inline-flex items-center justify-center gap-1.5 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono transition-colors duration-150 shadow-xs cursor-pointer whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="sx-btn-primary"
             >
               <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>Add Log Source</span>
@@ -313,10 +313,10 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
 
         <div className="p-4 flex flex-col justify-between select-none">
           <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#171416] dark:bg-[#FFF0DC]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-[#2BD48D]" aria-hidden="true" />
             Active feeds
           </span>
-          <div className="text-2xl font-bold font-mono text-[#171416] dark:text-[#FFF0DC] mt-2 tabular-nums">
+          <div className="text-2xl font-bold font-mono text-emerald-700 dark:text-[#2BD48D] mt-2 tabular-nums">
             <AnimatedCounter value={metrics.active_sources} flashOnChange />
           </div>
           <div className="text-[11px] text-muted-foreground font-mono mt-1">
@@ -326,10 +326,10 @@ export const LogSourcesPage: React.FC<LogSourcesPageProps> = ({ onNavigate }) =>
 
         <div className="p-4 flex flex-col justify-between select-none">
           <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wider font-mono">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#790B13]/70 dark:bg-[rgba(121,11,19,0.75)]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-600 dark:bg-[#F5B73B]" aria-hidden="true" />
             System warnings
           </span>
-          <div className="text-2xl font-bold font-mono text-[#4A111A] dark:text-[#FFF0DC]/90 mt-2 tabular-nums">
+          <div className="text-2xl font-bold font-mono text-amber-800 dark:text-[#F5B73B] mt-2 tabular-nums">
             <AnimatedCounter value={metrics.warning_sources} flashOnChange />
           </div>
           <div className="text-[11px] text-muted-foreground font-mono mt-1">

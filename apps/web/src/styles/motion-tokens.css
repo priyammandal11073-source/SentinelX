@@ -19,6 +19,8 @@
   --motion-ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
   --motion-ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
   --motion-ease-exit: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   /* --- Interaction Transform Values --- */
   --interaction-hover-lift: -2px;
@@ -84,11 +86,36 @@
    Interactive Card Micro-Interactions (.sx-card-interactive)
    ========================================================================== */
 .sx-card-interactive {
+  position: relative;
   transition:
     transform var(--motion-normal) var(--motion-ease-emphasized),
     border-color var(--motion-normal) var(--motion-ease-standard),
     background-color var(--motion-normal) var(--motion-ease-standard),
     box-shadow var(--motion-slow) var(--motion-ease-standard);
+}
+
+/* Restrained top-edge perimeter sheen (Figma Flow 27) */
+.sx-card-interactive::before {
+  content: '';
+  position: absolute;
+  inset-inline: 12px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(121, 11, 19, 0.55) 50%, transparent 100%);
+  opacity: 0;
+  transition: opacity var(--motion-normal) var(--motion-ease-out);
+  pointer-events: none;
+}
+
+.dark .sx-card-interactive::before {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 240, 220, 0.45) 50%, transparent 100%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sx-card-interactive:hover::before,
+  .sx-card-interactive:focus-within::before {
+    opacity: 1;
+  }
 }
 
 .sx-card-interactive:focus-visible {

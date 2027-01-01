@@ -57,8 +57,12 @@ export const GsapMicroInteractions: React.FC = () => {
         const el = resolvePressable(e.target);
         if (!el) return;
         activeEl = el;
+        const rect = el.getBoundingClientRect();
+        const isCompactIcon =
+          el.hasAttribute('data-icon-only') ||
+          (rect.width > 0 && rect.width <= 44 && Math.abs(rect.width - rect.height) <= 4);
         gsap.to(el, {
-          scale: 0.97,
+          scale: isCompactIcon ? 0.94 : 0.97,
           duration: 0.1,
           ease: GSAP_EASE.snappy,
           force3D: true,
@@ -70,13 +74,16 @@ export const GsapMicroInteractions: React.FC = () => {
         if (!activeEl) return;
         const el = activeEl;
         activeEl = null;
+        const isStillHoveredMagneticOrCard =
+          el.matches(':hover') &&
+          (el.matches(MAGNETIC_CTA_SELECTOR) || el.matches(INTERACTIVE_CARD_SELECTOR));
         gsap.to(el, {
           scale: 1,
           duration: 0.16,
           ease: GSAP_EASE.emphasized,
           force3D: true,
           overwrite: 'auto',
-          clearProps: 'transform',
+          clearProps: isStillHoveredMagneticOrCard ? 'scale' : 'transform',
         });
       };
 

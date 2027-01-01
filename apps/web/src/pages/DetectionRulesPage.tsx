@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Flame,
   Activity,
+  Loader2,
 } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
@@ -57,6 +58,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
   const [ruleToEdit, setRuleToEdit] = useState<IDetectionRule | null>(null);
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
   const [ruleToTest, setRuleToTest] = useState<IDetectionRule | null>(null);
+  const [togglingRuleId, setTogglingRuleId] = useState<string | null>(null);
 
   const fetchAbortRef = useRef<AbortController | null>(null);
 
@@ -106,11 +108,12 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
     fetchRules();
   }, [fetchRules]);
 
-  // Quick Status Toggle
+  // Quick Status Toggle (guarded against rapid repeated clicks while pending)
   const handleToggleStatus = async (rule: IDetectionRule, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!canManageRules) return;
+    if (!canManageRules || togglingRuleId === rule._id) return;
     const newStatus: RuleStatus = rule.status === 'ENABLED' ? 'DISABLED' : 'ENABLED';
+    setTogglingRuleId(rule._id);
     try {
       const updated = await updateDetectionRule(authFetch, rule._id, {
         status: newStatus,
@@ -124,6 +127,8 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
       );
     } catch (err: any) {
       toast.error(err.message || 'Failed to toggle rule status', 'Update Failed');
+    } finally {
+      setTogglingRuleId((prev) => (prev === rule._id ? null : prev));
     }
   };
 
@@ -137,15 +142,15 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
   const getSeverityBadge = (sev: string) => {
     switch (sev) {
       case 'CRITICAL':
-        return 'bg-[#790B13]/15 dark:bg-[#790B13]/45 text-[#790B13] dark:text-[#FFF0DC] border-[var(--line)]';
+        return 'bg-[#790B13]/15 dark:bg-[#F2455A]/20 text-[#790B13] dark:text-[#FF8A98] border-[#790B13]/30 dark:border-[#F2455A]/35';
       case 'HIGH':
-        return 'bg-[#4A111A]/15 dark:bg-[#4A111A]/55 text-[#4A111A] dark:text-[#FFF0DC]/90 border-transparent';
+        return 'bg-orange-700/12 dark:bg-orange-500/18 text-orange-800 dark:text-orange-300 border-orange-700/25 dark:border-orange-400/30';
       case 'MEDIUM':
-        return 'bg-[#4A111A]/15 dark:bg-[#4A111A]/55 text-[#4A111A] dark:text-[#FFF0DC]/90 border-transparent';
+        return 'bg-amber-700/12 dark:bg-[#F5B73B]/18 text-amber-800 dark:text-[#F5B73B] border-amber-700/25 dark:border-[#F5B73B]/30';
       case 'LOW':
-        return 'bg-[#2B090E]/10 dark:bg-[#2B090E]/80 text-[#4A111A] dark:text-[#FFF0DC]/85 border-transparent';
+        return 'bg-sky-700/12 dark:bg-sky-500/18 text-sky-800 dark:text-sky-300 border-sky-700/25 dark:border-sky-400/30';
       default:
-        return 'bg-[#4A111A]/15 text-[#4A111A]/80 dark:text-[#FFF0DC]/70 border-[#4A111A]/30';
+        return 'bg-slate-700/10 dark:bg-slate-400/15 text-slate-700 dark:text-slate-300 border-slate-700/20 dark:border-slate-400/25';
     }
   };
 
@@ -167,7 +172,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
               <button
                 type="button"
                 onClick={() => fetchRules()}
-                className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-secondary glass-pill"
                 title="Refresh Rules"
               >
                 <RefreshCw
@@ -186,7 +191,7 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                     setRuleToEdit(null);
                     setIsEditorOpen(true);
                   }}
-                  className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                  className="sx-btn-primary"
                 >
                   <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                   <span>Create Rule</span>
@@ -209,8 +214,8 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
             title="Total Catalog Rules"
             value={totalRules}
             icon={Cpu}
-            iconColor="#2B090E"
-            sparklineColor="#2B090E"
+            iconColor="var(--sx-blue)"
+            sparklineColor="var(--sx-blue)"
             sparklineData={[
               Math.max(0, totalRules - 6),
               Math.max(0, totalRules - 4),
@@ -226,8 +231,8 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
             title="Active / Enabled"
             value={activeCount}
             icon={ShieldCheck}
-            iconColor="#171416"
-            sparklineColor="#171416"
+            iconColor="var(--sx-green)"
+            sparklineColor="var(--sx-green)"
             sparklineData={[
               Math.max(0, activeCount - 4),
               Math.max(0, activeCount - 3),
@@ -243,8 +248,8 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
             title="Critical & High Rules"
             value={criticalHighCount}
             icon={Flame}
-            iconColor="#790B13"
-            sparklineColor="#790B13"
+            iconColor="var(--sx-red-text)"
+            sparklineColor="var(--sx-red-text)"
             sparklineData={[
               Math.max(0, criticalHighCount - 3),
               Math.max(0, criticalHighCount - 2),
@@ -259,8 +264,8 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
             title="Total Detections Triggered"
             value={totalTriggers}
             icon={Activity}
-            iconColor="#2B090E"
-            sparklineColor="#2B090E"
+            iconColor="var(--sx-amber)"
+            sparklineColor="var(--sx-amber)"
             sparklineData={[
               Math.max(0, totalTriggers - 10),
               Math.max(0, totalTriggers - 7),
@@ -386,15 +391,19 @@ export const DetectionRulesPage: React.FC<DetectionRulesPageProps> = () => {
                       <td className="py-3.5 px-4">
                         <button
                           type="button"
-                          disabled={!canManageRules}
+                          disabled={!canManageRules || togglingRuleId === rule._id}
+                          aria-busy={togglingRuleId === rule._id || undefined}
                           onClick={(e) => handleToggleStatus(rule, e)}
-                          className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border transition-colors duration-150 inline-flex items-center justify-center whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${canManageRules ? 'cursor-pointer active:scale-[0.98]' : 'cursor-default opacity-80'} ${rule.status === 'ENABLED'
+                          className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border transition-colors duration-150 inline-flex items-center justify-center gap-1 whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] ${canManageRules && togglingRuleId !== rule._id ? 'cursor-pointer active:scale-[0.98]' : 'cursor-default opacity-80'} ${rule.status === 'ENABLED'
                               ? 'bg-[#171416]/10 dark:bg-[#FFF0DC]/12 text-[#171416] dark:text-[#FFF0DC] border-transparent hover:bg-[#171416] dark:bg-[#FFF0DC]/25'
                               : rule.status === 'TESTING'
                                 ? 'bg-[#4A111A]/15 dark:bg-[#4A111A]/55 text-[#4A111A] dark:text-[#FFF0DC]/90 border-transparent hover:bg-[#4A111A]/25'
                                 : 'bg-[var(--card-subtle)] text-muted-foreground border-[var(--line)] hover:bg-[var(--card)]'
                             }`}
                         >
+                          {togglingRuleId === rule._id && (
+                            <Loader2 className="h-3 w-3 animate-spin shrink-0" />
+                          )}
                           <span>{rule.status}</span>
                         </button>
                       </td>

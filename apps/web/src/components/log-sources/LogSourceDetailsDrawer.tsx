@@ -262,12 +262,12 @@ export const LogSourceDetailsDrawer: React.FC<LogSourceDetailsDrawerProps> = ({
                       className={cn(
                         'p-3.5 rounded-xl border flex items-start gap-3',
                         details.status === 'ACTIVE'
-                          ? 'bg-[#4A111A]/5 border-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC]'
+                          ? 'bg-emerald-700/10 border-emerald-700/25 text-emerald-800 dark:bg-[#2BD48D]/10 dark:border-[#2BD48D]/30 dark:text-[#2BD48D]'
                           : details.status === 'WARNING'
-                          ? 'bg-[#4A111A]/5 border-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC]'
+                          ? 'bg-amber-700/10 border-amber-700/25 text-amber-800 dark:bg-[#F5B73B]/10 dark:border-[#F5B73B]/30 dark:text-[#F5B73B]'
                           : details.status === 'ERROR'
-                          ? 'bg-[#790B13]/5 border-[var(--line)] text-[#790B13] dark:text-[#FFF0DC]'
-                          : 'bg-[#4A111A]/5 border-[#4A111A]/20 text-[#171416] dark:text-[#FFF0DC]'
+                          ? 'bg-[#790B13]/10 border-[#790B13]/25 text-[#790B13] dark:bg-[#F2455A]/12 dark:border-[#F2455A]/30 dark:text-[#FF8A98]'
+                          : 'bg-slate-700/10 border-slate-700/20 text-slate-700 dark:bg-slate-400/10 dark:border-slate-400/25 dark:text-slate-300'
                       )}
                     >
                       <Info className="h-4 w-4 shrink-0 mt-0.5" />

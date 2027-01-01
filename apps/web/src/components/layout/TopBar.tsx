@@ -167,10 +167,10 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   const statusDotClass =
     engineStatus === 'Online'
-      ? 'bg-[#790B13] dark:bg-[#FFF0DC]'
+      ? 'bg-emerald-600 dark:bg-[#2BD48D]'
       : engineStatus === 'Degraded'
-        ? 'bg-[#4A111A] dark:bg-[#FFF0DC]/50'
-        : 'bg-transparent ring-[1.5px] ring-[#790B13] dark:ring-[#FFF0DC]/45';
+        ? 'bg-amber-600 dark:bg-[#F5B73B]'
+        : 'bg-transparent ring-[1.5px] ring-[#790B13] dark:ring-[#F2455A]';
 
   const statusTitle =
     epsLabel === '—'

@@ -287,18 +287,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const sparkPath = useMemo(() => buildSparklinePath(epsHistory), [epsHistory]);
   const statusDotClass =
     engineStatus === 'Online'
-      ? 'bg-[#790B13] dark:bg-[#FFF0DC]'
+      ? 'bg-[var(--sx-green)] shadow-[0_0_0_3px_color-mix(in_srgb,var(--sx-green)_20%,transparent)]'
       : engineStatus === 'Degraded'
-        ? 'bg-[#4A111A] dark:bg-[#FFF0DC]/60'
-        : 'bg-[#790B13]';
+        ? 'bg-[var(--sx-amber)] shadow-[0_0_0_3px_color-mix(in_srgb,var(--sx-amber)_20%,transparent)]'
+        : 'bg-[var(--sx-red-text)]';
   const sparkStroke =
     engineStatus === 'Online'
-      ? isDark
-        ? '#FFF0DC'
-        : '#790B13'
+      ? 'var(--sx-green)'
       : engineStatus === 'Degraded'
-        ? '#4A111A'
-        : '#790B13';
+        ? 'var(--sx-amber)'
+        : 'var(--sx-red-text)';
 
   // Close mobile drawer on Escape key press
   useEffect(() => {
@@ -477,9 +475,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                   ? isDark
                                     ? 'bg-[#790B13] text-[#FFF0DC]'
                                     : 'bg-[#4A111A] text-[#FFF0DC] ring-1 ring-[#FFF0DC]/35'
-                                  : isDark
-                                    ? 'bg-[#790B13]/45 text-[#FFF0DC] ring-1 ring-[#790B13]/65'
-                                    : 'bg-[#790B13] text-[#FFF0DC] shadow-[inset_0_1px_0_rgba(255,240,220,0.24)]'
+                                  : item.badgeColor === 'amber'
+                                    ? 'bg-amber-700/18 text-amber-900 border border-amber-700/25 dark:border-[#F5B73B]/30 dark:bg-[#F5B73B]/18 dark:text-[#F5B73B]'
+                                    : 'bg-[#790B13]/15 text-[#790B13] border border-[#790B13]/25 dark:border-[#F2455A]/30 dark:bg-[#F2455A]/20 dark:text-[#FF8A98]'
                               )}
                             >
                               {formattedBadgeVal}
@@ -565,8 +563,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               className={cn(
                                 'absolute top-0 -right-0.5 z-20 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center font-mono text-[10px] font-semibold select-none pointer-events-none',
                                 item.id === 'alerts'
-                                  ? 'bg-[#4A111A] text-[#FFF0DC]'
-                                  : 'bg-[#790B13] text-[#FFF0DC]'
+                                  ? 'bg-amber-700 text-[#FFF0DC] dark:bg-[#F5B73B] dark:text-[#0B090A]'
+                                  : 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#F2455A] dark:text-[#FFF0DC]'
                               )}
                             >
                               {formattedBadgeVal}

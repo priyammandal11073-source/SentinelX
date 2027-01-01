@@ -22,18 +22,18 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
     if (item.type === 'ALERT') {
       switch (item.severity) {
         case 'CRITICAL':
-          return 'bg-[#790B13]';
+          return 'bg-[#790B13] dark:bg-[#F2455A]';
         case 'HIGH':
-          return 'bg-[#4A111A]';
+          return 'bg-orange-600 dark:bg-[#FB923C]';
         case 'MEDIUM':
-          return 'bg-[#2B090E] dark:bg-[#FFF0DC]/75';
+          return 'bg-amber-600 dark:bg-[#F5B73B]';
         case 'LOW':
-          return 'bg-[#171416]/50 dark:bg-[#FFF0DC]/45';
+          return 'bg-sky-600 dark:bg-[#38BDF8]';
         default:
-          return 'bg-[#4A111A]';
+          return 'bg-slate-500 dark:bg-slate-400';
       }
     }
-    return item.status === 'SUCCESS' ? 'bg-[#171416] dark:bg-[#FFF0DC]' : 'bg-[#790B13]';
+    return item.status === 'SUCCESS' ? 'bg-emerald-600 dark:bg-[#2BD48D]' : 'bg-[#790B13] dark:bg-[#F2455A]';
   };
 
   const formatRelativeTime = (timestamp: string) => {
@@ -62,7 +62,7 @@ export const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
           <button
             type="button"
             onClick={onViewActivity}
-            className="group h-8 px-3 rounded-[8px] border border-[#4A111A]/14 dark:border-[#FFF0DC]/12 bg-[#FFF0DC] dark:bg-[#0B090A] hover:bg-[#4A111A]/[0.06] dark:hover:bg-[#FFF0DC]/[0.08] text-xs font-medium text-foreground inline-flex items-center gap-1.5 transition-[background-color,border-color,color] duration-150 shrink-0 cursor-pointer"
+            className="group sx-btn-card shrink-0"
           >
             <span>Log</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#4A111A]/65 dark:text-[#FFF0DC]/55 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#790B13] dark:group-hover:text-[#FFF0DC]" strokeWidth={1.75} />

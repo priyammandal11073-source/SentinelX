@@ -96,11 +96,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
     if (/\d/.test(pw)) score += 1;
     if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 16) score += 1;
     const tiers = [
-      { label: 'Too short', color: '#790B13' },
-      { label: 'Weak', color: '#790B13' },
-      { label: 'Fair', color: '#790B13' },
-      { label: 'Strong', color: '#4A111A' },
-      { label: 'Enclave-grade', color: '#4A111A' },
+      { label: 'Too short', color: 'var(--sx-red-text)' },
+      { label: 'Weak', color: theme === 'dark' ? '#FB923C' : '#C2410C' },
+      { label: 'Fair', color: 'var(--sx-amber)' },
+      { label: 'Strong', color: 'var(--sx-blue)' },
+      { label: 'Enclave-grade', color: 'var(--sx-green)' },
     ];
     return { score, ...tiers[score] };
   };
@@ -890,7 +890,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
           role="status"
           className="mb-4 rounded-[10px] border border-[var(--auth-card-border)] bg-[var(--auth-input-bg)] px-3 py-2 text-[12px] text-[var(--auth-muted)] flex items-center gap-2"
         >
-          <ShieldCheck className="h-3.5 w-3.5 text-[#4A111A] shrink-0" />
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-[#2BD48D] shrink-0" />
           <span>{mfaNotice}</span>
         </div>
       )}
@@ -1161,11 +1161,31 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
                 className="absolute right-1.5 h-8 w-8 rounded-[6px] flex items-center justify-center text-[var(--auth-muted)] hover:text-[var(--auth-text)] cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-accent)]"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" strokeWidth={1.5} />
-                ) : (
-                  <Eye className="h-4 w-4" strokeWidth={1.5} />
-                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  {showPassword ? (
+                    <motion.span
+                      key="eye-off"
+                      initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                      animate={isReduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                      exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                      transition={{ duration: 0.12, ease: EASING.enter }}
+                      className="inline-flex items-center justify-center"
+                    >
+                      <EyeOff className="h-4 w-4" strokeWidth={1.5} />
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="eye"
+                      initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                      animate={isReduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                      exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                      transition={{ duration: 0.12, ease: EASING.enter }}
+                      className="inline-flex items-center justify-center"
+                    >
+                      <Eye className="h-4 w-4" strokeWidth={1.5} />
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </button>
             </div>
           </div>
@@ -1191,7 +1211,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
                       : 'bg-[var(--auth-track-bg)]'
                   )}
                 >
-                  {keepSignedIn && <Check className="h-3 w-3" strokeWidth={2} />}
+                  <AnimatePresence initial={false}>
+                    {keepSignedIn && (
+                      <motion.span
+                        key="keep-signed-check"
+                        initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                        animate={isReduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                        exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                        transition={{ duration: 0.14, ease: EASING.enter }}
+                        className="inline-flex items-center justify-center"
+                      >
+                        <Check className="h-3 w-3" strokeWidth={2} />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </span>
               </span>
               <span>Keep session active</span>
@@ -1210,16 +1243,23 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
             </button>
           </div>
 
-          {activeSignInError && (
-            <span
-              id={`${prefixId}-error`}
-              role="alert"
-              aria-live="polite"
-              className="block text-[13px] font-medium text-[#790B13] dark:text-[#FFF0DC]"
-            >
-              {activeSignInError}
-            </span>
-          )}
+          <AnimatePresence initial={false}>
+            {activeSignInError && (
+              <motion.span
+                key="signin-error"
+                id={`${prefixId}-error`}
+                role="alert"
+                aria-live="polite"
+                initial={isReduced ? { opacity: 0 } : { opacity: 0, y: -3 }}
+                animate={isReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -3 }}
+                transition={{ duration: 0.15, ease: EASING.enter }}
+                className="block text-[13px] font-medium text-[#790B13] dark:text-[#FFF0DC]"
+              >
+                {activeSignInError}
+              </motion.span>
+            )}
+          </AnimatePresence>
 
           <button
             type="submit"
@@ -1262,7 +1302,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
           </p>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-mono tabular-nums text-[var(--auth-muted)]">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--auth-muted)]" strokeWidth={1.5} />
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-[#2BD48D]" strokeWidth={1.5} />
               <span>{config.mfa_enforced ? 'MFA enforced' : 'Local-first IAM'}</span>
             </span>
             <span aria-hidden="true">·</span>
@@ -1414,11 +1454,31 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
               className="absolute right-1.5 h-8 w-8 rounded-[6px] flex items-center justify-center text-[var(--auth-muted)] hover:text-[var(--auth-text)] cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--auth-accent)]"
               aria-label={showRegPassphrase ? 'Hide passphrase' : 'Show passphrase'}
             >
-              {showRegPassphrase ? (
-                <EyeOff className="h-4 w-4" strokeWidth={1.5} />
-              ) : (
-                <Eye className="h-4 w-4" strokeWidth={1.5} />
-              )}
+              <AnimatePresence mode="wait" initial={false}>
+                {showRegPassphrase ? (
+                  <motion.span
+                    key="reg-eye-off"
+                    initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                    animate={isReduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                    exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                    transition={{ duration: 0.12, ease: EASING.enter }}
+                    className="inline-flex items-center justify-center"
+                  >
+                    <EyeOff className="h-4 w-4" strokeWidth={1.5} />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="reg-eye"
+                    initial={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                    animate={isReduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                    exit={isReduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                    transition={{ duration: 0.12, ease: EASING.enter }}
+                    className="inline-flex items-center justify-center"
+                  >
+                    <Eye className="h-4 w-4" strokeWidth={1.5} />
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </button>
           </div>
           {/* Live 4-segment passphrase strength meter */}
@@ -1491,7 +1551,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ returnTo }) => {
         </p>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-mono tabular-nums text-[var(--auth-muted)]">
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-[var(--auth-muted)]" strokeWidth={1.5} />
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-[#2BD48D]" strokeWidth={1.5} />
             <span>Local enclave provisioning</span>
           </span>
           <span aria-hidden="true">·</span>

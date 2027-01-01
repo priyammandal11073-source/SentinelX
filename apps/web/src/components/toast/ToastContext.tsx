@@ -193,7 +193,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     : { type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }
                 }
                 className={cn(
-                  'pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl border bg-[var(--card)] shadow-[var(--glass-shadow-prominent)] cursor-grab active:cursor-grabbing',
+                  'pointer-events-auto relative overflow-hidden flex items-start gap-3 p-3.5 rounded-2xl border bg-[var(--card)] shadow-[var(--glass-shadow-prominent)] cursor-grab active:cursor-grabbing',
                   borderColors[t.type]
                 )}
               >
@@ -215,6 +215,16 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 >
                   <X className="h-4 w-4" strokeWidth={1.75} />
                 </button>
+                {!isReduced && t.duration && t.duration > 0 && (
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ scaleX: 1 }}
+                    animate={{ scaleX: 0 }}
+                    transition={{ duration: t.duration / 1000, ease: 'linear' }}
+                    style={{ transformOrigin: 'left center' }}
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#790B13]/45 dark:bg-[#FFF0DC]/35 pointer-events-none"
+                  />
+                )}
               </motion.div>
             );
           })}

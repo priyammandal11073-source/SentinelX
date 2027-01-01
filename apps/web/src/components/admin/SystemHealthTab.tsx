@@ -75,8 +75,8 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
                 <p className="text-xs text-muted-foreground">Node.js Express Application Core</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-bold bg-[#4A111A]/10 text-[#4A111A] border border-[#4A111A]/20">
-              <span className="h-2 w-2 rounded-full bg-[#4A111A]" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-bold bg-emerald-700/12 text-emerald-800 dark:bg-[#2BD48D]/15 dark:text-[#2BD48D] border border-emerald-700/25 dark:border-[#2BD48D]/30">
+              <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-[#2BD48D]" />
               {health.api.status}
             </span>
           </div>
@@ -117,7 +117,7 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
             </div>
             <div className="w-full h-2 rounded-md bg-muted overflow-hidden">
               <div
-                className={`h-full rounded-md transition-all duration-500 ${heapPercent > 80 ? 'bg-[#790B13]' : heapPercent > 60 ? 'bg-[#4A111A]' : 'bg-primary'
+                className={`h-full rounded-md transition-all duration-500 ${heapPercent > 80 ? 'bg-[#790B13] dark:bg-[#F2455A]' : heapPercent > 60 ? 'bg-amber-600 dark:bg-[#F5B73B]' : 'bg-emerald-600 dark:bg-[#2BD48D]'
                   }`}
                 style={{ width: `${heapPercent}%` }}
               />
@@ -144,8 +144,8 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
 
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-bold border ${isDetectionOnline
-                  ? 'bg-[#4A111A]/10 text-[#4A111A] border-[#4A111A]/20'
-                  : 'bg-[#790B13]/10 text-[#790B13] border-[var(--line)]'
+                  ? 'bg-emerald-700/12 text-emerald-800 dark:bg-[#2BD48D]/15 dark:text-[#2BD48D] border-emerald-700/25 dark:border-[#2BD48D]/30'
+                  : 'bg-[#790B13]/12 text-[#790B13] dark:bg-[#F2455A]/18 dark:text-[#FF8A98] border-[#790B13]/25 dark:border-[#F2455A]/30'
                 }`}
             >
               {isDetectionOnline ? (
@@ -215,13 +215,13 @@ export const SystemHealthTab: React.FC<SystemHealthTabProps> = ({
 
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-bold border ${isDbConnected
-                ? 'bg-[#4A111A]/10 text-[#4A111A] border-[#4A111A]/20'
-                : 'bg-[#790B13]/10 text-[#790B13] border-[var(--line)]'
+                ? 'bg-emerald-700/12 text-emerald-800 dark:bg-[#2BD48D]/15 dark:text-[#2BD48D] border-emerald-700/25 dark:border-[#2BD48D]/30'
+                : 'bg-[#790B13]/12 text-[#790B13] dark:bg-[#F2455A]/18 dark:text-[#FF8A98] border-[#790B13]/25 dark:border-[#F2455A]/30'
               }`}
           >
             {isDbConnected ? (
               <>
-                <span className="h-2 w-2 rounded-full bg-[#4A111A]" /> CONNECTED
+                <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-[#2BD48D]" /> CONNECTED
               </>
             ) : (
               <>

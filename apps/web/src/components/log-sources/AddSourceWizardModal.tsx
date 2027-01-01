@@ -259,40 +259,59 @@ export const AddSourceWizardModal: React.FC<AddSourceWizardModalProps> = ({
             </button>
           </div>
 
-          {/* Stepper Wizard Indicator */}
-          <div className="flex items-center gap-2 py-3 border-b border-[#4A111A]/20 dark:border-[#4A111A]/45 text-xs">
-            <span
-              className={cn(
-                'px-2 py-0.5 rounded-md font-semibold',
-                step === 'integration'
-                  ? 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#790B13]'
-                  : 'bg-[#4A111A]/10/60 dark:bg-[#FFF0DC]/[0.06] text-[#4A111A]/75 dark:text-[#FFF0DC]/70'
-              )}
-            >
-              1. Platform
-            </span>
-            <span className="text-[#4A111A]/75 dark:text-[#FFF0DC]/70">→</span>
-            <span
-              className={cn(
-                'px-2 py-0.5 rounded-md font-semibold',
-                step === 'mode' || step === 'config'
-                  ? 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#790B13]'
-                  : 'bg-[#4A111A]/10/60 dark:bg-[#FFF0DC]/[0.06] text-[#4A111A]/75 dark:text-[#FFF0DC]/70'
-              )}
-            >
-              2. Deployment
-            </span>
-            <span className="text-[#4A111A]/75 dark:text-[#FFF0DC]/70">→</span>
-            <span
-              className={cn(
-                'px-2 py-0.5 rounded-md font-semibold',
-                step === 'success'
-                  ? 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#790B13]'
-                  : 'bg-[#4A111A]/10/60 dark:bg-[#FFF0DC]/[0.06] text-[#4A111A]/75 dark:text-[#FFF0DC]/70'
-              )}
-            >
-              3. Verification
-            </span>
+          {/* Stepper Wizard Indicator (Figma Flow 33 progress hairline) */}
+          <div className="relative py-3 border-b border-[#4A111A]/20 dark:border-[#4A111A]/45 text-xs">
+            <div className="flex items-center gap-2">
+              <span
+                className={cn(
+                  'px-2 py-0.5 rounded-md font-semibold transition-colors duration-150',
+                  step === 'integration'
+                    ? 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#790B13]'
+                    : 'bg-[#4A111A]/10/60 dark:bg-[#FFF0DC]/[0.06] text-[#4A111A]/75 dark:text-[#FFF0DC]/70'
+                )}
+              >
+                1. Platform
+              </span>
+              <span className="text-[#4A111A]/75 dark:text-[#FFF0DC]/70">→</span>
+              <span
+                className={cn(
+                  'px-2 py-0.5 rounded-md font-semibold transition-colors duration-150',
+                  step === 'mode' || step === 'config'
+                    ? 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#790B13]'
+                    : 'bg-[#4A111A]/10/60 dark:bg-[#FFF0DC]/[0.06] text-[#4A111A]/75 dark:text-[#FFF0DC]/70'
+                )}
+              >
+                2. Deployment
+              </span>
+              <span className="text-[#4A111A]/75 dark:text-[#FFF0DC]/70">→</span>
+              <span
+                className={cn(
+                  'px-2 py-0.5 rounded-md font-semibold transition-colors duration-150',
+                  step === 'success'
+                    ? 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#790B13]'
+                    : 'bg-[#4A111A]/10/60 dark:bg-[#FFF0DC]/[0.06] text-[#4A111A]/75 dark:text-[#FFF0DC]/70'
+                )}
+              >
+                3. Verification
+              </span>
+            </div>
+            <motion.div
+              aria-hidden="true"
+              initial={false}
+              animate={{
+                scaleX:
+                  step === 'integration'
+                    ? 0.33
+                    : step === 'mode'
+                      ? 0.58
+                      : step === 'config'
+                        ? 0.8
+                        : 1,
+              }}
+              transition={{ duration: isReduced ? 0.01 : 0.24, ease: EASING.enter }}
+              style={{ transformOrigin: 'left center' }}
+              className="absolute inset-x-0 bottom-0 h-[2px] bg-[#790B13] dark:bg-[#FFF0DC] pointer-events-none"
+            />
           </div>
 
           {/* Content */}

@@ -17,39 +17,39 @@ export const LogSourceStatusBadge: React.FC<LogSourceStatusBadgeProps> = ({
     ACTIVE: {
       label: 'Active',
       containerClass:
-        'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30 shadow-xs',
-      dotClass: 'bg-[#4A111A]',
-      pingClass: 'bg-[#4A111A]',
+        'bg-emerald-700/12 text-emerald-800 dark:bg-[#2BD48D]/15 dark:text-[#2BD48D] border-emerald-700/25 dark:border-[#2BD48D]/30 shadow-xs',
+      dotClass: 'bg-emerald-600 dark:bg-[#2BD48D]',
+      pingClass: 'bg-emerald-500 dark:bg-[#2BD48D]',
       showPing: true,
     },
     WARNING: {
       label: 'Warning',
       containerClass:
-        'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30 shadow-xs',
-      dotClass: 'bg-[#4A111A]',
-      pingClass: 'bg-[#4A111A]',
+        'bg-amber-700/12 text-amber-800 dark:bg-[#F5B73B]/15 dark:text-[#F5B73B] border-amber-700/25 dark:border-[#F5B73B]/30 shadow-xs',
+      dotClass: 'bg-amber-600 dark:bg-[#F5B73B]',
+      pingClass: 'bg-amber-500 dark:bg-[#F5B73B]',
       showPing: false,
     },
     INACTIVE: {
       label: 'Inactive',
       containerClass:
-        'bg-[#4A111A]/10 text-[#4A111A]/75 dark:text-[#FFF0DC]/70 border-[#4A111A]/20 dark:border-[#4A111A]/50 shadow-xs',
-      dotClass: 'bg-[#4A111A] dark:bg-[#4A111A]',
+        'bg-slate-700/10 text-slate-700 dark:bg-slate-400/12 dark:text-slate-300 border-slate-700/20 dark:border-slate-400/25 shadow-xs',
+      dotClass: 'bg-slate-500 dark:bg-slate-400',
       pingClass: '',
       showPing: false,
     },
     ERROR: {
       label: 'Error',
       containerClass:
-        'bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border-[var(--line)] shadow-xs',
-      dotClass: 'bg-[#790B13]',
-      pingClass: 'bg-[#790B13]',
+        'bg-[#790B13]/15 text-[#790B13] dark:bg-[#F2455A]/18 dark:text-[#FF8A98] border-[#790B13]/30 dark:border-[#F2455A]/35 shadow-xs',
+      dotClass: 'bg-[#790B13] dark:bg-[#F2455A]',
+      pingClass: 'bg-[#790B13] dark:bg-[#F2455A]',
       showPing: true,
     },
   }[status] || {
     label: status,
-    containerClass: 'bg-[#4A111A]/10 text-[#4A111A]/75 border-[#4A111A]/20 dark:border-[#4A111A]/50',
-    dotClass: 'bg-[#4A111A]/35',
+    containerClass: 'bg-slate-700/10 text-slate-700 dark:text-slate-300 border-slate-700/20 dark:border-slate-400/25',
+    dotClass: 'bg-slate-500',
     pingClass: '',
     showPing: false,
   };

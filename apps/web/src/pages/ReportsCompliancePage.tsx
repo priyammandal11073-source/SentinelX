@@ -264,7 +264,7 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
                   fetchComplianceData();
                 }}
                 disabled={isReportsLoading || isComplianceLoading}
-                className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-secondary glass-pill"
                 title="Refresh Reports & Compliance"
               >
                 <RefreshCw
@@ -280,7 +280,7 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
               <button
                 type="button"
                 onClick={() => setActiveTab('CATALOG')}
-                className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-primary"
               >
                 <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                 <span>Compile Dossier</span>
@@ -302,8 +302,8 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             title="Archived Reports"
             value={reports.length}
             icon={FileText}
-            iconColor="#2B090E"
-            sparklineColor="#2B090E"
+            iconColor="var(--sx-amber)"
+            sparklineColor="var(--sx-amber)"
             sparklineData={[reports.length, reports.length]}
             trend={{ value: 'Vault archive', isNeutral: true }}
             supportingText="Compiled dossiers in vault"
@@ -314,8 +314,8 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             value={complianceStats?.overall_coverage_pct || 0}
             valueSuffix="%"
             icon={ShieldCheck}
-            iconColor="#171416"
-            sparklineColor="#171416"
+            iconColor="var(--sx-green)"
+            sparklineColor="var(--sx-green)"
             sparklineData={[
               complianceStats?.overall_coverage_pct || 0,
               complianceStats?.overall_coverage_pct || 0,
@@ -328,8 +328,8 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             title="Implemented Controls"
             value={complianceStats?.implemented_count || 0}
             icon={CheckCircle2}
-            iconColor="#2B090E"
-            sparklineColor="#2B090E"
+            iconColor="var(--sx-blue)"
+            sparklineColor="var(--sx-blue)"
             sparklineData={[
               complianceStats?.implemented_count || 0,
               complianceStats?.implemented_count || 0,
@@ -342,8 +342,8 @@ export const ReportsCompliancePage: React.FC<ReportsCompliancePageProps> = () =>
             title="Export Formats"
             value={3}
             icon={Download}
-            iconColor="#2B090E"
-            sparklineColor="#2B090E"
+            iconColor="var(--sx-red-text)"
+            sparklineColor="var(--sx-red-text)"
             sparklineData={[3, 3, 3, 3, 3, 3, 3, 3]}
             trend={{ value: 'PDF, CSV, JSON', isNeutral: true }}
             supportingText="Zero-dependency local exports"

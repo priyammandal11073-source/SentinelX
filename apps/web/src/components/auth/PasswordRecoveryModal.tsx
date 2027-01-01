@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getApiBaseUrl } from '../../config/runtimeConfig';
 import { KeyRound, ShieldCheck, X, CheckCircle2 } from '../icons';
 import { MotionModal } from '../common/MotionModal';
 import { getAuthThemeStyle } from './authTheme';
@@ -41,7 +42,7 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
     setSubmitError(null);
 
     try {
-      const apiBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+      const apiBase = getApiBaseUrl();
       const res = await fetch(`${apiBase}/api/v1/auth/recovery-request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

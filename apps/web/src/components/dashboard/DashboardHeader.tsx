@@ -45,7 +45,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           <button
             type="button"
             onClick={onCreateIncident}
-            className="h-9 px-4 sm:px-5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap select-none shadow-xs transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+            className="sx-btn-primary sm:px-5 gap-2"
           >
             <Plus className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             <span className="leading-none">New Incident</span>

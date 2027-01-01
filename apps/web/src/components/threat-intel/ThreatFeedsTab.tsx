@@ -168,28 +168,28 @@ export const ThreatFeedsTab: React.FC<ThreatFeedsTabProps> = ({ onImportComplete
               initial={isReduced ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.99 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={isReduced ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.99 }}
-              className="p-4 rounded-xl border border-[#4A111A]/30 bg-[#4A111A]/10 dark:bg-[#2B090E]/20 text-xs space-y-2"
+              className="p-4 rounded-xl border border-emerald-700/25 dark:border-[#2BD48D]/30 bg-emerald-700/10 dark:bg-[#2BD48D]/10 text-xs space-y-2"
             >
-              <div className="flex items-center gap-2 text-[#4A111A] font-bold">
+              <div className="flex items-center gap-2 text-emerald-800 dark:text-[#2BD48D] font-bold">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>Import Run Completed Successfully</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px] pt-1">
                 <div className="p-2 rounded-lg bg-surface-elevated/70 border border-border">
-                  Added: <strong className="text-[#4A111A]"><AnimatedCounter value={importResult.added} /></strong>
+                  Added: <strong className="text-emerald-700 dark:text-[#2BD48D]"><AnimatedCounter value={importResult.added} /></strong>
                 </div>
                 <div className="p-2 rounded-lg bg-surface-elevated/70 border border-border">
-                  Updated: <strong className="text-primary"><AnimatedCounter value={importResult.updated} /></strong>
+                  Updated: <strong className="text-sky-700 dark:text-[#38BDF8]"><AnimatedCounter value={importResult.updated} /></strong>
                 </div>
                 <div className="p-2 rounded-lg bg-surface-elevated/70 border border-border">
                   Skipped: <strong className="text-muted-foreground"><AnimatedCounter value={importResult.skipped} /></strong>
                 </div>
                 <div className="p-2 rounded-lg bg-surface-elevated/70 border border-border">
-                  Errors: <strong className="text-[#790B13]"><AnimatedCounter value={importResult.errors} /></strong>
+                  Errors: <strong className="text-[#790B13] dark:text-[#FF8A98]"><AnimatedCounter value={importResult.errors} /></strong>
                 </div>
               </div>
               {importResult.errorSamples && importResult.errorSamples.length > 0 && (
-                <div className="text-[11px] text-[#790B13] font-mono">
+                <div className="text-[11px] text-[#790B13] dark:text-[#FF8A98] font-mono">
                   Samples: {importResult.errorSamples.slice(0, 3).join('; ')}
                 </div>
               )}

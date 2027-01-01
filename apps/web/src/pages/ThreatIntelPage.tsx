@@ -180,7 +180,7 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
                   fetchOverview();
                   if (activeTab === 'inventory') fetchIndicators();
                 }}
-                className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-secondary glass-pill"
                 title="Refresh Intelligence Data"
               >
                 <RefreshCw
@@ -196,7 +196,7 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
               <button
                 type="button"
                 onClick={() => setActiveTab('feeds')}
-                className="h-9 px-3.5 rounded-lg glass-pill text-foreground text-xs font-mono font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-secondary glass-pill"
               >
                 <Upload className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                 <span>Import Feed</span>
@@ -205,7 +205,7 @@ export const ThreatIntelPage: React.FC<ThreatIntelPageProps> = ({ onNavigate }) 
               <button
                 type="button"
                 onClick={() => handleOpenAddModal()}
-                className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 shadow-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-primary"
               >
                 <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                 <span>Add IOC</span>

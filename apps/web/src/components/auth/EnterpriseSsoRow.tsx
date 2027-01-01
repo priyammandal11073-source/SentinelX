@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { getApiBaseUrl } from '../../config/runtimeConfig';
 import { Key, Loader2 } from '../icons';
 import { cn } from '../../lib/utils';
 
@@ -30,7 +31,7 @@ export const EnterpriseSsoRow: React.FC<EnterpriseSsoRowProps> = ({
 
   useEffect(() => {
     let active = true;
-    const apiBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+    const apiBase = getApiBaseUrl();
     fetch(`${apiBase}/api/v1/auth/oauth/providers`, { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : null))
       .then((body) => {

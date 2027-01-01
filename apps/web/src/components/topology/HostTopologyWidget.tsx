@@ -186,8 +186,8 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
         </div>
 
         <div className="flex items-center gap-3 font-mono text-[11px]">
-          <div className="flex items-center gap-1.5 text-[#4A111A] dark:text-[#FFF0DC]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#4A111A]" />
+          <div className="flex items-center gap-1.5 text-emerald-700 dark:text-[#2BD48D]">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-[#2BD48D]" />
             <span>Detection Core Active</span>
           </div>
           <span className="text-muted-foreground">|</span>
@@ -287,10 +287,10 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
 
                   <foreignObject x="10" y="15" width="28" height="28">
                     <div className={`flex items-center justify-center h-full w-full rounded-md ${isCritical
-                      ? 'text-[#790B13] bg-[#790B13]/10'
+                      ? 'text-[#790B13] dark:text-[#FF8A98] bg-[#790B13]/10 dark:bg-[#F2455A]/15'
                       : isWarning
-                        ? 'text-[#4A111A] bg-[#4A111A]/10'
-                        : 'text-primary bg-primary/10'
+                        ? 'text-amber-700 dark:text-[#F5B73B] bg-amber-700/10 dark:bg-[#F5B73B]/15'
+                        : 'text-emerald-700 dark:text-[#2BD48D] bg-emerald-700/10 dark:bg-[#2BD48D]/15'
                       }`}>
                       {node.os.toLowerCase().includes('server') || node.os.toLowerCase().includes('linux') ? (
                         <Server className="h-4 w-4" />
@@ -311,7 +311,7 @@ export const HostTopologyWidget: React.FC<HostTopologyWidgetProps> = ({
                     cx={node.cardWidth - 16}
                     cy="20"
                     r="3.5"
-                    fill={isCritical ? '#790B13' : isWarning ? '#790B13' : '#4A111A'}
+                    fill={isCritical ? '#F2455A' : isWarning ? '#F5B73B' : '#2BD48D'}
                   />
                 </g>
               </g>

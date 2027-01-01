@@ -36,10 +36,10 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
   );
 
   const categories = [
-    { label: 'Critical', key: 'CRITICAL', strokeClass: 'stroke-[#790B13]', dotClass: 'bg-[#790B13]', count: counts.CRITICAL },
-    { label: 'High', key: 'HIGH', strokeClass: 'stroke-[#4A111A] dark:stroke-[#790B13]', dotClass: 'bg-[#4A111A] dark:bg-[#790B13]', count: counts.HIGH },
-    { label: 'Medium', key: 'MEDIUM', strokeClass: 'stroke-[#2B090E] dark:stroke-[#FFF0DC]', dotClass: 'bg-[#2B090E] dark:bg-[#FFF0DC]', count: counts.MEDIUM },
-    { label: 'Low', key: 'LOW', strokeClass: 'stroke-[#4A111A]/30 dark:stroke-[#FFF0DC]/30', dotClass: 'bg-[#4A111A]/30 dark:bg-[#FFF0DC]/30', count: counts.LOW },
+    { label: 'Critical', key: 'CRITICAL', strokeClass: 'stroke-[#790B13] dark:stroke-[#F2455A]', dotClass: 'bg-[#790B13] dark:bg-[#F2455A]', count: counts.CRITICAL },
+    { label: 'High', key: 'HIGH', strokeClass: 'stroke-orange-600 dark:stroke-[#FB923C]', dotClass: 'bg-orange-600 dark:bg-[#FB923C]', count: counts.HIGH },
+    { label: 'Medium', key: 'MEDIUM', strokeClass: 'stroke-amber-600 dark:stroke-[#F5B73B]', dotClass: 'bg-amber-600 dark:bg-[#F5B73B]', count: counts.MEDIUM },
+    { label: 'Low', key: 'LOW', strokeClass: 'stroke-sky-600 dark:stroke-[#38BDF8]', dotClass: 'bg-sky-600 dark:bg-[#38BDF8]', count: counts.LOW },
   ];
 
   // Circle dimensions
@@ -113,7 +113,7 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
           <button
             type="button"
             onClick={onViewAlerts}
-            className="h-7 px-3 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-mono font-medium text-foreground flex items-center gap-1.5 transition-colors duration-150 shrink-0 cursor-pointer"
+            className="sx-btn-card shrink-0"
           >
             <span>Triage</span>
             <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.75} />
@@ -195,7 +195,7 @@ export const AlertSeverityDonutCard: React.FC<AlertSeverityDonutCardProps> = ({
       {/* Bottom Summary Bar */}
       <div className="pt-2 border-t border-border/60 dark:border-[#FFF0DC]/[0.06] flex items-center justify-between text-[11px] font-mono text-muted-foreground">
         <span>Combined Critical &amp; High:</span>
-        <span className="font-bold text-[#790B13] dark:text-[#FFF0DC]">
+        <span className="font-bold text-[#790B13] dark:text-[#FF8A98]">
           {counts.CRITICAL + counts.HIGH} alerts
         </span>
       </div>

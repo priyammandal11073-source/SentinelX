@@ -31,37 +31,37 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
     switch (status) {
       case 'COMPLETED':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-emerald-700/12 text-emerald-800 dark:bg-[#2BD48D]/15 dark:text-[#2BD48D] border border-emerald-700/25 dark:border-[#2BD48D]/30 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" /> COMPLETED
           </span>
         );
       case 'FAILED':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)] flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#790B13]/15 text-[#790B13] dark:bg-[#F2455A]/20 dark:text-[#FF8A98] border border-[#790B13]/30 dark:border-[#F2455A]/35 flex items-center gap-1.5">
             <XCircle className="w-3.5 h-3.5" /> FAILED
           </span>
         );
       case 'PENDING_APPROVAL':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-amber-700/12 text-amber-800 dark:bg-[#F5B73B]/15 dark:text-[#F5B73B] border border-amber-700/25 dark:border-[#F5B73B]/30 flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5" strokeWidth={1.75} /> PENDING APPROVAL
           </span>
         );
       case 'APPROVED':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-emerald-700/12 text-emerald-800 dark:bg-[#2BD48D]/15 dark:text-[#2BD48D] border border-emerald-700/25 dark:border-[#2BD48D]/30 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" /> APPROVED
           </span>
         );
       case 'RUNNING':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/30 flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-sky-700/12 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300 border border-sky-700/25 dark:border-sky-400/30 flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 animate-spin" /> RUNNING
           </span>
         );
       case 'REJECTED':
         return (
-          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border border-[var(--line)] flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-[#790B13]/15 text-[#790B13] dark:bg-[#F2455A]/20 dark:text-[#FF8A98] border border-[#790B13]/30 dark:border-[#F2455A]/35 flex items-center gap-1.5">
             <XCircle className="w-3.5 h-3.5" /> REJECTED
           </span>
         );
@@ -174,21 +174,21 @@ export const ExecutionDetailsDrawer: React.FC<ExecutionDetailsDrawerProps> = ({
 
               {/* Approval Lifecycle Card */}
               {execution.approval?.required && (
-                <div className="p-4 bg-[#4A111A]/10 border border-[#4A111A]/30 rounded-lg space-y-2">
+                <div className="p-4 bg-amber-700/10 dark:bg-[#F5B73B]/10 border border-amber-700/25 dark:border-[#F5B73B]/30 rounded-lg space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#4A111A] dark:text-[#FFF0DC] flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-amber-800 dark:text-[#F5B73B] flex items-center gap-1.5">
                       <ShieldAlert className="w-4 h-4" /> Dual-Authorization Approval State
                     </span>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#4A111A]/20 text-[#4A111A] dark:text-[#FFF0DC]">
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-700/15 text-amber-800 dark:bg-[#F5B73B]/20 dark:text-[#F5B73B]">
                       {execution.approval.status}
                     </span>
                   </div>
 
                   {execution.approval.status === 'PENDING' && (
-                    <p className="text-xs text-[#4A111A] dark:text-[#FFF0DC] leading-relaxed">
+                    <p className="text-xs text-amber-900/90 dark:text-[#FFF0DC]/90 leading-relaxed">
                       This execution requires approval by a SOC Manager or Lead Responder.
                       {execution.approval.expires_at && (
-                        <span className="block mt-1 font-mono text-[11px] font-semibold text-[#4A111A] dark:text-[#FFF0DC]">
+                        <span className="block mt-1 font-mono text-[11px] font-semibold text-amber-800 dark:text-[#F5B73B]">
                           Expires: {new Date(execution.approval.expires_at).toLocaleString()}
                         </span>
                       )}

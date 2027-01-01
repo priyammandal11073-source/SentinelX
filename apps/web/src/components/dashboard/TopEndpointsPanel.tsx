@@ -33,7 +33,7 @@ export const TopEndpointsPanel: React.FC<TopEndpointsPanelProps> = ({
           <button
             type="button"
             onClick={() => onNavigateEndpoints()}
-            className="h-7 px-3 rounded-lg bg-[var(--card-subtle)] hover:bg-[var(--card-elevated)] text-xs font-medium text-foreground flex items-center gap-1.5 transition-colors duration-150 shrink-0 cursor-pointer"
+            className="sx-btn-card shrink-0"
           >
             <span>View All</span>
             <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
@@ -66,10 +66,10 @@ export const TopEndpointsPanel: React.FC<TopEndpointsPanelProps> = ({
                 const hasCritical = ep.critical_count > 0;
                 const hasHigh = ep.high_count > 0;
                 const badgeClass = hasCritical
-                  ? 'bg-[#790B13] text-[#FFF0DC]'
+                  ? 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#F2455A]/20 dark:text-[#FF8A98]'
                   : hasHigh
-                    ? 'bg-[#4A111A] text-[#FFF0DC]'
-                    : 'bg-[#2B090E] text-[#FFF0DC]/90';
+                    ? 'bg-orange-700/15 text-orange-800 dark:bg-orange-500/20 dark:text-orange-300'
+                    : 'bg-amber-700/15 text-amber-800 dark:bg-[#F5B73B]/20 dark:text-[#F5B73B]';
                 const badgeLabel = hasCritical ? 'CRITICAL' : hasHigh ? 'HIGH' : 'MEDIUM';
 
                 return (

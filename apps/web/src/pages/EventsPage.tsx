@@ -216,8 +216,8 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
             title="Matched Security Events"
             value={totalEvents}
             icon={Crosshair}
-            iconColor="#2B090E"
-            sparklineColor="#2B090E"
+            iconColor="var(--sx-blue)"
+            sparklineColor="var(--sx-blue)"
             sparklineData={[
               Math.max(0, totalEvents - 12),
               Math.max(0, totalEvents - 8),
@@ -233,8 +233,8 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
             title="Affected Endpoints"
             value={uniqueHosts}
             icon={Server}
-            iconColor="#171416"
-            sparklineColor="#171416"
+            iconColor="var(--sx-red-text)"
+            sparklineColor="var(--sx-red-text)"
             sparklineData={[
               Math.max(0, uniqueHosts - 3),
               Math.max(0, uniqueHosts - 2),
@@ -249,8 +249,8 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
             title="Targeted User Accounts"
             value={uniqueUsers}
             icon={User}
-            iconColor="#4A111A"
-            sparklineColor="#4A111A"
+            iconColor="var(--sx-amber)"
+            sparklineColor="var(--sx-amber)"
             sparklineData={[
               Math.max(0, uniqueUsers - 2),
               Math.max(0, uniqueUsers - 1),
@@ -265,8 +265,8 @@ export const EventsPage: React.FC<EventsPageProps> = () => {
             value={executionTimeMs || 0}
             valueSuffix=" ms"
             icon={Zap}
-            iconColor="#2B090E"
-            sparklineColor="#2B090E"
+            iconColor="var(--sx-green)"
+            sparklineColor="var(--sx-green)"
             sparklineData={[
               Math.max(0, (executionTimeMs || 50) - 20),
               Math.max(0, (executionTimeMs || 50) - 10),

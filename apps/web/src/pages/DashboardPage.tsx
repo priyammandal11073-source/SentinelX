@@ -156,10 +156,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     });
 
     const unsubAlertNew = onAlertNew((newAlert: IAlert) => {
-      setPriorityAlerts((prev) => [newAlert, ...prev.slice(0, 9)]);
+      if (!newAlert?.alert_id) return;
+      let isDuplicate = false;
+      setPriorityAlerts((prev) => {
+        if (prev.some((al) => al.alert_id === newAlert.alert_id)) {
+          isDuplicate = true;
+          return prev.map((al) => (al.alert_id === newAlert.alert_id ? newAlert : al));
+        }
+        return [newAlert, ...prev.slice(0, 9)];
+      });
 
       setMetrics((prev: DashboardMetrics | null) => {
-        if (!prev) return prev;
+        if (!prev || isDuplicate) return prev;
         const sev = newAlert.severity;
         return {
           ...prev,
@@ -320,8 +328,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             title="Total Alerts"
             value={totalAlertsCount}
             icon={ShieldAlert}
-            iconColor="#790B13"
-            sparklineColor="#790B13"
+            iconColor="var(--sx-amber)"
+            sparklineColor="var(--sx-amber)"
             sparklineData={alertSparkline}
             badge={`${severityCounts.CRITICAL} Critical`}
             trend={{ value: `${metrics?.open_triage_alerts ?? 0} open`, isNeutral: true }}
@@ -336,8 +344,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             title="Active Incidents"
             value={activeIncidentsCount}
             icon={Zap}
-            iconColor="#790B13"
-            sparklineColor="#790B13"
+            iconColor="var(--sx-red-text)"
+            sparklineColor="var(--sx-red-text)"
             sparklineData={incidentSparkline}
             badge={`${p1IncidentsCount} P1`}
             trend={{ value: `${investigatingIncidentsCount} Investigating`, isNeutral: true }}
@@ -352,8 +360,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             title="Monitored Endpoints"
             value={totalEndpointsCount}
             icon={Server}
-            iconColor="var(--fg)"
-            sparklineColor="#4A111A"
+            iconColor="var(--sx-blue)"
+            sparklineColor="var(--sx-blue)"
             sparklineData={endpointSparkline}
             badge={`${onlineEndpointsCount}/${totalEndpointsCount} Online`}
             trend={{
@@ -388,8 +396,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             value={systemHealthPct}
             valueSuffix="%"
             icon={CheckCircle2}
-            iconColor="var(--fg)"
-            sparklineColor="#790B13"
+            iconColor="var(--sx-green)"
+            sparklineColor="var(--sx-green)"
             sparklineData={healthSparkline}
             badge={error ? 'Offline' : degradedEndpointsCount > 0 ? 'Degraded' : totalEndpointsCount > 0 ? 'Nominal' : 'Standby'}
             trend={{
@@ -516,7 +524,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             <button
               onClick={() => setIsTopologyExpanded(!isTopologyExpanded)}
               aria-expanded={isTopologyExpanded}
-              className="h-8 px-3.5 rounded-lg border border-[var(--line)] hover:border-[var(--line-strong)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-mono font-medium text-foreground transition-colors duration-150 cursor-pointer inline-flex items-center justify-center leading-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="sx-btn-card"
             >
               {isTopologyExpanded ? 'Collapse Topology' : 'Expand Topology'}
             </button>

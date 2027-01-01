@@ -30,13 +30,13 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
   const getPriorityBadge = (priority: string) => {
     switch (priority) {
       case 'P1':
-        return 'bg-[#790B13] text-[#FFF0DC] font-bold';
+        return 'bg-[#790B13] text-[#FFF0DC] dark:bg-[#F2455A]/20 dark:text-[#FF8A98] font-bold';
       case 'P2':
-        return 'bg-[#4A111A] text-[#FFF0DC] font-bold';
+        return 'bg-orange-700/15 text-orange-800 dark:bg-orange-500/20 dark:text-orange-300 font-bold';
       case 'P3':
-        return 'bg-[#2B090E]/15 text-[#2B090E] dark:bg-[#2B090E] dark:text-[#FFF0DC]/90 font-medium';
+        return 'bg-amber-700/15 text-amber-800 dark:bg-[#F5B73B]/18 dark:text-[#F5B73B] font-medium';
       case 'P4':
-        return 'bg-[#171416]/10 text-[#171416] dark:bg-[#FFF0DC]/10 dark:text-[#FFF0DC]/75 font-medium';
+        return 'bg-sky-700/12 text-sky-800 dark:bg-sky-500/18 dark:text-sky-300 font-medium';
       default:
         return 'bg-muted text-muted-foreground';
     }
@@ -45,15 +45,15 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'INVESTIGATING':
-        return 'bg-[#4A111A]/15 text-[#4A111A] dark:bg-[#4A111A]/60 dark:text-[#FFF0DC]';
+        return 'bg-amber-700/12 text-amber-800 dark:bg-[#F5B73B]/18 dark:text-[#F5B73B]';
       case 'OPEN':
       case 'NEW':
-        return 'bg-[#790B13]/15 text-[#790B13] dark:bg-[#790B13]/45 dark:text-[#FFF0DC]';
+        return 'bg-orange-700/12 text-orange-800 dark:bg-orange-500/18 dark:text-orange-300';
       case 'CONTAINED':
-        return 'bg-[#2B090E]/12 text-[#2B090E] dark:bg-[#2B090E] dark:text-[#FFF0DC]/85';
+        return 'bg-indigo-700/12 text-indigo-800 dark:bg-indigo-500/18 dark:text-indigo-300';
       case 'RESOLVED':
       case 'CLOSED':
-        return 'bg-[#171416]/10 text-[#171416] dark:bg-[#FFF0DC]/12 dark:text-[#FFF0DC]';
+        return 'bg-emerald-700/12 text-emerald-800 dark:bg-[#2BD48D]/18 dark:text-[#2BD48D]';
       default:
         return 'bg-muted text-muted-foreground';
     }
@@ -125,7 +125,7 @@ export const ActiveIncidentsTable: React.FC<ActiveIncidentsTableProps> = ({
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={onNavigateIncidents}
-              className="group h-8 px-3 rounded-[8px] border border-[#4A111A]/14 dark:border-[#FFF0DC]/12 bg-[#FFF0DC] dark:bg-[#0B090A] hover:bg-[#4A111A]/[0.06] dark:hover:bg-[#FFF0DC]/[0.08] text-xs font-medium text-foreground inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none transition-[background-color,border-color,color] duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#790B13] dark:focus-visible:ring-[#FFF0DC]"
+              className="group sx-btn-card"
             >
               <span className="leading-none">Incidents</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#4A111A]/65 dark:text-[#FFF0DC]/55 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#790B13] dark:group-hover:text-[#FFF0DC]" strokeWidth={1.75} />

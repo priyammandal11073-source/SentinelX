@@ -233,11 +233,11 @@ export const IncidentsPage: React.FC = () => {
             className={cn(
               'whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[11px] font-mono font-medium select-none',
               isConnected
-                ? 'bg-[#171416]/10 dark:bg-[#FFF0DC]/12 text-[#171416] dark:text-[#FFF0DC]'
-                : 'bg-[#790B13]/15 dark:bg-[#790B13]/45 text-[var(--red)]'
+                ? 'bg-emerald-700/15 dark:bg-[#2BD48D]/15 text-emerald-800 dark:text-[#2BD48D]'
+                : 'bg-amber-700/15 dark:bg-[#F5B73B]/18 text-amber-900 dark:text-[#F5B73B]'
             )}
           >
-            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-[#171416] dark:bg-[#FFF0DC]' : 'bg-[var(--red)]')} />
+            <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', isConnected ? 'bg-emerald-600 dark:bg-[#2BD48D]' : 'bg-amber-600 dark:bg-[#F5B73B]')} />
             <span>{isConnected ? 'Real-time SOC sync' : 'Polling sync'}</span>
           </span>
         }
@@ -250,7 +250,7 @@ export const IncidentsPage: React.FC = () => {
                 toast.info('Incidents queue refreshed');
               }}
               disabled={isLoading}
-              className="h-9 px-3.5 rounded-lg glass-pill text-xs font-mono font-medium text-foreground inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="sx-btn-secondary glass-pill"
               title="Refresh incidents"
             >
               <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground shrink-0', isLoading && 'animate-spin')} strokeWidth={1.75} />
@@ -260,7 +260,7 @@ export const IncidentsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="h-9 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold font-mono shadow-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              className="sx-btn-primary"
             >
               <PlusCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>Declare incident</span>
@@ -743,7 +743,7 @@ export const IncidentsPage: React.FC = () => {
                               e.stopPropagation();
                               setForensicsIncidentId(inc.incident_id);
                             }}
-                            className="h-7 px-2.5 rounded-lg border border-[var(--line)] bg-[var(--card-subtle)] hover:bg-[var(--card)] text-xs font-semibold text-foreground inline-flex items-center justify-center gap-1 whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                            className="sx-btn-table bg-[var(--card-subtle)]"
                             title="Open Digital Forensics Workspace"
                           >
                             <Cpu className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
@@ -755,7 +755,7 @@ export const IncidentsPage: React.FC = () => {
                               e.stopPropagation();
                               setSelectedIncidentId(inc.incident_id);
                             }}
-                            className="h-7 px-3 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-medium text-foreground inline-flex items-center justify-center whitespace-nowrap select-none leading-none transition-colors duration-150 cursor-pointer active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                            className="sx-btn-table"
                           >
                             <span>Details</span>
                           </button>
@@ -782,7 +782,7 @@ export const IncidentsPage: React.FC = () => {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="h-8 inline-flex items-center justify-center gap-1 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-medium text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-card"
               >
                 <ChevronLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                 <span>Prev</span>
@@ -795,7 +795,7 @@ export const IncidentsPage: React.FC = () => {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="h-8 inline-flex items-center justify-center gap-1 px-3.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--card-subtle)] text-xs font-medium text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap select-none leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+                className="sx-btn-card"
               >
                 <span>Next</span>
                 <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={1.75} />

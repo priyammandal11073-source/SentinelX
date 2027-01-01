@@ -107,17 +107,26 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
 
   const openTextShadow = !scrolled ? 'sx-open-text-shadow' : '';
   const linkMuted = isDark
-    ? 'text-[#FFF0DC]/85 hover:text-[#FFF0DC] hover:bg-[#FFF0DC]/[0.06]'
-    : 'text-[#790B13]/85 hover:text-[#4A111A] hover:bg-[#790B13]/[0.06]';
+    ? 'text-[#FFF0DC]/76 hover:text-[#FFF0DC] hover:bg-[#FFF0DC]/[0.06]'
+    : 'text-[#4A111A]/82 hover:text-[#790B13] hover:bg-[#790B13]/[0.06]';
   const linkActive = isDark ? 'text-[#FFF0DC] font-semibold' : 'text-[#790B13] font-semibold';
   const iconButtonTone = isDark
-    ? 'bg-[#FFF0DC]/[0.10] text-[#FFF0DC] hover:bg-[#FFF0DC]/[0.18]'
-    : 'bg-[#FFF0DC]/95 text-[#790B13] hover:bg-[#FFF0DC] hover:text-[#4A111A]';
-  const activePillTone = isDark ? 'bg-[#FFF0DC]/[0.12]' : 'bg-[#790B13]/[0.12]';
+    ? 'border border-[#FFF0DC]/14 bg-[#FFF0DC]/[0.07] text-[#FFF0DC] hover:bg-[#FFF0DC]/[0.14] hover:border-[#FFF0DC]/24'
+    : 'border border-[#790B13]/15 bg-[#FFF0DC]/90 text-[#790B13] hover:bg-[#FFF0DC] hover:border-[#790B13]/28 hover:text-[#4A111A]';
+  const activePillTone = isDark
+    ? 'bg-[#FFF0DC]/[0.14] shadow-[inset_0_1px_0_rgba(255,240,220,0.18)]'
+    : 'bg-[#790B13]/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]';
+  const navDockTone = isDark
+    ? scrolled
+      ? 'border-transparent bg-transparent'
+      : 'border-[#FFF0DC]/12 bg-[#0B090A]/48 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,240,220,0.12),0_8px_24px_-8px_rgba(11,9,10,0.55)]'
+    : scrolled
+      ? 'border-transparent bg-transparent'
+      : 'border-[#790B13]/14 bg-[#FFF0DC]/78 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_8px_24px_-8px_rgba(43,9,14,0.14)]';
   const drawerLinkMuted = isDark
-    ? 'text-[#FFF0DC] hover:text-[#FFF0DC] hover:bg-[#FFF0DC]/10'
-    : 'text-[#790B13] hover:text-[#4A111A] hover:bg-[#790B13]/10';
-  const drawerLinkActive = isDark ? 'text-[#FFF0DC] bg-[#FFF0DC]/[0.10]' : 'text-[#790B13] bg-[#790B13]/[0.10]';
+    ? 'text-[#FFF0DC]/85 hover:text-[#FFF0DC] hover:bg-[#FFF0DC]/10'
+    : 'text-[#790B13]/85 hover:text-[#4A111A] hover:bg-[#790B13]/10';
+  const drawerLinkActive = isDark ? 'text-[#FFF0DC] bg-[#FFF0DC]/[0.12]' : 'text-[#790B13] bg-[#790B13]/[0.10]';
 
   return (
     <header className="sx-glass-nav fixed inset-x-0 top-0 z-50 pointer-events-none">
@@ -128,24 +137,24 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
       />
 
       <div
-        className={`mx-auto max-w-7xl transition-[padding] duration-300 ease-out ${
-          scrolled ? 'px-3 pt-2.5 sm:px-5' : 'px-4 pt-1 sm:px-6'
+        className={`mx-auto max-w-7xl transition-[padding] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          scrolled ? 'px-3 pt-2.5 sm:px-5' : 'px-4 pt-2.5 sm:px-6'
         }`}
       >
         <div
-          className={`sx-nav-bar pointer-events-auto relative overflow-hidden flex h-14 items-center justify-between rounded-2xl transition-[background-color,box-shadow,padding] duration-300 ease-out ${
+          className={`sx-nav-bar pointer-events-auto relative overflow-hidden flex h-[60px] items-center justify-between rounded-2xl transition-[background-color,box-shadow,border-color,padding] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] ${
             scrolled
               ? isDark
-                ? 'sx-nav-bar-scrolled px-4 sm:px-5 bg-[#0B090A]/80 backdrop-blur-md'
-                : 'sx-nav-bar-scrolled px-4 sm:px-5 bg-[#FFF0DC]/88 backdrop-blur-md'
-              : 'px-1 sm:px-2'
+                ? 'sx-nav-bar-scrolled px-4 sm:px-5'
+                : 'sx-nav-bar-scrolled px-4 sm:px-5'
+              : 'px-1.5 sm:px-2'
           }`}
         >
-          {/* Brand Lockup — Official Horizontal Lockup (Alabaster ink over transparent artwork, Midnight Slate on Light scrolled capsule) */}
+          {/* Brand Lockup */}
           <button
             type="button"
             onClick={() => handleLinkClick('hero')}
-            className="sx-pressable flex items-center rounded-[8px] py-1 pr-2 text-left"
+            className="sx-pressable flex items-center rounded-[10px] py-1 pr-2 text-left transition-transform duration-100 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sx-accent)]"
             aria-label="SentinelX Home"
           >
             <BrandLogo
@@ -157,9 +166,9 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
             />
           </button>
 
-          {/* Center Navigation Links with segmented theme icons and borderless spring indicator */}
+          {/* Center Segmented Pill Navigation Dock */}
           <nav
-            className="hidden items-center gap-1 text-sm font-medium lg:flex"
+            className={`hidden items-center gap-0.5 rounded-full border p-1 text-[13.5px] font-medium tracking-[-0.01em] transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] lg:flex ${navDockTone}`}
             aria-label="Primary"
           >
             {NAV_LINKS.map((item) => {
@@ -171,22 +180,22 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
                   type="button"
                   onClick={() => handleLinkClick(item.target)}
                   aria-current={active ? 'page' : undefined}
-                  className={`group sx-pressable relative rounded-[8px] px-3 py-1.5 whitespace-nowrap transition-colors ${
+                  className={`group sx-pressable relative rounded-full px-3.5 py-1.5 whitespace-nowrap transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] ${
                     active ? linkActive : linkMuted
-                  } ${openTextShadow}`}
+                  } ${scrolled ? '' : openTextShadow}`}
                 >
                   {active && (
                     <motion.span
                       layoutId="sx-nav-active-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      transition={{ type: 'spring', bounce: 0, duration: 0.32 }}
                       aria-hidden="true"
-                      className={`absolute inset-0 rounded-[8px] ${activePillTone}`}
+                      className={`absolute inset-0 rounded-full ${activePillTone}`}
                     />
                   )}
-                  <span className="relative z-10 flex items-center gap-2">
+                  <span className="relative z-10 flex items-center gap-1.5">
                     <Icon
-                      className={`h-[16px] w-[16px] shrink-0 transition-transform duration-150 group-hover:scale-[1.06] ${
-                        active ? 'opacity-100' : 'opacity-85 group-hover:opacity-100'
+                      className={`h-[15px] w-[15px] shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.06] ${
+                        active ? 'opacity-100' : 'opacity-80 group-hover:opacity-100'
                       }`}
                     />
                     <span>{item.label}</span>
@@ -203,7 +212,7 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
               onClick={onToggleTheme}
               aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
               title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
-              className={`sx-pressable flex h-9 w-9 items-center justify-center rounded-[8px] ${iconButtonTone}`}
+              className={`sx-pressable flex h-9 w-9 items-center justify-center rounded-full transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] ${iconButtonTone}`}
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
@@ -215,9 +224,9 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
                   className="inline-flex items-center justify-center"
                 >
                   {isDark ? (
-                    <SunSquircleIcon className="h-[18px] w-[18px]" />
+                    <SunSquircleIcon className="h-[17px] w-[17px]" />
                   ) : (
-                    <MoonSquircleIcon className="h-[18px] w-[18px]" />
+                    <MoonSquircleIcon className="h-[17px] w-[17px]" />
                   )}
                 </motion.span>
               </AnimatePresence>
@@ -226,10 +235,10 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
             <button
               type="button"
               onClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/login')}
-              className="sx-pressable-primary hidden h-9 items-center gap-1.5 rounded-[8px] px-4 text-sm font-medium sm:inline-flex"
+              className="group sx-pressable-primary hidden h-9 items-center gap-1.5 rounded-full px-5 text-[13px] font-semibold tracking-[-0.01em] transition-transform duration-100 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] sm:inline-flex"
             >
-              {isAuthenticated ? 'Open SOC' : 'Sign in'}
-              <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+              <span>{isAuthenticated ? 'Open SOC' : 'Sign in'}</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5" strokeWidth={1.75} />
             </button>
 
             <button
@@ -237,7 +246,7 @@ export const StorytellingNavbar: React.FC<StorytellingNavbarProps> = ({
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
-              className={`sx-pressable flex h-9 w-9 items-center justify-center rounded-[8px] lg:hidden ${iconButtonTone}`}
+              className={`sx-pressable flex h-9 w-9 items-center justify-center rounded-full transition-[color,background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] lg:hidden ${iconButtonTone}`}
             >
               {mobileOpen ? (
                 <X className="h-4 w-4" strokeWidth={1.5} />

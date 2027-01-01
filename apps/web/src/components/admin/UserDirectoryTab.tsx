@@ -56,28 +56,28 @@ export const UserDirectoryTab: React.FC<UserDirectoryTabProps> = ({
     switch (status) {
       case 'ACTIVE':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-[rgba(74,17,26,0.08)] text-[#4A111A] dark:bg-[#FFF0DC]/[0.10] dark:text-[#FFF0DC]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#790B13] dark:bg-[#FFF0DC]" />
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-emerald-700/12 text-emerald-800 dark:bg-[#2BD48D]/15 dark:text-[#2BD48D]">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-[#2BD48D]" />
             ACTIVE
           </span>
         );
       case 'LOCKED':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-[rgba(121,11,19,0.12)] text-[#790B13] dark:bg-[rgba(121,11,19,0.38)] dark:text-[#FFF0DC]">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-[#790B13]/14 text-[#790B13] dark:bg-[#F2455A]/20 dark:text-[#FF8A98]">
             <Lock className="h-3 w-3" />
             LOCKED
           </span>
         );
       case 'SUSPENDED':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-[rgba(74,17,26,0.10)] text-[#4A111A] dark:bg-[rgba(74,17,26,0.38)] dark:text-[#FFF0DC]">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-amber-700/12 text-amber-800 dark:bg-[#F5B73B]/18 dark:text-[#F5B73B]">
             <AlertCircle className="h-3 w-3" />
             SUSPENDED
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-[rgba(74,17,26,0.08)] text-[#4A111A] dark:bg-[#FFF0DC]/[0.08] dark:text-[#FFF0DC]/85">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-slate-700/10 text-slate-700 dark:bg-slate-400/15 dark:text-slate-300">
             <Clock className="h-3 w-3" />
             {status}
           </span>

@@ -109,15 +109,15 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
   const getSeverityBadgeClass = (sev: string) => {
     switch (sev) {
       case 'CRITICAL':
-        return 'bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border-[var(--line)]';
+        return 'bg-[#790B13]/15 text-[#790B13] dark:bg-[#F2455A]/20 dark:text-[#FF8A98] border-[#790B13]/30 dark:border-[#F2455A]/35';
       case 'HIGH':
-        return 'bg-[#790B13]/15 text-[#790B13] dark:text-[#FFF0DC] border-[#790B13]/30';
+        return 'bg-orange-700/12 text-orange-800 dark:bg-orange-500/18 dark:text-orange-300 border-orange-700/25 dark:border-orange-400/30';
       case 'MEDIUM':
-        return 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30';
+        return 'bg-amber-700/12 text-amber-800 dark:bg-[#F5B73B]/18 dark:text-[#F5B73B] border-amber-700/25 dark:border-[#F5B73B]/30';
       case 'LOW':
-        return 'bg-[#4A111A]/15 text-[#4A111A] dark:text-[#FFF0DC] border-[#4A111A]/30';
+        return 'bg-sky-700/12 text-sky-800 dark:bg-sky-500/18 dark:text-sky-300 border-sky-700/25 dark:border-sky-400/30';
       default:
-        return 'bg-[#4A111A]/15 text-[#4A111A]/80 dark:text-[#FFF0DC]/70 border-[#4A111A]/30';
+        return 'bg-slate-700/10 text-slate-700 dark:bg-slate-400/15 dark:text-slate-300 border-slate-700/20 dark:border-slate-400/25';
     }
   };
 
@@ -283,12 +283,12 @@ export const PlaybookInventoryTab: React.FC<PlaybookInventoryTabProps> = ({
                       {pb.severity}
                     </span>
                     {hasSensitiveAction ? (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20 flex items-center gap-1">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-700/12 text-amber-800 dark:bg-[#F5B73B]/15 dark:text-[#F5B73B] border border-amber-700/25 dark:border-[#F5B73B]/30 flex items-center gap-1">
                         <ShieldAlert className="w-3 h-3" />
                         Requires Approval
                       </span>
                     ) : (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#4A111A]/10 text-[#4A111A] dark:text-[#FFF0DC] border border-[#4A111A]/20 flex items-center gap-1">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-700/12 text-emerald-800 dark:bg-[#2BD48D]/15 dark:text-[#2BD48D] border border-emerald-700/25 dark:border-[#2BD48D]/30 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" />
                         Autonomous Safe
                       </span>

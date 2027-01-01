@@ -31,6 +31,7 @@ export const KpiSparklineCard: React.FC<KpiSparklineCardProps> = ({
   value,
   valuePrefix = '',
   valueSuffix = '',
+  sparklineColor = '#790B13',
   sparklineData,
   trend,
   supportingText,
@@ -129,10 +130,13 @@ export const KpiSparklineCard: React.FC<KpiSparklineCardProps> = ({
         className
       )}
     >
-      {/* Delicate Architectural Accent Rail (Burgundy in Light; Warm Ivory in Dark) */}
+      {/* Delicate Architectural Accent Rail */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-4 right-10 h-[1.5px] rounded-full bg-gradient-to-r from-[#790B13] via-[rgba(121,11,19,0.34)] to-transparent dark:from-[#FFF0DC] dark:via-[#FFF0DC]/40 dark:to-transparent shadow-[0_1px_0_rgba(255,240,220,0.85)] dark:shadow-none"
+        className="pointer-events-none absolute top-0 left-4 right-10 h-[1.5px] rounded-full opacity-80"
+        style={{
+          background: `linear-gradient(to right, ${sparklineColor}, transparent)`,
+        }}
       />
       {/* Top Row: Clean Editorial Title (No Boxy Icon Frame) */}
       <div className="text-[13px] font-medium text-muted-foreground tracking-tight">
@@ -152,9 +156,9 @@ export const KpiSparklineCard: React.FC<KpiSparklineCardProps> = ({
           <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full overflow-visible">
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#790B13" stopOpacity="0.46" />
-                <stop offset="65%" stopColor="#4A111A" stopOpacity="0.14" />
-                <stop offset="100%" stopColor="#790B13" stopOpacity="0" />
+                <stop offset="0%" stopColor={sparklineColor} stopOpacity="0.32" />
+                <stop offset="65%" stopColor={sparklineColor} stopOpacity="0.10" />
+                <stop offset="100%" stopColor={sparklineColor} stopOpacity="0" />
               </linearGradient>
             </defs>
 
@@ -165,11 +169,11 @@ export const KpiSparklineCard: React.FC<KpiSparklineCardProps> = ({
                 data-spark-stroke
                 d={secondaryPath}
                 fill="none"
-                stroke="#790B13"
-                strokeWidth="1.6"
+                stroke={sparklineColor}
+                strokeWidth="1.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                opacity="0.9"
+                opacity="0.35"
               />
             )}
 
@@ -178,8 +182,8 @@ export const KpiSparklineCard: React.FC<KpiSparklineCardProps> = ({
                 data-spark-stroke
                 d={primaryPath}
                 fill="none"
-                className="stroke-[#790B13] dark:stroke-[#FFF0DC]"
-                strokeWidth="1.85"
+                stroke={sparklineColor}
+                strokeWidth="1.9"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -191,13 +195,14 @@ export const KpiSparklineCard: React.FC<KpiSparklineCardProps> = ({
                   cx={coords[coords.length - 1].x}
                   cy={coords[coords.length - 1].y}
                   r="4.2"
-                  className="fill-[rgba(255,240,220,0.92)] dark:fill-[rgba(121,11,19,0.45)]"
+                  fill={sparklineColor}
+                  fillOpacity="0.22"
                 />
                 <circle
                   cx={coords[coords.length - 1].x}
                   cy={coords[coords.length - 1].y}
                   r="2.1"
-                  className="fill-[#790B13] dark:fill-[#FFF0DC]"
+                  fill={sparklineColor}
                 />
               </>
             )}
@@ -213,10 +218,10 @@ export const KpiSparklineCard: React.FC<KpiSparklineCardProps> = ({
               className={cn(
                 'inline-flex items-center gap-0.5 font-semibold shrink-0 whitespace-nowrap',
                 trend.isNeutral
-                  ? 'text-[#790B13] dark:text-[#FFF0DC]/80'
+                  ? 'text-muted-foreground'
                   : trend.isPositive
-                    ? 'text-foreground'
-                    : 'text-[#790B13] dark:text-[#FFF0DC]'
+                    ? 'text-emerald-700 dark:text-[#2BD48D]'
+                    : 'text-[#790B13] dark:text-[#FF8A98]'
               )}
             >
               {trend.isPositive ? (
